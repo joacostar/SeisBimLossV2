@@ -1,0 +1,56 @@
+﻿<Window x:Class="InventoryCreator.View.GroupedInventoryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:InventoryCreator.View"
+        xmlns:uc="clr-namespace:InventoryCreator.View.UserControls"
+        mc:Ignorable="d"
+        Title="GroupedInventoryWindow" Height="450" Width="800">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Button Grid.Row="0"
+                Content="To CSV"
+                Click="SaveToCsv"/>
+        <DataGrid Grid.Row="1"
+                  ItemsSource="{Binding Path=BuildingInventory.GroupedBuildingComponents}"
+                  AutoGenerateColumns="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Binding="{Binding Storey}"
+                                    Header="Storey"/>
+                <DataGridTextColumn Binding="{Binding Classification}"
+                                    Header="Classification"/>
+                <DataGridTextColumn Binding="{Binding Quantity, StringFormat={}{0:F2}}"
+                                    Header="Quantity">
+                    <DataGridTextColumn.CellStyle>
+                        <Style TargetType="DataGridCell">
+                            <Setter Property="TextBlock.TextAlignment" Value="Right"/>
+                        </Style>
+                    </DataGridTextColumn.CellStyle>
+                </DataGridTextColumn>
+                <DataGridTextColumn Binding="{Binding QuantityX, StringFormat={}{0}}"
+                                    Header="Quantity X"/>
+                <DataGridTextColumn Binding="{Binding QuantityY, StringFormat={}{0:F2}}"
+                                    Header="Quantity Y"/>
+                <DataGridTextColumn Binding="{Binding NormalizedQuantity, StringFormat={}{0:F3}}"
+                                    Header="Normalized Quantity"/>
+                <DataGridTextColumn Binding="{Binding NormalizedQuantityX, StringFormat={}{0:F3}}"
+                                    Header="Normalized QuantityX"/>
+                <DataGridTextColumn Binding="{Binding NormalizedQuantityY, StringFormat={}{0:F3}}"
+                                    Header="Normalized QuantityY"/>
+                <DataGridTextColumn Binding="{Binding Xcoord, StringFormat={}{0:F3}}"
+                                    Header="X cg"/>
+                <DataGridTextColumn Binding="{Binding Ycoord, StringFormat={}{0:F3}}"
+                                    Header="Y cg"/>
+                <DataGridTextColumn Binding="{Binding Zcoord, StringFormat={}{0:F3}}"
+                                    Header="Z cg"/>
+
+
+            </DataGrid.Columns>
+            
+        </DataGrid>
+    </Grid>
+</Window>

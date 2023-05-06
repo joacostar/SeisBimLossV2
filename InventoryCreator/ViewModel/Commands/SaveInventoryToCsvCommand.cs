@@ -1,0 +1,41 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Windows.Input;
+using InventoryCreator.PerformanceModel;
+
+namespace InventoryCreator.ViewModel.Commands
+{
+    public class SaveInventoryToCsvCommand : ICommand
+    {
+        public InventoryCreatorViewModel VM { get; set; }
+
+        public SaveInventoryToCsvCommand(InventoryCreatorViewModel vm)
+        {
+            VM = vm;
+        }
+
+        public event EventHandler CanExecuteChanged;
+
+        public bool CanExecute(object parameter)
+        {
+            return (parameter as IEnumerable<InventoryItem>) != null;
+        }
+
+        public void Execute(object parameter)
+        {
+            var dialog = new Microsoft.Win32.SaveFileDialog
+            {
+                Filter = "Csv file (*.csv)|*.csv",
+                DefaultExt = "csv"
+            };
+
+            bool? result = dialog.ShowDialog();
+
+            if (result == true)
+            {
+                Inventory.SaveInventoryToCsv(parameter as IEnumerable<InventoryItem>, dialog.FileName);
+            }
+            
+        }
+    }
+}

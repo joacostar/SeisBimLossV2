@@ -1,0 +1,44 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:uc="clr-namespace:InventoryCreator.View.UserControls">
+
+    <SolidColorBrush x:Key="buttonsColor" Color="RoyalBlue"/>
+    <SolidColorBrush x:Key="buttonsTextColor" Color="White"/>
+    <SolidColorBrush x:Key="dataGridHeaderColor" Color="LightGray"/>
+    <SolidColorBrush x:Key="panelBackground" Color="#494848"/>
+    <SolidColorBrush x:Key="listBackground" Color="#625F5F"/>
+    <SolidColorBrush x:Key="clearTextColor" Color="#E1E1E1"/>
+    
+    <Style x:Key="userControlStyle">        
+        <Style.Resources>
+            <Style TargetType="Grid">
+                <Setter Property="Background" Value="{StaticResource panelBackground}"/>
+            </Style>
+            <Style TargetType="TextBlock">                
+                <Setter Property="Foreground" Value="{StaticResource clearTextColor}"/>
+                <Setter Property="FontSize" Value="12"/>
+                <Setter Property="Padding" Value="5"/>
+                <Setter Property="TextWrapping" Value="WrapWithOverflow"/>
+            </Style>
+            <Style x:Key="headingTextBlock"
+                   BasedOn="{StaticResource {x:Type TextBlock}}"                   
+                   TargetType="TextBlock">           
+                <Setter Property="FontSize" Value="14"/>
+            </Style>
+            <Style x:Key="listItemTextBlock"
+                   BasedOn="{StaticResource {x:Type TextBlock}}"                   
+                   TargetType="TextBlock">
+                <Setter Property="Background" Value="{StaticResource listBackground}"/>
+                <Setter Property="FontSize" Value="14"/>
+            </Style>
+            <Style TargetType="ListView">
+                <Setter Property="BorderThickness" Value=".5"/>
+                <Setter Property="BorderBrush" Value="Gray"/>
+                <Setter Property="Background" Value="{StaticResource listBackground}"/>
+                <Setter Property="Foreground" Value="{StaticResource clearTextColor}"/>
+                <Setter Property="Margin" Value="5"/>
+            </Style>
+        </Style.Resources>
+    </Style>
+    
+</ResourceDictionary>

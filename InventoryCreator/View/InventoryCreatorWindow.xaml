@@ -1,0 +1,248 @@
+﻿<Window x:Class="InventoryCreator.View.InventoryCreatorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:InventoryCreator"
+        xmlns:vm="clr-namespace:InventoryCreator.ViewModel"
+        xmlns:uc="clr-namespace:InventoryCreator.View.UserControls"
+        xmlns:xbim="http://schemas.Xbim.com/Presentation"
+        xmlns:hx="http://helix-toolkit.org/wpf"
+        mc:Ignorable="d"
+        WindowStyle="SingleBorderWindow"
+        ResizeMode="CanResize"
+        WindowStartupLocation="CenterScreen"
+        Title="Ifc Classification Viewer" Height="450" Width="800"
+        Style="{StaticResource wStyle}"
+        x:Name="cvw">
+
+
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <vm:NumberOfSelectedItemsConverter x:Key="selectedItemsNumbToText"/>
+            <vm:NumberOfSelectedInventoryItemsConverter x:Key="selectedInventoryItemsNumbToText"/>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Window.DataContext>
+        <vm:InventoryCreatorViewModel x:Name="MainViewModel"/>
+    </Window.DataContext>
+
+    <DockPanel x:Name="mainDockPanel">
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_File">
+                <MenuItem Header="_New" />
+                <MenuItem Header="_Open"
+                          Command="{Binding LoadModelCommand}"/>
+                <MenuItem Header="_Save inventory"
+                          Command="{Binding SaveInventoryToCsvCommand}"
+                          CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
+                <Separator />
+                <MenuItem Header="_Exit" />
+            </MenuItem>
+            <!--Menu copied from XbimXplorer-->
+            <MenuItem Header="_Camera">
+                <MenuItem IsCheckable="True" Header="RotateAroundMouseDownPoint" IsChecked="{Binding Viewport.RotateAroundMouseDownPoint, ElementName=DrawingControl}"/>
+                <MenuItem IsCheckable="True" Header="ZoomAroundMouseDownPoint" IsChecked="{Binding Viewport.ZoomAroundMouseDownPoint, ElementName=DrawingControl}"/>
+                <MenuItem IsCheckable="True" Header="Orthographic" IsChecked="{Binding Viewport.Orthographic, ElementName=DrawingControl}"/>
+                <MenuItem IsCheckable="True" Header="InfiniteSpin" IsChecked="{Binding Viewport.InfiniteSpin, ElementName=DrawingControl}"/>
+                <MenuItem IsCheckable="True" Header="IsPanEnabled" IsChecked="{Binding Viewport.IsPanEnabled, ElementName=DrawingControl}" Background="PaleGoldenrod"/>
+                <MenuItem IsCheckable="True" Header="IsRotationEnabled" IsChecked="{Binding Viewport.IsRotationEnabled, ElementName=DrawingControl}"/>
+                <MenuItem IsCheckable="True" Header="IsZoomEnabled" IsChecked="{Binding Viewport.IsZoomEnabled, ElementName=DrawingControl}"/>
+                <MenuItem IsCheckable="True" Header="IsChangeFovEnabled" IsChecked="{Binding Viewport.IsChangeFieldOfViewEnabled, ElementName=DrawingControl}"/>
+                <MenuItem Header="RotationSensitivity">
+                    <StackPanel Orientation="Horizontal">
+                        <Slider Value="{Binding Viewport.RotationSensitivity, ElementName=DrawingControl}" Minimum="0.1" Maximum="5" Width="200"/>
+                        <TextBlock Text="{Binding Viewport.RotationSensitivity, StringFormat='{}{0:0.0}', ElementName=DrawingControl}"/>
+                    </StackPanel>
+                </MenuItem>
+                <MenuItem Header="ZoomSensitivity">
+                    <StackPanel Orientation="Horizontal">
+                        <Slider Value="{Binding Viewport.ZoomSensitivity, ElementName=DrawingControl}" Minimum="0.1" Maximum="5" Width="200"/>
+                        <TextBlock Text="{Binding Viewport.ZoomSensitivity, StringFormat='{}{0:0.0}', ElementName=DrawingControl}"/>
+                    </StackPanel>
+                </MenuItem>
+                <MenuItem Header="CameraInertiaFactor">
+                    <StackPanel Orientation="Horizontal">
+                        <Slider Value="{Binding Viewport.CameraInertiaFactor, ElementName=DrawingControl}" Minimum="0.7" Maximum="1" Width="200"/>
+                        <TextBlock Text="{Binding Viewport.CameraInertiaFactor, StringFormat='{}{0:0.000}', ElementName=DrawingControl}"/>
+                    </StackPanel>
+                </MenuItem>
+            </MenuItem>
+            <!--Menu copied from XbimXplorer-->
+            <MenuItem Header="_Options">
+                <MenuItem Header="Storey name aliases"
+                          Click="SetStoreyNameAliases"/>
+                <MenuItem Header="Use grouped inventory"
+                          Click="DisplayGroupedInventoryWindow"/>
+            </MenuItem>
+            <MenuItem Header="_Selection">
+                <MenuItem Header="Select unclassified"
+                          Click="SelectUnclassifiedElements"/>
+            </MenuItem>
+            <MenuItem Header="_Tests">
+                <MenuItem Header="Show project's origin"
+                          Click="ShowProjectOrigin"/>
+                <MenuItem Header="Structural analysis model"
+                          Click="AddStructuralAnalysisModel"/>
+                <MenuItem Header="Compute node distance"
+                          Click="ComputeNodeDistance"/>
+            </MenuItem>
+        </Menu>
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBarItem Width="Auto">
+                <TextBlock Name="selectedItemsNumberTextBlock">
+                    <Run Text="Selected items: "/><Run Text="{Binding SelectedItemsNumber, StringFormat={}{0}}"/>
+                </TextBlock>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem Width="Auto">
+                <TextBlock Name="selectedInventoryItemsNumberTextBlock">
+                    <Run Text="Selected inventory items: "/><Run Text="{Binding SelectedInventoryItemsNumber, StringFormat={}{0}}"/>
+                </TextBlock>
+            </StatusBarItem>
+            <Separator/>
+            <Slider x:Name="ModelOpacity"  Minimum="0.1" Maximum="1.0" Value="{Binding Path=ModelOpacity, ElementName=DrawingControl}" Width="100" LargeChange=".01">
+                <Slider.LayoutTransform>
+                    <ScaleTransform ScaleY="0.8" CenterX="15" CenterY="15"/>
+                </Slider.LayoutTransform>
+            </Slider>
+            <!--<StatusBarItem>
+                <ProgressBar Height="5"
+                             Width="100"
+                             HorizontalAlignment="Right"
+                             Margin="700,0,0,0"
+                             x:Name="progressBar"
+                             Value="{Binding Path=InventoryProgress}"
+                             />
+            </StatusBarItem>-->
+
+        </StatusBar>
+
+        <Grid DockPanel.Dock="Left">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            
+            <StackPanel Grid.Row="0" x:Name="modelLoaderStackPanel">
+                <Button x:Name="loadIfcModelButton"
+                        Content="Load Ifc model"
+                        Command="{Binding LoadModelCommand}"/>
+                <Label Content="{Binding FilePath}"
+                       x:Name="ifcModelAddressLabel">
+                    <Label.Resources>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="TextWrapping" Value="Wrap"/>
+                        </Style>
+                    </Label.Resources>
+                </Label>
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" x:Name="selectClassificationStackPanel">
+                <Button x:Name="selectClassificationButton"
+                        Content="Compute inventory"
+                        Command="{Binding SelectClassificationCommand}"
+                        CommandParameter="{Binding SelectedClassification}"/>
+                <CheckBox Content="Process all from Geometry."
+                          IsChecked="{Binding DoAllFromGeom, Mode=TwoWay}"/>
+                <TextBlock x:Name="selectedClassificationName"
+                       Text="{Binding SelectedClassification.Name, StringFormat={}Selected: {0}.}"/>
+                <TextBlock Name="executionTimeLabel">
+                    <Run Text="Inventory computation time: "/><Run Text="{Binding InventoryComputationTime, StringFormat={}{0} seconds.}"/>
+                </TextBlock>
+            </StackPanel>
+
+            <uc:BuildingOverviewControl Grid.Row="2"
+                                        BuildingModelOverview="{Binding ModelOverview}"
+                                        SelectedClassification="{Binding SelectedClassification, Mode=TwoWay}"
+                                        SelectedGroup="{Binding SelectedGroup, Mode=TwoWay}"
+                                        SelectClassificationAndRun="{Binding SelectClassificationCommand}"
+                                        SelectElementsFromSelectedGroup="{Binding SelectGroupCommand}"
+                                        HideElementsFromSelectedGroup="{Binding HideGroupCommand}"/>            
+            <xbim:IfcMetaDataControl Grid.Row="3"
+                                     SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     Model="{Binding Path=Model}"/>
+        </Grid>
+
+        <Grid DockPanel.Dock="Right">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="2*"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <xbim:DrawingControl3D Grid.Row="0"
+                                   x:Name="DrawingControl"
+                                   SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                   Selection="{Binding Path=SelectedItems, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                   Model="{Binding Path=Model}"
+                                   Focusable="True"
+                                   Background="White"
+                                   Width="Auto"
+                                   WcsAdjusted="True"
+                                   ContextMenuOpening="DrawingControl_ContextMenuOpening">
+                <xbim:DrawingControl3D.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="Isolate element" Click="IsolateSelected"/>
+                        <Separator/>
+                        <MenuItem Header="Select by Ifc class" Click="SelectByIfcEntity"/>
+                        <MenuItem Header="Select by Ifc type" Click="SelectByIfcType"/>
+                        <MenuItem Header="Select by IfcGroup." Click="SelectByIfcGroup"/>
+                        <MenuItem Header="Select by classification code." Click="SelectByClassificationCode"/>                        
+                        <Separator/>
+                        <MenuItem Header="Isolate by Ifc class" Click="IsolateByIfcEntity"/>
+                        <MenuItem Header="Isolate by Ifc type" Click="IsolateByIfcType"/>
+                        <MenuItem Header="Isolate by IfcGroup." Click="IsolateByIfcGroup"/>
+                        <MenuItem Header="Isolate by classification code." Click="IsolateByClassificationCode"/>
+                        <MenuItem Header="Isolate by storey" Click="HideElementsInOtherStoreys"/>
+                        <Separator/>
+                        <MenuItem Header="Show on inventory grid" Click="ShowSelectedItemsOnInventoryGrid"/>
+                        
+                    </ContextMenu>
+                </xbim:DrawingControl3D.ContextMenu>
+            </xbim:DrawingControl3D>
+            
+            <uc:InventoryTableControl Grid.Row="1"
+                                      x:Name="inventoryTableControl"
+                                      BuildingInventory="{Binding Path=BuildingInventory, Mode=TwoWay}"
+                                      SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                      SelectedInventoryItem="{Binding Path=SelectedInventoryItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                      Width="Auto"/>
+            <Button Content="Isolate"
+                    HorizontalAlignment="Left"
+                    Margin="5,5,0,0"
+                    VerticalAlignment="Top"
+                    Width="55"
+                    Click="IsolateSelected"/>
+            <Button Content="Restore"
+                    HorizontalAlignment="Left"
+                    Margin="65,5,0,0"
+                    VerticalAlignment="Top"
+                    Width="55"
+                    Click="RestoreView"/>
+            <Button Content="Hide"
+                    HorizontalAlignment="Left"
+                    Margin="125,5,0,0"
+                    VerticalAlignment="Top"
+                    Width="55"
+                    Click="HideSelected"/>
+            <Button Content="GridSelectionToModelSelection"
+                    HorizontalAlignment="Left"
+                    Margin="185,5,0,0"
+                    VerticalAlignment="Top"
+                    CommandParameter="{Binding ElementName=inventoryTableControl, Path=ChildGrid.SelectedItems}"
+                    Command="{Binding DataGridSelectionToVMCommand}"/>
+            <Button Content="UniformPG"
+                    HorizontalAlignment="Left"
+                    Margin="374,5,0,0"
+                    VerticalAlignment="Top"
+                    Click="ApplyUniformPGToSelection"/>
+
+        </Grid>
+
+
+    </DockPanel>
+</Window>

@@ -1,0 +1,89 @@
+﻿<Application x:Class="InventoryCreator.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:InventoryCreator"
+             StartupUri="View\InventoryCreatorWindow.xaml">
+    <Application.Resources>
+        <SolidColorBrush x:Key="buttonsColor" Color="RoyalBlue"/>
+        <SolidColorBrush x:Key="buttonsTextColor" Color="White"/>
+        <SolidColorBrush x:Key="dataGridHeaderColor" Color="LightGray"/>
+
+        <Style x:Key="wStyle" TargetType="{x:Type Window}">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="FontFamily" Value="Arial"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
+        <Style TargetType="DataGrid">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="AlternatingRowBackground" Value="#F1F1F1"/>
+            <Setter Property="CanUserSortColumns" Value="True"/>
+            <Setter Property="GridLinesVisibility" Value="Vertical"/>
+            <Style.Resources>
+                <Style TargetType="DataGridColumnHeader">
+                    <Setter Property="Background" Value="{StaticResource dataGridHeaderColor}"/>
+                </Style>
+                <Style TargetType="DataGridRowHeader">
+                    <Setter Property="Background" Value="{StaticResource dataGridHeaderColor}"/>
+                </Style>
+            </Style.Resources>
+        </Style>
+
+        <!--<Style TargetType="DataGridCell">
+            <Setter Property="BorderBrush" Value="LightGray"/>
+        </Style>-->
+
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource buttonsColor}"/>
+            <Setter Property="Foreground" Value="{StaticResource buttonsTextColor}"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Style.Resources>
+                <Style TargetType="Border">
+                    <Setter Property="CornerRadius" Value="5"/>
+                </Style>
+            </Style.Resources>
+        </Style>
+
+        <Style x:Key="TitleTextBlock" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="WrapWithOverflow"/>
+            <Setter Property="Padding" Value="5"/>
+        </Style>
+
+        <Style TargetType="StackPanel">
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="MaxWidth" Value="300"/>
+            <!--<Setter Property="Background" Value="#C6ECF1"/>-->
+            <!--<Setter Property="Opacity" Value="50"/>-->
+        </Style>
+
+        <Style x:Key="listViewStyle" TargetType="ListView">
+            <Setter Property="BorderThickness" Value=".5"/>
+            <Setter Property="BorderBrush" Value="Gray"/>
+            <Setter Property="Background" Value="#625F5F"/>
+            <Setter Property="Foreground" Value="#CECCCC"/>
+        </Style>
+
+        <!--<Style x:Key="userControlStyle" TargetType="{x:Type UserControl}">
+            <Style.Resources>
+                <Style TargetType="ListView">
+                    <Setter Property="BorderThickness" Value=".5"/>
+                    <Setter Property="BorderBrush" Value="Gray"/>
+                    <Setter Property="Background" Value="#625F5F"/>
+                    <Setter Property="Foreground" Value="#CECCCC"/>
+                </Style>
+            </Style.Resources>
+            -->
+        <!--<Setter Property="BorderThickness" Value=".5"/>
+            <Setter Property="BorderBrush" Value="Gray"/>
+            <Setter Property="Background" Value="#625F5F"/>
+            <Setter Property="Foreground" Value="#F1EFEF"/>-->
+        <!--
+        </Style>-->
+
+
+    </Application.Resources>
+</Application>

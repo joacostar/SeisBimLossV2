@@ -1,0 +1,62 @@
+﻿<UserControl x:Class="InventoryCreator.View.UserControls.ClassificationViewControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:InventoryCreator.View.UserControls"             
+             x:Name="cuc"
+             mc:Ignorable="d"
+             xmlns:debug="clr-namespace:System.Diagnostics;assembly=System">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="pack://application:,,,/InventoryCreator;component/Themes/StylesDictionary.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <UserControl.Style>
+        <StaticResource ResourceKey="userControlStyle"/>
+    </UserControl.Style>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!--<StackPanel Grid.Row="0" Orientation="Horizontal" FlowDirection="LeftToRight">
+            <TextBlock x:Name="selectedClassificationName"
+                       Text="{Binding Path=SelectedClassification.Name, ElementName=cuc, StringFormat={}Selected : {0}.}">
+            </TextBlock>
+            --><!--<Button x:Name="selectClassificationAndRunButton"
+                    Content="Run inventory"
+                    Command="{Binding Path=SelectClassificationAndRun, ElementName=cuc}"/>--><!--
+        </StackPanel>-->
+
+        <TextBlock Grid.Row="1"
+                       Text="List of IfcClassification entities"
+                       Style="{DynamicResource headingTextBlock}"/>        
+        <ListView Grid.Row="2"
+                  x:Name="classificationsListView"
+                  HorizontalContentAlignment="Stretch"
+                  ItemsSource="{Binding Path=ClassificationSchemes, ElementName=cuc}"
+                  SelectedValue="{Binding Path=SelectedClassification, ElementName=cuc, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding Path=Name}">
+                        <TextBlock.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Create inventory with this classification"
+                                          Command="{Binding Source={x:Reference Name=cuc}, Path=SelectClassificationAndRun}"
+                                          CommandParameter="{Binding Source={x:Reference Name=cuc}, Path=SelectedClassification}"/>
+                            </ContextMenu>
+                        </TextBlock.ContextMenu>
+                    </TextBlock>
+                </DataTemplate>
+          
+            </ListView.ItemTemplate>
+        </ListView>
+    </Grid>
+</UserControl>

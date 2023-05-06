@@ -1,0 +1,26 @@
+﻿<Window x:Class="InventoryCreator.View.BuildingStoreysAliasWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:InventoryCreator.View"
+        mc:Ignorable="d"
+        Title="Building Storeys Aliases" Height="400" Width="400">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Label Grid.Row="0"
+               Content="Enter integer aliases for storey names."/>
+        <DataGrid Grid.Row="1"
+                  x:Name="storeyAliasDataGrid"
+                  ItemsSource="{Binding BuildingInventory.BuildingStoreyAliases, Mode=TwoWay}"
+                  IsReadOnly="False"/>
+        <Button Grid.Row="2"
+                Content="Apply changes"
+                x:Name="applyAliasesButton"
+                Click="applyAliasesButton_Click"/>
+    </Grid>
+</Window>

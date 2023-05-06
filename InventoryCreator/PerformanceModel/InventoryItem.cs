@@ -1,0 +1,86 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+using Xbim.Ifc4.UtilityResource;
+
+
+namespace InventoryCreator.PerformanceModel
+{
+    public class InventoryItem
+    {
+        public int EntityLabel { get; set; }
+        public string GlobalId { get; set; }
+        public string ExpressType { get; set; }
+        public string Name { get; set; }
+        public string ContainedIn { get; set; }
+        public int? Storey { get; set; }
+        public string Classification { get; set; }
+        public int PerformanceGroup { get; set; }
+        public string GroupingTag { get; set; }
+        //Consider renaming and USING these as 'QuantitySI' and keep them in SI units
+        private double quantity;
+        public double Quantity
+        {
+            get { return quantity; }
+            set
+            {
+                quantity = value;
+                ComputeDirectionalQuantity();
+            }
+        }
+
+        public double QuantityX { get; set; }
+        public double QuantityY { get; set; }
+        public string QuantityUnit { get; set; }        
+        public double NormalizedQuantity { get; set; }
+        public double NormalizedQuantityX { get; set; }
+        public double NormalizedQuantityY {  get; set; }
+        public FragilityUtils.DemandDirectionality Directionality { get; set; }
+        public double LengthX { get; set; }
+        public double LengthY { get; set; }
+        public double LengthZ { get; set; }
+        public double Xcoord { get; set; }
+        public double Ycoord { get; set; }
+        public double Zcoord { get; set; }
+        public int NodeNumber { get; set; }
+
+        //TODO: this works well only for components that are completely aligned at either X or Y
+        //For inclined components, the idea is to take a proportion for each direction.
+        public void ComputeDirectionalQuantity()
+        {
+            if ((Quantity > 0) && ItemIsDirectional(this) && (LengthX >= 0) && (LengthY >= 0))
+            {
+                QuantityX = LengthX >= LengthY ? Quantity : 0;
+                QuantityY = LengthX >= LengthY ? 0 : Quantity;
+            }
+        }
+
+        //TODO: this works well only for components that are completely aligned at either X or Y
+        //For inclined components, the idea is to take a proportion for each direction.
+        public void ComputeDirectionalQuantityFromLength(string lengthUnit)
+        {
+            if (ItemIsDirectional(this) && (LengthX >= 0) && (LengthY >= 0))
+            {
+                QuantityX = LengthX >= LengthY ? LengthX : 0;
+                QuantityY = LengthX >= LengthY ? 0 : LengthY;
+                Quantity = Math.Max(QuantityX, QuantityY);
+                QuantityUnit = lengthUnit;
+            }
+        }
+
+        public static bool ItemIsDirectional(InventoryItem item)
+            => item.Directionality == FragilityUtils.DemandDirectionality.YES;
+
+
+        public enum QuantityName
+        {
+            LENGTH,
+            AREA,
+            NETSIDEAREA,
+            VOLUME,
+            EACH
+        }
+
+
+    }
+}
