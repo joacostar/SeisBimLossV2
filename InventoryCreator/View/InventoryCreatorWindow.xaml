@@ -26,7 +26,7 @@
     </Window.Resources>
 
     <Window.DataContext>
-        <vm:InventoryCreatorViewModel x:Name="MainViewModel"/>
+        <vm:InventoryCreatorViewModel x:Name="InventoryCreatorViewModel"/>
     </Window.DataContext>
 
     <DockPanel x:Name="mainDockPanel">
@@ -207,7 +207,7 @@
             
             <uc:InventoryTableControl Grid.Row="1"
                                       x:Name="inventoryTableControl"
-                                      BuildingInventory="{Binding Path=BuildingInventory, Mode=TwoWay}"
+                                      BuildingInventory="{Binding Path=BuildingInventory, Mode=TwoWay, NotifyOnSourceUpdated=True}"
                                       SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                       SelectedInventoryItem="{Binding Path=SelectedInventoryItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                       Width="Auto"/>

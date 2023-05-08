@@ -1,20 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using InventoryCreator.PerformanceModel;
+using InventoryCreator.ViewModel;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
-using InventoryCreator.PerformanceModel;
-using InventoryCreator.ViewModel;
 using Xbim.Common;
 using Xbim.Ifc4.Interfaces;
 using Xbim.Presentation;
@@ -68,13 +58,13 @@ namespace InventoryCreator.View.UserControls
 
         private static void OnSelectedInventoryItemChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            var table = (d as InventoryTableControl);
-            if (table.DataContext is InventoryCreatorViewModel vm && e.NewValue != null)
+            var table = d as InventoryTableControl;
+
+            if (table!.DataContext is InventoryCreatorViewModel vm && e.NewValue is InventoryItem newItem)
             {
-                vm.SelectedItem = vm.Model.Instances
-                                        .OfType<IIfcElement>()
-                                        .Where(i => i.GlobalId == (e.NewValue as InventoryItem).GlobalId)
-                                        .FirstOrDefault();
+                vm.SelectedItem = vm.Model.Instances.OfType<IIfcElement>()
+                                                    .Where(i => i.GlobalId == newItem.GlobalId)
+                                                    .FirstOrDefault()!;
                 //table.inventoryDataGrid.ScrollIntoView(table.SelectedInventoryItem);
             }
         }
@@ -96,12 +86,13 @@ namespace InventoryCreator.View.UserControls
 
         private static void OnSelectedInventoryItemsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            var table = (d as InventoryTableControl);
-            if (table.DataContext is InventoryCreatorViewModel vm && e.NewValue != null)
+            var table = d as InventoryTableControl;
+
+            if (table!.DataContext is InventoryCreatorViewModel vm && e.NewValue is InventoryItem newItem)
             {
                 vm.SelectedItems.Add(vm.Model.Instances
                                                 .OfType<IIfcElement>()
-                                                .Where(i => i.GlobalId == (e.NewValue as InventoryItem).GlobalId)
+                                                .Where(i => i.GlobalId == newItem.GlobalId)
                                                 .FirstOrDefault());
                 vm.SelectedItems = vm.SelectedItems;
                 //table.inventoryDataGrid.ScrollIntoView(table.SelectedInventoryItem);

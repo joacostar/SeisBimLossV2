@@ -22,6 +22,7 @@ using Xbim.Presentation;
 using InventoryCreator.PerformanceModel.Functions;
 using System.Windows.Input;
 using Xbim.Common.Collections;
+using Xceed.Wpf.Toolkit.PropertyGrid.Attributes;
 
 namespace InventoryCreator.ViewModel
 {
@@ -30,135 +31,135 @@ namespace InventoryCreator.ViewModel
 
         #region PROPERTIES
 
-        public event PropertyChangedEventHandler PropertyChanged;
+        public event PropertyChangedEventHandler? PropertyChanged;
         private void OnPropertyChanged([CallerMemberName] string propertyName = "")
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
-        private bool updatingUI;
+        private bool _updatingUI;
         public bool UpdatingUI
         {
-            get { return updatingUI; }
+            get { return _updatingUI; }
             set
             {
-                updatingUI = value;
+                _updatingUI = value;
                 OnPropertyChanged();
             }
         }
 
-        public bool DoAllFromGeom { get; set; }
+        public bool DoAllFromGeom { get; set; } = true;
         
-        public string filePath;
+        private string _filePath;
         public string FilePath
         {
-            get { return filePath; }
+            get { return _filePath; }
             set
             {
-                filePath = value;
+                _filePath = value;
                 OnPropertyChanged();
             }
         }
 
-        private IfcStore model;
+        private IfcStore _model;
         public IfcStore Model
         {
-            get { return model; }
+            get { return _model; }
             set
             {
-                model = value;
+                _model = value;
                 OnPropertyChanged();
-                ModelOverview = model is IfcStore
-                                ? new IfcModelOverview(model)
+                ModelOverview = _model is IfcStore
+                                ? new IfcModelOverview(_model)
                                 : null;
             }
         }
 
         public DrawingControl3D DrawingControl { get; set; }
 
-        private string inventoryComputationTime;
+        private string _inventoryComputationTime;
         public string InventoryComputationTime
         {
-            get { return inventoryComputationTime; }
+            get { return _inventoryComputationTime; }
             set
             {
-                inventoryComputationTime = value;
+                _inventoryComputationTime = value;
                 OnPropertyChanged();
             }
         }
 
-        private IPersistEntity selectedItem;
+        private IPersistEntity _selectedItem;
         public IPersistEntity SelectedItem
         {
-            get { return selectedItem; }
+            get { return _selectedItem; }
             set
             {
-                selectedItem = value;
+                _selectedItem = value;
                 OnPropertyChanged();
                 //OnSelectedItemChanged();
             }
         }
 
-        private EntitySelection selectedItems;
+        private EntitySelection _selectedItems;
         public EntitySelection SelectedItems
         {
-            get { return selectedItems; }
+            get { return _selectedItems; }
             set
             {
-                selectedItems = value;
-                SelectedItemsNumber = selectedItems.ToList().Count();
+                _selectedItems = value;
+                SelectedItemsNumber = _selectedItems.ToList().Count();
                 OnPropertyChanged();
             }
         }
 
-        private InventoryItem selectedInventoryItem;
+        private InventoryItem _selectedInventoryItem;
         public InventoryItem SelectedInventoryItem
         {
-            get { return selectedInventoryItem; }
+            get { return _selectedInventoryItem; }
             set
             {
-                selectedInventoryItem = value;
+                _selectedInventoryItem = value;
                 OnPropertyChanged();
             }
         }
 
-        private ObservableCollection<InventoryItem> selectedInventoryItems;
+        private ObservableCollection<InventoryItem> _selectedInventoryItems;
         public ObservableCollection<InventoryItem> SelectedInventoryItems
         {
-            get { return selectedInventoryItems; }
+            get { return _selectedInventoryItems; }
             set
             {
-                selectedInventoryItems = value;
-                SelectedInventoryItemsNumber = selectedInventoryItems.ToList().Count();
+                _selectedInventoryItems = value;
+                SelectedInventoryItemsNumber = _selectedInventoryItems.ToList().Count();
                 OnPropertyChanged();
             }
         }
 
-        public List<Type> ExcludedIfcTypes
-            => new List<Type>
+        public static List<Type> ExcludedIfcTypes
+            => new()
                 {
                     typeof(Xbim.Ifc2x3.ProductExtension.IfcOpeningElement),
                     typeof(Xbim.Ifc4.ProductExtension.IfcOpeningElement)
                 };
 
-        private IfcModelOverview modelOverview;
-        public IfcModelOverview ModelOverview
+        private IfcModelOverview? _modelOverview;
+        public IfcModelOverview? ModelOverview
         {
-            get { return modelOverview; }
+            get { return _modelOverview; }
             set
             {
-                modelOverview = value;
+                _modelOverview = value;
                 OnPropertyChanged();
             }
         }
 
-        private Inventory buildingInventory;
+        private Inventory _buildingInventory;
         public Inventory BuildingInventory
         {
-            get { return buildingInventory; }
+            get { return _buildingInventory; }
             set
             {
-                buildingInventory = value;
+                _buildingInventory = value;
                 OnPropertyChanged();
             }
         }
@@ -170,64 +171,64 @@ namespace InventoryCreator.ViewModel
         //public IEnumerable<InventoryItem> PreviousBuildingComponents { get; set; }
 
 
-        private IIfcClassification selectedClassification;
+        private IIfcClassification _selectedClassification;
         public IIfcClassification SelectedClassification
         {
-            get => selectedClassification;
+            get => _selectedClassification;
             set
             {
-                selectedClassification = value;
+                _selectedClassification = value;
                 OnPropertyChanged();
             }
         }
 
-        private IPersistEntity selectedElementClass;
+        private IPersistEntity _selectedElementClass;
         public IPersistEntity SelectedElementClass
         {
-            get => selectedElementClass;
+            get => _selectedElementClass;
             set
             {
-                selectedElementClass = value;
+                _selectedElementClass = value;
                 OnPropertyChanged();
             }
         }
 
-        private IIfcGroup selectedGroup;
+        private IIfcGroup _selectedGroup;
 
         public IIfcGroup SelectedGroup
         {
-            get => selectedGroup;
+            get => _selectedGroup;
             set
             {
-                selectedGroup = value;
+                _selectedGroup = value;
                 OnPropertyChanged();
             }
         }
 
 
-        private int selectedItemsNumber;
+        private int _selectedItemsNumber;
         public int SelectedItemsNumber
         {
-            get { return selectedItemsNumber; }
+            get { return _selectedItemsNumber; }
             set
             {
-                selectedItemsNumber = value;
+                _selectedItemsNumber = value;
                 OnPropertyChanged();
             }
         }
 
-        private int selectedInventoryItemsNumber;
+        private int _selectedInventoryItemsNumber;
         public int SelectedInventoryItemsNumber
         {
-            get { return selectedInventoryItemsNumber; }
+            get { return _selectedInventoryItemsNumber; }
             set
             {
-                selectedInventoryItemsNumber = value;
+                _selectedInventoryItemsNumber = value;
                 OnPropertyChanged();
             }
         }
 
-        public StructuralAnalysisModel StructuralAnalysisModel { get; set; }
+        public StructuralAnalysisModel? StructuralAnalysisModel { get; set; }
 
         #endregion
 
@@ -251,10 +252,10 @@ namespace InventoryCreator.ViewModel
         public ICommand IsolateGroupCommand
             => new RelayCommand(obj => this.IsolateElementsFromSelectedGroup(),
                                 obj => obj is IIfcGroup);
-        public LoadModelCommand LoadModelCommand { get; set; }
-        public InventoryGridSelectionToVMSelectionCommand DataGridSelectionToVMCommand { get; set; }
-        public SaveInventoryToCsvCommand SaveInventoryToCsvCommand { get; set; }
-        public RectangleSelectionCommand RectangleSelectionCommand { get; set; }
+        public LoadModelCommand LoadModelCommand => new(this);
+        public InventoryGridSelectionToVMSelectionCommand DataGridSelectionToVMCommand => new(this);
+        public SaveInventoryToCsvCommand SaveInventoryToCsvCommand => new(this);
+        //public RectangleSelectionCommand RectangleSelectionCommand { get; set; }
 
 
         #endregion
@@ -267,11 +268,11 @@ namespace InventoryCreator.ViewModel
             //SelectClassificationCommand = new ComputeInventoryCommand(this);
             //SelectGroupCommand = new SelectGroupCommand(this);
             //HideGroupCommand = new HideGroupCommand(this);
-            LoadModelCommand = new LoadModelCommand(this);
-            DataGridSelectionToVMCommand = new InventoryGridSelectionToVMSelectionCommand(this);
-            SaveInventoryToCsvCommand = new SaveInventoryToCsvCommand(this);
+            //LoadModelCommand = new LoadModelCommand(this);
+            //DataGridSelectionToVMCommand = new InventoryGridSelectionToVMSelectionCommand(this);
+            //SaveInventoryToCsvCommand = new SaveInventoryToCsvCommand(this);
             SelectedInventoryItems = new ObservableCollection<InventoryItem>();
-            DoAllFromGeom = true;
+            //DoAllFromGeom = true;
             UpdatingUI = false;
             //ExcludedIfcTypes = new List<Type>
             //{
@@ -280,28 +281,28 @@ namespace InventoryCreator.ViewModel
             //};
         }
 
-        public InventoryCreatorViewModel(IfcStore model)
-        {
-            if (model != null)
-            {
-                Model = model;
-                ModelOverview = new IfcModelOverview(model);
-                //SelectClassificationCommand = new ComputeInventoryCommand(this);
-                //SelectGroupCommand = new SelectGroupCommand(this);
-                //HideGroupCommand = new HideGroupCommand(this);
-                LoadModelCommand = new LoadModelCommand(this);
-                DataGridSelectionToVMCommand = new InventoryGridSelectionToVMSelectionCommand(this);
-                SaveInventoryToCsvCommand = new SaveInventoryToCsvCommand(this);
-                SelectedInventoryItems = new ObservableCollection<InventoryItem>();
-                DoAllFromGeom = true;
-                UpdatingUI = false;
-                //ExcludedIfcTypes = new List<Type>
-                //{
-                //    typeof(Xbim.Ifc2x3.ProductExtension.IfcOpeningElement),
-                //    typeof(Xbim.Ifc4.ProductExtension.IfcOpeningElement)
-                //};
-            }
-        }
+        //public InventoryCreatorViewModel(IfcStore _model)
+        //{
+        //    if (_model != null)
+        //    {
+        //        Model = _model;
+        //        ModelOverview = new IfcModelOverview(_model);
+        //        //SelectClassificationCommand = new ComputeInventoryCommand(this);
+        //        //SelectGroupCommand = new SelectGroupCommand(this);
+        //        //HideGroupCommand = new HideGroupCommand(this);
+        //        LoadModelCommand = new LoadModelCommand(this);
+        //        DataGridSelectionToVMCommand = new InventoryGridSelectionToVMSelectionCommand(this);
+        //        SaveInventoryToCsvCommand = new SaveInventoryToCsvCommand(this);
+        //        SelectedInventoryItems = new ObservableCollection<InventoryItem>();
+        //        DoAllFromGeom = true;
+        //        UpdatingUI = false;
+        //        //ExcludedIfcTypes = new List<Type>
+        //        //{
+        //        //    typeof(Xbim.Ifc2x3.ProductExtension.IfcOpeningElement),
+        //        //    typeof(Xbim.Ifc4.ProductExtension.IfcOpeningElement)
+        //        //};
+        //    }
+        //}
 
         #endregion
 
@@ -327,16 +328,16 @@ namespace InventoryCreator.ViewModel
                 {
                     if (SelectedInventoryItem.GlobalId != selectedElement.GlobalId)
                     {
-                        SelectedInventoryItem = BuildingInventory.BuildingComponents
+                        SelectedInventoryItem = BuildingInventory.BuildingComponents!
                                                    .Where(i => i.GlobalId == selectedElement.GlobalId)
-                                                   .FirstOrDefault();
+                                                   .FirstOrDefault()!;
                     }
                 }
                 else
                 {
-                    SelectedInventoryItem = BuildingInventory.BuildingComponents
+                    SelectedInventoryItem = BuildingInventory.BuildingComponents!
                                                 .Where(i => i.GlobalId == selectedElement.GlobalId)
-                                                .FirstOrDefault();
+                                                .FirstOrDefault()!;
                 }
                 OnPropertyChanged(nameof(SelectedInventoryItem));
             }
@@ -351,9 +352,9 @@ namespace InventoryCreator.ViewModel
                     SelectedInventoryItems.Clear();
                     foreach (var item in selectedItems)
                     {
-                        SelectedInventoryItems.Add(BuildingInventory.BuildingComponents
-                                                        .Where(i => i.GlobalId == (item as IIfcElement).GlobalId)
-                                                        .FirstOrDefault());
+                        SelectedInventoryItems.Add(BuildingInventory.BuildingComponents!
+                                                        .Where(i => i.GlobalId == (item as IIfcElement)!.GlobalId)
+                                                        .FirstOrDefault()!);
                     }
                     OnPropertyChanged(nameof(SelectedInventoryItems));
                 }
@@ -362,20 +363,20 @@ namespace InventoryCreator.ViewModel
         
         public async Task GetModelOverviewAsync()
         {
-            if (filePath != null)
+            if (_filePath != null)
             {
                 //The instruction below is recommended by the Xbim Team for performance,
-                //but in here it caused the process to take longer, and for the Clinic MEP model
+                //but in here it caused the process to take longer, and for the Clinic MEP _model
                 //besides taking too long, it caused an error about different threads using the same object
 
                 //IfcStore.ModelProviderFactory.UseHeuristicModelProvider();
 
-                var model = IfcStore.Open(filePath);
+                var model = IfcStore.Open(_filePath);
                 //Creating the mesh geometry (in XbimXplorer this is done in a try-catch...)
                 var context = new Xbim3DModelContext(model);
                 context.CreateContext();
-                //Only after creating the geometry we assign the model so the DrawingControl3D will render it
-                //(changes to the model object don't reflect as property changes for the control)
+                //Only after creating the geometry we assign the _model so the DrawingControl3D will render it
+                //(changes to the _model object don't reflect as property changes for the control)
                 Model = model;
                 ModelOverview = await ComputeModelOverviewAsync();
             }
@@ -386,16 +387,16 @@ namespace InventoryCreator.ViewModel
             return await Task.Run(() => new IfcModelOverview(Model));
         }
 
-        public async Task GetModelInventoryAsync(IProgress<int> inventoryProgress = null)
+        public async Task GetModelInventoryAsync(IProgress<int>? inventoryProgress = null)
         {
-            BuildingInventory = null;
-            Stopwatch timer = new Stopwatch();
+            //BuildingInventory = null;
+            Stopwatch timer = new();
             timer.Start();
             BuildingInventory = await ComputeModelInventoryAsync();
             timer.Stop();
             InventoryComputationTime = (timer.ElapsedMilliseconds / 1000).ToString();
         }
-        async Task<Inventory> ComputeModelInventoryAsync(IProgress<int> inventoryProgress = null)
+        async Task<Inventory> ComputeModelInventoryAsync(IProgress<int>? inventoryProgress = null)
         {
             return await InventoryFunctions.GenerateInventoryFromModelAsync(
                 Model, SelectedClassification.Name.ToString(), DoAllFromGeom, ExcludedIfcTypes);
@@ -404,19 +405,27 @@ namespace InventoryCreator.ViewModel
         public void AddBuildingStoreysAlias(IEnumerable<StoreyAlias> storeyAlias)
         {
             var storeys = Model.Instances.OfType<IIfcBuildingStorey>();
-            if (BuildingInventory.BuildingStoreyAliases == null)
+
+            if (storeyAlias is not null)
+            {
+                BuildingInventory.BuildingStoreyAliases = new ObservableCollection<StoreyAlias>(storeyAlias);
+            }
+            else
             {
                 BuildingInventory.BuildingStoreyAliases = new ObservableCollection<StoreyAlias>(Inventory.IfcStoreysToInt(storeys));
             }
-            var oldInventory = BuildingInventory.BuildingComponents;
+
+            var oldInventory = BuildingInventory.BuildingComponents!.ToList();
+
             foreach (var item in oldInventory)
             {
-                string storeyName = item.ContainedIn;
+                string storeyName = item.ContainedIn!;
                 item.Storey = BuildingInventory.BuildingStoreyAliases
                                         .Where(s => s.IfcStoreyName == storeyName)
                                         .Select(s => s.StoreyNumber)
                                         .FirstOrDefault();
             }
+            BuildingInventory.BuildingComponents = new ObservableCollection<InventoryItem>(oldInventory!);
         }
         public void CloseModel()
         {
@@ -426,7 +435,7 @@ namespace InventoryCreator.ViewModel
         public void ClearModel()
         {
             CloseModel();
-            Model = null;
+            //Model = null;
             ModelOverview = null;
             BuildingInventory = null;
             SelectedClassification = null;
@@ -602,29 +611,30 @@ namespace InventoryCreator.ViewModel
         {
             double arrowLength = 1.5;
             double arrowHeadLength = 4; //Don't know what these units are, but 4 looks OK
-            Point3D point = new Point3D(0, 0, 0);
-            Point3D pointX = new Point3D(arrowLength, 0, 0);
-            Point3D pointY = new Point3D(0, arrowLength, 0);
-            Point3D pointZ = new Point3D(0, 0, arrowLength);
+            Point3D point = new(0, 0, 0);
+            Point3D pointX = new(arrowLength, 0, 0);
+            Point3D pointY = new(0, arrowLength, 0);
+            Point3D pointZ = new(0, 0, arrowLength);
 
-            MeshBuilder meshBuilder = new MeshBuilder();
+            MeshBuilder meshBuilder = new();
             meshBuilder.AddBox(point, 0.15, 0.15, 0.15);
             meshBuilder.AddArrow(point, pointX, 0.1, arrowHeadLength);
             meshBuilder.AddArrow(point, pointY, 0.1, arrowHeadLength);
             meshBuilder.AddArrow(point, pointZ, 0.1, arrowHeadLength);
 
 
-            ModelVisual3D mvisual = new ModelVisual3D();
+            ModelVisual3D mvisual = new();
             MeshGeometry3D meshGeometry = meshBuilder.ToMesh();
-            
-            DiffuseMaterial material = new DiffuseMaterial();
-           
-            material.Brush = new SolidColorBrush(System.Windows.Media.Color.FromRgb(255, 0, 0));
+
+            DiffuseMaterial material = new()
+            {
+                Brush = new SolidColorBrush(System.Windows.Media.Color.FromRgb(255, 0, 0))
+            };
 
             var graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
             Transform3D transform = new TranslateTransform3D(-graphicalOffset.X, -graphicalOffset.Y, -graphicalOffset.Z);
 
-            GeometryModel3D geom = new GeometryModel3D
+            GeometryModel3D geom = new()
             {
                 Material = material,
                 Transform = transform,
@@ -641,7 +651,7 @@ namespace InventoryCreator.ViewModel
         {
             var modelReader = new SAMReader(NODESFILE, ELEMENTSFILE);
             var structuralAnalysisModel = modelReader.ReadModelFromCsv();
-            //Offset between the IFC models and the analysis model in S-FRAME
+            //Offset between the IFC models and the analysis _model in S-FRAME
             double offsetX = -51.9;
             double offsetY = 0;
             double offsetZ = 0;
@@ -651,8 +661,8 @@ namespace InventoryCreator.ViewModel
 
             var points = structuralAnalysisModel.Nodes.ToDictionary(n => n.NodeNumber, n => new Point3D(n.X, n.Y, n.Z));
 
-            MeshBuilder nodesMeshBuilder = new MeshBuilder();
-            MeshBuilder linesMeshBuilder = new MeshBuilder();
+            MeshBuilder nodesMeshBuilder = new();
+            MeshBuilder linesMeshBuilder = new();
 
             double nodeSide = 0.3;
             double lineDiam = 0.2;
@@ -673,28 +683,32 @@ namespace InventoryCreator.ViewModel
                 
             }
 
-            ModelVisual3D nodesMvisual = new ModelVisual3D();
-            ModelVisual3D linesMvisual = new ModelVisual3D();
+            ModelVisual3D nodesMvisual = new();
+            ModelVisual3D linesMvisual = new();
             MeshGeometry3D nodesMeshGeometry = nodesMeshBuilder.ToMesh();
             MeshGeometry3D linesMeshGeometry = linesMeshBuilder.ToMesh();
 
-            DiffuseMaterial linesMat = new DiffuseMaterial();
-            DiffuseMaterial nodesMat = new DiffuseMaterial();
-            
-            linesMat.Brush = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0, 0, 255));
-            nodesMat.Brush = new SolidColorBrush(System.Windows.Media.Colors.Yellow);
+            DiffuseMaterial linesMat = new()
+            {
+                Brush = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0, 0, 255))
+            };
 
-            var graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
+            DiffuseMaterial nodesMat = new()
+            {
+                Brush = new SolidColorBrush(System.Windows.Media.Colors.Yellow)
+            };
+
+            XbimPoint3D graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
             Transform3D transform = new TranslateTransform3D(-graphicalOffset.X, -graphicalOffset.Y, -graphicalOffset.Z);
 
-            GeometryModel3D nodesGeom = new GeometryModel3D
+            GeometryModel3D nodesGeom = new()
             {
                 Material = nodesMat,
                 Transform = transform,
                 Geometry = nodesMeshGeometry
             };
 
-            GeometryModel3D linesGeom = new GeometryModel3D
+            GeometryModel3D linesGeom = new()
             {
                 Material = linesMat,
                 Transform = transform,
@@ -710,26 +724,43 @@ namespace InventoryCreator.ViewModel
 
         public void ComputeDistanceFromNodes()
         {
-            //TODO: do this for a grouped inventory, check my calculations agains what's obtained from unions of bounding boxes.
+            //TODO: check my calculations agains what's obtained from unions of bounding boxes.
             //TODO: gather inventories from different models in one place
             //TODO: serialization for PACT
-            foreach (InventoryItem item in BuildingInventory.BuildingComponents)
-            {
-                double Z = item.Zcoord;
-                Dictionary<int, double> distance = new Dictionary<int, double>();
-                foreach (var node in StructuralAnalysisModel.Nodes.Where(n => n.Z >= Z))
-                {
-                    distance.Add(
-                        node.NodeNumber,
-                        Math.Sqrt(
-                            Math.Pow(item.Xcoord - node.X, 2) +
-                            Math.Pow(item.Ycoord - node.Y, 2) +
-                            Math.Pow(Z - node.Z, 2)));
-                }
-                var min = distance.Values.Min();
-                var minNode = distance.FirstOrDefault(nodeNumb => nodeNumb.Value == min).Key;
-                item.NodeNumber = minNode;
-            }
+
+            BuildingInventory.BuildingComponents = new ObservableCollection<InventoryItem>(
+                AddClosesNodeNumber(BuildingInventory.BuildingComponents!, StructuralAnalysisModel!));
+
+            BuildingInventory.GroupedBuildingComponents = new ObservableCollection<InventoryItem>(
+                AddClosesNodeNumber(BuildingInventory.GroupedBuildingComponents!, StructuralAnalysisModel!));
         }
+
+        private static Func<Node, bool> FilterNodesHigherThanItem(double zcoord) => node => node.Z >= zcoord;
+
+        public static IEnumerable<InventoryItem> AddClosesNodeNumber(IEnumerable<InventoryItem> items, StructuralAnalysisModel structModel)
+        {
+            IEnumerable<InventoryItem> newItems = items;
+            foreach (InventoryItem item in newItems)
+            {
+                item.NodeNumber = GetItemClosestNodeNumber(item, structModel, FilterNodesHigherThanItem(item.Zcoord));
+            }
+            return newItems;
+        }
+
+        private static int GetItemClosestNodeNumber(InventoryItem item, StructuralAnalysisModel structModel, Func<Node, bool> nodeFilter)
+        {
+            Dictionary<int, double> distance = ItemDistanceToNodesDict(item, structModel, nodeFilter);
+            double minDistance = distance.Values.Min();
+            return distance.FirstOrDefault(nodeNumb => nodeNumb.Value == minDistance).Key;
+        }
+
+        private static Dictionary<int, double> ItemDistanceToNodesDict(InventoryItem item, StructuralAnalysisModel structModel, Func<Node, bool> nodeFilter)
+            => structModel.Nodes.Where(nodeFilter)
+                                .ToDictionary(n => n.NodeNumber, n => ItemNodeDistance(item, n));
+
+        private static double ItemNodeDistance(InventoryItem item, Node node)
+            => Math.Sqrt(Math.Pow(item.Xcoord - node.X, 2) +
+                         Math.Pow(item.Ycoord - node.Y, 2) +
+                         Math.Pow(item.Zcoord - node.Z, 2));
     }
 }

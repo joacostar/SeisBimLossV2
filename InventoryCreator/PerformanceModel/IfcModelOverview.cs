@@ -7,10 +7,10 @@ namespace InventoryCreator.PerformanceModel
 {
     public class IfcModelOverview
     {
-        public IfcStore Model { get; set; }
-        public IEnumerable<IIfcClassification> ClassificationSchemes { get; set; }
-        public IEnumerable<ElementTypesStruct> ElementTypes { get; set; }
-        public IEnumerable<IIfcGroup> Groups { get; set; }
+        public IfcStore? Model { get; set; }
+        public IEnumerable<IIfcClassification>? ClassificationSchemes { get; set; }
+        public IEnumerable<ElementTypesStruct>? ElementTypes { get; set; }
+        public IEnumerable<IIfcGroup>? Groups { get; set; }
 
         public IfcModelOverview()
         {
@@ -19,6 +19,7 @@ namespace InventoryCreator.PerformanceModel
             ElementTypes = null;
             Groups = null;
         }
+
         public IfcModelOverview(IfcStore model)
         {
             Model = model;
@@ -35,7 +36,7 @@ namespace InventoryCreator.PerformanceModel
 
 
 
-        // Static functions to get the required properties from a model
+        // Static functions to get the required properties from a _model
         public static IEnumerable<IIfcClassification> GetClassificationSchemes(IfcStore model)
         {
             return model.Instances.OfType<IIfcClassification>();
@@ -44,7 +45,7 @@ namespace InventoryCreator.PerformanceModel
         {
             return model.Instances.OfType<IIfcElement>()
                 .GroupBy(t => t.ExpressType)
-                .Select(g => new ElementTypesStruct(g.FirstOrDefault().ExpressType, g.Count()));
+                .Select(g => new ElementTypesStruct(g.FirstOrDefault()!.ExpressType, g.Count()));
         }
 
         public IEnumerable<IIfcGroup> GetGroupsInModel(IfcStore model)

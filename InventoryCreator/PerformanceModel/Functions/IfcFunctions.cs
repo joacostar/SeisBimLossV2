@@ -19,11 +19,11 @@ namespace InventoryCreator.PerformanceModel.Functions
         //    return $"{quantities.Item1:0.###} ({quantities.Item2})";
         //}
 
-        public static (double, string) GetItemQuantityTuple(Dictionary<string, string> defaultUnits, IIfcElement element, string classificationCode)
+        public static (double, string) GetItemQuantityTuple(Dictionary<string, string> defaultUnits, IIfcElement element, string? classificationCode)
         {
             //var quantityType = InventoryItem.GetPactUnit(element.ExpressType.ToString());
             QuantityName quantityType = FragilityUtils.GetFragilityUnitOfMeasure(classificationCode);
-            string quantityName = Enum.GetName(typeof(QuantityName), quantityType);
+            string quantityName = Enum.GetName(typeof(QuantityName), quantityType)!;
             return quantityType is QuantityName.EACH
                 ? (1, "EACH")
                 : HelperQuantities.GetIfcQuantityWithName2<IIfcPhysicalSimpleQuantity>(defaultUnits, element, quantityName);

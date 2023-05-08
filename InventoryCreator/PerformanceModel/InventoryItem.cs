@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SQLite;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using Xbim.Ifc4.UtilityResource;
@@ -8,15 +9,17 @@ namespace InventoryCreator.PerformanceModel
 {
     public class InventoryItem
     {
-        public int EntityLabel { get; set; }
-        public string GlobalId { get; set; }
-        public string ExpressType { get; set; }
-        public string Name { get; set; }
-        public string ContainedIn { get; set; }
+        //[PrimaryKey, AutoIncrement]
+        //public int Id { get; set; }
+        public int? EntityLabel { get; set; }
+        public string? GlobalId { get; set; }
+        public string? ExpressType { get; set; }
+        public string? Name { get; set; }
+        public string? ContainedIn { get; set; }
         public int? Storey { get; set; }
-        public string Classification { get; set; }
+        public string? Classification { get; set; }
         public int PerformanceGroup { get; set; }
-        public string GroupingTag { get; set; }
+        public string? GroupingTag { get; set; }
         //Consider renaming and USING these as 'QuantitySI' and keep them in SI units
         private double quantity;
         public double Quantity
@@ -31,7 +34,7 @@ namespace InventoryCreator.PerformanceModel
 
         public double QuantityX { get; set; }
         public double QuantityY { get; set; }
-        public string QuantityUnit { get; set; }        
+        public string? QuantityUnit { get; set; }        
         public double NormalizedQuantity { get; set; }
         public double NormalizedQuantityX { get; set; }
         public double NormalizedQuantityY {  get; set; }

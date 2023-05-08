@@ -47,6 +47,8 @@
                                     Header="Y cg"/>
                 <DataGridTextColumn Binding="{Binding Zcoord, StringFormat={}{0:F3}}"
                                     Header="Z cg"/>
+                <DataGridTextColumn Binding="{Binding NodeNumber}"
+                                    Header="Node"/>
 
 
             </DataGrid.Columns>

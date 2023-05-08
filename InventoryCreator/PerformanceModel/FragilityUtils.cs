@@ -9,7 +9,7 @@ namespace InventoryCreator.PerformanceModel
 {
     public class FragilityUtils
     {
-        public static QuantityName GetFragilityUnitOfMeasure(string classificationCode)
+        public static QuantityName GetFragilityUnitOfMeasure(string? classificationCode)
         {
             switch (classificationCode)
             {
@@ -173,7 +173,7 @@ namespace InventoryCreator.PerformanceModel
         /// </summary>
         /// <param name="classificationCode"></param>
         /// <returns></returns>
-        public static double GetFragilityQuantityNormalizationConstantSI(string classificationCode)
+        public static double GetFragilityQuantityNormalizationConstantSI(string? classificationCode)
         {
             switch (classificationCode)
             {
@@ -330,7 +330,7 @@ namespace InventoryCreator.PerformanceModel
             }
         }
 
-        public static DemandDirectionality GetFragilityDemandDirectionality(string classificationCode)
+        public static DemandDirectionality GetFragilityDemandDirectionality(string? classificationCode)
         {
             switch (classificationCode)
             {
