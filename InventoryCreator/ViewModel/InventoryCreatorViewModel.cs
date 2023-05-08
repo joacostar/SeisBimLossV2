@@ -20,6 +20,8 @@ using Xbim.Ifc4.Interfaces;
 using Xbim.ModelGeometry.Scene;
 using Xbim.Presentation;
 using InventoryCreator.PerformanceModel.Functions;
+using System.Windows.Input;
+using Xbim.Common.Collections;
 
 namespace InventoryCreator.ViewModel
 {
@@ -132,7 +134,12 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        public List<Type> ExcludedIfcTypes { get; set; }
+        public List<Type> ExcludedIfcTypes
+            => new List<Type>
+                {
+                    typeof(Xbim.Ifc2x3.ProductExtension.IfcOpeningElement),
+                    typeof(Xbim.Ifc4.ProductExtension.IfcOpeningElement)
+                };
 
         private IfcModelOverview modelOverview;
         public IfcModelOverview ModelOverview
@@ -226,9 +233,24 @@ namespace InventoryCreator.ViewModel
 
         #region COMMANDS
 
-        public ComputeInventoryCommand  SelectClassificationCommand { get; set; }
-        public SelectGroupCommand SelectGroupCommand { get; set; }
-        public HideGroupCommand HideGroupCommand { get; set; }
+        //public ComputeInventoryCommand  SelectClassificationCommand { get; set; }
+        public ICommand SelectClassificationCommand
+            => new RelayCommand(async obj => await this.GetModelInventoryAsync(),
+                                      obj => obj is IIfcClassification);
+
+        //public SelectGroupCommand SelectGroupCommand { get; set; }
+        public ICommand SelectGroupCommand
+            => new RelayCommand(obj => this.SelectElementsFromSelectedGroup(),
+                                obj => obj is IIfcGroup);
+
+        //public HideGroupCommand HideGroupCommand { get; set; }
+        public ICommand HideGroupCommand
+            => new RelayCommand(obj => this.HideElementsFromSelectedGroup(),
+                                obj => obj is IIfcGroup);
+
+        public ICommand IsolateGroupCommand
+            => new RelayCommand(obj => this.IsolateElementsFromSelectedGroup(),
+                                obj => obj is IIfcGroup);
         public LoadModelCommand LoadModelCommand { get; set; }
         public InventoryGridSelectionToVMSelectionCommand DataGridSelectionToVMCommand { get; set; }
         public SaveInventoryToCsvCommand SaveInventoryToCsvCommand { get; set; }
@@ -242,20 +264,20 @@ namespace InventoryCreator.ViewModel
         {
             FilePath = "Ifc file path.";
             ModelOverview = new IfcModelOverview();
-            SelectClassificationCommand = new ComputeInventoryCommand(this);
-            SelectGroupCommand = new SelectGroupCommand(this);
-            HideGroupCommand = new HideGroupCommand(this);
+            //SelectClassificationCommand = new ComputeInventoryCommand(this);
+            //SelectGroupCommand = new SelectGroupCommand(this);
+            //HideGroupCommand = new HideGroupCommand(this);
             LoadModelCommand = new LoadModelCommand(this);
             DataGridSelectionToVMCommand = new InventoryGridSelectionToVMSelectionCommand(this);
             SaveInventoryToCsvCommand = new SaveInventoryToCsvCommand(this);
             SelectedInventoryItems = new ObservableCollection<InventoryItem>();
             DoAllFromGeom = true;
             UpdatingUI = false;
-            ExcludedIfcTypes = new List<Type>
-            {
-                typeof(Xbim.Ifc2x3.ProductExtension.IfcOpeningElement),
-                typeof(Xbim.Ifc4.ProductExtension.IfcOpeningElement)
-            };
+            //ExcludedIfcTypes = new List<Type>
+            //{
+            //    typeof(Xbim.Ifc2x3.ProductExtension.IfcOpeningElement),
+            //    typeof(Xbim.Ifc4.ProductExtension.IfcOpeningElement)
+            //};
         }
 
         public InventoryCreatorViewModel(IfcStore model)
@@ -264,20 +286,20 @@ namespace InventoryCreator.ViewModel
             {
                 Model = model;
                 ModelOverview = new IfcModelOverview(model);
-                SelectClassificationCommand = new ComputeInventoryCommand(this);
-                SelectGroupCommand = new SelectGroupCommand(this);
-                HideGroupCommand = new HideGroupCommand(this);
+                //SelectClassificationCommand = new ComputeInventoryCommand(this);
+                //SelectGroupCommand = new SelectGroupCommand(this);
+                //HideGroupCommand = new HideGroupCommand(this);
                 LoadModelCommand = new LoadModelCommand(this);
                 DataGridSelectionToVMCommand = new InventoryGridSelectionToVMSelectionCommand(this);
                 SaveInventoryToCsvCommand = new SaveInventoryToCsvCommand(this);
                 SelectedInventoryItems = new ObservableCollection<InventoryItem>();
                 DoAllFromGeom = true;
                 UpdatingUI = false;
-                ExcludedIfcTypes = new List<Type>
-                {
-                    typeof(Xbim.Ifc2x3.ProductExtension.IfcOpeningElement),
-                    typeof(Xbim.Ifc4.ProductExtension.IfcOpeningElement)
-                };
+                //ExcludedIfcTypes = new List<Type>
+                //{
+                //    typeof(Xbim.Ifc2x3.ProductExtension.IfcOpeningElement),
+                //    typeof(Xbim.Ifc4.ProductExtension.IfcOpeningElement)
+                //};
             }
         }
 
@@ -530,6 +552,15 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        public void IsolateElementsFromSelectedGroup()
+        {
+            if (SelectedGroup != null)
+            {
+                var elementsFromGroup = GetElementsFromSelectedGroup();
+                IsolateEntities(elementsFromGroup);
+            }
+        }
+
         public IEnumerable<IIfcElement> GetElementsOfSelectedIfcClass()
         {
             SelectedItem = DrawingControl.SelectedEntity;
@@ -601,7 +632,7 @@ namespace InventoryCreator.ViewModel
             };
 
             mvisual.Content = geom;
-            DrawingControl.Extras.Children.Add(mvisual);
+            DrawingControl.OpaquesVisual3D.Children.Add(mvisual);
         }
 
         private readonly string NODESFILE = @"C:\\Users\\Joaquin\\Dropbox\\BuildingProjects\\FEMAP58_Test_2\\Nodes.csv";
@@ -672,8 +703,8 @@ namespace InventoryCreator.ViewModel
 
             nodesMvisual.Content = nodesGeom;
             linesMvisual.Content = linesGeom;
-            DrawingControl.Extras.Children.Add(nodesMvisual);
-            DrawingControl.Extras.Children.Add(linesMvisual);
+            DrawingControl.OpaquesVisual3D.Children.Add(nodesMvisual);
+            DrawingControl.OpaquesVisual3D.Children.Add(linesMvisual);
             
         }
 

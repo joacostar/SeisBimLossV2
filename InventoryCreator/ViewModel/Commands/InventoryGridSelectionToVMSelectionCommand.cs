@@ -16,26 +16,25 @@ namespace InventoryCreator.ViewModel.Commands
             VM = vm;
         }
 
-        public event EventHandler CanExecuteChanged;
+        public event EventHandler? CanExecuteChanged;
 
-        public bool CanExecute(object parameter)
+        public bool CanExecute(object? parameter)
         {
-            var selectedItems = parameter as System.Collections.IList;
-            return selectedItems != null;
+            return parameter is System.Collections.IList;
         }
 
-        public void Execute(object parameter)
+        public void Execute(object? parameter)
         {
-            var selectedItems = parameter as System.Collections.IList;
-            var selection = new EntitySelection();
-            foreach (InventoryItem item in selectedItems)
+            if (parameter is System.Collections.IList selectedItems)
             {
-                selection.Add(VM.Model.Instances
-                                           .OfType<IIfcElement>()
-                                           .Where(i => i.GlobalId == item.GlobalId)
-                                           .FirstOrDefault());
+                var selection = new EntitySelection();
+                foreach (InventoryItem item in selectedItems)
+                {
+                    selection.Add(VM.Model.Instances.OfType<IIfcElement>()
+                                                    .FirstOrDefault(i => i.GlobalId == item.GlobalId));
+                }
+                VM.SelectedItems = selection;
             }
-            VM.SelectedItems = selection;
         }
     }
 }
