@@ -35,9 +35,13 @@
 
         <ToolBarTray Grid.Row="1">
             <ToolBar>
+                <Button Content="Add Ifc"
+                        Command="{Binding CreateNewInventoryFromIfcCommand}"
+                        ToolTip="Create inventory from Ifc file"/>
                 <Button Content="Get inventory"
                         Command="{Binding GetNewInventoryFromIfcCommand}"
-                        CommandParameter="{Binding InventoryCreatorViewModel.BuildingInventory}"/>
+                        CommandParameter="{Binding InventoryCreatorViewModel.BuildingInventory}"
+                        ToolTip="Click to retrieve the inventory created in InventoryCreator"/>
             </ToolBar>
         </ToolBarTray>
 

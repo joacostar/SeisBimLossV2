@@ -91,9 +91,14 @@
                 <MenuItem Header="Show project's origin"
                           Click="ShowProjectOrigin"/>
                 <MenuItem Header="Structural analysis model"
-                          Click="AddStructuralAnalysisModel"/>
+                          Command="{Binding AddStructuralAnalysisModelCommand}"
+                          CommandParameter="{Binding Model}"/>
+                <MenuItem Header="Display structural node tags"
+                          Command="{Binding DisplayStructuralAnalysisNodeTagsCommand}"
+                          CommandParameter="{Binding StructuralAnalysisModel}"/>
                 <MenuItem Header="Compute node distance"
-                          Click="ComputeNodeDistance"/>
+                          Command="{Binding ComputeDistanceFromAnalysisNodesCommand}"
+                          CommandParameter="{Binding BuildingInventory.GroupedBuildingComponents}"/>
             </MenuItem>
         </Menu>
         <StatusBar DockPanel.Dock="Bottom">
@@ -149,10 +154,13 @@
             </StackPanel>
 
             <StackPanel Grid.Row="1" x:Name="selectClassificationStackPanel">
-                <Button x:Name="selectClassificationButton"
+                <!--<Button x:Name="selectClassificationButton"
                         Content="Compute inventory"
                         Command="{Binding SelectClassificationCommand}"
-                        CommandParameter="{Binding SelectedClassification}"/>
+                        CommandParameter="{Binding SelectedClassification}"/>-->
+                <ComboBox Text="Group items by"
+                          ItemsSource="{Binding ItemsGroupingCriteria}"
+                          SelectedValue="{Binding SelectedInventoryGroupingCriterion}"/>
                 <CheckBox Content="Process all from Geometry."
                           IsChecked="{Binding DoAllFromGeom, Mode=TwoWay}"/>
                 <TextBlock x:Name="selectedClassificationName"
@@ -194,10 +202,17 @@
                     <ContextMenu>
                         <MenuItem Header="Isolate element" Click="IsolateSelected"/>
                         <Separator/>
-                        <MenuItem Header="Select by Ifc class" Click="SelectByIfcEntity"/>
-                        <MenuItem Header="Select by Ifc type" Click="SelectByIfcType"/>
+                        <MenuItem Header="Select by Ifc class"
+                                  Command="{Binding SelectByIfcEntityCommand}"
+                                  CommandParameter="{Binding SelectedItem}"/>
+                        <MenuItem Header="Select by Ifc type"
+                                  Command="{Binding SelectByIfcTypeCommand}"
+                                  CommandParameter="{Binding SelectedItem}"/>
                         <MenuItem Header="Select by IfcGroup." Click="SelectByIfcGroup"/>
-                        <MenuItem Header="Select by classification code." Click="SelectByClassificationCode"/>                        
+                        <MenuItem Header="Select by classification code." Click="SelectByClassificationCode"/>
+                        <MenuItem Header="Select by PG number"
+                                  Command="{Binding SelectByPerformanceGroupCommand}"
+                                  CommandParameter="{Binding SelectedItem}"/>
                         <Separator/>
                         <MenuItem Header="Isolate by Ifc class" Click="IsolateByIfcEntity"/>
                         <MenuItem Header="Isolate by Ifc type" Click="IsolateByIfcType"/>
@@ -210,13 +225,26 @@
                     </ContextMenu>
                 </xbim:DrawingControl3D.ContextMenu>
             </xbim:DrawingControl3D>
-            
-            <uc:InventoryTableControl Grid.Row="1"
+
+            <TabControl Grid.Row="1">
+                <TabItem Header="Detailed inventory">
+                    <uc:InventoryTableControl Grid.Row="1"
                                       x:Name="inventoryTableControl"
                                       BuildingInventory="{Binding Path=BuildingInventory, Mode=TwoWay, NotifyOnSourceUpdated=True}"
                                       SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                       SelectedInventoryItem="{Binding Path=SelectedInventoryItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                       Width="Auto"/>
+                </TabItem>
+                <TabItem Header="Grouped inventory">
+                    <uc:InventoryTableControl Grid.Row="1"
+                                      x:Name="groupedInventoryTableControl"
+                                      BuildingInventory="{Binding Path=BuildingInventory, Mode=TwoWay, NotifyOnSourceUpdated=True}"
+                                      SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                      SelectedInventoryItem="{Binding Path=SelectedInventoryItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                      Width="Auto"/>
+                </TabItem>
+            </TabControl>
+            
             <Button Content="Isolate"
                     HorizontalAlignment="Left"
                     Margin="5,5,0,0"
@@ -245,7 +273,8 @@
                     HorizontalAlignment="Left"
                     Margin="374,5,0,0"
                     VerticalAlignment="Top"
-                    Click="ApplyUniformPGToSelection"/>
+                    Command="{Binding AssignCommonPGNumberCommand}"
+                    CommandParameter="{Binding SelectedInventoryItems}"/>
 
         </Grid>
 

@@ -23,6 +23,7 @@ using InventoryCreator.PerformanceModel.Functions;
 using System.Windows.Input;
 using Xbim.Common.Collections;
 using Xceed.Wpf.Toolkit.PropertyGrid.Attributes;
+using Xbim.Presentation.Overlay;
 
 namespace InventoryCreator.ViewModel
 {
@@ -38,6 +39,7 @@ namespace InventoryCreator.ViewModel
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
+
         private bool _updatingUI;
         public bool UpdatingUI
         {
@@ -49,8 +51,27 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+
+        public ObservableCollection<string> ItemsGroupingCriteria
+            => new ObservableCollection<string>(Enum.GetNames(typeof(Inventory.ItemsGroupCriteria)));
+
+
+        private Inventory.ItemsGroupCriteria _selectedInventoryGroupingCriterion;
+        public string SelectedInventoryGroupingCriterion
+        {
+            get
+            {
+                return Enum.GetName(typeof(Inventory.ItemsGroupCriteria), _selectedInventoryGroupingCriterion)!;
+            }
+            set
+            {
+                _selectedInventoryGroupingCriterion = (Inventory.ItemsGroupCriteria)Enum.Parse(typeof(Inventory.ItemsGroupCriteria), value);
+            }
+        }
+
         public bool DoAllFromGeom { get; set; } = true;
         
+
         private string _filePath;
         public string FilePath
         {
@@ -61,6 +82,7 @@ namespace InventoryCreator.ViewModel
                 OnPropertyChanged();
             }
         }
+
 
         private IfcStore _model;
         public IfcStore Model
@@ -76,7 +98,9 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+
         public DrawingControl3D DrawingControl { get; set; }
+
 
         private string _inventoryComputationTime;
         public string InventoryComputationTime
@@ -88,6 +112,7 @@ namespace InventoryCreator.ViewModel
                 OnPropertyChanged();
             }
         }
+
 
         private IPersistEntity _selectedItem;
         public IPersistEntity SelectedItem
@@ -101,6 +126,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+
         private EntitySelection _selectedItems;
         public EntitySelection SelectedItems
         {
@@ -113,6 +139,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+
         private InventoryItem _selectedInventoryItem;
         public InventoryItem SelectedInventoryItem
         {
@@ -123,6 +150,7 @@ namespace InventoryCreator.ViewModel
                 OnPropertyChanged();
             }
         }
+
 
         private ObservableCollection<InventoryItem> _selectedInventoryItems;
         public ObservableCollection<InventoryItem> SelectedInventoryItems
@@ -136,12 +164,14 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+
         public static List<Type> ExcludedIfcTypes
             => new()
                 {
                     typeof(Xbim.Ifc2x3.ProductExtension.IfcOpeningElement),
                     typeof(Xbim.Ifc4.ProductExtension.IfcOpeningElement)
                 };
+
 
         private IfcModelOverview? _modelOverview;
         public IfcModelOverview? ModelOverview
@@ -153,6 +183,7 @@ namespace InventoryCreator.ViewModel
                 OnPropertyChanged();
             }
         }
+
 
         private Inventory _buildingInventory;
         public Inventory BuildingInventory
@@ -183,6 +214,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+
         private IPersistEntity _selectedElementClass;
         public IPersistEntity SelectedElementClass
         {
@@ -194,8 +226,8 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private IIfcGroup _selectedGroup;
 
+        private IIfcGroup _selectedGroup;
         public IIfcGroup SelectedGroup
         {
             get => _selectedGroup;
@@ -218,6 +250,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+
         private int _selectedInventoryItemsNumber;
         public int SelectedInventoryItemsNumber
         {
@@ -229,7 +262,18 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        public StructuralAnalysisModel? StructuralAnalysisModel { get; set; }
+
+        private StructuralAnalysisModel _structuralAnalysisModel;
+        public StructuralAnalysisModel StructuralAnalysisModel
+        {
+            get { return _structuralAnalysisModel; }
+            set
+            {
+                _structuralAnalysisModel = value;
+                OnPropertyChanged();
+            }
+        }
+
 
         #endregion
 
@@ -262,7 +306,38 @@ namespace InventoryCreator.ViewModel
             => new RelayCommand(obj => CreateGroupedInventory(true),
                                 buildingComponents => buildingComponents is not null);
 
-        public LoadModelCommand LoadModelCommand => new(this);
+        public ICommand SelectByIfcEntityCommand
+            => new RelayCommand(obj => SelectGeometry3DFromElements(GetElementsOfSelectedIfcClass()),
+                                obj => obj is IIfcElement);
+
+        public ICommand SelectByIfcTypeCommand
+            => new RelayCommand(obj => SelectGeometry3DFromElements(GetElementsOfSelectedIfcType()),
+                                obj => obj is IIfcElement);
+
+        public ICommand SelectByPerformanceGroupCommand
+            => new RelayCommand(obj => SelectGeometry3DFromElements(GetElementsWithSamePGNumber()),
+                                obj => true);
+
+        public ICommand AddStructuralAnalysisModelCommand
+            => new RelayCommand(obj => AddStructuralAnalysisModel(),
+                                obj => obj is IfcStore);
+
+        public ICommand DisplayStructuralAnalysisNodeTagsCommand
+            => new RelayCommand(obj => AddStructuralAnalysisNodeTags(),
+                                obj => obj is StructuralAnalysisModel);
+
+        public ICommand ComputeDistanceFromAnalysisNodesCommand
+            => new RelayCommand(obj => ComputeDistanceFromNodes(),
+                                obj => obj is IEnumerable<InventoryItem>);
+
+        public ICommand AssignCommonPGNumberCommand
+            => new RelayCommand(obj => AssignCommonPGNumber(),
+                                obj => obj is IEnumerable<InventoryItem>);
+
+        //public LoadModelCommand LoadModelCommand => new(this);
+        public ICommand LoadModelCommand
+            => new RelayCommand(obj => LoadModel(), obj => true);
+
         public InventoryGridSelectionToVMSelectionCommand DataGridSelectionToVMCommand => new(this);
         public SaveInventoryToCsvCommand SaveInventoryToCsvCommand => new(this);
         //public RectangleSelectionCommand RectangleSelectionCommand { get; set; }
@@ -275,48 +350,31 @@ namespace InventoryCreator.ViewModel
         {
             FilePath = "Ifc file path.";
             ModelOverview = new IfcModelOverview();
-            //SelectClassificationCommand = new ComputeInventoryCommand(this);
-            //SelectGroupCommand = new SelectGroupCommand(this);
-            //HideGroupCommand = new HideGroupCommand(this);
-            //LoadModelCommand = new LoadModelCommand(this);
-            //DataGridSelectionToVMCommand = new InventoryGridSelectionToVMSelectionCommand(this);
-            //SaveInventoryToCsvCommand = new SaveInventoryToCsvCommand(this);
             SelectedInventoryItems = new ObservableCollection<InventoryItem>();
-            //DoAllFromGeom = true;
             UpdatingUI = false;
-            //ExcludedIfcTypes = new List<Type>
-            //{
-            //    typeof(Xbim.Ifc2x3.ProductExtension.IfcOpeningElement),
-            //    typeof(Xbim.Ifc4.ProductExtension.IfcOpeningElement)
-            //};
         }
 
-        //public InventoryCreatorViewModel(IfcStore _model)
-        //{
-        //    if (_model != null)
-        //    {
-        //        Model = _model;
-        //        ModelOverview = new IfcModelOverview(_model);
-        //        //SelectClassificationCommand = new ComputeInventoryCommand(this);
-        //        //SelectGroupCommand = new SelectGroupCommand(this);
-        //        //HideGroupCommand = new HideGroupCommand(this);
-        //        LoadModelCommand = new LoadModelCommand(this);
-        //        DataGridSelectionToVMCommand = new InventoryGridSelectionToVMSelectionCommand(this);
-        //        SaveInventoryToCsvCommand = new SaveInventoryToCsvCommand(this);
-        //        SelectedInventoryItems = new ObservableCollection<InventoryItem>();
-        //        DoAllFromGeom = true;
-        //        UpdatingUI = false;
-        //        //ExcludedIfcTypes = new List<Type>
-        //        //{
-        //        //    typeof(Xbim.Ifc2x3.ProductExtension.IfcOpeningElement),
-        //        //    typeof(Xbim.Ifc4.ProductExtension.IfcOpeningElement)
-        //        //};
-        //    }
-        //}
+
 
         #endregion
 
         #region METHODS
+
+        public void AssignCommonPGNumber()
+        {
+            ShowSelectedItemsOnInventory();
+            var items = SelectedInventoryItems.ToList();
+            var newItems = Inventory.ApplyUniformPG(SelectedInventoryItems);
+            foreach (var item in items)
+            {
+                BuildingInventory.BuildingComponents!.Remove(item);
+            }
+            foreach (var item in newItems)
+            {
+                BuildingInventory.BuildingComponents!.Add(item);
+            }
+            OnPropertyChanged("BuildingInventory");
+        }
 
         public void CreateGroupedInventory(bool groupByPerformanceGroup = true)
         {
@@ -328,6 +386,7 @@ namespace InventoryCreator.ViewModel
 
             BuildingInventory.GroupedBuildingComponents = new ObservableCollection<InventoryItem>(groupedInventory);
             BuildingInventory.NormalizeQuantities(true);
+            OnPropertyChanged("BuildingInventory");
         }
 
         public void ShowSelectedItemOnInventory()
@@ -355,7 +414,7 @@ namespace InventoryCreator.ViewModel
 
         public void ShowSelectedItemsOnInventory()
         {
-            if (BuildingInventory != null)
+            if (BuildingInventory is not null)
             {
                 if (SelectedItems is EntitySelection selectedItems)
                 {
@@ -436,7 +495,31 @@ namespace InventoryCreator.ViewModel
                                         .FirstOrDefault();
             }
             BuildingInventory.BuildingComponents = new ObservableCollection<InventoryItem>(oldInventory!);
+            OnPropertyChanged("BuildingInventory");
         }
+
+        public async void LoadModel()
+        {
+            ClearModel();
+            // Configure open file dialog box
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                FileName = "Model", // Default file name
+                DefaultExt = ".ifc", // Default file extension
+                Filter = "Ifc files (.ifc)|*.ifc" // Filter files by extension
+            };
+
+            // Show open file dialog box
+            bool? result = dialog.ShowDialog();
+
+            // Process open file dialog box results
+            if (result == true)
+            {
+                FilePath = dialog.FileName;
+                await GetModelOverviewAsync();
+            }
+        }
+
         public void CloseModel()
         {
             Model?.Dispose();
@@ -519,7 +602,7 @@ namespace InventoryCreator.ViewModel
         public IEnumerable<IIfcElement> GetClassifiedElementsBySelectedClassification()
         {
             var element = SelectedItem as IIfcElement;
-            return SelectedClassification != null
+            return SelectedClassification is not null
                     ? GetClassifiedElements(Model, element, SelectedClassification.Name.ToString())
                     : null;
         }
@@ -586,6 +669,19 @@ namespace InventoryCreator.ViewModel
             ExpressType type = SelectedItem.ExpressType;
             return Model.Instances.OfType<IIfcElement>()
                                   .Where(elem => elem.ExpressType == type);
+        }
+
+        public IEnumerable<IIfcElement> GetElementsWithSamePGNumber()
+        {
+            SelectedItem = DrawingControl.SelectedEntity;
+            int pg = BuildingInventory.BuildingComponents!.FirstOrDefault(item => item.GlobalId! == ((IIfcElement)SelectedItem)!.GlobalId)!.PerformanceGroup;
+            var itemsWithSamePg = BuildingInventory.BuildingComponents!.Where(item => item.PerformanceGroup == pg);
+            List<IIfcElement> elementsWithSamePg = new();
+            foreach (var item in itemsWithSamePg)
+            {
+                elementsWithSamePg.Add(Model.Instances.OfType<IIfcElement>().FirstOrDefault(e => e.GlobalId == item.GlobalId)!);
+            }
+            return elementsWithSamePg;
         }
 
         public IEnumerable<IIfcElement> GetElementsOfSelectedIfcType()
@@ -657,6 +753,22 @@ namespace InventoryCreator.ViewModel
 
         private readonly string NODESFILE = @"C:\\Users\\Joaquin\\Dropbox\\BuildingProjects\\FEMAP58_Test_2\\Nodes.csv";
         private readonly string ELEMENTSFILE = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\\Elements.csv";
+
+        public void AddStructuralAnalysisNodeTags()
+        {
+            if (StructuralAnalysisModel is not null)
+            {
+                var textStyle = new TextOverlayStyle();
+                var nodeNumberOverlay = StructuralAnalysisModel.Nodes.Select(n =>
+                    new TextOverlay($"{n.NodeNumber}", new XbimPoint3D(n.X, n.Y, n.Z), textStyle));
+
+                foreach (var text in nodeNumberOverlay)
+                {
+                    DrawingControl.AddTextOverlay(text);
+                }
+            }
+        }
+
         public void AddStructuralAnalysisModel()
         {
             var modelReader = new SAMReader(NODESFILE, ELEMENTSFILE);
@@ -749,7 +861,7 @@ namespace InventoryCreator.ViewModel
 
         public static IEnumerable<InventoryItem> AddClosesNodeNumber(IEnumerable<InventoryItem> items, StructuralAnalysisModel structModel)
         {
-            IEnumerable<InventoryItem> newItems = items;
+            IEnumerable<InventoryItem> newItems = items.ToArray();
             foreach (InventoryItem item in newItems)
             {
                 item.NodeNumber = GetItemClosestNodeNumber(item, structModel, FilterNodesHigherThanItem(item.Zcoord));

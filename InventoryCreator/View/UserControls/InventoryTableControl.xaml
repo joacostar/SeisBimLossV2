@@ -21,12 +21,33 @@
     </UserControl.Style>
     
     <Grid>
+        
         <DataGrid x:Name="inventoryDataGrid"
                   ItemsSource="{Binding BuildingInventory.BuildingComponents, ElementName=uc}"
                   SelectedItem="{Binding SelectedInventoryItem, ElementName=uc, Mode=TwoWay, NotifyOnSourceUpdated=True}"
                   IsSynchronizedWithCurrentItem="True"
-                  SelectionChanged="DataGridSelectionChanged">
+                  SelectionChanged="DataGridSelectionChanged"
+                  AutoGenerateColumns="False">
+            <DataGrid.Resources>
+
+                <Style TargetType="DataGridCell" x:Key="Dimension">
+                    <Setter Property="FontSize" Value="9"/>
+                    <Setter Property="Foreground" Value="#1B73C1"/>
+                </Style>
+            </DataGrid.Resources>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Ifc Label"
+                                    Binding="{Binding EntityLabel, StringFormat={}#{0}}"
+                                    CellStyle="{StaticResource Dimension}"/>
+                <DataGridTextColumn Header="Ifc GUID"
+                                    Binding="{Binding GlobalId}"
+                                    CellStyle="{StaticResource Dimension}"/>
+                <DataGridTextColumn Header="Ifc class"
+                                    Binding="{Binding ExpressType}"
+                                    />
+            </DataGrid.Columns>
             <!--MouseLeftButtonDown="">-->
+            <!--ItemsSource="{Binding BuildingInventory.BuildingComponents, ElementName=uc}"-->
             
         </DataGrid>
     </Grid>

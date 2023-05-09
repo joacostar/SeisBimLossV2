@@ -75,6 +75,7 @@ namespace InventoryCreator.PerformanceModel
                                 Zcoord = grp.Select(i => i.LengthZ).Sum() is double qz && qz > 0
                                         ? grp.Select(i => i.Zcoord * i.LengthZ).Sum() / qz
                                         : default,
+                                PerformanceGroup = grp.FirstOrDefault()!.PerformanceGroup
                             });
             return singleElementGroups.Concat(multiElementGroups);
         }
@@ -107,31 +108,12 @@ namespace InventoryCreator.PerformanceModel
             };
             return GetGroupedComponents(buildingComponents, filter);
         }
-        //public static IEnumerable<InventoryItem> GroupComponentsByStoreyAndClassification(
-        //    IEnumerable<InventoryItem> buildingComponents)
-        //{
-        //    foreach (InventoryItem item in buildingComponents)
-        //    {
-        //        item.GroupingTag = $"{item.Storey}_{item.Classification}";
-        //    }
-
-        //    return GetGroupedInventory(buildingComponents);
-        //}
-
-        //public static IEnumerable<InventoryItem> GroupComponentsByPerformanceGroup(
-        //    IEnumerable<InventoryItem> buildingComponents)
-        //{
-        //    foreach (InventoryItem item in buildingComponents)
-        //    {
-        //        item.GroupingTag = $"{item.Storey}_{item.Classification}_{item.PerformanceGroup}";
-        //    }
-
-        //    return GetGroupedInventory(buildingComponents);
-        //}
 
         
-        public static void ApplyUniformPG(IEnumerable<InventoryItem> items, int? pgNumber = null)
+        public static IEnumerable<InventoryItem> ApplyUniformPG(IEnumerable<InventoryItem> items, int? pgNumber = null)
         {
+            List<InventoryItem> newItems = new();
+
             if (items is not null && items.Any())
             {
                 int uniformPG = pgNumber is not null ? (int)pgNumber : items.OrderBy(i => i.PerformanceGroup).FirstOrDefault()!.PerformanceGroup;
@@ -139,9 +121,12 @@ namespace InventoryCreator.PerformanceModel
                 foreach (InventoryItem item in items)
                 {
                     item.PerformanceGroup = uniformPG;
+                    newItems.Add(item);
                 }
+                return newItems.OrderBy(i => i.PerformanceGroup);
             }
-            
+            return newItems;
+
         }
 
         public static IEnumerable<InventoryItem> GetAssignedDefaultPG(IEnumerable<InventoryItem> items)

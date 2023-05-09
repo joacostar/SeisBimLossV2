@@ -20,7 +20,7 @@ namespace InventoryCreator.View
         public InventoryCreatorWindow()
         {
             InitializeComponent();
-            InventoryCreatorVM = DataContext as InventoryCreatorViewModel;
+            InventoryCreatorVM = (InventoryCreatorViewModel)DataContext!;
             InventoryCreatorVM.DrawingControl = DrawingControl;
         }
 
@@ -63,11 +63,11 @@ namespace InventoryCreator.View
             InventoryCreatorVM.IsolateEntities(classifiedElements);
         }
 
-        private void SelectByIfcEntity(object sender, RoutedEventArgs e)
-        {
-            var elementsToSelect = InventoryCreatorVM.GetElementsOfSelectedIfcClass();
-            InventoryCreatorVM.SelectGeometry3DFromElements(elementsToSelect);
-        }
+        //private void SelectByIfcEntity(object sender, RoutedEventArgs e)
+        //{
+        //    var elementsToSelect = InventoryCreatorVM.GetElementsOfSelectedIfcClass();
+        //    InventoryCreatorVM.SelectGeometry3DFromElements(elementsToSelect);
+        //}
 
         private void IsolateByIfcEntity(object sender, RoutedEventArgs e)
         {
@@ -75,11 +75,11 @@ namespace InventoryCreator.View
             InventoryCreatorVM.IsolateEntities(elementsToSelect);
         }
 
-        private void SelectByIfcType(object sender, RoutedEventArgs e)
-        {
-            var elementsToSelect = InventoryCreatorVM.GetElementsOfSelectedIfcType();
-            InventoryCreatorVM.SelectGeometry3DFromElements(elementsToSelect);
-        }
+        //private void SelectByIfcType(object sender, RoutedEventArgs e)
+        //{
+        //    var elementsToSelect = InventoryCreatorVM.GetElementsOfSelectedIfcType();
+        //    InventoryCreatorVM.SelectGeometry3DFromElements(elementsToSelect);
+        //}
 
         private void IsolateByIfcType(object sender, RoutedEventArgs e)
         {
@@ -120,22 +120,21 @@ namespace InventoryCreator.View
             
             foreach (InventoryItem item in InventoryCreatorVM.SelectedInventoryItems)
             {
-                if (item != null)
+                if (item is not null)
                 {
                     dataGrid.SelectedItems.Add(item);
-                    DataGridRow row = dataGrid.ItemContainerGenerator.ContainerFromItem(item) as DataGridRow;
+                    DataGridRow row = (dataGrid.ItemContainerGenerator.ContainerFromItem(item) as DataGridRow)!;
 
                     if (row == null)
                     {
                         dataGrid.ScrollIntoView(item);
-                        row = dataGrid.ItemContainerGenerator.ContainerFromItem(item) as DataGridRow;
+                        row = (dataGrid.ItemContainerGenerator.ContainerFromItem(item) as DataGridRow)!;
                     }
 
                     dataGrid.ScrollIntoView(item);
                     DataGridCell cell = GetCell(dataGrid, row, 0);
 
-                    if (cell != null)
-                        cell.Focus();
+                    cell?.Focus();
                 }
             }
             InventoryCreatorVM.UpdatingUI = false;
@@ -203,10 +202,10 @@ namespace InventoryCreator.View
             InventoryCreatorVM.ShowProjectOrigin();
         }
 
-        private void AddStructuralAnalysisModel(object sender, RoutedEventArgs e)
-        {
-            InventoryCreatorVM.AddStructuralAnalysisModel();
-        }
+        //private void AddStructuralAnalysisModel(object sender, RoutedEventArgs e)
+        //{
+        //    InventoryCreatorVM.AddStructuralAnalysisModel();
+        //}
 
         private void DrawingControl_ContextMenuOpening(object sender, ContextMenuEventArgs e)
         {
@@ -225,15 +224,15 @@ namespace InventoryCreator.View
             groupedInventoryWindow.Show();
         }
 
-        private void ApplyUniformPGToSelection(object sender, RoutedEventArgs e)
-        {
-            InventoryCreatorVM.ShowSelectedItemsOnInventory();
-            Inventory.ApplyUniformPG(InventoryCreatorVM.SelectedInventoryItems);
-        }
+        //private void ApplyUniformPGToSelection(object sender, RoutedEventArgs e)
+        //{
+        //    InventoryCreatorVM.ShowSelectedItemsOnInventory();
+        //    Inventory.ApplyUniformPG(InventoryCreatorVM.SelectedInventoryItems);
+        //}
 
-        private void ComputeNodeDistance(object sender, RoutedEventArgs e)
-        {
-            InventoryCreatorVM.ComputeDistanceFromNodes();
-        }
+        //private void ComputeNodeDistance(object sender, RoutedEventArgs e)
+        //{
+        //    InventoryCreatorVM.ComputeDistanceFromNodes();
+        //}
     }
 }

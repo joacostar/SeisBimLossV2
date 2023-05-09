@@ -22,6 +22,22 @@ namespace InventoryCreator.View.UserControls
             get { return inventoryDataGrid; }
         }
 
+        private bool _useDetailedInventory;
+        public bool UseDetailedInventory
+        {
+            get { return _useDetailedInventory; }
+            set
+            {
+                _useDetailedInventory = value;
+                if (BuildingInventory is not null)
+                {
+                    inventoryDataGrid.ItemsSource = _useDetailedInventory
+                        ? BuildingInventory.BuildingComponents
+                        : BuildingInventory.GroupedBuildingComponents;
+                }
+            }
+        }
+
         public Inventory BuildingInventory
         {
             get { return (Inventory)GetValue(BuildingInventoryProperty); }
@@ -102,6 +118,7 @@ namespace InventoryCreator.View.UserControls
         public InventoryTableControl()
         {
             InitializeComponent();
+            UseDetailedInventory = true;
         }
 
         private void DataGridSelectionChanged(object sender, SelectionChangedEventArgs e)
