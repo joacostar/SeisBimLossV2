@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
@@ -6,13 +7,12 @@ using System.Linq;
 using CsvHelper;
 using SQLite;
 using Xbim.Ifc4.Interfaces;
+using Xceed.Wpf.Toolkit.PropertyGrid.Attributes;
 
 namespace InventoryCreator.PerformanceModel
 {
     public class Inventory
     {
-        //[PrimaryKey, AutoIncrement]
-        //public int Id { get; set; }
         public string? IfcModelName { get; set; } // This may need more rigour, like time stamp or something. But it's fine for now.
         public ObservableCollection<InventoryItem>? BuildingComponents { get; set; }
         public ObservableCollection<InventoryItem>? GroupedBuildingComponents { get; set; }        
@@ -47,65 +47,87 @@ namespace InventoryCreator.PerformanceModel
 
         public static IEnumerable<InventoryItem> GetGroupedInventory(IEnumerable<InventoryItem> buildingComponents)
         {
-            var taggedGroups = buildingComponents.Where(component => component.Classification != null)
+            var taggedGroups = buildingComponents.Where(component => component.Classification is not null)
                                                  .GroupBy(component => component.GroupingTag);
 
             IEnumerable<InventoryItem> singleElementGroups = taggedGroups.Where(grp => grp.Count() <= 1)
                                                                          .Select(grp => grp.FirstOrDefault()!);
 
-            IEnumerable<InventoryItem> multiElementGroups = taggedGroups.Where(grp => grp.Count() > 1)
-                                                                        .Select(grp => new InventoryItem
-            {
-                ContainedIn = grp.FirstOrDefault()!.ContainedIn,
-                Storey = grp.FirstOrDefault()!.Storey,
-                ExpressType = grp.FirstOrDefault()!.ExpressType,
-                Classification = grp.FirstOrDefault()!.Classification,
-                GroupingTag = grp.Key,
-                QuantityUnit = grp.FirstOrDefault()!.QuantityUnit,
-                Quantity = grp.Select(i => i.Quantity).Sum(),
-                QuantityX = grp.Select(i => i.QuantityX).Sum(),
-                QuantityY = grp.Select(i => i.QuantityY).Sum(),
-                Xcoord = grp.Select(i => i.LengthX).Sum() is double qx && qx > 0
-                        ? grp.Select(i => i.Xcoord * i.LengthX).Sum() / qx
-                        : default,
-                Ycoord = grp.Select(i => i.LengthY).Sum() is double qy && qy > 0
-                        ? grp.Select(i => i.Ycoord * i.LengthY).Sum() / qy
-                        : default,
-                Zcoord = grp.Select(i => i.LengthZ).Sum() is double qz && qz > 0
-                        ? grp.Select(i => i.Zcoord * i.LengthZ).Sum() / qz
-                        : default,
-            });
+            IEnumerable<InventoryItem> multiElementGroups = 
+                taggedGroups.Where(grp => grp.Count() > 1)
+                            .Select(grp => new InventoryItem
+                            {
+                                ContainedIn = grp.FirstOrDefault()!.ContainedIn,
+                                Storey = grp.FirstOrDefault()!.Storey,
+                                ExpressType = grp.FirstOrDefault()!.ExpressType,
+                                Classification = grp.FirstOrDefault()!.Classification,
+                                GroupingTag = grp.Key,
+                                QuantityUnit = grp.FirstOrDefault()!.QuantityUnit,
+                                Quantity = grp.Select(i => i.Quantity).Sum(),
+                                QuantityX = grp.Select(i => i.QuantityX).Sum(),
+                                QuantityY = grp.Select(i => i.QuantityY).Sum(),
+                                Xcoord = grp.Select(i => i.LengthX).Sum() is double qx && qx > 0
+                                        ? grp.Select(i => i.Xcoord * i.LengthX).Sum() / qx
+                                        : default,
+                                Ycoord = grp.Select(i => i.LengthY).Sum() is double qy && qy > 0
+                                        ? grp.Select(i => i.Ycoord * i.LengthY).Sum() / qy
+                                        : default,
+                                Zcoord = grp.Select(i => i.LengthZ).Sum() is double qz && qz > 0
+                                        ? grp.Select(i => i.Zcoord * i.LengthZ).Sum() / qz
+                                        : default,
+                            });
             return singleElementGroups.Concat(multiElementGroups);
         }
             
-
-        public void GroupComponentsByStoreyAndClassification()
+        public static IEnumerable<InventoryItem> GetGroupedComponents(IEnumerable<InventoryItem> buildingComponents,
+            Func<InventoryItem, string> groupingFilter)
         {
-            if (BuildingComponents is not null)
+            foreach (InventoryItem item in buildingComponents)
             {
-                foreach (InventoryItem item in BuildingComponents)
-                {
-                    item.GroupingTag = $"{item.Storey}_{item.Classification}";
-                }
-
-                GroupedBuildingComponents = new ObservableCollection<InventoryItem>(GetGroupedInventory(BuildingComponents));
-                NormalizeQuantities(true);
+                item.GroupingTag = groupingFilter(item);
             }
+            return GetGroupedInventory(buildingComponents);
         }
 
-        public void GroupComponentsByPerformanceGroup()
+        public static IEnumerable<InventoryItem> GetGroupedComponentsBy(IEnumerable<InventoryItem> buildingComponents,
+            ItemsGroupCriteria criterion)
         {
-            if (BuildingComponents is not null)
+            Func<InventoryItem, string> filter = criterion switch
             {
-                foreach (InventoryItem item in BuildingComponents)
-                {
-                    item.GroupingTag = $"{item.Storey}_{item.Classification}_{item.PerformanceGroup}";
-                }
+                ItemsGroupCriteria.None
+                    => item => $"{item.GlobalId}",
 
-                GroupedBuildingComponents = new ObservableCollection<InventoryItem>(GetGroupedInventory(BuildingComponents));
-                NormalizeQuantities(true);
-            }
+                ItemsGroupCriteria.ByStoreyAndClassification
+                    => item => $"{item.Storey}_{item.Classification}",
+
+                ItemsGroupCriteria.ByPerformanceGroup
+                    => item => $"{item.Storey}_{item.Classification}_{item.PerformanceGroup}",
+
+                _ => item => $"{item.GlobalId}" // No filter
+            };
+            return GetGroupedComponents(buildingComponents, filter);
         }
+        //public static IEnumerable<InventoryItem> GroupComponentsByStoreyAndClassification(
+        //    IEnumerable<InventoryItem> buildingComponents)
+        //{
+        //    foreach (InventoryItem item in buildingComponents)
+        //    {
+        //        item.GroupingTag = $"{item.Storey}_{item.Classification}";
+        //    }
+
+        //    return GetGroupedInventory(buildingComponents);
+        //}
+
+        //public static IEnumerable<InventoryItem> GroupComponentsByPerformanceGroup(
+        //    IEnumerable<InventoryItem> buildingComponents)
+        //{
+        //    foreach (InventoryItem item in buildingComponents)
+        //    {
+        //        item.GroupingTag = $"{item.Storey}_{item.Classification}_{item.PerformanceGroup}";
+        //    }
+
+        //    return GetGroupedInventory(buildingComponents);
+        //}
 
         
         public static void ApplyUniformPG(IEnumerable<InventoryItem> items, int? pgNumber = null)
@@ -148,6 +170,13 @@ namespace InventoryCreator.PerformanceModel
             using var writer = new StreamWriter(fileName);
             using var csv = new CsvWriter(writer, CultureInfo.InvariantCulture);
             csv.WriteRecords(inventoryItems);
+        }
+
+        public enum ItemsGroupCriteria
+        {
+            None,
+            ByStoreyAndClassification,
+            ByPerformanceGroup
         }
     }
 }

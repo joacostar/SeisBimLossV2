@@ -32,6 +32,7 @@ namespace InventoryCreator.ViewModel
         #region PROPERTIES
 
         public event PropertyChangedEventHandler? PropertyChanged;
+
         private void OnPropertyChanged([CallerMemberName] string propertyName = "")
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
@@ -163,10 +164,10 @@ namespace InventoryCreator.ViewModel
                 OnPropertyChanged();
             }
         }
-        public void BuildingComponentsChanged()
-        {
-            OnPropertyChanged("BuildingInventory");
-        }
+        //public void BuildingComponentsChanged()
+        //{
+        //    OnPropertyChanged("BuildingInventory");
+        //}
 
         //public IEnumerable<InventoryItem> PreviousBuildingComponents { get; set; }
 
@@ -236,22 +237,31 @@ namespace InventoryCreator.ViewModel
 
         //public ComputeInventoryCommand  SelectClassificationCommand { get; set; }
         public ICommand SelectClassificationCommand
-            => new RelayCommand(async obj => await this.GetModelInventoryAsync(),
+            => new RelayCommand(async obj => await GetModelInventoryAsync(),
                                       obj => obj is IIfcClassification);
 
         //public SelectGroupCommand SelectGroupCommand { get; set; }
         public ICommand SelectGroupCommand
-            => new RelayCommand(obj => this.SelectElementsFromSelectedGroup(),
+            => new RelayCommand(obj => SelectElementsFromSelectedGroup(),
                                 obj => obj is IIfcGroup);
 
         //public HideGroupCommand HideGroupCommand { get; set; }
         public ICommand HideGroupCommand
-            => new RelayCommand(obj => this.HideElementsFromSelectedGroup(),
+            => new RelayCommand(obj => HideElementsFromSelectedGroup(),
                                 obj => obj is IIfcGroup);
 
         public ICommand IsolateGroupCommand
-            => new RelayCommand(obj => this.IsolateElementsFromSelectedGroup(),
+            => new RelayCommand(obj => IsolateElementsFromSelectedGroup(),
                                 obj => obj is IIfcGroup);
+
+        public ICommand GroupInventoryByStoreyAndClassificationCommand
+            => new RelayCommand(obj => CreateGroupedInventory(false),
+                                buildingComponents => buildingComponents is not null);
+
+        public ICommand GroupInventoryByPerformanceGroupCommand
+            => new RelayCommand(obj => CreateGroupedInventory(true),
+                                buildingComponents => buildingComponents is not null);
+
         public LoadModelCommand LoadModelCommand => new(this);
         public InventoryGridSelectionToVMSelectionCommand DataGridSelectionToVMCommand => new(this);
         public SaveInventoryToCsvCommand SaveInventoryToCsvCommand => new(this);
@@ -308,18 +318,18 @@ namespace InventoryCreator.ViewModel
 
         #region METHODS
 
-        public void UseGroupedInventory(bool groupByPerformanceGroup = true)
+        public void CreateGroupedInventory(bool groupByPerformanceGroup = true)
         {
-            if (groupByPerformanceGroup)
-            {
-                BuildingInventory.GroupComponentsByPerformanceGroup();
-            }
-            else
-            {
-                BuildingInventory.GroupComponentsByStoreyAndClassification();
-            }
-            
+            Inventory.ItemsGroupCriteria criterion =
+                groupByPerformanceGroup
+                ? Inventory.ItemsGroupCriteria.ByPerformanceGroup
+                : Inventory.ItemsGroupCriteria.ByStoreyAndClassification;
+            var groupedInventory = Inventory.GetGroupedComponentsBy(BuildingInventory.BuildingComponents!, criterion);
+
+            BuildingInventory.GroupedBuildingComponents = new ObservableCollection<InventoryItem>(groupedInventory);
+            BuildingInventory.NormalizeQuantities(true);
         }
+
         public void ShowSelectedItemOnInventory()
         {
             if (SelectedItem is IIfcElement selectedElement)

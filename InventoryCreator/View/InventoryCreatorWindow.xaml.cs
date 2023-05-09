@@ -220,7 +220,7 @@ namespace InventoryCreator.View
 
         private void DisplayGroupedInventoryWindow(object sender, RoutedEventArgs e)
         {
-            InventoryCreatorVM.UseGroupedInventory();
+            //InventoryCreatorVM.CreateGroupedInventory();
             GroupedInventoryWindow groupedInventoryWindow = new GroupedInventoryWindow(InventoryCreatorVM);            
             groupedInventoryWindow.Show();
         }

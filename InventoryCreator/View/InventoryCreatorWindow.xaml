@@ -71,10 +71,16 @@
                 </MenuItem>
             </MenuItem>
             <!--Menu copied from XbimXplorer-->
-            <MenuItem Header="_Options">
+            <MenuItem Header="_Tasks">
                 <MenuItem Header="Storey name aliases"
                           Click="SetStoreyNameAliases"/>
-                <MenuItem Header="Use grouped inventory"
+                <MenuItem Header="Group inventory by storey and classification"
+                          Command="{Binding GroupInventoryByStoreyAndClassificationCommand}"
+                          CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
+                <MenuItem Header="Group inventory by performance group"
+                          Command="{Binding GroupInventoryByPerformanceGroupCommand}"
+                          CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
+                <MenuItem Header="View grouped inventory"
                           Click="DisplayGroupedInventoryWindow"/>
             </MenuItem>
             <MenuItem Header="_Selection">
