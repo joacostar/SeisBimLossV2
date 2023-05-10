@@ -230,7 +230,7 @@
                 <TabItem Header="Detailed inventory">
                     <uc:InventoryTableControl Grid.Row="1"
                                       x:Name="inventoryTableControl"
-                                      BuildingInventory="{Binding Path=BuildingInventory, Mode=TwoWay, NotifyOnSourceUpdated=True}"
+                                      BuildingComponents="{Binding Path=BuildingComponents, Mode=TwoWay, NotifyOnSourceUpdated=True}"
                                       SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                       SelectedInventoryItem="{Binding Path=SelectedInventoryItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                       Width="Auto"/>
@@ -238,7 +238,7 @@
                 <TabItem Header="Grouped inventory">
                     <uc:InventoryTableControl Grid.Row="1"
                                       x:Name="groupedInventoryTableControl"
-                                      BuildingInventory="{Binding Path=BuildingInventory, Mode=TwoWay, NotifyOnSourceUpdated=True}"
+                                      BuildingComponents="{Binding Path=GroupedBuildingComponents, Mode=TwoWay, NotifyOnSourceUpdated=True}"
                                       SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                       SelectedInventoryItem="{Binding Path=SelectedInventoryItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                       Width="Auto"/>

@@ -46,6 +46,31 @@ namespace InventoryCreator.PerformanceModel
         public int EndJ { get; set; }
     }
 
+    public class NodeResponse
+    {
+        public Node Node { get; set; }
+        public NodeResponseType ResponseType { get; set; }
+        public ResponseDirection Direction { get; set; }
+        public double Magnitude { get; set; }
+    }
+
+    public enum NodeResponseType
+    {
+        Displacement,
+        Velocity,
+        Acceleration
+    }
+
+    public enum ResponseDirection
+    {
+        X,
+        Y,
+        Z,
+        RX,
+        RY,
+        RZ
+    }
+
     public class SAMReader
     {
         public string NodesFileAddress { get; set; }

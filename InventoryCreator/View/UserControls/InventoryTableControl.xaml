@@ -6,6 +6,7 @@
              xmlns:local="clr-namespace:InventoryCreator.View.UserControls"
              mc:Ignorable="d"
              x:Name="uc"
+             xmlns:vm="clr-namespace:InventoryCreator.ViewModel"
              d:DesignHeight="450" d:DesignWidth="800">
 
 
@@ -14,6 +15,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="pack://application:,,,/InventoryCreator;component/Themes/StylesDictionary.xaml"/>
             </ResourceDictionary.MergedDictionaries>
+            <vm:PhysicalUnitStringConverter x:Key="physicalUnitToString"/>
         </ResourceDictionary>
     </UserControl.Resources>
     <UserControl.Style>
@@ -23,11 +25,13 @@
     <Grid>
         
         <DataGrid x:Name="inventoryDataGrid"
-                  ItemsSource="{Binding BuildingInventory.BuildingComponents, ElementName=uc}"
+                  ItemsSource="{Binding BuildingComponents, ElementName=uc}"
                   SelectedItem="{Binding SelectedInventoryItem, ElementName=uc, Mode=TwoWay, NotifyOnSourceUpdated=True}"
                   IsSynchronizedWithCurrentItem="True"
                   SelectionChanged="DataGridSelectionChanged"
-                  AutoGenerateColumns="False">
+                  AutoGenerateColumns="False"
+                  CanUserSortColumns="True">
+            
             <DataGrid.Resources>
                 <Style TargetType="DataGridColumnHeader">
                     <Setter Property="ContentTemplate">
@@ -37,9 +41,9 @@
                             </DataTemplate>
                         </Setter.Value>
                     </Setter>
-                    <Setter Property="FontSize" Value="12"/>
+                    <Setter Property="FontSize" Value="10"/>
                     <Setter Property="Foreground" Value="#162E44"/>
-                    <Setter Property="FontWeight" Value="Bold"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
                     <Setter Property="HorizontalContentAlignment" Value="Center"/>
                 </Style>
 
@@ -48,12 +52,14 @@
                     <!--<Setter Property="Foreground" Value="#162E44"/>-->
                     <!--<Setter Property="FontWeight" Value="Bold"/>-->
                     <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                    <Setter Property="MinHeight" Value="15"/>
                 </Style>
 
                 <Style TargetType="DataGridCell" x:Key="idCell">
                     <Setter Property="FontSize" Value="9"/>
                     <Setter Property="Foreground" Value="#1B73C1"/>
                 </Style>
+                
                 <Style TargetType="DataGridCell" x:Key="propertyCell">
                     <Setter Property="FontSize" Value="10"/>
                     <Setter Property="Foreground" Value="#2B2E31"/>
@@ -61,6 +67,7 @@
                     <Setter Property="MaxWidth" Value="60"/>
                     <Setter Property="HorizontalAlignment" Value="Right"/>
                 </Style>
+                
                 <Style TargetType="DataGridCell" x:Key="integerCell">
                     <Setter Property="FontSize" Value="12"/>
                     <Setter Property="Foreground" Value="#88521A"/>
@@ -68,9 +75,43 @@
                     <Setter Property="MaxWidth" Value="60"/>
                     <Setter Property="HorizontalAlignment" Value="Right"/>
                 </Style>
+
+                <Style TargetType="DataGridCell" x:Key="quantityCell">
+                    <Setter Property="FontSize" Value="10"/>
+                    <Setter Property="Foreground" Value="#2B2E31"/>
+                    <Setter Property="HorizontalAlignment" Value="Right"/>
+                </Style>
+
+                <DataTemplate x:Key="quantityCellTemplate">
+                    <TextBlock>
+                        <Run Text="{Binding Quantity, StringFormat={}{0:F2}}"/>
+                        <Run Text="{Binding QuantityUnit, Converter={StaticResource physicalUnitToString}}" Foreground="DarkBlue"/>
+                        <Run Text="{Binding NormalizedQuantity, StringFormat={} ({0:F2})}"/>
+                    </TextBlock>
+                </DataTemplate>
+
+                <DataTemplate x:Key="quantityXcellTemplate">
+                    <TextBlock>
+                        <Run Text="{Binding QuantityX, StringFormat={}{0:F2}}"/>
+                        <Run Text="{Binding QuantityUnit, Converter={StaticResource physicalUnitToString}}"/>
+                        <Run Text="{Binding NormalizedQuantityX, StringFormat={} ({0:F2})}"/>
+                    </TextBlock>
+                </DataTemplate>
+
+                <DataTemplate x:Key="quantityYcellTemplate">
+                    <TextBlock>
+                        <Run Text="{Binding QuantityY, StringFormat={}{0:F2}}"/>
+                        <Run Text="{Binding QuantityUnit, Converter={StaticResource physicalUnitToString}}"/>
+                        <Run Text="{Binding NormalizedQuantityY, StringFormat={} ({0:F2})}"/>
+                    </TextBlock>
+                </DataTemplate>
+
+               
                 
             </DataGrid.Resources>
+            
             <DataGrid.Columns>
+                
                 <DataGridTextColumn Header="Ifc Label"
                                     Binding="{Binding EntityLabel, StringFormat={}#{0}}"
                                     CellStyle="{StaticResource idCell}"/>
@@ -89,18 +130,24 @@
                 <DataGridTextColumn Header="PG"
                                     Binding="{Binding PerformanceGroup}"
                                     CellStyle="{StaticResource integerCell}"/>
-                <DataGridTextColumn Header="Quantity"
-                                    Binding="{Binding Quantity, StringFormat={}{0:F3}}"
-                                    CellStyle="{StaticResource propertyCell}"/>
-                <DataGridTextColumn Header="Quantity X"
-                                    Binding="{Binding QuantityX, StringFormat={}{0:F3}}"
-                                    CellStyle="{StaticResource propertyCell}"/>
-                <DataGridTextColumn Header="Quantity Y"
-                                    Binding="{Binding QuantityY, StringFormat={}{0:F3}}"
-                                    CellStyle="{StaticResource propertyCell}"/>
+                
+                <DataGridTemplateColumn Header="Quantity"
+                                        CellTemplate="{StaticResource quantityCellTemplate}"
+                                        CellStyle="{StaticResource quantityCell}"
+                                        SortMemberPath="Quantity"/>
+                <DataGridTemplateColumn Header="Quantity X"
+                                        CellTemplate="{StaticResource quantityXcellTemplate}"
+                                        CellStyle="{StaticResource quantityCell}"
+                                        SortMemberPath="QuantityX"/>
+                <DataGridTemplateColumn Header="Quantity Y"
+                                        CellTemplate="{StaticResource quantityYcellTemplate}"
+                                        CellStyle="{StaticResource quantityCell}"
+                                        SortMemberPath="QuantityY"/>
+                
                 <DataGridTextColumn Header="Directionality"
                                     Binding="{Binding Directionality}"
                                     CellStyle="{StaticResource idCell}"/>
+                
                 <DataGridTextColumn Header="Dim X"
                                     Binding="{Binding LengthX, StringFormat={}{0:F2}}"
                                     CellStyle="{StaticResource propertyCell}"/>
@@ -119,6 +166,7 @@
                 <DataGridTextColumn Header="Zcg"
                                     Binding="{Binding Zcoord, StringFormat={}{0:F2}}"
                                     CellStyle="{StaticResource propertyCell}"/>
+                
                 <DataGridTextColumn Header="Node"
                                     Binding="{Binding NodeNumber}"
                                     CellStyle="{StaticResource integerCell}"/>

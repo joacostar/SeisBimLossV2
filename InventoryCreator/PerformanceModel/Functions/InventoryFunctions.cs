@@ -81,9 +81,9 @@ namespace InventoryCreator.PerformanceModel.Functions
                 inventory = new Inventory
                 {
                     IfcModelName = model.FileName,
-                    BuildingComponents = new ObservableCollection<InventoryItem>(
+                    BuildingComponents = new List<InventoryItem>(
                         itemsWithCorrectedBounds.OrderBy(i => i.Classification)),
-                    BuildingStoreyAliases = new ObservableCollection<StoreyAlias>(
+                    BuildingStoreyAliases = new List<StoreyAlias>(
                         Inventory.IfcStoreysToInt(storeys)),
                     LengthUnit = lengthUnit,
                     AreaUnit = areaUnit,

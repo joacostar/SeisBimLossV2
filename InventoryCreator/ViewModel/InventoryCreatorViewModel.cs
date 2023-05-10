@@ -53,19 +53,19 @@ namespace InventoryCreator.ViewModel
 
 
         public ObservableCollection<string> ItemsGroupingCriteria
-            => new ObservableCollection<string>(Enum.GetNames(typeof(Inventory.ItemsGroupCriteria)));
+            => new ObservableCollection<string>(Enum.GetNames(typeof(Inventory.InventoryGroupCriteria)));
 
 
-        private Inventory.ItemsGroupCriteria _selectedInventoryGroupingCriterion;
+        private Inventory.InventoryGroupCriteria _selectedInventoryGroupingCriterion;
         public string SelectedInventoryGroupingCriterion
         {
             get
             {
-                return Enum.GetName(typeof(Inventory.ItemsGroupCriteria), _selectedInventoryGroupingCriterion)!;
+                return Enum.GetName(typeof(Inventory.InventoryGroupCriteria), _selectedInventoryGroupingCriterion)!;
             }
             set
             {
-                _selectedInventoryGroupingCriterion = (Inventory.ItemsGroupCriteria)Enum.Parse(typeof(Inventory.ItemsGroupCriteria), value);
+                _selectedInventoryGroupingCriterion = (Inventory.InventoryGroupCriteria)Enum.Parse(typeof(Inventory.InventoryGroupCriteria), value);
             }
         }
 
@@ -195,6 +195,22 @@ namespace InventoryCreator.ViewModel
                 OnPropertyChanged();
             }
         }
+
+        private ObservableCollection<InventoryItem> _buildingComponents;
+        public ObservableCollection<InventoryItem> BuildingComponents
+        {
+            get { return _buildingComponents; }
+            set { _buildingComponents = value; }
+        }
+
+        private ObservableCollection<InventoryItem> _groupedBuildingComponents;
+        public ObservableCollection<InventoryItem> GroupedBuildingComponents
+        {
+            get { return _groupedBuildingComponents; }
+            set { _groupedBuildingComponents = value; }
+        }
+
+
         //public void BuildingComponentsChanged()
         //{
         //    OnPropertyChanged("BuildingInventory");
@@ -350,6 +366,8 @@ namespace InventoryCreator.ViewModel
         {
             FilePath = "Ifc file path.";
             ModelOverview = new IfcModelOverview();
+            BuildingComponents = new ObservableCollection<InventoryItem>();
+            GroupedBuildingComponents = new ObservableCollection<InventoryItem>();
             SelectedInventoryItems = new ObservableCollection<InventoryItem>();
             UpdatingUI = false;
         }
@@ -360,6 +378,22 @@ namespace InventoryCreator.ViewModel
 
         #region METHODS
 
+        public void UpdateComponents()
+        {
+            BuildingComponents.Clear();
+            GroupedBuildingComponents.Clear();
+            foreach (var item in BuildingInventory.BuildingComponents!)
+            {
+                BuildingComponents.Add(item);
+            }
+            if (BuildingInventory.GroupedBuildingComponents is not null)
+            {
+                foreach (var item in BuildingInventory.GroupedBuildingComponents!)
+                {
+                    GroupedBuildingComponents.Add(item);
+                }
+            }
+        }
         public void AssignCommonPGNumber()
         {
             ShowSelectedItemsOnInventory();
@@ -374,18 +408,18 @@ namespace InventoryCreator.ViewModel
                 BuildingInventory.BuildingComponents!.Add(item);
             }
             OnPropertyChanged("BuildingInventory");
+            UpdateComponents();
         }
 
         public void CreateGroupedInventory(bool groupByPerformanceGroup = true)
         {
-            Inventory.ItemsGroupCriteria criterion =
+            Inventory.InventoryGroupCriteria criterion =
                 groupByPerformanceGroup
-                ? Inventory.ItemsGroupCriteria.ByPerformanceGroup
-                : Inventory.ItemsGroupCriteria.ByStoreyAndClassification;
-            var groupedInventory = Inventory.GetGroupedComponentsBy(BuildingInventory.BuildingComponents!, criterion);
-
-            BuildingInventory.GroupedBuildingComponents = new ObservableCollection<InventoryItem>(groupedInventory);
-            BuildingInventory.NormalizeQuantities(true);
+                ? Inventory.InventoryGroupCriteria.ByPerformanceGroup
+                : Inventory.InventoryGroupCriteria.ByStoreyAndClassification;
+            
+            BuildingInventory.CreateGroupedComponents(criterion);
+            UpdateComponents();
             OnPropertyChanged("BuildingInventory");
         }
 
@@ -463,6 +497,7 @@ namespace InventoryCreator.ViewModel
             timer.Start();
             BuildingInventory = await ComputeModelInventoryAsync();
             timer.Stop();
+            UpdateComponents();
             InventoryComputationTime = (timer.ElapsedMilliseconds / 1000).ToString();
         }
         async Task<Inventory> ComputeModelInventoryAsync(IProgress<int>? inventoryProgress = null)
@@ -477,11 +512,11 @@ namespace InventoryCreator.ViewModel
 
             if (storeyAlias is not null)
             {
-                BuildingInventory.BuildingStoreyAliases = new ObservableCollection<StoreyAlias>(storeyAlias);
+                BuildingInventory.BuildingStoreyAliases = new List<StoreyAlias>(storeyAlias);
             }
             else
             {
-                BuildingInventory.BuildingStoreyAliases = new ObservableCollection<StoreyAlias>(Inventory.IfcStoreysToInt(storeys));
+                BuildingInventory.BuildingStoreyAliases = new List<StoreyAlias>(Inventory.IfcStoreysToInt(storeys));
             }
 
             var oldInventory = BuildingInventory.BuildingComponents!.ToList();
@@ -490,11 +525,12 @@ namespace InventoryCreator.ViewModel
             {
                 string storeyName = item.ContainedIn!;
                 item.Storey = BuildingInventory.BuildingStoreyAliases
-                                        .Where(s => s.IfcStoreyName == storeyName)
-                                        .Select(s => s.StoreyNumber)
-                                        .FirstOrDefault();
+                                               .Where(s => s.IfcStoreyName == storeyName)
+                                               .Select(s => s.StoreyNumber)
+                                               .FirstOrDefault();
             }
-            BuildingInventory.BuildingComponents = new ObservableCollection<InventoryItem>(oldInventory!);
+            BuildingInventory.UpdateComponents(oldInventory!);
+            UpdateComponents();
             OnPropertyChanged("BuildingInventory");
         }
 
@@ -531,6 +567,8 @@ namespace InventoryCreator.ViewModel
             //Model = null;
             ModelOverview = null;
             BuildingInventory = null;
+            BuildingComponents.Clear();
+            GroupedBuildingComponents.Clear();
             SelectedClassification = null;
             InventoryComputationTime = string.Empty;
         }
@@ -776,7 +814,7 @@ namespace InventoryCreator.ViewModel
             //Offset between the IFC models and the analysis _model in S-FRAME
             double offsetX = -51.9;
             double offsetY = 0;
-            double offsetZ = 0;
+            double offsetZ = -0.6;
             structuralAnalysisModel.Transform(offsetX, offsetY, offsetZ);
 
             StructuralAnalysisModel = structuralAnalysisModel;
@@ -850,11 +888,12 @@ namespace InventoryCreator.ViewModel
             //TODO: gather inventories from different models in one place
             //TODO: serialization for PACT
 
-            BuildingInventory.BuildingComponents = new ObservableCollection<InventoryItem>(
+            BuildingInventory.BuildingComponents = new List<InventoryItem>(
                 AddClosesNodeNumber(BuildingInventory.BuildingComponents!, StructuralAnalysisModel!));
 
-            BuildingInventory.GroupedBuildingComponents = new ObservableCollection<InventoryItem>(
+            BuildingInventory.GroupedBuildingComponents = new List<InventoryItem>(
                 AddClosesNodeNumber(BuildingInventory.GroupedBuildingComponents!, StructuralAnalysisModel!));
+            UpdateComponents();
         }
 
         private static Func<Node, bool> FilterNodesHigherThanItem(double zcoord) => node => node.Z >= zcoord;
@@ -872,8 +911,15 @@ namespace InventoryCreator.ViewModel
         private static int GetItemClosestNodeNumber(InventoryItem item, StructuralAnalysisModel structModel, Func<Node, bool> nodeFilter)
         {
             Dictionary<int, double> distance = ItemDistanceToNodesDict(item, structModel, nodeFilter);
-            double minDistance = distance.Values.Min();
-            return distance.FirstOrDefault(nodeNumb => nodeNumb.Value == minDistance).Key;
+            if (distance is not null && distance.Values.Count > 0)
+            {
+                double minDistance = distance.Values.Min();
+                return distance.FirstOrDefault(nodeNumb => nodeNumb.Value == minDistance).Key;
+            }
+            else
+            {
+                return int.MinValue;
+            }
         }
 
         private static Dictionary<int, double> ItemDistanceToNodesDict(InventoryItem item, StructuralAnalysisModel structModel, Func<Node, bool> nodeFilter)

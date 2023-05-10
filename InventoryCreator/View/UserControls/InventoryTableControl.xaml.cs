@@ -1,5 +1,6 @@
 ﻿using InventoryCreator.PerformanceModel;
 using InventoryCreator.ViewModel;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
@@ -22,31 +23,28 @@ namespace InventoryCreator.View.UserControls
             get { return inventoryDataGrid; }
         }
 
-        private bool _useDetailedInventory;
-        public bool UseDetailedInventory
+
+        //public Inventory BuildingInventory
+        //{
+        //    get { return (Inventory)GetValue(BuildingInventoryProperty); }
+        //    set { SetValue(BuildingInventoryProperty, value); }
+        //}
+
+        //// Using a DependencyProperty as the backing store for BuildingInventory.  This enables animation, styling, binding, etc...
+        //public static readonly DependencyProperty BuildingInventoryProperty =
+        //    DependencyProperty.Register("BuildingInventory", typeof(Inventory), typeof(InventoryTableControl), new PropertyMetadata(null));
+
+
+        public IEnumerable<InventoryItem> BuildingComponents
         {
-            get { return _useDetailedInventory; }
-            set
-            {
-                _useDetailedInventory = value;
-                if (BuildingInventory is not null)
-                {
-                    inventoryDataGrid.ItemsSource = _useDetailedInventory
-                        ? BuildingInventory.BuildingComponents
-                        : BuildingInventory.GroupedBuildingComponents;
-                }
-            }
+            get { return (IEnumerable<InventoryItem>)GetValue(BuildingComponentsProperty); }
+            set { SetValue(BuildingComponentsProperty, value); }
         }
 
-        public Inventory BuildingInventory
-        {
-            get { return (Inventory)GetValue(BuildingInventoryProperty); }
-            set { SetValue(BuildingInventoryProperty, value); }
-        }
+        // Using a DependencyProperty as the backing store for MyProperty.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty BuildingComponentsProperty =
+            DependencyProperty.Register("BuildingComponents", typeof(IEnumerable<InventoryItem>), typeof(InventoryTableControl), new PropertyMetadata(null));
 
-        // Using a DependencyProperty as the backing store for BuildingInventory.  This enables animation, styling, binding, etc...
-        public static readonly DependencyProperty BuildingInventoryProperty =
-            DependencyProperty.Register("BuildingInventory", typeof(Inventory), typeof(InventoryTableControl), new PropertyMetadata(null));
 
 
 
@@ -118,7 +116,6 @@ namespace InventoryCreator.View.UserControls
         public InventoryTableControl()
         {
             InitializeComponent();
-            UseDetailedInventory = true;
         }
 
         private void DataGridSelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -153,32 +150,32 @@ namespace InventoryCreator.View.UserControls
            }
         }
 
-        private void DataGridSelectionChanged(object sender, MouseButtonEventArgs e)
-        {
-            if (sender is DataGrid table)
-            {
-                var tableSelection = table.SelectedItems;
-                if (table.DataContext is InventoryCreatorViewModel vm && tableSelection != null)
-                {
-                    var selection = new EntitySelection();
-                    vm.SelectedInventoryItems.Clear();
-                    foreach (InventoryItem item in tableSelection)
-                    {
-                        selection.Add(vm.Model.Instances
-                                                    .OfType<IIfcElement>()
-                                                    .Where(i => i.GlobalId == item.GlobalId)
-                                                    .FirstOrDefault());
-                        vm.SelectedInventoryItems.Add(item);
-                    }
+        //private void DataGridSelectionChanged(object sender, MouseButtonEventArgs e)
+        //{
+        //    if (sender is DataGrid table)
+        //    {
+        //        var tableSelection = table.SelectedItems;
+        //        if (table.DataContext is InventoryCreatorViewModel vm && tableSelection != null)
+        //        {
+        //            var selection = new EntitySelection();
+        //            vm.SelectedInventoryItems.Clear();
+        //            foreach (InventoryItem item in tableSelection)
+        //            {
+        //                selection.Add(vm.Model.Instances
+        //                                            .OfType<IIfcElement>()
+        //                                            .Where(i => i.GlobalId == item.GlobalId)
+        //                                            .FirstOrDefault());
+        //                vm.SelectedInventoryItems.Add(item);
+        //            }
 
-                    if (selection != null)
-                    {
-                        vm.SelectedItems = selection;
-                        //vm.SelectedInventoryItems.Clear();
-                        //vm.SelectedInventoryItems = new ObservableCollection<InventoryItem>(tableSelection);
-                    }
-                }
-            }
-        }
+        //            if (selection != null)
+        //            {
+        //                vm.SelectedItems = selection;
+        //                //vm.SelectedInventoryItems.Clear();
+        //                //vm.SelectedInventoryItems = new ObservableCollection<InventoryItem>(tableSelection);
+        //            }
+        //        }
+        //    }
+        //}
     }
 }

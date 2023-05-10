@@ -1,25 +1,63 @@
-﻿using System;
+﻿using CsvHelper;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using CsvHelper;
-using SQLite;
 using Xbim.Ifc4.Interfaces;
-using Xceed.Wpf.Toolkit.PropertyGrid.Attributes;
 
 namespace InventoryCreator.PerformanceModel
 {
     public class Inventory
     {
         public string? IfcModelName { get; set; } // This may need more rigour, like time stamp or something. But it's fine for now.
-        public ObservableCollection<InventoryItem>? BuildingComponents { get; set; }
-        public ObservableCollection<InventoryItem>? GroupedBuildingComponents { get; set; }        
-        public ObservableCollection<StoreyAlias>? BuildingStoreyAliases { get; set; }
+        public List<InventoryItem>? BuildingComponents { get; set; }
+        public List<InventoryItem>? GroupedBuildingComponents { get; set; }        
+        public List<StoreyAlias>? BuildingStoreyAliases { get; set; }
         public string? LengthUnit { get; set; }
         public string? AreaUnit { get; set; }
         public string? VolumeUnit { get; set; }
+
+        #region Constructor
+
+        //public Inventory(IEnumerable<InventoryItem> inventory)
+        //{
+        //    BuildingComponents = new List<InventoryItem>(inventory);
+        //}
+
+
+        #endregion
+
+        #region Methods
+
+        public void UpdateComponents(IEnumerable<InventoryItem> inventory)
+        {
+            BuildingComponents = new List<InventoryItem>(inventory);
+            NormalizeQuantities(false);
+        }
+
+        public void UpdateGroupedComponents(IEnumerable<InventoryItem> inventory)
+        {
+            GroupedBuildingComponents = new List<InventoryItem>(inventory);
+            NormalizeQuantities(true);
+        }
+
+        public void CreateGroupedComponents(InventoryGroupCriteria criterion)
+        {
+            IEnumerable<InventoryItem> groupedInventory = GetGroupedComponentsBy(BuildingComponents!, criterion);
+            GroupedBuildingComponents = new List<InventoryItem>(groupedInventory);
+            NormalizeQuantities(true);
+        }
+
+        public void AssignDefaultPG()
+        {
+            if (BuildingComponents is not null)
+            {
+                IEnumerable<InventoryItem> oldItems = BuildingComponents;
+                BuildingComponents = new List<InventoryItem>(GetAssignedDefaultPG(oldItems));
+            }
+        }
 
         public void NormalizeQuantities(bool onGroupedInventory = false)
         {
@@ -39,7 +77,9 @@ namespace InventoryCreator.PerformanceModel
             }
             
         }
+        #endregion
 
+        #region Static Methods
         public static IEnumerable<StoreyAlias> IfcStoreysToInt(IEnumerable<IIfcBuildingStorey> storeys)
         {
             return storeys.Select((storey, index) => new StoreyAlias(storey.Name.ToString()!, index));
@@ -91,24 +131,23 @@ namespace InventoryCreator.PerformanceModel
         }
 
         public static IEnumerable<InventoryItem> GetGroupedComponentsBy(IEnumerable<InventoryItem> buildingComponents,
-            ItemsGroupCriteria criterion)
+            InventoryGroupCriteria criterion)
         {
             Func<InventoryItem, string> filter = criterion switch
             {
-                ItemsGroupCriteria.None
+                InventoryGroupCriteria.None
                     => item => $"{item.GlobalId}",
 
-                ItemsGroupCriteria.ByStoreyAndClassification
+                InventoryGroupCriteria.ByStoreyAndClassification
                     => item => $"{item.Storey}_{item.Classification}",
 
-                ItemsGroupCriteria.ByPerformanceGroup
+                InventoryGroupCriteria.ByPerformanceGroup
                     => item => $"{item.Storey}_{item.Classification}_{item.PerformanceGroup}",
 
                 _ => item => $"{item.GlobalId}" // No filter
             };
             return GetGroupedComponents(buildingComponents, filter);
         }
-
         
         public static IEnumerable<InventoryItem> ApplyUniformPG(IEnumerable<InventoryItem> items, int? pgNumber = null)
         {
@@ -141,23 +180,15 @@ namespace InventoryCreator.PerformanceModel
             return oldItems;
         }
 
-        public void AssignDefaultPG()
-        {
-            if (BuildingComponents is not null)
-            {
-                IEnumerable<InventoryItem> oldItems = BuildingComponents;
-                BuildingComponents = new ObservableCollection<InventoryItem>(GetAssignedDefaultPG(oldItems));
-            }
-        }
-
         public static void SaveInventoryToCsv(IEnumerable<InventoryItem> inventoryItems, string fileName)
         {
             using var writer = new StreamWriter(fileName);
             using var csv = new CsvWriter(writer, CultureInfo.InvariantCulture);
             csv.WriteRecords(inventoryItems);
         }
+        #endregion
 
-        public enum ItemsGroupCriteria
+        public enum InventoryGroupCriteria
         {
             None,
             ByStoreyAndClassification,

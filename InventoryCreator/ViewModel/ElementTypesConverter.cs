@@ -69,4 +69,23 @@ namespace InventoryCreator.ViewModel
             throw new NotImplementedException();
         }
     }
+
+    public class PhysicalUnitStringConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            return value switch
+            {
+                "METRE" => "m",
+                "SQUAREMETRE" => System.Uri.UnescapeDataString("m\x00B2"),
+                "EACH" => "",
+                _ => ""
+            };
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            throw new NotImplementedException();
+        }
+    }
 }

@@ -7,17 +7,20 @@ using Xbim.Ifc4.UtilityResource;
 
 namespace InventoryCreator.PerformanceModel
 {
-    public class InventoryItem
+    public class InventoryItem : IPerformanceGroup, IIfcEntity
     {
-        //[PrimaryKey, AutoIncrement]
-        //public int Id { get; set; }
-        public int? EntityLabel { get; set; }
+        public int EntityLabel { get; set; }
         public string? GlobalId { get; set; }
         public string? ExpressType { get; set; }
         public string? Name { get; set; }
         public string? ContainedIn { get; set; }
         public int? Storey { get; set; }
         public string? Classification { get; set; }
+        public string FragilityCode
+        {
+            get { return Classification; }
+            set { Classification = value; }
+        }
         public int PerformanceGroup { get; set; }
         public string? GroupingTag { get; set; }
         //Consider renaming and USING these as 'QuantitySI' and keep them in SI units
@@ -46,6 +49,8 @@ namespace InventoryCreator.PerformanceModel
         public double Ycoord { get; set; }
         public double Zcoord { get; set; }
         public int NodeNumber { get; set; }
+        public NodeResponse? EDP { get; set; }
+        public NodeResponseType EDPType { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
 
         //TODO: this works well only for components that are completely aligned at either X or Y
         //For inclined components, the idea is to take a proportion for each direction.
@@ -71,6 +76,7 @@ namespace InventoryCreator.PerformanceModel
             }
         }
 
+        
         public static bool ItemIsDirectional(InventoryItem item)
             => item.Directionality == FragilityUtils.DemandDirectionality.YES;
 
