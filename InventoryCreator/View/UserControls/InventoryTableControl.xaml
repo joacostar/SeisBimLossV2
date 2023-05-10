@@ -29,22 +29,99 @@
                   SelectionChanged="DataGridSelectionChanged"
                   AutoGenerateColumns="False">
             <DataGrid.Resources>
+                <Style TargetType="DataGridColumnHeader">
+                    <Setter Property="ContentTemplate">
+                        <Setter.Value>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                            </DataTemplate>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter Property="FontSize" Value="12"/>
+                    <Setter Property="Foreground" Value="#162E44"/>
+                    <Setter Property="FontWeight" Value="Bold"/>
+                    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                </Style>
 
-                <Style TargetType="DataGridCell" x:Key="Dimension">
+                <Style TargetType="DataGridCell">
+                    <Setter Property="FontSize" Value="12"/>
+                    <!--<Setter Property="Foreground" Value="#162E44"/>-->
+                    <!--<Setter Property="FontWeight" Value="Bold"/>-->
+                    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                </Style>
+
+                <Style TargetType="DataGridCell" x:Key="idCell">
                     <Setter Property="FontSize" Value="9"/>
                     <Setter Property="Foreground" Value="#1B73C1"/>
                 </Style>
+                <Style TargetType="DataGridCell" x:Key="propertyCell">
+                    <Setter Property="FontSize" Value="10"/>
+                    <Setter Property="Foreground" Value="#2B2E31"/>
+                    <Setter Property="MinWidth" Value="20"/>
+                    <Setter Property="MaxWidth" Value="60"/>
+                    <Setter Property="HorizontalAlignment" Value="Right"/>
+                </Style>
+                <Style TargetType="DataGridCell" x:Key="integerCell">
+                    <Setter Property="FontSize" Value="12"/>
+                    <Setter Property="Foreground" Value="#88521A"/>
+                    <Setter Property="MinWidth" Value="30"/>
+                    <Setter Property="MaxWidth" Value="60"/>
+                    <Setter Property="HorizontalAlignment" Value="Right"/>
+                </Style>
+                
             </DataGrid.Resources>
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Ifc Label"
                                     Binding="{Binding EntityLabel, StringFormat={}#{0}}"
-                                    CellStyle="{StaticResource Dimension}"/>
+                                    CellStyle="{StaticResource idCell}"/>
                 <DataGridTextColumn Header="Ifc GUID"
                                     Binding="{Binding GlobalId}"
-                                    CellStyle="{StaticResource Dimension}"/>
+                                    CellStyle="{StaticResource idCell}"/>
                 <DataGridTextColumn Header="Ifc class"
-                                    Binding="{Binding ExpressType}"
-                                    />
+                                    Binding="{Binding ExpressType}"/>
+                <DataGridTextColumn Header="Name"
+                                    Binding="{Binding Name}"
+                                    Width="200"/>
+                <DataGridTextColumn Header="Storey"
+                                    Binding="{Binding Storey}"/>
+                <DataGridTextColumn Header="Classification"
+                                    Binding="{Binding Classification}"/>
+                <DataGridTextColumn Header="PG"
+                                    Binding="{Binding PerformanceGroup}"
+                                    CellStyle="{StaticResource integerCell}"/>
+                <DataGridTextColumn Header="Quantity"
+                                    Binding="{Binding Quantity, StringFormat={}{0:F3}}"
+                                    CellStyle="{StaticResource propertyCell}"/>
+                <DataGridTextColumn Header="Quantity X"
+                                    Binding="{Binding QuantityX, StringFormat={}{0:F3}}"
+                                    CellStyle="{StaticResource propertyCell}"/>
+                <DataGridTextColumn Header="Quantity Y"
+                                    Binding="{Binding QuantityY, StringFormat={}{0:F3}}"
+                                    CellStyle="{StaticResource propertyCell}"/>
+                <DataGridTextColumn Header="Directionality"
+                                    Binding="{Binding Directionality}"
+                                    CellStyle="{StaticResource idCell}"/>
+                <DataGridTextColumn Header="Dim X"
+                                    Binding="{Binding LengthX, StringFormat={}{0:F2}}"
+                                    CellStyle="{StaticResource propertyCell}"/>
+                <DataGridTextColumn Header="Dim Y"
+                                    Binding="{Binding LengthY, StringFormat={}{0:F2}}"
+                                    CellStyle="{StaticResource propertyCell}"/>
+                <DataGridTextColumn Header="Dim Z"
+                                    Binding="{Binding LengthZ, StringFormat={}{0:F2}}"
+                                    CellStyle="{StaticResource propertyCell}"/>
+                <DataGridTextColumn Header="Xcg"
+                                    Binding="{Binding Xcoord, StringFormat={}{0:F2}}"
+                                    CellStyle="{StaticResource propertyCell}"/>
+                <DataGridTextColumn Header="Ycg"
+                                    Binding="{Binding Ycoord, StringFormat={}{0:F2}}"
+                                    CellStyle="{StaticResource propertyCell}"/>
+                <DataGridTextColumn Header="Zcg"
+                                    Binding="{Binding Zcoord, StringFormat={}{0:F2}}"
+                                    CellStyle="{StaticResource propertyCell}"/>
+                <DataGridTextColumn Header="Node"
+                                    Binding="{Binding NodeNumber}"
+                                    CellStyle="{StaticResource integerCell}"/>
             </DataGrid.Columns>
             <!--MouseLeftButtonDown="">-->
             <!--ItemsSource="{Binding BuildingInventory.BuildingComponents, ElementName=uc}"-->
