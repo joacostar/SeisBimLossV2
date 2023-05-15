@@ -815,7 +815,7 @@ namespace InventoryCreator.ViewModel
             double offsetX = -51.9;
             double offsetY = 0;
             double offsetZ = -0.6;
-            structuralAnalysisModel.Transform(offsetX, offsetY, offsetZ);
+            structuralAnalysisModel.Translate(offsetX, offsetY, offsetZ);
 
             StructuralAnalysisModel = structuralAnalysisModel;
 
