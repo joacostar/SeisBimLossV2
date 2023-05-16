@@ -1,8 +1,11 @@
-﻿using System;
+﻿using PactHelper.Classes;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Media.Imaging;
+using Xbim.Tessellator;
 using static InventoryCreator.PerformanceModel.InventoryItem;
 
 namespace InventoryCreator.PerformanceModel
@@ -10,161 +13,159 @@ namespace InventoryCreator.PerformanceModel
     public class FragilityUtils
     {
         public static QuantityName GetFragilityUnitOfMeasure(string? classificationCode)
-        {
-            switch (classificationCode)
+            => classificationCode switch
             {
-                case string code when code.ToUpper().Contains("B1031.00"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1031.01"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1031.02"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1033.00"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1033.01"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1033.02"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1033.03"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1033.04"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1033.05"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1033.06"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1033.07"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1033.10"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1033.11"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1035.00"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1035.01"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1035.02"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1035.03"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1035.04"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1035.05"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1035.06"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1041.00"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1041.01"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1041.02"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1041.03"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1041.04"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1041.05"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1041.06"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1041.07"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1041.08"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1041.09"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1041.10"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1041.11"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1041.12"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1041.13"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1042.00"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1042.01"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1042.02"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1044.00"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B1044.01"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B1044.02"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B1044.03"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B1044.04"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B1044.05"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B1044.06"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B1044.07"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B1044.08"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B1044.09"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B1044.10"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B1044.11"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B1049.00"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1049.01"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1049.02"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1049.03"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1049.04"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B1051.00"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B1051.01"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B1051.02"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B1052.00"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B1052.01"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B1061.00"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B1061.01"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B1061.02"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B1071.00"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B1071.01"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B1071.03"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B1071.04"): return QuantityName.LENGTH;
-                case string code when code.ToUpper().Contains("B2011.00"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B2011.01"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B2011.02"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B2011.10"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B2011.11"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B2011.12"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B2011.13"): return QuantityName.NETSIDEAREA;
-                case string code when code.ToUpper().Contains("B2011.20"): return QuantityName.LENGTH;
-                case string code when code.ToUpper().Contains("B2022.00"): return QuantityName.AREA;
-                case string code when code.ToUpper().Contains("B2022.01"): return QuantityName.AREA;
-                case string code when code.ToUpper().Contains("B2022.02"): return QuantityName.AREA;
-                case string code when code.ToUpper().Contains("B2022.03"): return QuantityName.AREA;
-                case string code when code.ToUpper().Contains("B2022.04"): return QuantityName.AREA;
-                case string code when code.ToUpper().Contains("B2022.05"): return QuantityName.AREA;
-                case string code when code.ToUpper().Contains("B2022.06"): return QuantityName.AREA;
-                case string code when code.ToUpper().Contains("B2022.07"): return QuantityName.AREA;
-                case string code when code.ToUpper().Contains("B2022.08"): return QuantityName.AREA;
-                case string code when code.ToUpper().Contains("B2022.09"): return QuantityName.AREA;
-                case string code when code.ToUpper().Contains("B2022.10"): return QuantityName.AREA;
-                case string code when code.ToUpper().Contains("B2022.20"): return QuantityName.AREA;
-                case string code when code.ToUpper().Contains("B2023.00"): return QuantityName.AREA;
-                case string code when code.ToUpper().Contains("B2023.01"): return QuantityName.AREA;
-                case string code when code.ToUpper().Contains("B2023.02"): return QuantityName.AREA;
-                case string code when code.ToUpper().Contains("B2023.03"): return QuantityName.AREA;
-                case string code when code.ToUpper().Contains("B2023.04"): return QuantityName.AREA;
-                case string code when code.ToUpper().Contains("B2023.05"): return QuantityName.AREA;
-                case string code when code.ToUpper().Contains("B3011.01"): return QuantityName.AREA;
-                case string code when code.ToUpper().Contains("B3031.00"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("B3041.00"): return QuantityName.LENGTH;
-                case string code when code.ToUpper().Contains("C1011.00"): return QuantityName.LENGTH;
-                case string code when code.ToUpper().Contains("C1011.01"): return QuantityName.LENGTH;
-                case string code when code.ToUpper().Contains("C2011.00"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("C2011.01"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("C2011.02"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("C2011.03"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("C3011.00"): return QuantityName.LENGTH;
-                case string code when code.ToUpper().Contains("C3021.00"): return QuantityName.AREA;
-                case string code when code.ToUpper().Contains("C3027.00"): return QuantityName.AREA;
-                case string code when code.ToUpper().Contains("C3032.00"): return QuantityName.AREA;
-                case string code when code.ToUpper().Contains("C3034.00"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("D1014.01"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("D1014.02"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("D2021.01"): return QuantityName.LENGTH;
-                case string code when code.ToUpper().Contains("D2021.02"): return QuantityName.LENGTH;
-                case string code when code.ToUpper().Contains("D2022.01"): return QuantityName.LENGTH;
-                case string code when code.ToUpper().Contains("D2022.02"): return QuantityName.LENGTH;
-                case string code when code.ToUpper().Contains("D2031.01"): return QuantityName.LENGTH;
-                case string code when code.ToUpper().Contains("D2031.02"): return QuantityName.LENGTH;
-                case string code when code.ToUpper().Contains("D2051.01"): return QuantityName.LENGTH;
-                case string code when code.ToUpper().Contains("D2051.02"): return QuantityName.LENGTH;
-                case string code when code.ToUpper().Contains("D2061.01"): return QuantityName.LENGTH;
-                case string code when code.ToUpper().Contains("D2061.02"): return QuantityName.LENGTH;
-                case string code when code.ToUpper().Contains("D3031.01"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("D3031.02"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("D3032.01"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("D3041.00"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("D3041.01"): return QuantityName.LENGTH;
-                case string code when code.ToUpper().Contains("D3041.02"): return QuantityName.LENGTH;
-                case string code when code.ToUpper().Contains("D3041.03"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("D3041.04"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("D3041.10"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("D3052.01"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("D3067.01"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("D4011.02"): return QuantityName.LENGTH;
-                case string code when code.ToUpper().Contains("D4011.03"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("D4011.04"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("D4011.05"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("D4011.06"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("D4011.07"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("D5011.01"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("D5012.01"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("D5012.02"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("D5012.03"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("D5092.01"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("D5092.02"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("D5092.03"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("E2022.00"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("E2022.01"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("E2022.02"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("E2022.10"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("E2022.11"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("E2022.12"): return QuantityName.EACH;
-                case string code when code.ToUpper().Contains("F1012.00"): return QuantityName.LENGTH;
-                default: return QuantityName.EACH;
-            }
-        }
+                string code when code.ToUpper().Contains("B1031.00") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1031.01") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1031.02") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1033.00") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1033.01") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1033.02") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1033.03") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1033.04") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1033.05") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1033.06") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1033.07") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1033.10") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1033.11") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1035.00") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1035.01") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1035.02") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1035.03") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1035.04") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1035.05") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1035.06") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1041.00") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1041.01") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1041.02") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1041.03") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1041.04") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1041.05") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1041.06") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1041.07") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1041.08") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1041.09") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1041.10") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1041.11") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1041.12") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1041.13") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1042.00") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1042.01") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1042.02") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1044.00") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B1044.01") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B1044.02") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B1044.03") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B1044.04") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B1044.05") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B1044.06") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B1044.07") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B1044.08") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B1044.09") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B1044.10") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B1044.11") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B1049.00") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1049.01") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1049.02") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1049.03") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1049.04") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B1051.00") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B1051.01") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B1051.02") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B1052.00") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B1052.01") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B1061.00") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B1061.01") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B1061.02") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B1071.00") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B1071.01") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B1071.03") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B1071.04") => QuantityName.LENGTH,
+                string code when code.ToUpper().Contains("B2011.00") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B2011.01") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B2011.02") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B2011.10") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B2011.11") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B2011.12") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B2011.13") => QuantityName.NETSIDEAREA,
+                string code when code.ToUpper().Contains("B2011.20") => QuantityName.LENGTH,
+                string code when code.ToUpper().Contains("B2022.00") => QuantityName.AREA,
+                string code when code.ToUpper().Contains("B2022.01") => QuantityName.AREA,
+                string code when code.ToUpper().Contains("B2022.02") => QuantityName.AREA,
+                string code when code.ToUpper().Contains("B2022.03") => QuantityName.AREA,
+                string code when code.ToUpper().Contains("B2022.04") => QuantityName.AREA,
+                string code when code.ToUpper().Contains("B2022.05") => QuantityName.AREA,
+                string code when code.ToUpper().Contains("B2022.06") => QuantityName.AREA,
+                string code when code.ToUpper().Contains("B2022.07") => QuantityName.AREA,
+                string code when code.ToUpper().Contains("B2022.08") => QuantityName.AREA,
+                string code when code.ToUpper().Contains("B2022.09") => QuantityName.AREA,
+                string code when code.ToUpper().Contains("B2022.10") => QuantityName.AREA,
+                string code when code.ToUpper().Contains("B2022.20") => QuantityName.AREA,
+                string code when code.ToUpper().Contains("B2023.00") => QuantityName.AREA,
+                string code when code.ToUpper().Contains("B2023.01") => QuantityName.AREA,
+                string code when code.ToUpper().Contains("B2023.02") => QuantityName.AREA,
+                string code when code.ToUpper().Contains("B2023.03") => QuantityName.AREA,
+                string code when code.ToUpper().Contains("B2023.04") => QuantityName.AREA,
+                string code when code.ToUpper().Contains("B2023.05") => QuantityName.AREA,
+                string code when code.ToUpper().Contains("B3011.01") => QuantityName.AREA,
+                string code when code.ToUpper().Contains("B3031.00") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("B3041.00") => QuantityName.LENGTH,
+                string code when code.ToUpper().Contains("C1011.00") => QuantityName.LENGTH,
+                string code when code.ToUpper().Contains("C1011.01") => QuantityName.LENGTH,
+                string code when code.ToUpper().Contains("C2011.00") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("C2011.01") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("C2011.02") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("C2011.03") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("C3011.00") => QuantityName.LENGTH,
+                string code when code.ToUpper().Contains("C3021.00") => QuantityName.AREA,
+                string code when code.ToUpper().Contains("C3027.00") => QuantityName.AREA,
+                string code when code.ToUpper().Contains("C3032.00") => QuantityName.AREA,
+                string code when code.ToUpper().Contains("C3034.00") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("D1014.01") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("D1014.02") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("D2021.01") => QuantityName.LENGTH,
+                string code when code.ToUpper().Contains("D2021.02") => QuantityName.LENGTH,
+                string code when code.ToUpper().Contains("D2022.01") => QuantityName.LENGTH,
+                string code when code.ToUpper().Contains("D2022.02") => QuantityName.LENGTH,
+                string code when code.ToUpper().Contains("D2031.01") => QuantityName.LENGTH,
+                string code when code.ToUpper().Contains("D2031.02") => QuantityName.LENGTH,
+                string code when code.ToUpper().Contains("D2051.01") => QuantityName.LENGTH,
+                string code when code.ToUpper().Contains("D2051.02") => QuantityName.LENGTH,
+                string code when code.ToUpper().Contains("D2061.01") => QuantityName.LENGTH,
+                string code when code.ToUpper().Contains("D2061.02") => QuantityName.LENGTH,
+                string code when code.ToUpper().Contains("D3031.01") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("D3031.02") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("D3032.01") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("D3041.00") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("D3041.01") => QuantityName.LENGTH,
+                string code when code.ToUpper().Contains("D3041.02") => QuantityName.LENGTH,
+                string code when code.ToUpper().Contains("D3041.03") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("D3041.04") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("D3041.10") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("D3052.01") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("D3067.01") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("D4011.02") => QuantityName.LENGTH,
+                string code when code.ToUpper().Contains("D4011.03") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("D4011.04") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("D4011.05") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("D4011.06") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("D4011.07") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("D5011.01") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("D5012.01") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("D5012.02") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("D5012.03") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("D5092.01") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("D5092.02") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("D5092.03") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("E2022.00") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("E2022.01") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("E2022.02") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("E2022.10") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("E2022.11") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("E2022.12") => QuantityName.EACH,
+                string code when code.ToUpper().Contains("F1012.00") => QuantityName.LENGTH,
+                _ => QuantityName.EACH,
+            };
 
         /// <summary>
         /// Return the constant to normalize a components quantity according to
@@ -174,331 +175,497 @@ namespace InventoryCreator.PerformanceModel
         /// <param name="classificationCode"></param>
         /// <returns></returns>
         public static double GetFragilityQuantityNormalizationConstantSI(string? classificationCode)
-        {
-            switch (classificationCode)
+            => classificationCode switch
             {
-                case string code when code.ToUpper().Contains("B1031.00"): return 1;
-                case string code when code.ToUpper().Contains("B1031.01"): return 1;
-                case string code when code.ToUpper().Contains("B1031.02"): return 1;
-                case string code when code.ToUpper().Contains("B1033.00"): return 1;
-                case string code when code.ToUpper().Contains("B1033.01"): return 1;
-                case string code when code.ToUpper().Contains("B1033.02"): return 1;
-                case string code when code.ToUpper().Contains("B1033.03"): return 1;
-                case string code when code.ToUpper().Contains("B1033.04"): return 1;
-                case string code when code.ToUpper().Contains("B1033.05"): return 1;
-                case string code when code.ToUpper().Contains("B1033.06"): return 1;
-                case string code when code.ToUpper().Contains("B1033.07"): return 1;
-                case string code when code.ToUpper().Contains("B1033.10"): return 1;
-                case string code when code.ToUpper().Contains("B1033.11"): return 1;
-                case string code when code.ToUpper().Contains("B1035.00"): return 1;
-                case string code when code.ToUpper().Contains("B1035.01"): return 1;
-                case string code when code.ToUpper().Contains("B1035.02"): return 1;
-                case string code when code.ToUpper().Contains("B1035.03"): return 1;
-                case string code when code.ToUpper().Contains("B1035.04"): return 1;
-                case string code when code.ToUpper().Contains("B1035.05"): return 1;
-                case string code when code.ToUpper().Contains("B1035.06"): return 1;
-                case string code when code.ToUpper().Contains("B1041.00"): return 1;
-                case string code when code.ToUpper().Contains("B1041.01"): return 1;
-                case string code when code.ToUpper().Contains("B1041.02"): return 1;
-                case string code when code.ToUpper().Contains("B1041.03"): return 1;
-                case string code when code.ToUpper().Contains("B1041.04"): return 1;
-                case string code when code.ToUpper().Contains("B1041.05"): return 1;
-                case string code when code.ToUpper().Contains("B1041.06"): return 1;
-                case string code when code.ToUpper().Contains("B1041.07"): return 1;
-                case string code when code.ToUpper().Contains("B1041.08"): return 1;
-                case string code when code.ToUpper().Contains("B1041.09"): return 1;
-                case string code when code.ToUpper().Contains("B1041.10"): return 1;
-                case string code when code.ToUpper().Contains("B1041.11"): return 1;
-                case string code when code.ToUpper().Contains("B1041.12"): return 1;
-                case string code when code.ToUpper().Contains("B1041.13"): return 1;
-                case string code when code.ToUpper().Contains("B1042.00"): return 1;
-                case string code when code.ToUpper().Contains("B1042.01"): return 1;
-                case string code when code.ToUpper().Contains("B1042.02"): return 1;
-                case string code when code.ToUpper().Contains("B1044.00"): return 13.3956;
-                case string code when code.ToUpper().Contains("B1044.01"): return 13.3956;
-                case string code when code.ToUpper().Contains("B1044.02"): return 13.3956;
-                case string code when code.ToUpper().Contains("B1044.03"): return 13.3956;
-                case string code when code.ToUpper().Contains("B1044.04"): return 13.3956;
-                case string code when code.ToUpper().Contains("B1044.05"): return 13.3956;
-                case string code when code.ToUpper().Contains("B1044.06"): return 13.3956;
-                case string code when code.ToUpper().Contains("B1044.07"): return 13.3956;
-                case string code when code.ToUpper().Contains("B1044.08"): return 13.3956;
-                case string code when code.ToUpper().Contains("B1044.09"): return 13.3956;
-                case string code when code.ToUpper().Contains("B1044.10"): return 13.3956;
-                case string code when code.ToUpper().Contains("B1044.11"): return 13.3956;
-                case string code when code.ToUpper().Contains("B1049.00"): return 1;
-                case string code when code.ToUpper().Contains("B1049.01"): return 1;
-                case string code when code.ToUpper().Contains("B1049.02"): return 1;
-                case string code when code.ToUpper().Contains("B1049.03"): return 1;
-                case string code when code.ToUpper().Contains("B1049.04"): return 1;
-                case string code when code.ToUpper().Contains("B1051.00"): return 9.3025;
-                case string code when code.ToUpper().Contains("B1051.01"): return 9.3025;
-                case string code when code.ToUpper().Contains("B1051.02"): return 9.3025;
-                case string code when code.ToUpper().Contains("B1052.00"): return 9.3025;
-                case string code when code.ToUpper().Contains("B1052.01"): return 9.3025;
-                case string code when code.ToUpper().Contains("B1061.00"): return 9.3025;
-                case string code when code.ToUpper().Contains("B1061.01"): return 9.3025;
-                case string code when code.ToUpper().Contains("B1061.02"): return 9.3025;
-                case string code when code.ToUpper().Contains("B1071.00"): return 9.3025;
-                case string code when code.ToUpper().Contains("B1071.01"): return 9.3025;
-                case string code when code.ToUpper().Contains("B1071.03"): return 9.3025;
-                case string code when code.ToUpper().Contains("B1071.04"): return 30.5;
-                case string code when code.ToUpper().Contains("B2011.00"): return 9.3025;
-                case string code when code.ToUpper().Contains("B2011.01"): return 9.3025;
-                case string code when code.ToUpper().Contains("B2011.02"): return 9.3025;
-                case string code when code.ToUpper().Contains("B2011.10"): return 9.3025;
-                case string code when code.ToUpper().Contains("B2011.11"): return 9.3025;
-                case string code when code.ToUpper().Contains("B2011.12"): return 9.3025;
-                case string code when code.ToUpper().Contains("B2011.13"): return 9.3025;
-                case string code when code.ToUpper().Contains("B2011.20"): return 9.15;
-                case string code when code.ToUpper().Contains("B2022.00"): return 2.79075;
-                case string code when code.ToUpper().Contains("B2022.01"): return 2.79075;
-                case string code when code.ToUpper().Contains("B2022.02"): return 2.79075;
-                case string code when code.ToUpper().Contains("B2022.03"): return 2.79075;
-                case string code when code.ToUpper().Contains("B2022.04"): return 2.79075;
-                case string code when code.ToUpper().Contains("B2022.05"): return 2.79075;
-                case string code when code.ToUpper().Contains("B2022.06"): return 2.79075;
-                case string code when code.ToUpper().Contains("B2022.07"): return 2.79075;
-                case string code when code.ToUpper().Contains("B2022.08"): return 2.79075;
-                case string code when code.ToUpper().Contains("B2022.09"): return 2.79075;
-                case string code when code.ToUpper().Contains("B2022.10"): return 2.79075;
-                case string code when code.ToUpper().Contains("B2022.20"): return 2.79075;
-                case string code when code.ToUpper().Contains("B2023.00"): return 2.79075;
-                case string code when code.ToUpper().Contains("B2023.01"): return 2.79075;
-                case string code when code.ToUpper().Contains("B2023.02"): return 2.79075;
-                case string code when code.ToUpper().Contains("B2023.03"): return 2.79075;
-                case string code when code.ToUpper().Contains("B2023.04"): return 2.79075;
-                case string code when code.ToUpper().Contains("B2023.05"): return 2.79075;
-                case string code when code.ToUpper().Contains("B3011.01"): return 9.3025;
-                case string code when code.ToUpper().Contains("B3031.00"): return 1;
-                case string code when code.ToUpper().Contains("B3041.00"): return 3.05;
-                case string code when code.ToUpper().Contains("C1011.00"): return 30.5;
-                case string code when code.ToUpper().Contains("C1011.01"): return 30.5;
-                case string code when code.ToUpper().Contains("C2011.00"): return 1;
-                case string code when code.ToUpper().Contains("C2011.01"): return 1;
-                case string code when code.ToUpper().Contains("C2011.02"): return 1;
-                case string code when code.ToUpper().Contains("C2011.03"): return 1;
-                case string code when code.ToUpper().Contains("C3011.00"): return 30.5;
-                case string code when code.ToUpper().Contains("C3021.00"): return 0.093025;
-                case string code when code.ToUpper().Contains("C3027.00"): return 9.3025;
-                case string code when code.ToUpper().Contains("C3032.00"): return 23.25625;
-                case string code when code.ToUpper().Contains("C3034.00"): return 1;
-                case string code when code.ToUpper().Contains("D1014.01"): return 1;
-                case string code when code.ToUpper().Contains("D1014.02"): return 1;
-                case string code when code.ToUpper().Contains("D2021.01"): return 305;
-                case string code when code.ToUpper().Contains("D2021.02"): return 305;
-                case string code when code.ToUpper().Contains("D2022.01"): return 305;
-                case string code when code.ToUpper().Contains("D2022.02"): return 305;
-                case string code when code.ToUpper().Contains("D2031.01"): return 305;
-                case string code when code.ToUpper().Contains("D2031.02"): return 305;
-                case string code when code.ToUpper().Contains("D2051.01"): return 305;
-                case string code when code.ToUpper().Contains("D2051.02"): return 305;
-                case string code when code.ToUpper().Contains("D2061.01"): return 305;
-                case string code when code.ToUpper().Contains("D2061.02"): return 305;
-                case string code when code.ToUpper().Contains("D3031.01"): return 1;
-                case string code when code.ToUpper().Contains("D3031.02"): return 1;
-                case string code when code.ToUpper().Contains("D3032.01"): return 1;
-                case string code when code.ToUpper().Contains("D3041.00"): return 10;
-                case string code when code.ToUpper().Contains("D3041.01"): return 305;
-                case string code when code.ToUpper().Contains("D3041.02"): return 305;
-                case string code when code.ToUpper().Contains("D3041.03"): return 10;
-                case string code when code.ToUpper().Contains("D3041.04"): return 10;
-                case string code when code.ToUpper().Contains("D3041.10"): return 1;
-                case string code when code.ToUpper().Contains("D3052.01"): return 1;
-                case string code when code.ToUpper().Contains("D3067.01"): return 1;
-                case string code when code.ToUpper().Contains("D4011.02"): return 305;
-                case string code when code.ToUpper().Contains("D4011.03"): return 100;
-                case string code when code.ToUpper().Contains("D4011.04"): return 100;
-                case string code when code.ToUpper().Contains("D4011.05"): return 100;
-                case string code when code.ToUpper().Contains("D4011.06"): return 100;
-                case string code when code.ToUpper().Contains("D4011.07"): return 100;
-                case string code when code.ToUpper().Contains("D5011.01"): return 1;
-                case string code when code.ToUpper().Contains("D5012.01"): return 1;
-                case string code when code.ToUpper().Contains("D5012.02"): return 1;
-                case string code when code.ToUpper().Contains("D5012.03"): return 1;
-                case string code when code.ToUpper().Contains("D5092.01"): return 1;
-                case string code when code.ToUpper().Contains("D5092.02"): return 1;
-                case string code when code.ToUpper().Contains("D5092.03"): return 1;
-                case string code when code.ToUpper().Contains("E2022.00"): return 1;
-                case string code when code.ToUpper().Contains("E2022.01"): return 1;
-                case string code when code.ToUpper().Contains("E2022.02"): return 1;
-                case string code when code.ToUpper().Contains("E2022.10"): return 1;
-                case string code when code.ToUpper().Contains("E2022.11"): return 1;
-                case string code when code.ToUpper().Contains("E2022.12"): return 1;
-                case string code when code.ToUpper().Contains("F1012.00"): return 15.25;
-                default: return 1;
-            }
-        }
+                string code when code.ToUpper().Contains("B1031.00") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1031.01") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1031.02") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1033.00") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1033.01") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1033.02") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1033.03") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1033.04") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1033.05") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1033.06") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1033.07") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1033.10") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1033.11") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1035.00") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1035.01") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1035.02") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1035.03") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1035.04") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1035.05") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1035.06") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1041.00") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1041.01") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1041.02") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1041.03") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1041.04") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1041.05") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1041.06") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1041.07") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1041.08") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1041.09") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1041.10") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1041.11") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1041.12") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1041.13") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1042.00") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1042.01") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1042.02") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1044.00") => QuantityNormalizationValueInSI.SF144,
+                string code when code.ToUpper().Contains("B1044.01") => QuantityNormalizationValueInSI.SF144,
+                string code when code.ToUpper().Contains("B1044.02") => QuantityNormalizationValueInSI.SF144,
+                string code when code.ToUpper().Contains("B1044.03") => QuantityNormalizationValueInSI.SF144,
+                string code when code.ToUpper().Contains("B1044.04") => QuantityNormalizationValueInSI.SF144,
+                string code when code.ToUpper().Contains("B1044.05") => QuantityNormalizationValueInSI.SF144,
+                string code when code.ToUpper().Contains("B1044.06") => QuantityNormalizationValueInSI.SF144,
+                string code when code.ToUpper().Contains("B1044.07") => QuantityNormalizationValueInSI.SF144,
+                string code when code.ToUpper().Contains("B1044.08") => QuantityNormalizationValueInSI.SF144,
+                string code when code.ToUpper().Contains("B1044.09") => QuantityNormalizationValueInSI.SF144,
+                string code when code.ToUpper().Contains("B1044.10") => QuantityNormalizationValueInSI.SF144,
+                string code when code.ToUpper().Contains("B1044.11") => QuantityNormalizationValueInSI.SF144,
+                string code when code.ToUpper().Contains("B1049.00") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1049.01") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1049.02") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1049.03") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1049.04") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B1051.00") => QuantityNormalizationValueInSI.SF100,
+                string code when code.ToUpper().Contains("B1051.01") => QuantityNormalizationValueInSI.SF100,
+                string code when code.ToUpper().Contains("B1051.02") => QuantityNormalizationValueInSI.SF100,
+                string code when code.ToUpper().Contains("B1052.00") => QuantityNormalizationValueInSI.SF100,
+                string code when code.ToUpper().Contains("B1052.01") => QuantityNormalizationValueInSI.SF100,
+                string code when code.ToUpper().Contains("B1061.00") => QuantityNormalizationValueInSI.SF100,
+                string code when code.ToUpper().Contains("B1061.01") => QuantityNormalizationValueInSI.SF100,
+                string code when code.ToUpper().Contains("B1061.02") => QuantityNormalizationValueInSI.SF100,
+                string code when code.ToUpper().Contains("B1071.00") => QuantityNormalizationValueInSI.SF100,
+                string code when code.ToUpper().Contains("B1071.01") => QuantityNormalizationValueInSI.SF100,
+                string code when code.ToUpper().Contains("B1071.03") => QuantityNormalizationValueInSI.SF100,
+                string code when code.ToUpper().Contains("B1071.04") => QuantityNormalizationValueInSI.LF100,
+                string code when code.ToUpper().Contains("B2011.00") => QuantityNormalizationValueInSI.SF100,
+                string code when code.ToUpper().Contains("B2011.01") => QuantityNormalizationValueInSI.SF100,
+                string code when code.ToUpper().Contains("B2011.02") => QuantityNormalizationValueInSI.SF100,
+                string code when code.ToUpper().Contains("B2011.10") => QuantityNormalizationValueInSI.SF100,
+                string code when code.ToUpper().Contains("B2011.11") => QuantityNormalizationValueInSI.SF100,
+                string code when code.ToUpper().Contains("B2011.12") => QuantityNormalizationValueInSI.SF100,
+                string code when code.ToUpper().Contains("B2011.13") => QuantityNormalizationValueInSI.SF100,
+                string code when code.ToUpper().Contains("B2011.20") => QuantityNormalizationValueInSI.LF30,
+                string code when code.ToUpper().Contains("B2022.00") => QuantityNormalizationValueInSI.SF30,
+                string code when code.ToUpper().Contains("B2022.01") => QuantityNormalizationValueInSI.SF30,
+                string code when code.ToUpper().Contains("B2022.02") => QuantityNormalizationValueInSI.SF30,
+                string code when code.ToUpper().Contains("B2022.03") => QuantityNormalizationValueInSI.SF30,
+                string code when code.ToUpper().Contains("B2022.04") => QuantityNormalizationValueInSI.SF30,
+                string code when code.ToUpper().Contains("B2022.05") => QuantityNormalizationValueInSI.SF30,
+                string code when code.ToUpper().Contains("B2022.06") => QuantityNormalizationValueInSI.SF30,
+                string code when code.ToUpper().Contains("B2022.07") => QuantityNormalizationValueInSI.SF30,
+                string code when code.ToUpper().Contains("B2022.08") => QuantityNormalizationValueInSI.SF30,
+                string code when code.ToUpper().Contains("B2022.09") => QuantityNormalizationValueInSI.SF30,
+                string code when code.ToUpper().Contains("B2022.10") => QuantityNormalizationValueInSI.SF30,
+                string code when code.ToUpper().Contains("B2022.20") => QuantityNormalizationValueInSI.SF30,
+                string code when code.ToUpper().Contains("B2023.00") => QuantityNormalizationValueInSI.SF30,
+                string code when code.ToUpper().Contains("B2023.01") => QuantityNormalizationValueInSI.SF30,
+                string code when code.ToUpper().Contains("B2023.02") => QuantityNormalizationValueInSI.SF30,
+                string code when code.ToUpper().Contains("B2023.03") => QuantityNormalizationValueInSI.SF30,
+                string code when code.ToUpper().Contains("B2023.04") => QuantityNormalizationValueInSI.SF30,
+                string code when code.ToUpper().Contains("B2023.05") => QuantityNormalizationValueInSI.SF30,
+                string code when code.ToUpper().Contains("B3011.01") => QuantityNormalizationValueInSI.SF100,
+                string code when code.ToUpper().Contains("B3031.00") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("B3041.00") => QuantityNormalizationValueInSI.LF10,
+                string code when code.ToUpper().Contains("C1011.00") => QuantityNormalizationValueInSI.LF100,
+                string code when code.ToUpper().Contains("C1011.01") => QuantityNormalizationValueInSI.LF100,
+                string code when code.ToUpper().Contains("C2011.00") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("C2011.01") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("C2011.02") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("C2011.03") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("C3011.00") => QuantityNormalizationValueInSI.LF100,
+                string code when code.ToUpper().Contains("C3021.00") => QuantityNormalizationValueInSI.SF1,
+                string code when code.ToUpper().Contains("C3027.00") => QuantityNormalizationValueInSI.SF100,
+                string code when code.ToUpper().Contains("C3032.00") => QuantityNormalizationValueInSI.SF250,
+                string code when code.ToUpper().Contains("C3034.00") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("D1014.01") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("D1014.02") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("D2021.01") => QuantityNormalizationValueInSI.LF1000,
+                string code when code.ToUpper().Contains("D2021.02") => QuantityNormalizationValueInSI.LF1000,
+                string code when code.ToUpper().Contains("D2022.01") => QuantityNormalizationValueInSI.LF1000,
+                string code when code.ToUpper().Contains("D2022.02") => QuantityNormalizationValueInSI.LF1000,
+                string code when code.ToUpper().Contains("D2031.01") => QuantityNormalizationValueInSI.LF1000,
+                string code when code.ToUpper().Contains("D2031.02") => QuantityNormalizationValueInSI.LF1000,
+                string code when code.ToUpper().Contains("D2051.01") => QuantityNormalizationValueInSI.LF1000,
+                string code when code.ToUpper().Contains("D2051.02") => QuantityNormalizationValueInSI.LF1000,
+                string code when code.ToUpper().Contains("D2061.01") => QuantityNormalizationValueInSI.LF1000,
+                string code when code.ToUpper().Contains("D2061.02") => QuantityNormalizationValueInSI.LF1000,
+                string code when code.ToUpper().Contains("D3031.01") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("D3031.02") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("D3032.01") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("D3041.00") => QuantityNormalizationValueInSI.EA10,
+                string code when code.ToUpper().Contains("D3041.01") => QuantityNormalizationValueInSI.LF1000,
+                string code when code.ToUpper().Contains("D3041.02") => QuantityNormalizationValueInSI.LF1000,
+                string code when code.ToUpper().Contains("D3041.03") => QuantityNormalizationValueInSI.EA10,
+                string code when code.ToUpper().Contains("D3041.04") => QuantityNormalizationValueInSI.EA10,
+                string code when code.ToUpper().Contains("D3041.10") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("D3052.01") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("D3067.01") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("D4011.02") => QuantityNormalizationValueInSI.LF1000,
+                string code when code.ToUpper().Contains("D4011.03") => QuantityNormalizationValueInSI.EA100,
+                string code when code.ToUpper().Contains("D4011.04") => QuantityNormalizationValueInSI.EA100,
+                string code when code.ToUpper().Contains("D4011.05") => QuantityNormalizationValueInSI.EA100,
+                string code when code.ToUpper().Contains("D4011.06") => QuantityNormalizationValueInSI.EA100,
+                string code when code.ToUpper().Contains("D4011.07") => QuantityNormalizationValueInSI.EA100,
+                string code when code.ToUpper().Contains("D5011.01") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("D5012.01") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("D5012.02") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("D5012.03") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("D5092.01") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("D5092.02") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("D5092.03") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("E2022.00") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("E2022.01") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("E2022.02") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("E2022.10") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("E2022.11") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("E2022.12") => QuantityNormalizationValueInSI.EA1,
+                string code when code.ToUpper().Contains("F1012.00") => QuantityNormalizationValueInSI.LF50,
+                _ => QuantityNormalizationValueInSI.EA1,
+            };
 
         public static DemandDirectionality GetFragilityDemandDirectionality(string? classificationCode)
-        {
-            switch (classificationCode)
+            => classificationCode switch
             {
-                case string code when code.ToUpper().Contains("B1031.00"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1031.01"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1031.02"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1033.00"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1033.01"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1033.02"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1033.03"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1033.04"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1033.05"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1033.06"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1033.07"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1033.10"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1033.11"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1035.00"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1035.01"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1035.02"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1035.03"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1035.04"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1035.05"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1035.06"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1041.00"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1041.01"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1041.02"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1041.03"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1041.04"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1041.05"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1041.06"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1041.07"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1041.08"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1041.09"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1041.10"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1041.11"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1041.12"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1041.13"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1042.00"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1042.01"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1042.02"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1044.00"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1044.01"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1044.02"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1044.03"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1044.04"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1044.05"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1044.06"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1044.07"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1044.08"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1044.09"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1044.10"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1044.11"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1049.00"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("B1049.01"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("B1049.02"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("B1049.03"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("B1049.04"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("B1051.00"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1051.01"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1051.02"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1052.00"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1052.01"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1061.00"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1061.01"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1061.02"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1071.00"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1071.01"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1071.03"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B1071.04"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B2011.00"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B2011.01"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B2011.02"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B2011.10"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B2011.11"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B2011.12"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B2011.13"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B2011.20"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B2022.00"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B2022.01"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B2022.02"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B2022.03"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B2022.04"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B2022.05"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B2022.06"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B2022.07"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B2022.08"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B2022.09"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B2022.10"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B2022.20"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B2023.00"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B2023.01"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B2023.02"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B2023.03"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B2023.04"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B2023.05"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("B3011.01"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("B3031.00"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("B3041.00"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("C1011.00"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("C1011.01"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("C2011.00"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("C2011.01"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("C2011.02"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("C2011.03"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("C3011.00"): return DemandDirectionality.YES;
-                case string code when code.ToUpper().Contains("C3021.00"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("C3027.00"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("C3032.00"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("C3034.00"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D1014.01"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D1014.02"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D2021.01"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D2021.02"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D2022.01"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D2022.02"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D2031.01"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D2031.02"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D2051.01"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D2051.02"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D2061.01"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D2061.02"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D3031.01"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D3031.02"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D3032.01"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D3041.00"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D3041.01"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D3041.02"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D3041.03"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D3041.04"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D3041.10"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D3052.01"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D3067.01"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D4011.02"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D4011.03"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D4011.04"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D4011.05"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D4011.06"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D4011.07"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D5011.01"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D5012.01"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D5012.02"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D5012.03"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D5092.01"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D5092.02"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("D5092.03"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("E2022.00"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("E2022.01"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("E2022.02"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("E2022.10"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("E2022.11"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("E2022.12"): return DemandDirectionality.NO;
-                case string code when code.ToUpper().Contains("F1012.00"): return DemandDirectionality.NO;
-                default: return DemandDirectionality.UNKNOWN;
-            }
-        }
+                string code when code.ToUpper().Contains("B1031.00") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1031.01") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1031.02") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1033.00") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1033.01") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1033.02") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1033.03") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1033.04") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1033.05") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1033.06") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1033.07") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1033.10") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1033.11") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1035.00") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1035.01") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1035.02") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1035.03") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1035.04") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1035.05") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1035.06") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1041.00") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1041.01") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1041.02") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1041.03") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1041.04") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1041.05") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1041.06") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1041.07") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1041.08") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1041.09") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1041.10") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1041.11") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1041.12") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1041.13") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1042.00") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1042.01") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1042.02") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1044.00") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1044.01") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1044.02") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1044.03") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1044.04") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1044.05") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1044.06") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1044.07") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1044.08") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1044.09") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1044.10") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1044.11") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1049.00") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("B1049.01") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("B1049.02") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("B1049.03") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("B1049.04") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("B1051.00") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1051.01") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1051.02") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1052.00") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1052.01") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1061.00") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1061.01") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1061.02") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1071.00") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1071.01") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1071.03") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B1071.04") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B2011.00") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B2011.01") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B2011.02") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B2011.10") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B2011.11") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B2011.12") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B2011.13") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B2011.20") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B2022.00") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B2022.01") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B2022.02") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B2022.03") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B2022.04") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B2022.05") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B2022.06") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B2022.07") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B2022.08") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B2022.09") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B2022.10") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B2022.20") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B2023.00") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B2023.01") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B2023.02") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B2023.03") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B2023.04") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B2023.05") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("B3011.01") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("B3031.00") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("B3041.00") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("C1011.00") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("C1011.01") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("C2011.00") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("C2011.01") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("C2011.02") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("C2011.03") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("C3011.00") => DemandDirectionality.YES,
+                string code when code.ToUpper().Contains("C3021.00") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("C3027.00") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("C3032.00") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("C3034.00") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D1014.01") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D1014.02") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D2021.01") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D2021.02") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D2022.01") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D2022.02") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D2031.01") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D2031.02") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D2051.01") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D2051.02") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D2061.01") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D2061.02") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D3031.01") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D3031.02") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D3032.01") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D3041.00") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D3041.01") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D3041.02") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D3041.03") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D3041.04") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D3041.10") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D3052.01") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D3067.01") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D4011.02") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D4011.03") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D4011.04") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D4011.05") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D4011.06") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D4011.07") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D5011.01") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D5012.01") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D5012.02") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D5012.03") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D5092.01") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D5092.02") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("D5092.03") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("E2022.00") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("E2022.01") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("E2022.02") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("E2022.10") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("E2022.11") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("E2022.12") => DemandDirectionality.NO,
+                string code when code.ToUpper().Contains("F1012.00") => DemandDirectionality.NO,
+                _ => DemandDirectionality.UNKNOWN,
+            };
+
+        public static FragilityDemandParameter GetFragilityDemandParameter(string? classificationCode)
+        => classificationCode switch
+        {
+                string code when code.ToUpper().Contains("B1031.00") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1031.01") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1031.02") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1033.00") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1033.01") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1033.02") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1033.03") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1033.04") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1033.05") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1033.06") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1033.07") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1033.10") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1033.11") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1035.00") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1035.01") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1035.02") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1035.03") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1035.04") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1035.05") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1035.06") => FragilityDemandParameter.LinkRotationAngle,
+                string code when code.ToUpper().Contains("B1041.00") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1041.01") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1041.02") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1041.03") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1041.04") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1041.05") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1041.06") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1041.07") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1041.08") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1041.09") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1041.10") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1041.11") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1041.12") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1041.13") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1042.00") => FragilityDemandParameter.LinkBeamChordRotation,
+                string code when code.ToUpper().Contains("B1042.01") => FragilityDemandParameter.LinkBeamChordRotation,
+                string code when code.ToUpper().Contains("B1042.02") => FragilityDemandParameter.LinkBeamChordRotation,
+                string code when code.ToUpper().Contains("B1044.00") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1044.01") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1044.02") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1044.03") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1044.04") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1044.05") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1044.06") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1044.07") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1044.08") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1044.09") => FragilityDemandParameter.EffectiveDrift,
+                string code when code.ToUpper().Contains("B1044.10") => FragilityDemandParameter.EffectiveDrift,
+                string code when code.ToUpper().Contains("B1044.11") => FragilityDemandParameter.EffectiveDrift,
+                string code when code.ToUpper().Contains("B1049.00") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1049.01") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1049.02") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1049.03") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1049.04") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1051.00") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1051.01") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1051.02") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1052.00") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1052.01") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1061.00") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1061.01") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1061.02") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1071.00") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1071.01") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1071.03") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B1071.04") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B2011.00") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B2011.01") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B2011.02") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B2011.10") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B2011.11") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B2011.12") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B2011.13") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B2011.20") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B2022.00") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B2022.01") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B2022.02") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B2022.03") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B2022.04") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B2022.05") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B2022.06") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B2022.07") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B2022.08") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B2022.09") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B2022.10") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B2022.20") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B2023.00") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B2023.01") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B2023.02") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B2023.03") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B2023.04") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B2023.05") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("B3011.01") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("B3031.00") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("B3041.00") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("C1011.00") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("C1011.01") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("C2011.00") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("C2011.01") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("C2011.02") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("C2011.03") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("C3011.00") => FragilityDemandParameter.StoryDriftRatio,
+                string code when code.ToUpper().Contains("C3021.00") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("C3027.00") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("C3032.00") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("C3034.00") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D1014.01") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D1014.02") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D2021.01") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D2021.02") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D2022.01") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D2022.02") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D2031.01") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D2031.02") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D2051.01") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D2051.02") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D2061.01") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D2061.02") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D3031.01") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D3031.02") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D3032.01") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D3041.00") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D3041.01") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D3041.02") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D3041.03") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D3041.04") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D3041.10") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D3052.01") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D3067.01") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D4011.02") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D4011.03") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D4011.04") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D4011.05") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D4011.06") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D4011.07") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D5011.01") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D5012.01") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D5012.02") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D5012.03") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D5092.01") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D5092.02") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("D5092.03") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("E2022.00") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("E2022.01") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("E2022.02") => FragilityDemandParameter.PeakFloorAcceleration,
+                string code when code.ToUpper().Contains("E2022.10") => FragilityDemandParameter.PeakFloorVelocity,
+                string code when code.ToUpper().Contains("E2022.11") => FragilityDemandParameter.PeakFloorVelocity,
+                string code when code.ToUpper().Contains("E2022.12") => FragilityDemandParameter.PeakFloorVelocity,
+                string code when code.ToUpper().Contains("F1012.00") => FragilityDemandParameter.PeakFloorAcceleration,
+                _ => FragilityDemandParameter.StoryDriftRatio,
+            };
 
         public static FragilityDemandParameterUnit GetDemandParameterUnitOfMeasure(FragilityDemandParameter parameter)
-        {
-            switch (parameter)
+            => parameter switch
             {
-                case FragilityDemandParameter.StoreyDriftRatio : return FragilityDemandParameterUnit.Unitless;
-                case FragilityDemandParameter.PeakFloorVelocity: return FragilityDemandParameterUnit.MeterPerSecond;
-                case FragilityDemandParameter.PeakFloorAcceleration: return FragilityDemandParameterUnit.g;
-                case FragilityDemandParameter.LinkRotationAngle: return FragilityDemandParameterUnit.Radian;
-                case FragilityDemandParameter.LinkBeamChordRotation: return FragilityDemandParameterUnit.Radian;
-                case FragilityDemandParameter.EffectiveDrift : return FragilityDemandParameterUnit.Unitless;
-                default: throw new NotImplementedException();
-            }
+                FragilityDemandParameter.StoryDriftRatio => FragilityDemandParameterUnit.Unitless,
+                FragilityDemandParameter.PeakFloorVelocity => FragilityDemandParameterUnit.MeterPerSecond,
+                FragilityDemandParameter.PeakFloorAcceleration => FragilityDemandParameterUnit.g,
+                FragilityDemandParameter.LinkRotationAngle => FragilityDemandParameterUnit.Radian,
+                FragilityDemandParameter.LinkBeamChordRotation => FragilityDemandParameterUnit.Radian,
+                FragilityDemandParameter.EffectiveDrift => FragilityDemandParameterUnit.Unitless,
+                _ => throw new NotImplementedException(),
+             };
+
+        public static class QuantityNormalizationValueInSI
+        {
+            public static double EA1 => 1;
+            public static double EA10 => 10;
+            public static double EA100 => 100;
+            public static double LF100 => 30.5;
+            public static double LF30 => 9.15;
+            public static double LF10 => 3.05;
+            public static double LF1000 => 305;
+            public static double LF50 => 15.25;
+            public static double SF144 => 13.3956;
+            public static double SF100 => 9.3025;
+            public static double SF30 => 2.79075;
+            public static double SF1 => 0.093025;
+            public static double SF250 => 23.25625;
         }
 
         public enum DemandDirectionality
@@ -510,7 +677,7 @@ namespace InventoryCreator.PerformanceModel
 
         public enum FragilityDemandParameter
         {
-            StoreyDriftRatio,
+            StoryDriftRatio,
             PeakFloorVelocity,
             PeakFloorAcceleration,
             LinkRotationAngle,

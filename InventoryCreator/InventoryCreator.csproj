@@ -19,6 +19,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\xBIM\MyIfcMethodsLibrary\MyIfcMethodsLibrary.csproj" />
     <ProjectReference Include="..\..\..\xBIM\XbimXplorerModified\Xbim.Presentation\Xbim.Presentation.csproj" />
+    <ProjectReference Include="..\PactHelper\PactHelper.csproj" />
   </ItemGroup>
 
 </Project>

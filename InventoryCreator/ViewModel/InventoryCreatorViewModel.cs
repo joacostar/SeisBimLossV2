@@ -24,6 +24,7 @@ using System.Windows.Input;
 using Xbim.Common.Collections;
 using Xceed.Wpf.Toolkit.PropertyGrid.Attributes;
 using Xbim.Presentation.Overlay;
+using InventoryCreator.PerformanceModel.StructuralAnalysis;
 
 namespace InventoryCreator.ViewModel
 {
