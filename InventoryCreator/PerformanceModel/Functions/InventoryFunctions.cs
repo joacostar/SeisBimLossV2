@@ -224,10 +224,11 @@ namespace InventoryCreator.PerformanceModel.Functions
         /// <returns></returns>
         public static List<IIfcElement> GetSubassembliesWithRedundantClassification(IfcStore model, string classificationTag)
         {
-            var assemblyAggregations = model.Instances.OfType<IIfcRelAggregates>()
-                                                       .Where(r => r.RelatingObject is IIfcElement e && ElementClassificationFacet(e, classificationTag) is not null)
-                                                       .ToDictionary(r => (r.RelatingObject as IIfcElement)!,
-                                                                     r => r.RelatedObjects!.ToList());
+            var assemblyAggregations =
+                model.Instances.OfType<IIfcRelAggregates>()
+                               .Where(r => r.RelatingObject is IIfcElement e && ElementClassificationFacet(e, classificationTag) is not null)
+                               .ToDictionary(r => (r.RelatingObject as IIfcElement)!,
+                                             r => r.RelatedObjects!.ToList());
 
             List<IIfcElement> assembliesToExclude = new();
 

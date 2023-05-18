@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Navigation;
 
 namespace InventoryCreator.PerformanceModel.StructuralAnalysis
 {
@@ -11,14 +12,15 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
         public Node Node { get; set; }
         public NodeResponseType ResponseType { get; set; }
 
-        private Dictionary<Direction, double> _values;
+        private readonly Dictionary<Direction, double> _values;
         //public IStructureLocation Location { get => Node; set => value = Node; }
         public double GetResponse(Direction dir)
-        {
-            return _values.TryGetValue(dir, out double value) ? value : throw new ArgumentException("Response direction not found.");
-        }
+            => _values.TryGetValue(dir, out double value)
+               ? value
+               : throw new ArgumentException("Response direction not found.");
 
-        public NodeResponse(Node node, NodeResponseType resType, double ux, double uy, double uz, double rx, double ry, double rz)
+        public NodeResponse(Node node, NodeResponseType resType,
+            double ux, double uy, double uz, double rx, double ry, double rz)
         {
             Node = node;
             ResponseType = resType;
@@ -34,43 +36,37 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
         }
     }
 
-    public class NodeRelativeDisplacement
+    public class NodeRelativeResponse
     {
-        public NodeResponse NodeResponse { get; set; }
-        public NodeResponse ReferenceNodeResponse { get; set; }
-        public NodeRelativeResponseType DriftType { get; set; }
-        private Dictionary<Direction, double> _values { get; set; }
+        public Node Node { get; set; }
+        public Node ReferenceNode { get; set; }
+        public NodeRelativeResponseType ResponseType { get; set; }
 
+        private readonly Dictionary<Direction, double> _values;
         public double GetDrift(Direction dir)
-            => _values.TryGetValue(dir, out double value) ? value : throw new ArgumentException("Response direction not found.");
+            => _values.TryGetValue(dir, out double value)
+                ? value
+                : throw new ArgumentException("Response direction not found.");
 
-        public NodeRelativeDisplacement(NodeResponse nodeRes, NodeResponse referenceNodeRes)
+        public NodeRelativeResponse(NodeResponse nodeRes, NodeResponse referenceNodeRes)
         {
             if (nodeRes.ResponseType == referenceNodeRes.ResponseType)
             {
-                if (nodeRes.ResponseType == NodeResponseType.Displacement) //May want to account for velocity too in the future
+                Node = nodeRes.Node;
+                ReferenceNode = referenceNodeRes.Node;
+                ResponseType = nodeRes.ResponseType switch
                 {
-                    NodeResponse = nodeRes;
-                    ReferenceNodeResponse = referenceNodeRes;
-                    DriftType = NodeResponse.ResponseType switch
-                    {
-                        NodeResponseType.Displacement => NodeRelativeResponseType.RelativeDisplacement,
-                        NodeResponseType.Velocity => NodeRelativeResponseType.RelativeVelocity,
-                        NodeResponseType.Acceleration => NodeRelativeResponseType.RelativeAcceleration,
-                        _ => throw new ArgumentException("Only movement response type.")
-                    };
-                    _values = new Dictionary<Direction, double>
-                    {
-                        {Direction.X, nodeRes.GetResponse(Direction.X) - referenceNodeRes.GetResponse(Direction.X)},
-                        {Direction.Y, nodeRes.GetResponse(Direction.Y) - referenceNodeRes.GetResponse(Direction.Y)},
-                        {Direction.Z, nodeRes.GetResponse(Direction.Z) - referenceNodeRes.GetResponse(Direction.Z)}
-                    };
-                }
-                else
+                    NodeResponseType.Displacement => NodeRelativeResponseType.RelativeDisplacement,
+                    NodeResponseType.Velocity => NodeRelativeResponseType.RelativeVelocity,
+                    NodeResponseType.Acceleration => NodeRelativeResponseType.RelativeAcceleration,
+                    _ => throw new ArgumentException("Only movement response type.")
+                };
+                _values = new Dictionary<Direction, double>
                 {
-                    throw new ArgumentException("Response type must be Displacement.");
-                }
-
+                    {Direction.X, nodeRes.GetResponse(Direction.X) - referenceNodeRes.GetResponse(Direction.X)},
+                    {Direction.Y, nodeRes.GetResponse(Direction.Y) - referenceNodeRes.GetResponse(Direction.Y)},
+                    {Direction.Z, nodeRes.GetResponse(Direction.Z) - referenceNodeRes.GetResponse(Direction.Z)}
+                };
             }
             else
             {
@@ -80,30 +76,52 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
     }
 
 
-    public class NodeDriftRatio : NodeRelativeDisplacement
+    public class NodeDriftRatio
     {
+        public Node Node { get; set; }
+        public Node ReferenceNode { get; set; }
         public Direction NormalDirection { get; set; }
-        public double NormalizationConstant { get; set; }
-        public NodeRelativeResponseType DriftRatioType => NodeRelativeResponseType.RelativeDisplacement;
+        private double NormalizationConstant
+            => NormalDirection switch
+            {
+                Direction.X => StructureFunc.LocationDirDistance(Node, ReferenceNode, Direction.X),
+                Direction.Y => StructureFunc.LocationDirDistance(Node, ReferenceNode, Direction.Y),
+                Direction.Z => StructureFunc.LocationDirDistance(Node, ReferenceNode, Direction.Z),
+                _ => throw new ArgumentException("Direction can only be X, Y, or Z.")
+            };
+        public NodeRelativeResponseType DriftRatioType => NodeRelativeResponseType.RelativeDisplacementRatio;
         
         private readonly Dictionary<Direction, double> _values;
         public double GetDriftRatio(Direction dir)
-            => _values.TryGetValue(dir, out double value) ? value : throw new ArgumentException("Response direction not found.");
-        public NodeDriftRatio(NodeResponse nodeRes, NodeResponse referenceNodeRes, Direction normDir) : base(nodeRes, referenceNodeRes)
+            => _values.TryGetValue(dir, out double value)
+               ? value
+               : throw new ArgumentException("Response direction not found.");
+
+        public NodeDriftRatio(NodeResponse nodeRes, NodeResponse referenceNodeRes, Direction normDir)
         {
+            Node = nodeRes.Node;
+            ReferenceNode = referenceNodeRes.Node;
             NormalDirection = normDir;
-            NormalizationConstant = normDir switch
-            {
-                Direction.X => StructureFunc.LocationDirDistance(NodeResponse.Node, ReferenceNodeResponse.Node, Direction.X),
-                Direction.Y => StructureFunc.LocationDirDistance(NodeResponse.Node, ReferenceNodeResponse.Node, Direction.Y),
-                Direction.Z => StructureFunc.LocationDirDistance(NodeResponse.Node, ReferenceNodeResponse.Node, Direction.Z),
-                _ => throw new ArgumentException("Direction can only be X, Y, or Z.")
-            };
+            var relRes = new NodeRelativeResponse(nodeRes, referenceNodeRes);
             _values = new Dictionary<Direction, double>
             {
-                {Direction.X, GetDrift(Direction.X) / NormalizationConstant },
-                {Direction.Y, GetDrift(Direction.Y) / NormalizationConstant },
-                {Direction.Z, GetDrift(Direction.Z) / NormalizationConstant },
+                {Direction.X, relRes.GetDrift(Direction.X) / NormalizationConstant },
+                {Direction.Y, relRes.GetDrift(Direction.Y) / NormalizationConstant },
+                {Direction.Z, relRes.GetDrift(Direction.Z) / NormalizationConstant },
+            };
+        }
+
+        public NodeDriftRatio(Node node, Node refNode, Direction normDir,
+            double relDispX, double relDispY, double relDispZ)
+        {
+            Node = node;
+            ReferenceNode = refNode;
+            NormalDirection = normDir;
+            _values = new Dictionary<Direction, double>
+            {
+                {Direction.X, relDispX / NormalizationConstant},
+                {Direction.Y, relDispY / NormalizationConstant },
+                {Direction.Z, relDispZ / NormalizationConstant },
             };
         }
     }
