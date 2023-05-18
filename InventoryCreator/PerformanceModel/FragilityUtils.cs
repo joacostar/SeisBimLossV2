@@ -485,8 +485,8 @@ namespace InventoryCreator.PerformanceModel
             };
 
         public static FragilityDemandParameter GetFragilityDemandParameter(string? classificationCode)
-        => classificationCode switch
-        {
+            => classificationCode switch
+            {
                 string code when code.ToUpper().Contains("B1031.00") => FragilityDemandParameter.StoryDriftRatio,
                 string code when code.ToUpper().Contains("B1031.01") => FragilityDemandParameter.StoryDriftRatio,
                 string code when code.ToUpper().Contains("B1031.02") => FragilityDemandParameter.StoryDriftRatio,

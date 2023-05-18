@@ -12,16 +12,20 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
         Moment,
         Displacement,
         Velocity,
-        Acceleration
-    }
-
-    public enum NodeRelativeResponseType
-    {
+        Acceleration,
         RelativeDisplacement,
         RelativeDisplacementRatio,
         RelativeVelocity,
         RelativeAcceleration
     }
+
+    //public enum NodeRelativeResponseType
+    //{
+    //    RelativeDisplacement,
+    //    RelativeDisplacementRatio,
+    //    RelativeVelocity,
+    //    RelativeAcceleration
+    //}
 
     public enum Direction
     {

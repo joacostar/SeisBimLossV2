@@ -12,7 +12,7 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
 {
     #region Utils
     
-    public static class StructureFunc
+    public static class Utils
     {
         public static double LocationDistance(IStructureLocation location, IStructureLocation otherLocation)
             => Math.Sqrt(Math.Pow(location.X - otherLocation.X, 2) +
@@ -53,12 +53,12 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
         }
     }
 
-    public class SAMReader
+    public class ModelCsvReader
     {
         public string NodesFileAddress { get; set; }
         public string ElementsFileAddress { get; set; }
 
-        public SAMReader(string nodes, string elements)
+        public ModelCsvReader(string nodes, string elements)
         {
             NodesFileAddress = nodes;
             ElementsFileAddress = elements;
@@ -91,5 +91,68 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
 
     }
 
+    public static class OpenSeesResults
+    {
+        private readonly static string resultsFolder = @"C:\\Users\\Joaquin\\Dropbox\\BuildingProjects\\FEMAP58_Test_2\\sframe\\v2_B\\v5\\opensees\\NLTHA";
+        public static string[] GetOutPutFiles(string path)
+        {
+            string[] allfiles = Directory.GetFiles(path, "*.out", SearchOption.AllDirectories);
+            return allfiles;
+        }
+        
+    }
+
+    public class DriftOutput
+    {
+        public int BottomNodeId { get; set; }
+        public int TopNodeId { get; set; }
+        public double MaxDriftX { get; set; }
+        public double MaxDriftY { get; set; }
+        public string AnalysisSeriesName { get; set; }
+        public string LoadCaseName { get; set; }
+    }
+    public class DriftOutputMap : ClassMap<DriftOutput>
+    {
+        public DriftOutputMap()
+        {
+            Map(m => m.BottomNodeId).Name("UserINode");
+            Map(m => m.TopNodeId).Name("UserJNode");
+            Map(m => m.MaxDriftX).Name("Max Drift X");
+            Map(m => m.MaxDriftY).Name("Max Drift Y");
+            Map(m => m.AnalysisSeriesName).Name("Series");
+            Map(m => m.LoadCaseName).Name("LoadCase");
+        }
+    }
+
+    public class NodeOutput
+    {
+        public int NodeId { get; set; }
+        public double MaxAccX { get; set; }
+        public double MaxDispX { get; set; }
+        public double MaxVelX { get; set; }
+        public double MaxAccY { get; set; }
+        public double MaxDispY { get; set; }
+        public double MaxVelY { get; set; }
+        public double MaxDispZ { get; set; }
+        public string AnalysisSeriesName { get; set; }
+        public string LoadCaseName { get; set; }
+
+    }
+    public class NodeOutputMap : ClassMap<NodeOutput>
+    {
+        public NodeOutputMap()
+        {
+            Map(m => m.NodeId).Name("UserNode");
+            Map(m => m.MaxAccX).Name("Max ACC X");
+            Map(m => m.MaxDispX).Name("Max DISP X");
+            Map(m => m.MaxVelX).Name("Max VEL X");
+            Map(m => m.MaxAccY).Name("Max ACC Y");
+            Map(m => m.MaxDispY).Name("Max DISP Y");
+            Map(m => m.MaxVelY).Name("Max VEL Y");
+            Map(m => m.MaxDispZ).Name("Max DISP Z");
+            Map(m => m.AnalysisSeriesName).Name("Series");
+            Map(m => m.LoadCaseName).Name("LoadCase");
+        }
+    }
     #endregion
 }

@@ -24,9 +24,15 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
 
         public void Translate(double offsetX, double offsetY, double offsetZ)
         {
-            var offsetNodes = StructureFunc.OffsetNodes(Nodes, offsetX, offsetY, offsetZ);
+            var offsetNodes = Utils.OffsetNodes(Nodes, offsetX, offsetY, offsetZ);
             Nodes.Clear();
             Nodes.AddRange(offsetNodes);
+        }
+
+        public Node? GetNodeById(int id)
+        {
+            var matchingNodes = Nodes.Where(n => n.NodeNumber == id);
+            return matchingNodes.Any() ? matchingNodes.FirstOrDefault() : null;
         }
     }
 
@@ -75,7 +81,7 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
         }
 
         public double Distance(IStructureLocation otherLocation)
-            => StructureFunc.LocationDistance(this, otherLocation);
+            => Utils.LocationDistance(this, otherLocation);
     }
 
 

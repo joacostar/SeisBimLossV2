@@ -810,7 +810,7 @@ namespace InventoryCreator.ViewModel
 
         public void AddStructuralAnalysisModel()
         {
-            var modelReader = new SAMReader(NODESFILE, ELEMENTSFILE);
+            var modelReader = new ModelCsvReader(NODESFILE, ELEMENTSFILE);
             var structuralAnalysisModel = modelReader.ReadModelFromCsv();
             //Offset between the IFC models and the analysis _model in S-FRAME
             double offsetX = -51.9;
