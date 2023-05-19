@@ -123,7 +123,7 @@ namespace InventoryCreator.View.UserControls
            if (sender is DataGrid table && e.AddedItems.Count > 0)
            {
                 var tableSelection = table.SelectedItems;
-                if (table.DataContext is InventoryCreatorViewModel vm && tableSelection != null && !vm.UpdatingUI)
+                if (table.DataContext is InventoryCreatorViewModel vm && tableSelection != null && !vm.UpdatingGUI)
                 {
                     var selection = new EntitySelection();
                     if (SelectedInventoryItems != null)

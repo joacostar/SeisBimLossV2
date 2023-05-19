@@ -224,9 +224,20 @@ namespace PactHelper.Classes
         public OccupancyTemplatePercentage OccupancyTemplatePercentage { get; set; }
     }
 
+    public enum PlanDirection
+    {
+        X,
+        Y
+    }
+
     [XmlRoot(ElementName = "PerformanceGroup")]
     public class PerformanceGroup
     {
+        [XmlIgnore]
+        public int Storey { get; set; }
+
+        [XmlIgnore]
+        public PlanDirection Direction { get; set; }
 
         [XmlElement(ElementName = "Quantity")]
         public double Quantity { get; set; }

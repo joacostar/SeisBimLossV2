@@ -1,17 +1,13 @@
-﻿using CsvHelper.Configuration;
-using CsvHelper;
+﻿using CsvHelper;
+using CsvHelper.Configuration;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace InventoryCreator.PerformanceModel.StructuralAnalysis
 {
-    #region Utils
-    
     public static class Utils
     {
         public static double LocationDistance(IStructureLocation location, IStructureLocation otherLocation)
@@ -91,18 +87,71 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
 
     }
 
-    public static class OpenSeesResults
+    public class OpenSeesResults
     {
-        private readonly static string resultsFolder = @"C:\\Users\\Joaquin\\Dropbox\\BuildingProjects\\FEMAP58_Test_2\\sframe\\v2_B\\v5\\opensees\\NLTHA";
-        public static string[] GetOutPutFiles(string path)
+        //private readonly static string resultsFolder = @"C:\\Users\\Joaquin\\Dropbox\\BuildingProjects\\FEMAP58_Test_2\\sframe\\v2_B\\v5\\opensees\\NLTHA";
+        //public static string[] GetOutPutFiles(string path)
+        //{
+        //    string[] allfiles = Directory.GetFiles(path, "*.out", SearchOption.AllDirectories);
+        //    return allfiles;
+        //}
+        private static readonly string nodeOutputFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\python\node_output_df.csv";
+        private static readonly string driftOutputFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\python\drift_output_df.csv";
+
+        public List<NodeOutput> NodesOutput { get; set; }
+        public List<DriftOutput> DriftsOutput { get; set; }
+
+        public static List<NodeOutput> ReadNodeOutputCsv(string nodeOutputFile)
         {
-            string[] allfiles = Directory.GetFiles(path, "*.out", SearchOption.AllDirectories);
-            return allfiles;
+            List<NodeOutput> nodeOutput;
+            using (var reader = new StreamReader(nodeOutputFile))
+            {
+                using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
+                {
+                    csv.Context.RegisterClassMap<NodeOutputMap>();
+                    nodeOutput = csv.GetRecords<NodeOutput>().ToList();
+                }
+            };
+            return nodeOutput;
         }
-        
+
+        public static List<DriftOutput> ReadDriftOutputCsv(string driftOutputFile)
+        {
+            List<DriftOutput> driftOutput;
+            using (var reader = new StreamReader(driftOutputFile))
+            {
+                using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
+                {
+                    csv.Context.RegisterClassMap<DriftOutputMap>();
+                    driftOutput = csv.GetRecords<DriftOutput>().ToList();
+                }
+            };
+            return driftOutput;
+        }
+
+        public static List<NodeOutput> GetNodeOutputFromCsv()
+        {
+            return ReadNodeOutputCsv(nodeOutputFile);
+        }
+        public static List<DriftOutput> GetDriftOutputFromCsv()
+        {
+            return ReadDriftOutputCsv(driftOutputFile);
+        }
+
+        public OpenSeesResults()
+        {
+            NodesOutput = GetNodeOutputFromCsv();
+            DriftsOutput = GetDriftOutputFromCsv();
+        }
+
     }
 
-    public class DriftOutput
+    public interface IOpenSeesResult
+    {
+        string AnalysisSeriesName { get; set; }
+        string LoadCaseName { get; set; }
+    }
+    public class DriftOutput : IOpenSeesResult
     {
         public int BottomNodeId { get; set; }
         public int TopNodeId { get; set; }
@@ -124,7 +173,7 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
         }
     }
 
-    public class NodeOutput
+    public class NodeOutput : IOpenSeesResult
     {
         public int NodeId { get; set; }
         public double MaxAccX { get; set; }
@@ -154,5 +203,5 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
             Map(m => m.LoadCaseName).Name("LoadCase");
         }
     }
-    #endregion
+    
 }

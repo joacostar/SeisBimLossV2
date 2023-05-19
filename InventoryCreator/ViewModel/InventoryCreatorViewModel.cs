@@ -25,6 +25,8 @@ using Xbim.Common.Collections;
 using Xceed.Wpf.Toolkit.PropertyGrid.Attributes;
 using Xbim.Presentation.Overlay;
 using InventoryCreator.PerformanceModel.StructuralAnalysis;
+using PactHelper.Classes;
+using Xbim.Ifc2x3;
 
 namespace InventoryCreator.ViewModel
 {
@@ -41,13 +43,13 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        private bool _updatingUI;
-        public bool UpdatingUI
+        private bool _updatingGUI;
+        public bool UpdatingGUI
         {
-            get { return _updatingUI; }
+            get { return _updatingGUI; }
             set
             {
-                _updatingUI = value;
+                _updatingGUI = value;
                 OnPropertyChanged();
             }
         }
@@ -67,6 +69,7 @@ namespace InventoryCreator.ViewModel
             set
             {
                 _selectedInventoryGroupingCriterion = (Inventory.InventoryGroupCriteria)Enum.Parse(typeof(Inventory.InventoryGroupCriteria), value);
+                CreateGroupedInventory();
             }
         }
 
@@ -291,6 +294,26 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        // This is temporary
+        private OpenSeesResults _openSeesResults;
+        public OpenSeesResults OpenSeesResults
+        {
+            get { return _openSeesResults; }
+            set { _openSeesResults = value; OnPropertyChanged(); }
+        }
+
+        // This is temporary
+        private ObservableCollection<PerformanceGroup> _performanceGroups;
+
+        public ObservableCollection<PerformanceGroup> PerformanceGroups
+        {
+            get { return _performanceGroups; }
+            set { _performanceGroups = value; }
+        }
+
+
+
+
 
         #endregion
 
@@ -318,6 +341,10 @@ namespace InventoryCreator.ViewModel
         public ICommand GroupInventoryByStoreyAndClassificationCommand
             => new RelayCommand(obj => CreateGroupedInventory(false),
                                 buildingComponents => buildingComponents is not null);
+
+        public ICommand ComputeGroupedInventoryCommand
+            => new RelayCommand(obj => CreateGroupedInventory(),
+                                obj => BuildingComponents is not null);
 
         public ICommand GroupInventoryByPerformanceGroupCommand
             => new RelayCommand(obj => CreateGroupedInventory(true),
@@ -358,6 +385,11 @@ namespace InventoryCreator.ViewModel
         public InventoryGridSelectionToVMSelectionCommand DataGridSelectionToVMCommand => new(this);
         public SaveInventoryToCsvCommand SaveInventoryToCsvCommand => new(this);
         //public RectangleSelectionCommand RectangleSelectionCommand { get; set; }
+        public ICommand LoadOpenSeesResultsCommand
+            => new RelayCommand(obj => LoadOpenSeesResults(), obj => true);
+
+        public ICommand CreatePerformanceGroupsCommand
+            => new RelayCommand(obj => CreatePerformanceGroups(), obj => GroupedBuildingComponents.Count > 0);
 
 
         #endregion
@@ -370,7 +402,8 @@ namespace InventoryCreator.ViewModel
             BuildingComponents = new ObservableCollection<InventoryItem>();
             GroupedBuildingComponents = new ObservableCollection<InventoryItem>();
             SelectedInventoryItems = new ObservableCollection<InventoryItem>();
-            UpdatingUI = false;
+            PerformanceGroups = new ObservableCollection<PerformanceGroup>();
+            UpdatingGUI = false;
         }
 
 
@@ -395,6 +428,7 @@ namespace InventoryCreator.ViewModel
                 }
             }
         }
+
         public void AssignCommonPGNumber()
         {
             ShowSelectedItemsOnInventory();
@@ -419,6 +453,20 @@ namespace InventoryCreator.ViewModel
                 ? Inventory.InventoryGroupCriteria.ByPerformanceGroup
                 : Inventory.InventoryGroupCriteria.ByStoreyAndClassification;
             
+            BuildingInventory.CreateGroupedComponents(criterion);
+            UpdateComponents();
+            OnPropertyChanged("BuildingInventory");
+        }
+
+        public void CreateGroupedInventory()
+        {
+            Inventory.InventoryGroupCriteria criterion = SelectedInventoryGroupingCriterion switch
+            {
+                nameof(Inventory.InventoryGroupCriteria.ByPerformanceGroup) => Inventory.InventoryGroupCriteria.ByPerformanceGroup,
+                nameof(Inventory.InventoryGroupCriteria.ByStoreyAndClassification) => Inventory.InventoryGroupCriteria.ByStoreyAndClassification,
+                _ => Inventory.InventoryGroupCriteria.None
+            };                
+
             BuildingInventory.CreateGroupedComponents(criterion);
             UpdateComponents();
             OnPropertyChanged("BuildingInventory");
@@ -485,7 +533,6 @@ namespace InventoryCreator.ViewModel
                 ModelOverview = await ComputeModelOverviewAsync();
             }
         }
-
         async Task<IfcModelOverview> ComputeModelOverviewAsync()
         {
             return await Task.Run(() => new IfcModelOverview(Model));
@@ -556,7 +603,7 @@ namespace InventoryCreator.ViewModel
                 await GetModelOverviewAsync();
             }
         }
-
+        
         public void CloseModel()
         {
             Model?.Dispose();
@@ -752,6 +799,21 @@ namespace InventoryCreator.ViewModel
         #endregion
 
         //Experimenting
+        public void LoadOpenSeesResults()
+        {
+            OpenSeesResults = new OpenSeesResults();
+        }
+
+        public void CreatePerformanceGroups()
+        {
+            PerformanceGroups.Clear();            
+            var pgs = PactInputGen.InventoryToPG(GroupedBuildingComponents);            
+            foreach ( var pg in pgs )
+            {
+                PerformanceGroups.Add(pg);
+            }
+            
+        }
         public void ShowProjectOrigin()
         {
             double arrowLength = 1.5;

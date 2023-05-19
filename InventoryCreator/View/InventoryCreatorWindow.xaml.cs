@@ -112,7 +112,7 @@ namespace InventoryCreator.View
 
         private void ShowSelectedItemsOnInventoryGrid(object sender, RoutedEventArgs e)
         {
-            InventoryCreatorVM.UpdatingUI = true;
+            InventoryCreatorVM.UpdatingGUI = true;
             var dataGrid = inventoryTableControl.inventoryDataGrid;            
             dataGrid.SelectedItems.Clear();
 
@@ -137,7 +137,7 @@ namespace InventoryCreator.View
                     cell?.Focus();
                 }
             }
-            InventoryCreatorVM.UpdatingUI = false;
+            InventoryCreatorVM.UpdatingGUI = false;
         }
 
         #region ExternalCode

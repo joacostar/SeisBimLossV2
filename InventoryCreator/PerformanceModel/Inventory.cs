@@ -106,6 +106,7 @@ namespace InventoryCreator.PerformanceModel
                                 Quantity = grp.Select(i => i.Quantity).Sum(),
                                 QuantityX = grp.Select(i => i.QuantityX).Sum(),
                                 QuantityY = grp.Select(i => i.QuantityY).Sum(),
+                                Directionality = grp.FirstOrDefault()!.Directionality,
                                 Xcoord = grp.Select(i => i.LengthX).Sum() is double qx && qx > 0
                                         ? grp.Select(i => i.Xcoord * i.LengthX).Sum() / qx
                                         : default,

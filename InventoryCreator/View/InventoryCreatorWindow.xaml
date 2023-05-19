@@ -12,7 +12,7 @@
         WindowStyle="SingleBorderWindow"
         ResizeMode="CanResize"
         WindowStartupLocation="CenterScreen"
-        Title="Ifc Classification Viewer" Height="450" Width="800"
+        Title="Inventory Creator" Height="450" Width="1024"
         Style="{StaticResource wStyle}"
         x:Name="cvw">
 
@@ -82,6 +82,10 @@
                           CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
                 <MenuItem Header="View grouped inventory"
                           Click="DisplayGroupedInventoryWindow"/>
+                <MenuItem Header="Load OpenSees Results"
+                          Command="{Binding LoadOpenSeesResultsCommand}"/>
+                <MenuItem Header="Create PGs"
+                          Command="{Binding CreatePerformanceGroupsCommand}"/>
             </MenuItem>
             <MenuItem Header="_Selection">
                 <MenuItem Header="Select unclassified"
@@ -161,6 +165,8 @@
                 <ComboBox Text="Group items by"
                           ItemsSource="{Binding ItemsGroupingCriteria}"
                           SelectedValue="{Binding SelectedInventoryGroupingCriterion}"/>
+                <Button Content="Compute group"
+                        Command="{Binding ComputeGroupedInventoryCommand}"/>
                 <CheckBox Content="Process all from Geometry."
                           IsChecked="{Binding DoAllFromGeom, Mode=TwoWay}"/>
                 <TextBlock x:Name="selectedClassificationName"
@@ -242,6 +248,15 @@
                                       SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                       SelectedInventoryItem="{Binding Path=SelectedInventoryItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                       Width="Auto"/>
+                </TabItem>
+                <TabItem Header="Structural Analysis Results - Nodes">
+                    <DataGrid ItemsSource="{Binding OpenSeesResults.NodesOutput}"/>
+                </TabItem>
+                <TabItem Header="Structural Analysis Results - Drift">
+                    <DataGrid ItemsSource="{Binding OpenSeesResults.DriftsOutput}"/>
+                </TabItem>
+                <TabItem Header="Performance Groups">
+                    <DataGrid ItemsSource="{Binding PerformanceGroups}"/>
                 </TabItem>
             </TabControl>
             
