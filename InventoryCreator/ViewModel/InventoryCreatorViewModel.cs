@@ -69,7 +69,10 @@ namespace InventoryCreator.ViewModel
             set
             {
                 _selectedInventoryGroupingCriterion = (Inventory.InventoryGroupCriteria)Enum.Parse(typeof(Inventory.InventoryGroupCriteria), value);
-                CreateGroupedInventory();
+                if (BuildingComponents.Count > 0)
+                {
+                    CreateGroupedInventory();
+                }
             }
         }
 
@@ -344,7 +347,7 @@ namespace InventoryCreator.ViewModel
 
         public ICommand ComputeGroupedInventoryCommand
             => new RelayCommand(obj => CreateGroupedInventory(),
-                                obj => BuildingComponents is not null);
+                                buildingComponents => buildingComponents is not null);
 
         public ICommand GroupInventoryByPerformanceGroupCommand
             => new RelayCommand(obj => CreateGroupedInventory(true),
@@ -377,6 +380,10 @@ namespace InventoryCreator.ViewModel
         public ICommand AssignCommonPGNumberCommand
             => new RelayCommand(obj => AssignCommonPGNumber(),
                                 obj => obj is IEnumerable<InventoryItem>);
+
+        public ICommand WritePerformanceGroupsToFileCommand
+            => new RelayCommand(obj => PactInputGen.WritePerformanceGroupsToPactFile(PerformanceGroups),
+                                obj => obj is not null && PerformanceGroups.Count > 0);
 
         //public LoadModelCommand LoadModelCommand => new(this);
         public ICommand LoadModelCommand
@@ -547,6 +554,7 @@ namespace InventoryCreator.ViewModel
             timer.Stop();
             UpdateComponents();
             InventoryComputationTime = (timer.ElapsedMilliseconds / 1000).ToString();
+            AddBuildingStoreysAlias(null);
         }
         async Task<Inventory> ComputeModelInventoryAsync(IProgress<int>? inventoryProgress = null)
         {
@@ -859,9 +867,7 @@ namespace InventoryCreator.ViewModel
         {
             if (StructuralAnalysisModel is not null)
             {
-                var textStyle = new TextOverlayStyle();
-                var nodeNumberOverlay = StructuralAnalysisModel.Nodes.Select(n =>
-                    new TextOverlay($"{n.NodeNumber}", new XbimPoint3D(n.X, n.Y, n.Z), textStyle));
+                IEnumerable<TextOverlay> nodeNumberOverlay = StructuralAnalysisModelVisual.GetStructuralAnalysisNodeTags(StructuralAnalysisModel);
 
                 foreach (var text in nodeNumberOverlay)
                 {
@@ -872,78 +878,12 @@ namespace InventoryCreator.ViewModel
 
         public void AddStructuralAnalysisModel()
         {
-            var modelReader = new ModelCsvReader(NODESFILE, ELEMENTSFILE);
-            var structuralAnalysisModel = modelReader.ReadModelFromCsv();
-            //Offset between the IFC models and the analysis _model in S-FRAME
-            double offsetX = -51.9;
-            double offsetY = 0;
-            double offsetZ = -0.6;
-            structuralAnalysisModel.Translate(offsetX, offsetY, offsetZ);
-
-            StructuralAnalysisModel = structuralAnalysisModel;
-
-            var points = structuralAnalysisModel.Nodes.ToDictionary(n => n.NodeNumber, n => new Point3D(n.X, n.Y, n.Z));
-
-            MeshBuilder nodesMeshBuilder = new();
-            MeshBuilder linesMeshBuilder = new();
-
-            double nodeSide = 0.3;
-            double lineDiam = 0.2;
-            int lineThetaDiv = 18;
-            foreach (var point in points.Keys)
-            {
-                nodesMeshBuilder.AddBox(points[point], nodeSide, nodeSide, nodeSide);
-            }
-
-            foreach (var line in structuralAnalysisModel.LineElements)
-            {
-                int endI = line.EndI;
-                int endJ = line.EndJ;
-                if ((points.TryGetValue(endI, out var endIpoint)) && (points.TryGetValue(endJ, out var endJpoint)))
-                {
-                    linesMeshBuilder.AddCylinder(endIpoint, endJpoint, lineDiam, lineThetaDiv);
-                }
-                
-            }
-
-            ModelVisual3D nodesMvisual = new();
-            ModelVisual3D linesMvisual = new();
-            MeshGeometry3D nodesMeshGeometry = nodesMeshBuilder.ToMesh();
-            MeshGeometry3D linesMeshGeometry = linesMeshBuilder.ToMesh();
-
-            DiffuseMaterial linesMat = new()
-            {
-                Brush = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0, 0, 255))
-            };
-
-            DiffuseMaterial nodesMat = new()
-            {
-                Brush = new SolidColorBrush(System.Windows.Media.Colors.Yellow)
-            };
-
-            XbimPoint3D graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
-            Transform3D transform = new TranslateTransform3D(-graphicalOffset.X, -graphicalOffset.Y, -graphicalOffset.Z);
-
-            GeometryModel3D nodesGeom = new()
-            {
-                Material = nodesMat,
-                Transform = transform,
-                Geometry = nodesMeshGeometry
-            };
-
-            GeometryModel3D linesGeom = new()
-            {
-                Material = linesMat,
-                Transform = transform,
-                Geometry = linesMeshGeometry
-            };
-
-            nodesMvisual.Content = nodesGeom;
-            linesMvisual.Content = linesGeom;
-            DrawingControl.OpaquesVisual3D.Children.Add(nodesMvisual);
-            DrawingControl.OpaquesVisual3D.Children.Add(linesMvisual);
-            
+            var x = StructuralAnalysisModelVisual.GetStructuralAnalysisVisual(NODESFILE, ELEMENTSFILE, this);
+            StructuralAnalysisModel = x.StructuralAnalysisModel;
+            DrawingControl.OpaquesVisual3D.Children.Add(x.NodesVisual);
+            DrawingControl.OpaquesVisual3D.Children.Add(x.LinesVisual);
         }
+
 
         public void ComputeDistanceFromNodes()
         {
@@ -952,46 +892,12 @@ namespace InventoryCreator.ViewModel
             //TODO: serialization for PACT
 
             BuildingInventory.BuildingComponents = new List<InventoryItem>(
-                AddClosesNodeNumber(BuildingInventory.BuildingComponents!, StructuralAnalysisModel!));
+                StructuralAnalysisModelVisual.AddClosesNodeNumber(BuildingInventory.BuildingComponents!, StructuralAnalysisModel!));
 
             BuildingInventory.GroupedBuildingComponents = new List<InventoryItem>(
-                AddClosesNodeNumber(BuildingInventory.GroupedBuildingComponents!, StructuralAnalysisModel!));
+                StructuralAnalysisModelVisual.AddClosesNodeNumber(BuildingInventory.GroupedBuildingComponents!, StructuralAnalysisModel!));
             UpdateComponents();
         }
-
-        private static Func<Node, bool> FilterNodesHigherThanItem(double zcoord) => node => node.Z >= zcoord;
-
-        public static IEnumerable<InventoryItem> AddClosesNodeNumber(IEnumerable<InventoryItem> items, StructuralAnalysisModel structModel)
-        {
-            IEnumerable<InventoryItem> newItems = items.ToArray();
-            foreach (InventoryItem item in newItems)
-            {
-                item.NodeNumber = GetItemClosestNodeNumber(item, structModel, FilterNodesHigherThanItem(item.Zcoord));
-            }
-            return newItems;
-        }
-
-        private static int GetItemClosestNodeNumber(InventoryItem item, StructuralAnalysisModel structModel, Func<Node, bool> nodeFilter)
-        {
-            Dictionary<int, double> distance = ItemDistanceToNodesDict(item, structModel, nodeFilter);
-            if (distance is not null && distance.Values.Count > 0)
-            {
-                double minDistance = distance.Values.Min();
-                return distance.FirstOrDefault(nodeNumb => nodeNumb.Value == minDistance).Key;
-            }
-            else
-            {
-                return int.MinValue;
-            }
-        }
-
-        private static Dictionary<int, double> ItemDistanceToNodesDict(InventoryItem item, StructuralAnalysisModel structModel, Func<Node, bool> nodeFilter)
-            => structModel.Nodes.Where(nodeFilter)
-                                .ToDictionary(n => n.NodeNumber, n => ItemNodeDistance(item, n));
-
-        private static double ItemNodeDistance(InventoryItem item, Node node)
-            => Math.Sqrt(Math.Pow(item.Xcoord - node.X, 2) +
-                         Math.Pow(item.Ycoord - node.Y, 2) +
-                         Math.Pow(item.Zcoord - node.Z, 2));
+        
     }
 }

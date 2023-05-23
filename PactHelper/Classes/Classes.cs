@@ -227,7 +227,8 @@ namespace PactHelper.Classes
     public enum PlanDirection
     {
         X,
-        Y
+        Y,
+        Nondirectional
     }
 
     [XmlRoot(ElementName = "PerformanceGroup")]

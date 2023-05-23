@@ -86,6 +86,9 @@
                           Command="{Binding LoadOpenSeesResultsCommand}"/>
                 <MenuItem Header="Create PGs"
                           Command="{Binding CreatePerformanceGroupsCommand}"/>
+                <MenuItem Header="Write PGs to XML"
+                          Command="{Binding WritePerformanceGroupsToFileCommand}"
+                          CommandParameter="{Binding PerformanceGroups}"/>
             </MenuItem>
             <MenuItem Header="_Selection">
                 <MenuItem Header="Select unclassified"
@@ -166,7 +169,8 @@
                           ItemsSource="{Binding ItemsGroupingCriteria}"
                           SelectedValue="{Binding SelectedInventoryGroupingCriterion}"/>
                 <Button Content="Compute group"
-                        Command="{Binding ComputeGroupedInventoryCommand}"/>
+                        Command="{Binding ComputeGroupedInventoryCommand}"
+                        CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
                 <CheckBox Content="Process all from Geometry."
                           IsChecked="{Binding DoAllFromGeom, Mode=TwoWay}"/>
                 <TextBlock x:Name="selectedClassificationName"

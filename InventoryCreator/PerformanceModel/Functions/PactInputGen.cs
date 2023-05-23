@@ -3,6 +3,8 @@ using PactHelper.Classes;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
+using System.Xml.Linq;
 using System.Xml.Serialization;
 using static InventoryCreator.PerformanceModel.FragilityUtils;
 
@@ -10,6 +12,9 @@ namespace InventoryCreator.PerformanceModel.Functions
 {
     public static class PactInputGen
     {
+        private readonly static string _filePath = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\Pact_BIMinventory_1\";
+        private readonly static string _fileName = "ClinicBIMQuantities1CorrelatedNLTHA.xml";
+
         public static IEnumerable<PerformanceGroup> InventoryToPG(IEnumerable<InventoryItem> items)
         {
             Dictionary<InventoryItem, NodeResponseType> edps =
@@ -19,20 +24,12 @@ namespace InventoryCreator.PerformanceModel.Functions
 
             foreach (InventoryItem item in items)
             {
-                //var node = model.GetNodeById(item.NodeNumber);
-                var edpType = edps[item];
+                NodeResponseType edpType = edps[item];
                 if (item.Directionality == DemandDirectionality.YES)
                 {
-                    var qx = item.NormalizedQuantityX;
-                    var qy = item.NormalizedQuantityY;
+                    double qx = item.NormalizedQuantityX;
+                    double qy = item.NormalizedQuantityY;
 
-                    //string edpTypeName = edpType switch
-                    //{
-                    //    NodeResponseType.RelativeDisplacementRatio => "Story Drift Ratio",
-                    //    NodeResponseType.Acceleration => "Acceleration",
-                    //    NodeResponseType.Velocity => "Velocity",
-                    //    _ => throw new ArgumentException("Only drift, velocity, or acceleration considered."),
-                    //};
                     if (qx > 0)
                     {
                         string edpGroupNameX = edpType switch
@@ -44,7 +41,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                         };
                         performanceGroups.Add(new PerformanceGroup
                         {
-                            Storey = 0, //TODO: add storey ids
+                            Storey = (int)item!.Storey!,
                             Direction = PlanDirection.X,
                             Quantity = qx,
                             PopulationModelName = "Healthcare", //TODO: this must be read from somewhere
@@ -65,7 +62,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                         };
                         performanceGroups.Add(new PerformanceGroup
                         {
-                            Storey = 0, //TODO: add storey ids
+                            Storey = (int)item!.Storey!,
                             Direction = PlanDirection.Y,
                             Quantity = qy,
                             PopulationModelName = "Healthcare", //TODO: this must be read from somewhere
@@ -78,7 +75,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                 }
                 else
                 {
-                    var q = item.NormalizedQuantity;
+                    double q = item.NormalizedQuantity;
                     if (q > 0)
                     {
                         string edpGroupName = edpType switch
@@ -90,6 +87,8 @@ namespace InventoryCreator.PerformanceModel.Functions
                         };
                         performanceGroups.Add(new PerformanceGroup
                         {
+                            Storey = (int)item!.Storey!,
+                            Direction = PlanDirection.Nondirectional,
                             Quantity = q,
                             PopulationModelName = "Healthcare", //TODO: this must be read from somewhere
                             QuantityUncertainty = 0.0,
@@ -105,15 +104,71 @@ namespace InventoryCreator.PerformanceModel.Functions
             return performanceGroups;
         }
 
+        public static void AddPerformanceGroupToPactXml(XDocument project, PerformanceGroup pg)
+        {
+            int floorId = pg.Storey;
+            PactFloorDirection directionId = pg.Direction switch
+            {
+                PlanDirection.X => PactFloorDirection.DirectionX,
+                PlanDirection.Y => PactFloorDirection.DirectionY,
+                PlanDirection.Nondirectional => PactFloorDirection.NonDirectional,
+                _ => throw new ArgumentException("Directions can only be X, Y, or nondirectional")
+            };
+
+            XElement? building = project.Descendants("Building")
+                                        .FirstOrDefault();
+            List<XElement>? floors = building?.Descendants("Floor")
+                                              .ToList();
+            XElement? floor = floors?.Where(f => (int)f.Element("FloorNum")! == floorId)
+                                     .FirstOrDefault();
+            XElement? dir = floor?.Descendants("Direction")
+                                  .ToList()[(int)directionId];
+
+            if (dir is not null)
+            {
+                XmlSerializer serializerPg = new(pg.GetType());                
+                StringBuilder stringBuilder = new();
+                string pGString;
+                
+                using (ExtendedStringWriter stringWriter = new(stringBuilder, Encoding.UTF8)) //TODO: generalize
+                {
+                    serializerPg.Serialize(stringWriter, pg);
+                    pGString = stringWriter.ToString();
+                    XElement? pgXelement = XElement.Parse(pGString);
+                    pgXelement.Attributes().Remove();
+                    dir.Add(pgXelement);
+                }
+            }
+        }
+
+        public static void WritePerformanceGroupsToPactFile(IEnumerable<PerformanceGroup> performanceGroups)
+        {
+            XDocument? project = XDocument.Load(_filePath + _fileName);
+            foreach (var pg in performanceGroups)
+            {
+                AddPerformanceGroupToPactXml(project, pg);
+            }
+            project.Save(_filePath + $"XdocumentText_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.xml");
+        }
+
+        
+        
+        public enum PactFloorDirection
+        {
+            DirectionX = 0,
+            DirectionY = 1,
+            NonDirectional = 2
+        }
+
         public static NodeResponseType NodeResponseTypeFromFragilityDemandParameter(FragilityDemandParameter parameter)
             => parameter switch
             {
-                FragilityDemandParameter.StoryDriftRatio       => NodeResponseType.RelativeDisplacementRatio,
-                FragilityDemandParameter.PeakFloorVelocity     => NodeResponseType.Velocity,
+                FragilityDemandParameter.StoryDriftRatio => NodeResponseType.RelativeDisplacementRatio,
+                FragilityDemandParameter.PeakFloorVelocity => NodeResponseType.Velocity,
                 FragilityDemandParameter.PeakFloorAcceleration => NodeResponseType.Acceleration,
-                FragilityDemandParameter.LinkRotationAngle     => NodeResponseType.Displacement,
+                FragilityDemandParameter.LinkRotationAngle => NodeResponseType.Displacement,
                 FragilityDemandParameter.LinkBeamChordRotation => NodeResponseType.Displacement,
-                FragilityDemandParameter.EffectiveDrift        => NodeResponseType.RelativeDisplacementRatio,
+                FragilityDemandParameter.EffectiveDrift => NodeResponseType.RelativeDisplacementRatio,
                 _ => throw new NotImplementedException()
             };
 
