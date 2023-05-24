@@ -334,6 +334,11 @@ namespace PactHelper.Classes
     [XmlRoot(ElementName = "EDPArray")]
     public class EDPArray
     {
+        [XmlIgnore]
+        public string AnalysisName { get; set; }
+
+        [XmlIgnore]
+        public PlanDirection Direction { get; set; }
 
         [XmlElement(ElementName = "NumEQs")]
         public int NumEQs { get; set; }
@@ -351,6 +356,7 @@ namespace PactHelper.Classes
         public string EDPGroupName { get; set; }
         
         private double[,] _array;
+
         [XmlIgnore]
         public double[,] Array
         {

@@ -6,6 +6,7 @@ using System.Xml.Linq;
 using System.Xml.Serialization;
 using InventoryCreator.PerformanceModel.StructuralAnalysis;
 using PactHelper.Classes;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 using static InventoryCreator.PerformanceModel.FragilityUtils;
 
 namespace InventoryCreator.PerformanceModel.Functions
@@ -15,7 +16,8 @@ namespace InventoryCreator.PerformanceModel.Functions
         private readonly static string _filePath = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\Pact_BIMinventory_1\";
         private readonly static string _fileName = "ClinicBIMQuantities1CorrelatedNLTHA.xml";
 
-        public static IEnumerable<PerformanceGroup> InventoryToPG(IEnumerable<InventoryItem> items)
+        public static IEnumerable<PerformanceGroup> InventoryToPG(IEnumerable<InventoryItem> items, string populationName,
+            double quantityUncertainty = 1.0, double correlationCoeff = 1.0)
         {
             List<PerformanceGroup> performanceGroups = new();
 
@@ -27,9 +29,6 @@ namespace InventoryCreator.PerformanceModel.Functions
             {
                 NodeResponseType edpType = edps[item];
                 int storey = (int)item!.Storey!;
-                string populationName = "Healthcare";//TODO: this must be read from somewhere
-                double quantityUncertainty = 1.0;
-                double correlationCoeff = 1.0;
 
                 if (item.Directionality == DemandDirectionality.YES)
                 {
@@ -89,6 +88,13 @@ namespace InventoryCreator.PerformanceModel.Functions
             return performanceGroups;
         }
 
+        public static IEnumerable<EDPArray> OpenSeesResultsToEdpArrays(OpenSeesResults openSeesResults, Dictionary<string, string> analysisNameAlias)
+        {
+            //TODO: get a list of requirements (which nodes and which responses)
+            //TODO: generate the EDPArrays from them
+            throw new NotImplementedException();
+        }
+
         public static string CreateEdpName(NodeResponseType edpType, int nodeNumber, PlanDirection direction)
         {
             string dir = Enum.GetName(typeof(PlanDirection), direction)!;
@@ -101,16 +107,21 @@ namespace InventoryCreator.PerformanceModel.Functions
             };
         }
 
-        public static void AddPerformanceGroupToPactXml(XDocument project, PerformanceGroup pg)
+        public static PactFloorDirection PlanDirectionToPact(PlanDirection direction)
         {
-            int floorId = pg.Storey;
-            PactFloorDirection directionId = pg.Direction switch
+            return direction switch
             {
                 PlanDirection.X => PactFloorDirection.DirectionX,
                 PlanDirection.Y => PactFloorDirection.DirectionY,
                 PlanDirection.Nondirectional => PactFloorDirection.NonDirectional,
                 _ => throw new ArgumentException("Directions can only be X, Y, or nondirectional")
             };
+        }
+
+        public static void AddPerformanceGroupToPactXml(XDocument project, PerformanceGroup pg)
+        {
+            int floorId = pg.Storey;
+            int directionId = (int)PlanDirectionToPact(pg.Direction);
 
             XElement? building = project.Descendants("Building")
                                         .FirstOrDefault();
@@ -119,22 +130,49 @@ namespace InventoryCreator.PerformanceModel.Functions
             XElement? floor = floors?.Where(f => (int)f.Element("FloorNum")! == floorId)
                                      .FirstOrDefault();
             XElement? dir = floor?.Descendants("Direction")
-                                  .ToList()[(int)directionId];
+                                  .ToList()[directionId];
 
-            if (dir is not null)
+            dir?.Add(PrepareXmlSerializer<PerformanceGroup>(pg));
+        }
+
+        public static void AddEdpArrayToPactXml(XDocument project, EDPArray edpArr)
+        {
+            string analysisName = edpArr.AnalysisName;
+            PlanDirection direction = edpArr.Direction;
+            int directionId = (int)PlanDirectionToPact(direction);
+
+            XElement? building = project.Descendants("Building")
+                                        .FirstOrDefault();
+
+            XElement? analysisCases = building?.Descendants("AnalysisCases")
+                                               .FirstOrDefault();
+
+            List<XElement>? analysisList = analysisCases?.Descendants("Analysis")
+                                                         .ToList(); // Each one is an intensity analysis, with 2 EDPs (X, Y), each with several GMs
+            
+            XElement? analysis = analysisList?.Where(a => (string)a.Element("AnalysisName")! == analysisName)
+                                              .FirstOrDefault();
+
+            XElement? EDP = analysis?.Descendants("EDP")
+                                     .Where(edp => (int)edp.Element("Direction")! == directionId)
+                                     .FirstOrDefault();
+
+            EDP?.Add(PrepareXmlSerializer<EDPArray>(edpArr));
+        }
+
+        public static XElement PrepareXmlSerializer<R>(R obj)
+        {
+            XmlSerializer Rserializer = new(typeof(R));
+            StringBuilder stringBuilder = new();
+            string Rcontent;
+
+            using (ExtendedStringWriter stringWriter = new(stringBuilder, Encoding.UTF8))
             {
-                XmlSerializer serializerPg = new(pg.GetType());                
-                StringBuilder stringBuilder = new();
-                string pGString;
-                
-                using (ExtendedStringWriter stringWriter = new(stringBuilder, Encoding.UTF8)) //TODO: generalize
-                {
-                    serializerPg.Serialize(stringWriter, pg);
-                    pGString = stringWriter.ToString();
-                    XElement? pgXelement = XElement.Parse(pGString);
-                    pgXelement.Attributes().Remove();
-                    dir.Add(pgXelement);
-                }
+                Rserializer.Serialize(stringWriter, obj);
+                Rcontent = stringWriter.ToString();
+                XElement? Rxelement = XElement.Parse(Rcontent);
+                Rxelement.Attributes().Remove();
+                return Rxelement;
             }
         }
 
@@ -148,8 +186,18 @@ namespace InventoryCreator.PerformanceModel.Functions
             project.Save(_filePath + $"XdocumentText_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.xml");
         }
 
-        
-        
+        public static void WriteEdpArraysToPactFile(IEnumerable<EDPArray> edpArrays)
+        {
+            XDocument? project = XDocument.Load(_filePath + _fileName);
+            foreach (var edpArr in edpArrays)
+            {
+                AddEdpArrayToPactXml(project, edpArr);
+            }
+            project.Save(_filePath + $"XdocumentText_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.xml");
+        }
+
+
+
         public enum PactFloorDirection
         {
             DirectionX = 0,
@@ -171,6 +219,8 @@ namespace InventoryCreator.PerformanceModel.Functions
 
         public static NodeResponseType NodeResponseTypeFromFragilityCode(string classificationCode)
             => NodeResponseTypeFromFragilityDemandParameter(GetFragilityDemandParameter(classificationCode));
+
+        
     }
 
     

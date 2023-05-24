@@ -307,12 +307,19 @@ namespace InventoryCreator.ViewModel
 
         // This is temporary
         private ObservableCollection<PerformanceGroup> _performanceGroups;
-
         public ObservableCollection<PerformanceGroup> PerformanceGroups
         {
             get { return _performanceGroups; }
             set { _performanceGroups = value; }
         }
+
+        private ObservableCollection<EDPArray> _edpArrays;
+        public ObservableCollection<EDPArray> EdpArrays
+        {
+            get { return _edpArrays; }
+            set { _edpArrays = value; }
+        }
+
 
 
 
@@ -384,6 +391,10 @@ namespace InventoryCreator.ViewModel
         public ICommand WritePerformanceGroupsToFileCommand
             => new RelayCommand(obj => PactInputGen.WritePerformanceGroupsToPactFile(PerformanceGroups),
                                 obj => obj is not null && PerformanceGroups.Count > 0);
+
+        public ICommand WriteEdpArraysToFileCommand
+            => new RelayCommand(obj => PactInputGen.WriteEdpArraysToPactFile(EdpArrays),
+                                obj => obj is not null && EdpArrays.Count > 0);
 
         //public LoadModelCommand LoadModelCommand => new(this);
         public ICommand LoadModelCommand
@@ -815,13 +826,38 @@ namespace InventoryCreator.ViewModel
         public void CreatePerformanceGroups()
         {
             PerformanceGroups.Clear();            
-            var pgs = PactInputGen.InventoryToPG(GroupedBuildingComponents);            
+            var pgs = PactInputGen.InventoryToPG(GroupedBuildingComponents, POPULATIONNAME);            
             foreach ( var pg in pgs )
             {
                 PerformanceGroups.Add(pg);
             }
             
         }
+
+        public void CreateEdpArrays()
+        {
+            Dictionary<string, string> analysisNameAlias = new()
+            {
+                {"Level1", "L1 Tr 43 yr" },
+                {"Level2", "L2 Tr 186 yr" },
+                {"Level3", "L3 Tr 475 yr" },
+                {"Level4", "L4 Tr 1201 yr" },
+                {"Level5", "L5 Tr 2475 yr" },
+                {"Level6", "L6 Tr 3931 yr" },
+                {"Level7", "L7 Tr 6271 yr" },
+                {"Level8", "L8 Tr 10634 yr" }
+            };
+
+            EdpArrays.Clear();
+            var edpArrays = PactInputGen.OpenSeesResultsToEdpArrays(OpenSeesResults, analysisNameAlias);
+            foreach (var edpArr in edpArrays)
+            {
+                EdpArrays.Add(edpArr);
+            }
+
+        }
+
+
         public void ShowProjectOrigin()
         {
             double arrowLength = 1.5;
@@ -862,6 +898,7 @@ namespace InventoryCreator.ViewModel
 
         private readonly string NODESFILE = @"C:\\Users\\Joaquin\\Dropbox\\BuildingProjects\\FEMAP58_Test_2\\Nodes.csv";
         private readonly string ELEMENTSFILE = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\\Elements.csv";
+        private readonly string POPULATIONNAME = "Healthcare";
 
         public void AddStructuralAnalysisNodeTags()
         {
