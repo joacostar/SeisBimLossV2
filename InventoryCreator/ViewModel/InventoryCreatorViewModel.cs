@@ -409,6 +409,9 @@ namespace InventoryCreator.ViewModel
         public ICommand CreatePerformanceGroupsCommand
             => new RelayCommand(obj => CreatePerformanceGroups(), obj => GroupedBuildingComponents.Count > 0);
 
+        public ICommand CreateEDPArraysCommand
+            => new RelayCommand(obj => CreateEdpArrays(), obj => GroupedBuildingComponents.Count > 0);
+
 
         #endregion
 
@@ -421,6 +424,7 @@ namespace InventoryCreator.ViewModel
             GroupedBuildingComponents = new ObservableCollection<InventoryItem>();
             SelectedInventoryItems = new ObservableCollection<InventoryItem>();
             PerformanceGroups = new ObservableCollection<PerformanceGroup>();
+            EdpArrays = new ObservableCollection<EDPArray>();
             UpdatingGUI = false;
         }
 
@@ -849,7 +853,7 @@ namespace InventoryCreator.ViewModel
             };
 
             EdpArrays.Clear();
-            var edpArrays = PactInputGen.OpenSeesResultsToEdpArrays(OpenSeesResults, analysisNameAlias);
+            var edpArrays = PactInputGen.OpenSeesResultsToEdpArrays(PerformanceGroups, OpenSeesResults, "Level1", analysisNameAlias);
             foreach (var edpArr in edpArrays)
             {
                 EdpArrays.Add(edpArr);

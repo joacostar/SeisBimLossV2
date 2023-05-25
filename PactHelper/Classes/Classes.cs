@@ -7,12 +7,7 @@ using System.Xml.Serialization;
 
 namespace PactHelper.Classes
 {
-    // using System.Xml.Serialization;
-    // XmlSerializer serializer = new XmlSerializer(typeof(Project));
-    // using (StringReader reader = new StringReader(xml))
-    // {
-    //    var test = (Project)serializer.Deserialize(reader);
-    // }
+    #region Unused Classes
 
     [XmlRoot(ElementName = "Area")]
     public class Area
@@ -224,41 +219,6 @@ namespace PactHelper.Classes
         public OccupancyTemplatePercentage OccupancyTemplatePercentage { get; set; }
     }
 
-    public enum PlanDirection
-    {
-        X,
-        Y,
-        Nondirectional
-    }
-
-    [XmlRoot(ElementName = "PerformanceGroup")]
-    public class PerformanceGroup
-    {
-        [XmlIgnore]
-        public int Storey { get; set; }
-
-        [XmlIgnore]
-        public PlanDirection Direction { get; set; }
-
-        [XmlElement(ElementName = "Quantity")]
-        public double Quantity { get; set; }
-
-        [XmlElement(ElementName = "PopulationModelName")]
-        public string PopulationModelName { get; set; }
-
-        [XmlElement(ElementName = "QuantityUncertainty")]
-        public double QuantityUncertainty { get; set; }
-
-        [XmlElement(ElementName = "Correlation")]
-        public double Correlation { get; set; }
-
-        [XmlElement(ElementName = "EDPGroupName")]
-        public string EDPGroupName { get; set; }
-
-        [XmlElement(ElementName = "FragilityType")]
-        public string FragilityType { get; set; }
-    }
-
     [XmlRoot(ElementName = "Direction")]
     public class Direction
     {
@@ -329,103 +289,6 @@ namespace PactHelper.Classes
 
         [XmlElement(ElementName = "Floor")]
         public List<Floor> Floor { get; set; }
-    }
-
-    [XmlRoot(ElementName = "EDPArray")]
-    public class EDPArray
-    {
-        [XmlIgnore]
-        public string AnalysisName { get; set; }
-
-        [XmlIgnore]
-        public PlanDirection Direction { get; set; }
-
-        [XmlElement(ElementName = "NumEQs")]
-        public int NumEQs { get; set; }
-
-        [XmlElement(ElementName = "NumEntries")]
-        public int NumEntries { get; set; }
-
-        [XmlElement(ElementName = "EDPTypeName")]
-        public string EDPTypeName { get; set; }
-
-        [XmlElement(ElementName = "DispersionValue")]
-        public double DispersionValue { get; set; }
-
-        [XmlElement(ElementName = "EDPGroupName")]
-        public string EDPGroupName { get; set; }
-        
-        private double[,] _array;
-
-        [XmlIgnore]
-        public double[,] Array
-        {
-            get { return _array; }
-            set
-            {
-                _array = value;
-                ArrayValues = ArrayToString(Array);
-            }
-        }
-
-
-        [XmlElement(ElementName = "ArrayValues")]
-        public string ArrayValues { get; set; }
-
-        public static string ArrayToString(double[,] array)
-        {
-            StringBuilder arrayBuilder = new StringBuilder();
-            StringBuilder rowBuilder = new StringBuilder();
-            int nrows = array.GetLength(0);
-            int ncols = array.GetLength(1);
-            for (int i = 0; i < nrows; i++)
-            {
-                for (int j = 0; j < ncols; j++)
-                {
-                    if (j == 0)
-                    {
-                        rowBuilder.Append($"{array[i, j]}");
-                    }
-                    else
-                    {
-                        rowBuilder.Append($",{array[i, j]}");
-                    }
-                    
-                }
-                arrayBuilder.AppendLine( rowBuilder.ToString() );
-                rowBuilder.Clear();
-            }
-            return arrayBuilder.ToString();
-        }
-
-    }
-
-    [XmlRoot(ElementName = "ResidualDriftEDPs")]
-    public class ResidualDriftEDPs
-    {
-
-        [XmlElement(ElementName = "EDPArray")]
-        public EDPArray EDPArray { get; set; }
-    }
-
-    [XmlRoot(ElementName = "EDP")]
-    public class EDP
-    {
-
-        [XmlElement(ElementName = "Direction")]
-        public int Direction { get; set; }
-
-        [XmlElement(ElementName = "NumEQs")]
-        public int NumEQs { get; set; }
-
-        [XmlElement(ElementName = "BetaM")]
-        public double BetaM { get; set; }
-
-        [XmlElement(ElementName = "BetaGM")]
-        public double BetaGM { get; set; }
-
-        [XmlElement(ElementName = "EDPArray")]
-        public List<EDPArray> EDPArray { get; set; } //1 array with drift, 1 array with acc
     }
 
     [XmlRoot(ElementName = "Analysis")]
@@ -535,6 +398,198 @@ namespace PactHelper.Classes
         [XmlText]
         public string Text { get; set; }
     }
+
+    [XmlRoot(ElementName = "EDP")]
+    public class EDP
+    {
+
+        [XmlElement(ElementName = "Direction")]
+        public int Direction { get; set; }
+
+        [XmlElement(ElementName = "NumEQs")]
+        public int NumEQs { get; set; }
+
+        [XmlElement(ElementName = "BetaM")]
+        public double BetaM { get; set; }
+
+        [XmlElement(ElementName = "BetaGM")]
+        public double BetaGM { get; set; }
+
+        [XmlElement(ElementName = "EDPArray")]
+        public List<EDPArray> EDPArray { get; set; } //1 array with drift, 1 array with acc
+    }
+
+    #endregion
+
+    public enum PlanDirection
+    {
+        X,
+        Y,
+        Nondirectional
+    }
+
+    [XmlRoot(ElementName = "PerformanceGroup")]
+    public class PerformanceGroup
+    {
+        [XmlIgnore]
+        public int Id { get; set; }
+
+        [XmlIgnore]
+        public int Storey { get; set; }
+
+        [XmlIgnore]
+        public PlanDirection Direction { get; set; }
+
+        [XmlElement(ElementName = "Quantity")]
+        public double Quantity { get; set; }
+
+        [XmlElement(ElementName = "PopulationModelName")]
+        public string PopulationModelName { get; set; }
+
+        [XmlElement(ElementName = "QuantityUncertainty")]
+        public double QuantityUncertainty { get; set; }
+
+        [XmlElement(ElementName = "Correlation")]
+        public double Correlation { get; set; }
+
+        [XmlElement(ElementName = "EDPGroupName")]
+        public string EDPGroupName { get; set; }
+
+        [XmlElement(ElementName = "FragilityType")]
+        public string FragilityType { get; set; }
+    }
+
+    //public enum NodeResponseType
+    //{
+    //    Force,
+    //    Moment,
+    //    Displacement,
+    //    Velocity,
+    //    Acceleration,
+    //    RelativeDisplacement,
+    //    RelativeDisplacementRatio,
+    //    RelativeVelocity,
+    //    RelativeAcceleration
+    //}
+
+
+    //public class EdpArrayParameter
+    //{
+    //    public NodeResponseType EdpType { get; set; }
+    //    public int NodeNumber { get; set; }
+    //    public PlanDirection Direction { get; set; }
+    //}
+
+    [XmlRoot(ElementName = "EDPArray")]
+    public class EDPArray
+    {
+        //[XmlIgnore]
+        //public EdpArrayParameter Parameters { get; set; }
+
+        [XmlIgnore]
+        public string AnalysisName { get; set; }
+
+        [XmlIgnore]
+        public PlanDirection Direction { get; set; }
+
+        [XmlElement(ElementName = "NumEQs")]
+        public int NumEQs { get; set; }
+
+        [XmlElement(ElementName = "NumEntries")]
+        public int NumEntries { get; set; }
+
+        [XmlElement(ElementName = "EDPTypeName")]
+        public string EDPTypeName { get; set; }
+
+        [XmlElement(ElementName = "DispersionValue")]
+        public double DispersionValue { get; set; }
+
+        [XmlElement(ElementName = "EDPGroupName")]
+        public string EDPGroupName { get; set; }
+        
+        private IEnumerable<double[]> _array;
+
+        [XmlIgnore]
+        public IEnumerable<double[]> Array
+        {
+            get { return _array; }
+            set
+            {
+                _array = value;
+                ArrayValues = ArrayToString(Array);
+            }
+        }
+
+
+        [XmlElement(ElementName = "ArrayValues")]
+        public string ArrayValues { get; set; }
+
+        public static string ArrayToString(IEnumerable<double[]> array) //TODO: this is writing the array but transposed
+        {
+            StringBuilder arrayBuilder = new StringBuilder();
+            StringBuilder rowBuilder = new StringBuilder();
+            //int nrows = array.Count(); // number of ground motions
+            int ncols = array.FirstOrDefault()!.Length;
+            foreach (var row in array)
+            {
+                for (int j = 0; j < ncols; j++)
+                {
+                    if (j == 0)
+                    {
+                        rowBuilder.Append($"{row[j]}");
+                    }
+                    else
+                    {
+                        rowBuilder.Append($",{row[j]}");
+                    }
+
+                }
+                arrayBuilder.AppendLine(rowBuilder.ToString());
+                rowBuilder.Clear();
+            }
+            return arrayBuilder.ToString();
+        }
+
+        public static string ArrayToString(double[,] array)
+        {
+            StringBuilder arrayBuilder = new StringBuilder();
+            StringBuilder rowBuilder = new StringBuilder();
+            int nrows = array.GetLength(0);
+            int ncols = array.GetLength(1);
+            for (int i = 0; i < nrows; i++)
+            {
+                for (int j = 0; j < ncols; j++)
+                {
+                    if (j == 0)
+                    {
+                        rowBuilder.Append($"{array[i, j]}");
+                    }
+                    else
+                    {
+                        rowBuilder.Append($",{array[i, j]}");
+                    }
+                    
+                }
+                arrayBuilder.AppendLine( rowBuilder.ToString() );
+                rowBuilder.Clear();
+            }
+            return arrayBuilder.ToString();
+        }
+
+    }
+
+
+    [XmlRoot(ElementName = "ResidualDriftEDPs")]
+    public class ResidualDriftEDPs
+    {
+
+        [XmlElement(ElementName = "EDPArray")]
+        public EDPArray EDPArray { get; set; }
+    }
+
+
+
+
 
 
 }

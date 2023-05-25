@@ -10,6 +10,13 @@ using static InventoryCreator.PerformanceModel.FragilityUtils;
 
 namespace InventoryCreator.PerformanceModel.Functions
 {
+    public class EdpArrayParameter
+    {
+        public NodeResponseType EdpType { get; set; }
+        public int NodeNumber { get; set; }
+        public PlanDirection Direction { get; set; }
+    }
+
     public static class PactInputGen
     {
         private readonly static string _filePath = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\Pact_BIMinventory_1\";
@@ -31,24 +38,22 @@ namespace InventoryCreator.PerformanceModel.Functions
 
                 if (item.Directionality == DemandDirectionality.YES)
                 {
-                    double qx = item.NormalizedQuantityX;
-                    double qy = item.NormalizedQuantityY;
-
-                    if (qx > 0)
+                    if (item.NormalizedQuantityX is double qx && qx > 0.0)
                     {
                         performanceGroups.Add(new PerformanceGroup
                         {
+                            Id = item.PerformanceGroup,
                             Storey = storey,
                             Direction = PlanDirection.X,
                             Quantity = qx,
                             PopulationModelName = populationName, 
                             QuantityUncertainty = quantityUncertainty,
                             Correlation = correlationCoeff,
-                            EDPGroupName = CreateEdpName(edpType, item.NodeNumber, PlanDirection.X),
+                            EDPGroupName = CreateEdpGroupName(edpType, item.NodeNumber, PlanDirection.X),
                             FragilityType = item.Classification!,
                         });
                     }
-                    if (qy > 0)
+                    if (item.NormalizedQuantityY is double qy && qy > 0.0)
                     {
                         performanceGroups.Add(new PerformanceGroup
                         {
@@ -58,15 +63,14 @@ namespace InventoryCreator.PerformanceModel.Functions
                             PopulationModelName = populationName,
                             QuantityUncertainty = quantityUncertainty,
                             Correlation = correlationCoeff,
-                            EDPGroupName = CreateEdpName(edpType, item.NodeNumber, PlanDirection.Y),
+                            EDPGroupName = CreateEdpGroupName(edpType, item.NodeNumber, PlanDirection.Y),
                             FragilityType = item.Classification!,
                         });
                     }
                 }
                 else
                 {
-                    double q = item.NormalizedQuantity;
-                    if (q > 0)
+                    if (item.NormalizedQuantity is double q && q > 0)
                     {
                         performanceGroups.Add(new PerformanceGroup
                         {
@@ -76,35 +80,190 @@ namespace InventoryCreator.PerformanceModel.Functions
                             PopulationModelName = populationName,
                             QuantityUncertainty = quantityUncertainty,
                             Correlation = correlationCoeff,
-                            EDPGroupName = CreateEdpName(edpType, item.NodeNumber, PlanDirection.Nondirectional),
+                            EDPGroupName = CreateEdpGroupName(edpType, item.NodeNumber, PlanDirection.Nondirectional),
                             FragilityType = item.Classification!,
                         });
                     }
                 }
-                
             }
 
             return performanceGroups;
         }
 
-        public static IEnumerable<EDPArray> OpenSeesResultsToEdpArrays(OpenSeesResults openSeesResults, Dictionary<string, string> analysisNameAlias)
+        public static IEnumerable<EDPArray> OpenSeesResultsToEdpArrays(IEnumerable<PerformanceGroup> pgs,
+            OpenSeesResults openSeesResults, string analysisSeriesName, Dictionary<string, string> analysisNameAlias)
         {
-            //TODO: get a list of requirements (which nodes and which responses)
-            //TODO: generate the EDPArrays from them
-            throw new NotImplementedException();
+            var edpTags = pgs.Select(pg => pg.EDPGroupName).Distinct().ToList();
+            List<EdpArrayParameter> edpParams = edpTags.Select(ParseEdpGroupName).ToList();
+
+            var edpArrays = edpParams.Select(e => new EDPArray
+            {
+                AnalysisName = analysisNameAlias[analysisSeriesName],
+                Direction = e.Direction,
+                NumEQs = 11, //TODO: automate this
+                NumEntries = 1, //TODO: automate (number of response entries per node, per direction) 1 or equal to number of storeys?
+                EDPTypeName = GetEdpTypeName(e.EdpType),
+                DispersionValue = 0.0, //TODO: what is this?
+                EDPGroupName = CreateEdpGroupName(e), //TODO: I should not be recreating these!
+                Array = e.EdpType switch
+                {
+                    NodeResponseType.RelativeDisplacementRatio => GetDriftResponseArray(openSeesResults, e, analysisSeriesName),
+                    NodeResponseType.Acceleration => GetNodeResponseArray(openSeesResults, e, analysisSeriesName),
+                    NodeResponseType.Velocity => GetNodeResponseArray(openSeesResults, e, analysisSeriesName),
+                    _ => throw new Exception(),
+                },
+            });
+            return edpArrays;
         }
 
-        public static string CreateEdpName(NodeResponseType edpType, int nodeNumber, PlanDirection direction)
+        public static IEnumerable<double[]> GetDriftResponseArray(OpenSeesResults results, EdpArrayParameter edpParams, string analysisSeriesName)
+        {
+            List<double[]> auxArr = new();
+            switch (edpParams.Direction)
+            {
+                case PlanDirection.X:
+                    auxArr.Add(results.DriftsOutput.Where(dro => dro.AnalysisSeriesName == analysisSeriesName)
+                                                   .Where(dro => dro.TopNodeId == edpParams.NodeNumber)
+                                                   .Select(dro => dro.MaxDriftX)
+                                                   .ToArray());
+                    break;
+                case PlanDirection.Y:
+                    auxArr.Add(results.DriftsOutput.Where(dro => dro.AnalysisSeriesName == analysisSeriesName)
+                                                   .Where(dro => dro.TopNodeId == edpParams.NodeNumber)
+                                                   .Select(dro => dro.MaxDriftY)
+                                                   .ToArray());
+                    break;
+                default: throw new Exception();
+            };
+            return auxArr;
+        }
+
+        public static IEnumerable<double[]> GetNodeResponseArray(OpenSeesResults results, EdpArrayParameter edpParams, string analysisSeriesName)
+        {
+            List<double[]> auxArr = new();
+            if (edpParams.EdpType == NodeResponseType.Acceleration)
+            {
+                switch (edpParams.Direction)
+                {
+                    case PlanDirection.X:
+                        auxArr.Add(results.NodesOutput.Where(d => d.AnalysisSeriesName == analysisSeriesName)
+                                                       .Where(d => d.NodeId == edpParams.NodeNumber)
+                                                       .Select(d => d.MaxAccX)
+                                                       .ToArray());
+                        return auxArr;
+                    case PlanDirection.Y:
+                        auxArr.Add(results.NodesOutput.Where(d => d.AnalysisSeriesName == analysisSeriesName)
+                                                       .Where(d => d.NodeId == edpParams.NodeNumber)
+                                                       .Select(d => d.MaxAccY)
+                                                       .ToArray());
+                        return auxArr;
+                    case PlanDirection.Nondirectional:
+                        var arrX = results.NodesOutput.Where(d => d.AnalysisSeriesName == analysisSeriesName)
+                                                       .Where(d => d.NodeId == edpParams.NodeNumber)
+                                                       .Select(d => d.MaxAccX)
+                                                       .ToArray();
+                        var arrY = results.NodesOutput.Where(d => d.AnalysisSeriesName == analysisSeriesName)
+                                                       .Where(d => d.NodeId == edpParams.NodeNumber)
+                                                       .Select(d => d.MaxAccY)
+                                                       .ToArray();
+                        var arrMax = TakeMaxComponents(arrX, arrY);
+                        auxArr.Add(arrMax);
+                        return auxArr;
+                    default: throw new Exception();
+                };
+            }
+
+            else if (edpParams.EdpType == NodeResponseType.Velocity)
+            {
+                switch (edpParams.Direction)
+                {
+                    case PlanDirection.X:
+                        return results.NodesOutput.Where(d => d.AnalysisSeriesName == analysisSeriesName) //It should be like this
+                                                       .Where(d => d.NodeId == edpParams.NodeNumber)
+                                                       .Select(d => d.MaxVelX)
+                                                       .Select(d => new double[] { d })
+                                                       .ToList();
+                        //return auxArr;
+                    case PlanDirection.Y:
+                        auxArr.Add(results.NodesOutput.Where(d => d.AnalysisSeriesName == analysisSeriesName)
+                                                       .Where(d => d.NodeId == edpParams.NodeNumber)
+                                                       .Select(d => d.MaxVelY)
+                                                       .ToArray());
+                        return auxArr;
+                    default: throw new ArgumentException("Response for X or Y only");
+                };
+            }
+            else
+            {
+                throw new ArgumentException("Acceleration or velocity response only.");
+            }
+            
+        }
+
+        public static double[] TakeMaxComponents(double[] x, double[] y)
+        {
+            var z = new double[x.Length];
+            for (int i=0; i<x.Length; i++)
+            {
+                z[i] = Math.Max(x[i], y[i]);
+            }
+            return z;
+        }
+
+        public static string CreateEdpGroupName(NodeResponseType edpType, int nodeNumber, PlanDirection direction)
         {
             string dir = Enum.GetName(typeof(PlanDirection), direction)!;
             return edpType switch
             {
-                NodeResponseType.RelativeDisplacementRatio => $"Node {nodeNumber} {dir} Drift Ratio",
-                NodeResponseType.Acceleration => $"Node {nodeNumber} {dir} Acceleration",
-                NodeResponseType.Velocity => $"Node {nodeNumber} {dir} Velocity",
+                NodeResponseType.RelativeDisplacementRatio => $"Node_{nodeNumber}_{dir}_DriftRatio",
+                NodeResponseType.Acceleration => $"Node_{nodeNumber}_{dir}_Acceleration",
+                NodeResponseType.Velocity => $"Node_{nodeNumber}_{dir}_Velocity",
                 _ => throw new ArgumentException("Only drift, velocity, or acceleration considered."),
             };
         }
+
+        public static string GetEdpTypeName(NodeResponseType edpType)
+        {
+            return edpType switch
+            {
+                NodeResponseType.RelativeDisplacementRatio => "Story Drift Ratio",
+                NodeResponseType.Acceleration => "Acceleration",
+                NodeResponseType.Velocity => "Velocity",
+                _ => throw new ArgumentException("Only drift, velocity, or acceleration considered."),
+            };
+        }
+
+        public static string CreateEdpGroupName(EdpArrayParameter edpParams)
+        {
+            return CreateEdpGroupName(edpParams.EdpType, edpParams.NodeNumber, edpParams.Direction);
+        }
+
+        public static EdpArrayParameter ParseEdpGroupName(string edpGroupName)
+        {
+            string[] terms = edpGroupName.Split('_');
+            int nodeNumber = Int32.Parse(terms[1]);
+            PlanDirection direction = terms[2].ToUpper() switch
+            {
+                "X" => PlanDirection.X,
+                "Y" => PlanDirection.Y,
+                "NONDIRECTIONAL" => PlanDirection.Nondirectional,
+                _ => throw new ArgumentException("Only X, Y, or nondirectional recognized.")
+            };
+            NodeResponseType nodeResType = terms[3].ToUpper() switch
+            {
+                "DRIFTRATIO" => NodeResponseType.RelativeDisplacementRatio,
+                "ACCELERATION" => NodeResponseType.Acceleration,
+                "VELOCITY" => NodeResponseType.Velocity,
+                _ => throw new ArgumentException("Only drift, velocity, or acceleration considered."),
+            };
+            return new EdpArrayParameter
+            {
+                EdpType = nodeResType,
+                NodeNumber = nodeNumber,
+                Direction = direction
+            };
+        }
+        
 
         public static PactFloorDirection PlanDirectionToPact(PlanDirection direction)
         {
@@ -143,7 +302,7 @@ namespace InventoryCreator.PerformanceModel.Functions
             XElement? building = project.Descendants("Building")
                                         .FirstOrDefault();
 
-            XElement? analysisCases = building?.Descendants("AnalysisCases")
+            XElement? analysisCases = project.Descendants("AnalysisCases")
                                                .FirstOrDefault();
 
             List<XElement>? analysisList = analysisCases?.Descendants("Analysis")
@@ -217,7 +376,9 @@ namespace InventoryCreator.PerformanceModel.Functions
             };
 
         public static NodeResponseType NodeResponseTypeFromFragilityCode(string classificationCode)
-            => NodeResponseTypeFromFragilityDemandParameter(GetFragilityDemandParameter(classificationCode));
+            => NodeResponseTypeFromFragilityDemandParameter(
+                GetFragilityDemandParameter(classificationCode)
+                );
 
         
     }

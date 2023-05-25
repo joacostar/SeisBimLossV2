@@ -56,54 +56,54 @@ namespace PactHelper
 
             int k = 1;
             //TODO:  THIS IS WRONG, OTHER NODAL RESPONSES MUST BE ADDED UNDER THE TWO EDP OBJECTS IN EACH ANALYSIS
-            foreach (var lastRun in analysisRuns.Descendants("Analysis"))
-            {
-                var edpArray = new EDPArray
-                {
-                    NumEQs = 11,
-                    NumEntries = 2,
-                    EDPTypeName = "Story Drift Ratio",
-                    DispersionValue = 0.31416,
-                    Array = new double[,] { { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 } },
-                    EDPGroupName = newEdpX
-                };
+            //foreach (var lastRun in analysisRuns.Descendants("Analysis"))
+            //{
+            //    var edpArray = new EDPArray
+            //    {
+            //        NumEQs = 11,
+            //        NumEntries = 2,
+            //        EDPTypeName = "Story Drift Ratio",
+            //        DispersionValue = 0.31416,
+            //        Array = new double[,] { { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 } },
+            //        EDPGroupName = newEdpX
+            //    };
 
-                var edpArray2 = new EDPArray
-                {
-                    NumEQs = 11,
-                    NumEntries = 2,
-                    EDPTypeName = "Story Drift Ratio",
-                    DispersionValue = 0.31416,
-                    Array = new double[,] { { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 } },
-                    EDPGroupName = newEdpY
-                };
+            //    var edpArray2 = new EDPArray
+            //    {
+            //        NumEQs = 11,
+            //        NumEntries = 2,
+            //        EDPTypeName = "Story Drift Ratio",
+            //        DispersionValue = 0.31416,
+            //        Array = new double[,] { { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 }, { 0.31416, 0.31416 } },
+            //        EDPGroupName = newEdpY
+            //    };
 
-                var edp = new EDP
-                {
-                    Direction = 0,
-                    NumEQs = 11,
-                    BetaM = 0.0,
-                    BetaGM = 0.31416,
-                    EDPArray = new List<EDPArray> { edpArray, edpArray2 }
-                };
+            //    var edp = new EDP
+            //    {
+            //        Direction = 0,
+            //        NumEQs = 11,
+            //        BetaM = 0.0,
+            //        BetaGM = 0.31416,
+            //        EDPArray = new List<EDPArray> { edpArray, edpArray2 }
+            //    };
 
 
-                stringBuilder.Clear();
-                string resultString;
-                using (var stringWriter = new ExtendedStringWriter(stringBuilder, Encoding.UTF8))
-                {
-                    serializerEdp.Serialize(stringWriter, edp);
-                    resultString = stringWriter.ToString();
-                    //stringBuilder.Append(stringWriter);
-                }
+            //    stringBuilder.Clear();
+            //    string resultString;
+            //    using (var stringWriter = new ExtendedStringWriter(stringBuilder, Encoding.UTF8))
+            //    {
+            //        serializerEdp.Serialize(stringWriter, edp);
+            //        resultString = stringWriter.ToString();
+            //        //stringBuilder.Append(stringWriter);
+            //    }
 
-                var newXelement1 = XElement.Parse(resultString);
-                newXelement1.Attributes().Remove();
-                lastRun.Add(newXelement1);
-                lastRun.SetElementValue("SA", 3.1416);
-                lastRun.SetElementValue("AnalysisName", $"Test Run from console {k}");
-                k++;
-            }
+            //    var newXelement1 = XElement.Parse(resultString);
+            //    newXelement1.Attributes().Remove();
+            //    lastRun.Add(newXelement1);
+            //    lastRun.SetElementValue("SA", 3.1416);
+            //    lastRun.SetElementValue("AnalysisName", $"Test Run from console {k}");
+            //    k++;
+            //}
 
 
 

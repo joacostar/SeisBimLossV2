@@ -89,6 +89,11 @@
                 <MenuItem Header="Write PGs to XML"
                           Command="{Binding WritePerformanceGroupsToFileCommand}"
                           CommandParameter="{Binding PerformanceGroups}"/>
+                <MenuItem Header="Create EDPs"
+                          Command="{Binding CreateEDPArraysCommand}"/>
+                <MenuItem Header="Write EDPs to XML"
+                          Command="{Binding WriteEdpArraysToFileCommand}"
+                          CommandParameter="{Binding PerformanceGroups}"/>
             </MenuItem>
             <MenuItem Header="_Selection">
                 <MenuItem Header="Select unclassified"
@@ -261,6 +266,9 @@
                 </TabItem>
                 <TabItem Header="Performance Groups">
                     <DataGrid ItemsSource="{Binding PerformanceGroups}"/>
+                </TabItem>
+                <TabItem Header="EDPs">
+                    <DataGrid ItemsSource="{Binding EdpArrays}"/>
                 </TabItem>
             </TabControl>
             
