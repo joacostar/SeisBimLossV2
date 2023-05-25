@@ -6,7 +6,6 @@ using System.Xml.Linq;
 using System.Xml.Serialization;
 using InventoryCreator.PerformanceModel.StructuralAnalysis;
 using PactHelper.Classes;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 using static InventoryCreator.PerformanceModel.FragilityUtils;
 
 namespace InventoryCreator.PerformanceModel.Functions

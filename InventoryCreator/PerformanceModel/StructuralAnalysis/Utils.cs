@@ -36,6 +36,17 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
 
         public static List<Node> OffsetNodes(IEnumerable<Node> inputNodes, double offsetX, double offsetY, double offsetZ)
             => inputNodes.Select(n => OffsetNode(n, offsetX, offsetY, offsetZ)).ToList();
+
+        public static T ReadTCsv<T>(string Tfile, Func<CsvReader, T> f)
+        {
+            using (var reader = new StreamReader(Tfile))
+            {
+                using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
+                {
+                    return f(csv);
+                }
+            }
+        }
     }
 
     public class NodeMap : ClassMap<Node>
@@ -64,22 +75,15 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
             List<Node> nodesFromCsv;
             List<LineElement> linesFromCsv;
 
-            using (var reader = new StreamReader(NodesFileAddress))
-            {
-                using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
+            nodesFromCsv = Utils.ReadTCsv(NodesFileAddress,
+                csvReader =>
                 {
-                    csv.Context.RegisterClassMap<NodeMap>();
-                    nodesFromCsv = csv.GetRecords<Node>().ToList();
-                }
-            }
+                    csvReader.Context.RegisterClassMap<NodeMap>();
+                    return csvReader.GetRecords<Node>().ToList();
+                });
 
-            using (var reader = new StreamReader(ElementsFileAddress))
-            {
-                using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
-                {
-                    linesFromCsv = csv.GetRecords<LineElement>().ToList();
-                }
-            }
+            linesFromCsv = Utils.ReadTCsv(ElementsFileAddress,
+                csvReader => csvReader.GetRecords<LineElement>().ToList());
 
             return new StructuralAnalysisModel(nodesFromCsv, linesFromCsv);
         }
@@ -102,41 +106,25 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
         public List<DriftOutput> DriftsOutput { get; set; }
 
         public static List<NodeOutput> ReadNodeOutputCsv(string nodeOutputFile)
-        {
-            List<NodeOutput> nodeOutput;
-            using (var reader = new StreamReader(nodeOutputFile))
-            {
-                using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
+            => Utils.ReadTCsv(nodeOutputFile,
+                csvReader =>
                 {
-                    csv.Context.RegisterClassMap<NodeOutputMap>();
-                    nodeOutput = csv.GetRecords<NodeOutput>().ToList();
-                }
-            };
-            return nodeOutput;
-        }
+                    csvReader.Context.RegisterClassMap<NodeOutputMap>();
+                    return csvReader.GetRecords<NodeOutput>().ToList();
+                });
 
         public static List<DriftOutput> ReadDriftOutputCsv(string driftOutputFile)
-        {
-            List<DriftOutput> driftOutput;
-            using (var reader = new StreamReader(driftOutputFile))
-            {
-                using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
+            => Utils.ReadTCsv(driftOutputFile,
+                csvReader =>
                 {
-                    csv.Context.RegisterClassMap<DriftOutputMap>();
-                    driftOutput = csv.GetRecords<DriftOutput>().ToList();
-                }
-            };
-            return driftOutput;
-        }
+                    csvReader.Context.RegisterClassMap<DriftOutputMap>();
+                    return csvReader.GetRecords<DriftOutput>().ToList();
+                });
 
         public static List<NodeOutput> GetNodeOutputFromCsv()
-        {
-            return ReadNodeOutputCsv(nodeOutputFile);
-        }
+            => ReadNodeOutputCsv(nodeOutputFile);
         public static List<DriftOutput> GetDriftOutputFromCsv()
-        {
-            return ReadDriftOutputCsv(driftOutputFile);
-        }
+            => ReadDriftOutputCsv(driftOutputFile);
 
         public OpenSeesResults()
         {
