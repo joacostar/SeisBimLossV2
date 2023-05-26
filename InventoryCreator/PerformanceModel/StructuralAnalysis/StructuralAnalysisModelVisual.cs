@@ -93,40 +93,46 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
             return structuralAnalysisModel.Nodes.Select(n => new TextOverlay($"{n.NodeNumber}", new XbimPoint3D(n.X, n.Y, n.Z), textStyle));
         }
 
-        private static Func<Node, bool> FilterNodesHigherThanItem(double zcoord) => node => node.Z >= zcoord;
+        //public static IEnumerable<TextOverlay> GetStructuralAnalysisNodeTags(StructuralAnalysisModel structuralAnalysisModel)
+        //{
+        //    var textStyle = new TextOverlayStyle();
+        //    return structuralAnalysisModel.Nodes.Select(n => new TextOverlay($"{n.NodeNumber}", new XbimPoint3D(n.X, n.Y, n.Z), textStyle));
+        //}
 
-        public static IEnumerable<InventoryItem> AddClosesNodeNumber(IEnumerable<InventoryItem> items, StructuralAnalysisModel structModel)
-        {
-            IEnumerable<InventoryItem> newItems = items.ToArray();
-            foreach (InventoryItem item in newItems)
-            {
-                item.NodeNumber = GetItemClosestNodeNumber(item, structModel, FilterNodesHigherThanItem(item.Zcoord));
-            }
-            return newItems;
-        }
+        //private static Func<Node, bool> FilterNodesHigherThanItem(double zcoord) => node => node.Z >= zcoord;
 
-        private static int GetItemClosestNodeNumber(InventoryItem item, StructuralAnalysisModel structModel, Func<Node, bool> nodeFilter)
-        {
-            Dictionary<int, double> distance = ItemDistanceToNodesDict(item, structModel, nodeFilter);
-            if (distance is not null && distance.Values.Count > 0)
-            {
-                double minDistance = distance.Values.Min();
-                return distance.FirstOrDefault(nodeNumb => nodeNumb.Value == minDistance).Key;
-            }
-            else
-            {
-                return int.MinValue;
-            }
-        }
+        //public static IEnumerable<InventoryItem> AddClosesNodeNumber(IEnumerable<InventoryItem> items, StructuralAnalysisModel structModel)
+        //{
+        //    IEnumerable<InventoryItem> newItems = items.ToArray();
+        //    foreach (InventoryItem item in newItems)
+        //    {
+        //        item.NodeNumber = GetItemClosestNodeNumber(item, structModel, FilterNodesHigherThanItem(item.Zcoord));
+        //    }
+        //    return newItems;
+        //}
 
-        private static Dictionary<int, double> ItemDistanceToNodesDict(InventoryItem item, StructuralAnalysisModel structModel, Func<Node, bool> nodeFilter)
-            => structModel.Nodes.Where(nodeFilter)
-                                .ToDictionary(n => n.NodeNumber, n => ItemNodeDistance(item, n));
+        //private static int GetItemClosestNodeNumber(InventoryItem item, StructuralAnalysisModel structModel, Func<Node, bool> nodeFilter)
+        //{
+        //    Dictionary<int, double> distance = ItemDistanceToNodesDict(item, structModel, nodeFilter);
+        //    if (distance is not null && distance.Values.Count > 0)
+        //    {
+        //        double minDistance = distance.Values.Min();
+        //        return distance.FirstOrDefault(nodeNumb => nodeNumb.Value == minDistance).Key;
+        //    }
+        //    else
+        //    {
+        //        return int.MinValue;
+        //    }
+        //}
 
-        private static double ItemNodeDistance(InventoryItem item, Node node)
-            => Math.Sqrt(Math.Pow(item.Xcoord - node.X, 2) +
-                         Math.Pow(item.Ycoord - node.Y, 2) +
-                         Math.Pow(item.Zcoord - node.Z, 2));
+        //private static Dictionary<int, double> ItemDistanceToNodesDict(InventoryItem item, StructuralAnalysisModel structModel, Func<Node, bool> nodeFilter)
+        //    => structModel.Nodes.Where(nodeFilter)
+        //                        .ToDictionary(n => n.NodeNumber, n => ItemNodeDistance(item, n));
+
+        //private static double ItemNodeDistance(InventoryItem item, Node node)
+        //    => Math.Sqrt(Math.Pow(item.Xcoord - node.X, 2) +
+        //                 Math.Pow(item.Ycoord - node.Y, 2) +
+        //                 Math.Pow(item.Zcoord - node.Z, 2));
     }
 
     public class StructuralAnalysisVisual

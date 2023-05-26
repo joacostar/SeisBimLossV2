@@ -139,9 +139,9 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
         {
             double normConst = NormalDirection switch
             {
-                Direction.X => Utils.LocationDirDistance(Node, ReferenceNode, Direction.X),
-                Direction.Y => Utils.LocationDirDistance(Node, ReferenceNode, Direction.Y),
-                Direction.Z => Utils.LocationDirDistance(Node, ReferenceNode, Direction.Z),
+                Direction.X => Utils.LocationDistanceComponent(Node, ReferenceNode, Direction.X),
+                Direction.Y => Utils.LocationDistanceComponent(Node, ReferenceNode, Direction.Y),
+                Direction.Z => Utils.LocationDistanceComponent(Node, ReferenceNode, Direction.Z),
                 _ => throw new ArgumentException("Direction can only be X, Y, or Z.")
             };
             return normConst > 0

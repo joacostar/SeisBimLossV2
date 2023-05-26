@@ -94,6 +94,9 @@
                 <MenuItem Header="Write EDPs to XML"
                           Command="{Binding WriteEdpArraysToFileCommand}"
                           CommandParameter="{Binding PerformanceGroups}"/>
+                <MenuItem Header="Write PGs and EDPs to XML"
+                          Command="{Binding WriteToPactInputFileCommand}"
+                          CommandParameter="{Binding PerformanceGroups}"/>
             </MenuItem>
             <MenuItem Header="_Selection">
                 <MenuItem Header="Select unclassified"

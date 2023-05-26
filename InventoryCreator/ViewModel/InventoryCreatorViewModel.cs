@@ -396,6 +396,10 @@ namespace InventoryCreator.ViewModel
             => new RelayCommand(obj => PactInputGen.WriteEdpArraysToPactFile(EdpArrays),
                                 obj => obj is not null && EdpArrays.Count > 0);
 
+        public ICommand WriteToPactInputFileCommand
+            => new RelayCommand(obj => PactInputGen.WriteToPactFile(PerformanceGroups, EdpArrays),
+                                obj => obj is not null && EdpArrays.Count > 0);
+
         //public LoadModelCommand LoadModelCommand => new(this);
         public ICommand LoadModelCommand
             => new RelayCommand(obj => LoadModel(), obj => true);
@@ -825,6 +829,14 @@ namespace InventoryCreator.ViewModel
         public void LoadOpenSeesResults()
         {
             OpenSeesResults = new OpenSeesResults();
+            IEnumerable<int> nodesWithDrift = OpenSeesResults.DriftsOutput.Select(dr => dr.TopNodeId).Distinct();
+            foreach (var nodeId in nodesWithDrift)
+            {
+                if (StructuralAnalysisModel.GetNodeById(nodeId) is Node node)
+                {
+                    node.HasDrift = true;
+                }                
+            }
         }
 
         public void CreatePerformanceGroups()
@@ -853,14 +865,15 @@ namespace InventoryCreator.ViewModel
             };
 
             EdpArrays.Clear();
-            var edpArrays = PactInputGen.OpenSeesResultsToEdpArrays(PerformanceGroups, OpenSeesResults, "Level1", analysisNameAlias)
-                .OrderBy(e => e.EDPTypeName);
-
-            foreach (var edpArr in edpArrays)
+            foreach (var analysis in analysisNameAlias)
             {
-                EdpArrays.Add(edpArr);
-            }
+                var edpArrays = PactInputGen.OpenSeesResultsToEdpArrays(PerformanceGroups, OpenSeesResults, analysis.Key, analysisNameAlias).OrderBy(e => e.EDPTypeName);
 
+                foreach (var edpArr in edpArrays)
+                {
+                    EdpArrays.Add(edpArr);
+                }
+            }
         }
 
 
@@ -935,10 +948,10 @@ namespace InventoryCreator.ViewModel
             //TODO: serialization for PACT
 
             BuildingInventory.BuildingComponents = new List<InventoryItem>(
-                StructuralAnalysisModelVisual.AddClosesNodeNumber(BuildingInventory.BuildingComponents!, StructuralAnalysisModel!));
+                Utils.AddClosesNodeNumber(BuildingInventory.BuildingComponents!, StructuralAnalysisModel!));
 
             BuildingInventory.GroupedBuildingComponents = new List<InventoryItem>(
-                StructuralAnalysisModelVisual.AddClosesNodeNumber(BuildingInventory.GroupedBuildingComponents!, StructuralAnalysisModel!));
+                Utils.AddClosesNodeNumber(BuildingInventory.GroupedBuildingComponents!, StructuralAnalysisModel!));
             UpdateComponents();
         }
         

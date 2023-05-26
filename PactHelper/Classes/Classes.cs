@@ -483,9 +483,6 @@ namespace PactHelper.Classes
     [XmlRoot(ElementName = "EDPArray")]
     public class EDPArray
     {
-        //[XmlIgnore]
-        //public EdpArrayParameter Parameters { get; set; }
-
         [XmlIgnore]
         public string AnalysisName { get; set; }
 

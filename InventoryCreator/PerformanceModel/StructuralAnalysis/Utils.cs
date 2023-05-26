@@ -5,6 +5,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using Xbim.Common.Geometry;
+using Xbim.Presentation.Overlay;
 
 namespace InventoryCreator.PerformanceModel.StructuralAnalysis
 {
@@ -15,7 +17,7 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
                          Math.Pow(location.Y - otherLocation.Y, 2) +
                          Math.Pow(location.Z - otherLocation.Z, 2));
 
-        public static double LocationDirDistance(IStructureLocation location, IStructureLocation otherLocation, Direction dir)
+        public static double LocationDistanceComponent(IStructureLocation location, IStructureLocation otherLocation, Direction dir)
             => dir switch
             {
                 Direction.X => Math.Abs(location.X - otherLocation.X),
@@ -47,6 +49,57 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
                 }
             }
         }
+
+        #region Nodes Distance
+        
+        private static Func<Node, bool> FilterNodesHigherThanItem(double zcoord) => node => node.Z >= zcoord;
+
+        public static IEnumerable<InventoryItem> AddClosesNodeNumber(IEnumerable<InventoryItem> items, StructuralAnalysisModel structModel)
+        {
+            IEnumerable<InventoryItem> newItems = items.ToList();
+
+            foreach (InventoryItem item in newItems)
+            {
+                item.NodeNumber = GetItemClosestNodeNumber(item, structModel, FilterNodesHigherThanItem(item.Zcoord));
+            }
+            return newItems;
+        }
+
+        private static int GetItemClosestNodeNumber(InventoryItem item, StructuralAnalysisModel structModel, Func<Node, bool> nodeFilter)
+        {
+            Dictionary<int, double> distance =
+                item.Directionality == FragilityUtils.DemandDirectionality.NO
+                ? ItemDistanceToNodesDict(item, structModel, nodeFilter)
+                : ItemDistanceToNodesWithDriftDict(item, structModel, nodeFilter);
+
+            if (distance is not null && distance.Values.Count > 0)
+            {
+                double minDistance = distance.Values.Min();
+                return distance.FirstOrDefault(nodeNumb => nodeNumb.Value == minDistance).Key;
+            }
+            else
+            {
+                return int.MinValue;
+            }
+        }
+        
+
+        private static Dictionary<int, double> ItemDistanceToNodesDict(InventoryItem item, StructuralAnalysisModel structModel,
+            Func<Node, bool> nodeFilter)
+            => structModel.Nodes.Where(nodeFilter)
+                                .ToDictionary(n => n.NodeNumber, n => ItemNodeDistance(item, n));
+
+        private static Dictionary<int, double> ItemDistanceToNodesWithDriftDict(InventoryItem item, StructuralAnalysisModel structModel,
+            Func<Node, bool> nodeFilter)
+            => structModel.Nodes.Where(n => n.HasDrift)
+                                .Where(nodeFilter)
+                                .ToDictionary(n => n.NodeNumber, n => ItemNodeDistance(item, n));
+
+        private static double ItemNodeDistance(InventoryItem item, Node node)
+            => Math.Sqrt(Math.Pow(item.Xcoord - node.X, 2) +
+                         Math.Pow(item.Ycoord - node.Y, 2) +
+                         Math.Pow(item.Zcoord - node.Z, 2));
+        #endregion
     }
 
     public class NodeMap : ClassMap<Node>
@@ -139,6 +192,7 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
         string AnalysisSeriesName { get; set; }
         string LoadCaseName { get; set; }
     }
+
     public class DriftOutput : IOpenSeesResult
     {
         public int BottomNodeId { get; set; }

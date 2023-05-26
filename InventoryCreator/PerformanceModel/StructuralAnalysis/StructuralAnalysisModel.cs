@@ -71,6 +71,7 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
         public double X { get; set; }
         public double Y { get; set; }
         public double Z { get; set; }
+        public bool HasDrift { get; set; } = false;
         public Node() { }
         public Node(int numb, double x, double y, double z)
         {

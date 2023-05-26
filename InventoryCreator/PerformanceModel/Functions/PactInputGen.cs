@@ -14,16 +14,16 @@ namespace InventoryCreator.PerformanceModel.Functions
     {
         public NodeResponseType EdpType { get; set; }
         public int NodeNumber { get; set; }
-        public PlanDirection Direction { get; set; }
+        public PlanDirection? Direction { get; set; }
     }
 
     public static class PactInputGen
     {
         private readonly static string _filePath = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\Pact_BIMinventory_1\";
-        private readonly static string _fileName = "ClinicBIMQuantities1CorrelatedNLTHA.xml";
+        private readonly static string _fileName = "BaseInput.xml";
 
         public static IEnumerable<PerformanceGroup> InventoryToPG(IEnumerable<InventoryItem> items, string populationName,
-            double quantityUncertainty = 1.0, double correlationCoeff = 1.0)
+            double quantityUncertainty = 0.0, double correlationCoeff = 1.0)
         {
             List<PerformanceGroup> performanceGroups = new();
 
@@ -49,7 +49,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                             PopulationModelName = populationName, 
                             QuantityUncertainty = quantityUncertainty,
                             Correlation = correlationCoeff,
-                            EDPGroupName = CreateEdpGroupName(edpType, item.NodeNumber, PlanDirection.X),
+                            EDPGroupName = CreateEdpGroupName(edpType, item.NodeNumber),
                             FragilityType = item.Classification!,
                         });
                     }
@@ -63,7 +63,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                             PopulationModelName = populationName,
                             QuantityUncertainty = quantityUncertainty,
                             Correlation = correlationCoeff,
-                            EDPGroupName = CreateEdpGroupName(edpType, item.NodeNumber, PlanDirection.Y),
+                            EDPGroupName = CreateEdpGroupName(edpType, item.NodeNumber),
                             FragilityType = item.Classification!,
                         });
                     }
@@ -80,7 +80,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                             PopulationModelName = populationName,
                             QuantityUncertainty = quantityUncertainty,
                             Correlation = correlationCoeff,
-                            EDPGroupName = CreateEdpGroupName(edpType, item.NodeNumber, PlanDirection.Nondirectional),
+                            EDPGroupName = CreateEdpGroupName(edpType, item.NodeNumber),
                             FragilityType = item.Classification!,
                         });
                     }
@@ -95,24 +95,46 @@ namespace InventoryCreator.PerformanceModel.Functions
         {
             var edpTags = pgs.Select(pg => pg.EDPGroupName).Distinct().ToList();
             List<EdpArrayParameter> edpParams = edpTags.Select(ParseEdpGroupName).ToList();
-
-            var edpArrays = edpParams.Select(e => new EDPArray
+            List<EDPArray> edpArrays = new();
+            foreach (var e in edpParams)
             {
-                AnalysisName = analysisNameAlias[analysisSeriesName],
-                Direction = e.Direction,
-                NumEQs = 11, //TODO: automate this
-                NumEntries = 1, //TODO: automate (number of response entries per node, per direction) 1 or equal to number of storeys?
-                EDPTypeName = GetEdpTypeName(e.EdpType),
-                DispersionValue = 0.0, //TODO: what is this?
-                EDPGroupName = CreateEdpGroupName(e), //TODO: I should not be recreating these!
-                Array = e.EdpType switch
+                edpArrays.Add( new EDPArray
                 {
-                    NodeResponseType.RelativeDisplacementRatio => GetDriftResponseArray(openSeesResults, e, analysisSeriesName),
-                    NodeResponseType.Acceleration => GetNodeResponseArray(openSeesResults, e, analysisSeriesName),
-                    NodeResponseType.Velocity => GetNodeResponseArray(openSeesResults, e, analysisSeriesName),
-                    _ => throw new ArgumentException("Only drift, acceleration, or velocity considered."),
-                },
-            });
+                    AnalysisName = analysisNameAlias[analysisSeriesName],
+                    Direction = PlanDirection.X,
+                    NumEQs = 11, //TODO: automate this
+                    NumEntries = 1, //TODO: automate (number of response entries per node, per direction) 1 or equal to number of storeys?
+                    EDPTypeName = GetEdpTypeName(e.EdpType),
+                    DispersionValue = 0.0, //TODO: what is this?
+                    EDPGroupName = CreateEdpGroupName(e.EdpType, e.NodeNumber), //TODO: I should not be recreating these!
+                    Array = e.EdpType switch
+                    {
+                        NodeResponseType.RelativeDisplacementRatio => GetDriftResponseArray(openSeesResults, e, analysisSeriesName, PlanDirection.X),
+                        NodeResponseType.Acceleration => GetNodeResponseArray(openSeesResults, e, analysisSeriesName, PlanDirection.X),
+                        NodeResponseType.Velocity => GetNodeResponseArray(openSeesResults, e, analysisSeriesName, PlanDirection.X),
+                        _ => throw new ArgumentException("Only drift, acceleration, or velocity considered."),
+                    },
+                });
+
+                edpArrays.Add(new EDPArray
+                {
+                    AnalysisName = analysisNameAlias[analysisSeriesName],
+                    Direction = PlanDirection.Y,
+                    NumEQs = 11, //TODO: automate this
+                    NumEntries = 1, //TODO: automate (number of response entries per node, per direction) 1 or equal to number of storeys?
+                    EDPTypeName = GetEdpTypeName(e.EdpType),
+                    DispersionValue = 0.0, //TODO: what is this?
+                    EDPGroupName = CreateEdpGroupName(e.EdpType, e.NodeNumber), //TODO: I should not be recreating these!
+                    Array = e.EdpType switch
+                    {
+                        NodeResponseType.RelativeDisplacementRatio => GetDriftResponseArray(openSeesResults, e, analysisSeriesName, PlanDirection.Y),
+                        NodeResponseType.Acceleration => GetNodeResponseArray(openSeesResults, e, analysisSeriesName, PlanDirection.Y),
+                        NodeResponseType.Velocity => GetNodeResponseArray(openSeesResults, e, analysisSeriesName, PlanDirection.Y),
+                        _ => throw new ArgumentException("Only drift, acceleration, or velocity considered."),
+                    },
+                });
+            }
+            
             return edpArrays;
         }
 
@@ -133,73 +155,133 @@ namespace InventoryCreator.PerformanceModel.Functions
             else
             {
                 throw new ArgumentException($"Drift results for node id = {edpParams.NodeNumber} not found.");
-            }
-            
+            }            
         }
 
-        public static IEnumerable<double[]> GetNodeResponseArray(OpenSeesResults results, EdpArrayParameter edpParams,
-            string analysisSeriesName)
+        public static IEnumerable<double[]> GetDriftResponseArray(OpenSeesResults results, EdpArrayParameter edpParams,
+            string analysisSeriesName, PlanDirection direction)
         {
-            if (edpParams.EdpType == NodeResponseType.Acceleration)
+            var edpResults = results.DriftsOutput.Where(dro => dro.AnalysisSeriesName == analysisSeriesName)
+                                                 .Where(dro => dro.TopNodeId == edpParams.NodeNumber);
+            if (edpResults.Any())
             {
-                return edpParams.Direction switch
+                return direction switch
                 {
-                    PlanDirection.X => results.NodesOutput.Where(d => d.AnalysisSeriesName == analysisSeriesName)
-                                                        .Where(d => d.NodeId == edpParams.NodeNumber)
-                                                        .Select(d => new double[] { d.MaxAccX })
-                                                        .ToList(),
-                    PlanDirection.Y => results.NodesOutput.Where(d => d.AnalysisSeriesName == analysisSeriesName)
-                                                        .Where(d => d.NodeId == edpParams.NodeNumber)
-                                                        .Select(d => new double[] { d.MaxAccY })
-                                                        .ToList(),
-                    PlanDirection.Nondirectional => results.NodesOutput.Where(d => d.AnalysisSeriesName == analysisSeriesName)
-                                                        .Where(d => d.NodeId == edpParams.NodeNumber)
-                                                        .Select(d => new double[] { Math.Max(d.MaxAccX, d.MaxAccY) })
-                                                        .ToList(),
-                    _ => throw new ArgumentException("Response for X or Y only"),
-                };
-            }
-
-            if (edpParams.EdpType == NodeResponseType.Velocity)
-            {
-                return edpParams.Direction switch
-                {
-                    PlanDirection.X => results.NodesOutput.Where(d => d.AnalysisSeriesName == analysisSeriesName) //It should be like this
-                                                        .Where(d => d.NodeId == edpParams.NodeNumber)
-                                                        .Select(d => new double[] { d.MaxVelX })
-                                                        .ToList(),
-                    PlanDirection.Y => results.NodesOutput.Where(d => d.AnalysisSeriesName == analysisSeriesName)
-                                                        .Where(d => d.NodeId == edpParams.NodeNumber)
-                                                        .Select(d => new double[] { d.MaxVelY })
-                                                        .ToList(),
+                    PlanDirection.X => edpResults.Select(dro => new double[] { dro.MaxDriftX }).ToList(),
+                    PlanDirection.Y => edpResults.Select(dro => new double[] { dro.MaxDriftY }).ToList(),
                     _ => throw new ArgumentException("Response for X or Y only"),
                 };
             }
             else
             {
-                throw new ArgumentException("Acceleration or velocity response only.");
+                throw new ArgumentException($"Drift results for node id = {edpParams.NodeNumber} not found.");
             }
-            
         }
 
-        public static double[] TakeMaxComponents(double[] x, double[] y)
+        public static IEnumerable<double[]> GetNodeResponseArray(OpenSeesResults results, EdpArrayParameter edpParams,
+            string analysisSeriesName)
         {
-            var z = new double[x.Length];
-            for (int i=0; i<x.Length; i++)
+            var edpResults = results.NodesOutput.Where(d => d.AnalysisSeriesName == analysisSeriesName)
+                                                .Where(d => d.NodeId == edpParams.NodeNumber);
+
+            if (edpResults.Any())
             {
-                z[i] = Math.Max(x[i], y[i]);
+                if (edpParams.EdpType == NodeResponseType.Acceleration)
+                {
+                    return edpParams.Direction switch
+                    {
+                        PlanDirection.X => edpResults.Select(d => new double[] { d.MaxAccX }).ToList(),
+                        PlanDirection.Y => edpResults.Select(d => new double[] { d.MaxAccY }).ToList(),
+                        PlanDirection.Nondirectional => edpResults.Select(d => new double[] { Math.Max(d.MaxAccX, d.MaxAccY) }).ToList(),
+                        _ => throw new ArgumentException("Response for X or Y only"),
+                    };
+                }
+
+                if (edpParams.EdpType == NodeResponseType.Velocity)
+                {
+                    return edpParams.Direction switch
+                    {
+                        PlanDirection.X => edpResults.Select(d => new double[] { d.MaxVelX }).ToList(),
+                        PlanDirection.Y => edpResults.Select(d => new double[] { d.MaxVelY }).ToList(),
+                        _ => throw new ArgumentException("Response for X or Y only"),
+                    };
+                }
+                else
+                {
+                    throw new ArgumentException("Acceleration or velocity response only.");
+                }
             }
-            return z;
+            else
+            {
+                throw new ArgumentException($"Node results for node id = {edpParams.NodeNumber} not found.");
+            }
         }
 
-        public static string CreateEdpGroupName(NodeResponseType edpType, int nodeNumber, PlanDirection direction)
+        public static IEnumerable<double[]> GetNodeResponseArray(OpenSeesResults results, EdpArrayParameter edpParams,
+            string analysisSeriesName, PlanDirection direction)
         {
-            string dir = Enum.GetName(typeof(PlanDirection), direction)!;
+            var edpResults = results.NodesOutput.Where(d => d.AnalysisSeriesName == analysisSeriesName)
+                                                .Where(d => d.NodeId == edpParams.NodeNumber);
+
+            if (edpResults.Any())
+            {
+                if (edpParams.EdpType == NodeResponseType.Acceleration)
+                {
+                    return direction switch
+                    {
+                        PlanDirection.X => edpResults.Select(d => new double[] { d.MaxAccX }).ToList(),
+                        PlanDirection.Y => edpResults.Select(d => new double[] { d.MaxAccY }).ToList(),
+                        PlanDirection.Nondirectional => edpResults.Select(d => new double[] { Math.Max(d.MaxAccX, d.MaxAccY) }).ToList(),
+                        _ => throw new ArgumentException("Response for X or Y only"),
+                    };
+                }
+
+                if (edpParams.EdpType == NodeResponseType.Velocity)
+                {
+                    return direction switch
+                    {
+                        PlanDirection.X => edpResults.Select(d => new double[] { d.MaxVelX }).ToList(),
+                        PlanDirection.Y => edpResults.Select(d => new double[] { d.MaxVelY }).ToList(),
+                        _ => throw new ArgumentException("Response for X or Y only"),
+                    };
+                }
+                else
+                {
+                    throw new ArgumentException("Acceleration or velocity response only.");
+                }
+            }
+            else
+            {
+                throw new ArgumentException($"Node results for node id = {edpParams.NodeNumber} not found.");
+            }
+        }
+
+        public static string CreateEdpGroupName(NodeResponseType edpType, int nodeNumber, PlanDirection? direction)
+        {
+            //string dir = Enum.GetName(typeof(PlanDirection), direction)!;
+            string dir = direction switch
+            {
+                PlanDirection.X => "X",
+                PlanDirection.Y => "Y",
+                PlanDirection.Nondirectional => "X",
+                _ => throw new ArgumentException()
+            };
             return edpType switch
             {
                 NodeResponseType.RelativeDisplacementRatio => $"Node_{nodeNumber}_{dir}_DriftRatio",
                 NodeResponseType.Acceleration => $"Node_{nodeNumber}_{dir}_Acceleration",
                 NodeResponseType.Velocity => $"Node_{nodeNumber}_{dir}_Velocity",
+                _ => throw new ArgumentException("Only drift, velocity, or acceleration considered."),
+            };
+        }
+
+        public static string CreateEdpGroupName(NodeResponseType edpType, int nodeNumber)
+        {
+            return edpType switch
+            {
+                NodeResponseType.RelativeDisplacementRatio => $"Node_{nodeNumber}_DriftRatio",
+                NodeResponseType.Acceleration => $"Node_{nodeNumber}_Acceleration",
+                NodeResponseType.Velocity => $"Node_{nodeNumber}_Velocity",
                 _ => throw new ArgumentException("Only drift, velocity, or acceleration considered."),
             };
         }
@@ -224,20 +306,39 @@ namespace InventoryCreator.PerformanceModel.Functions
         {
             string[] terms = edpGroupName.Split('_');
             int nodeNumber = Int32.Parse(terms[1]);
-            PlanDirection direction = terms[2].ToUpper() switch
+            PlanDirection? direction;
+            NodeResponseType nodeResType;
+
+            if (terms.Length == 4)
             {
-                "X" => PlanDirection.X,
-                "Y" => PlanDirection.Y,
-                "NONDIRECTIONAL" => PlanDirection.Nondirectional,
-                _ => throw new ArgumentException("Only X, Y, or nondirectional recognized.")
-            };
-            NodeResponseType nodeResType = terms[3].ToUpper() switch
+                direction = terms[2].ToUpper() switch
+                {
+                    "X" => PlanDirection.X,
+                    "Y" => PlanDirection.Y,
+                    "NONDIRECTIONAL" => PlanDirection.X, //TODO: this is just a test, go back to Nondirectional
+                    _ => throw new ArgumentException("Only X, Y, or nondirectional recognized.")
+                };
+                nodeResType = terms[3].ToUpper() switch
+                {
+                    "DRIFTRATIO" => NodeResponseType.RelativeDisplacementRatio,
+                    "ACCELERATION" => NodeResponseType.Acceleration,
+                    "VELOCITY" => NodeResponseType.Velocity,
+                    _ => throw new ArgumentException("Only drift, velocity, or acceleration considered."),
+                };
+            }
+            else
             {
-                "DRIFTRATIO" => NodeResponseType.RelativeDisplacementRatio,
-                "ACCELERATION" => NodeResponseType.Acceleration,
-                "VELOCITY" => NodeResponseType.Velocity,
-                _ => throw new ArgumentException("Only drift, velocity, or acceleration considered."),
-            };
+                direction = null;
+                nodeResType = terms[2].ToUpper() switch
+                {
+                    "DRIFTRATIO" => NodeResponseType.RelativeDisplacementRatio,
+                    "ACCELERATION" => NodeResponseType.Acceleration,
+                    "VELOCITY" => NodeResponseType.Velocity,
+                    _ => throw new ArgumentException("Only drift, velocity, or acceleration considered."),
+                };
+            }
+
+            
             return new EdpArrayParameter
             {
                 EdpType = nodeResType,
@@ -329,6 +430,20 @@ namespace InventoryCreator.PerformanceModel.Functions
         public static void WriteEdpArraysToPactFile(IEnumerable<EDPArray> edpArrays)
         {
             XDocument? project = XDocument.Load(_filePath + _fileName);
+            foreach (var edpArr in edpArrays)
+            {
+                AddEdpArrayToPactXml(project, edpArr);
+            }
+            project.Save(_filePath + $"XdocumentText_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.xml");
+        }
+
+        public static void WriteToPactFile(IEnumerable<PerformanceGroup> performanceGroups, IEnumerable<EDPArray> edpArrays)
+        {
+            XDocument? project = XDocument.Load(_filePath + _fileName);
+            foreach (var pg in performanceGroups)
+            {
+                AddPerformanceGroupToPactXml(project, pg);
+            }
             foreach (var edpArr in edpArrays)
             {
                 AddEdpArrayToPactXml(project, edpArr);
