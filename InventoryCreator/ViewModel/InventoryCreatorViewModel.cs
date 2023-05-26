@@ -853,7 +853,9 @@ namespace InventoryCreator.ViewModel
             };
 
             EdpArrays.Clear();
-            var edpArrays = PactInputGen.OpenSeesResultsToEdpArrays(PerformanceGroups, OpenSeesResults, "Level1", analysisNameAlias);
+            var edpArrays = PactInputGen.OpenSeesResultsToEdpArrays(PerformanceGroups, OpenSeesResults, "Level1", analysisNameAlias)
+                .OrderBy(e => e.EDPTypeName);
+
             foreach (var edpArr in edpArrays)
             {
                 EdpArrays.Add(edpArr);

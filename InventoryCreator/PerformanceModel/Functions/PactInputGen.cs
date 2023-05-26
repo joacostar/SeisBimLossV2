@@ -110,87 +110,69 @@ namespace InventoryCreator.PerformanceModel.Functions
                     NodeResponseType.RelativeDisplacementRatio => GetDriftResponseArray(openSeesResults, e, analysisSeriesName),
                     NodeResponseType.Acceleration => GetNodeResponseArray(openSeesResults, e, analysisSeriesName),
                     NodeResponseType.Velocity => GetNodeResponseArray(openSeesResults, e, analysisSeriesName),
-                    _ => throw new Exception(),
+                    _ => throw new ArgumentException("Only drift, acceleration, or velocity considered."),
                 },
             });
             return edpArrays;
         }
 
-        public static IEnumerable<double[]> GetDriftResponseArray(OpenSeesResults results, EdpArrayParameter edpParams, string analysisSeriesName)
+        public static IEnumerable<double[]> GetDriftResponseArray(OpenSeesResults results, EdpArrayParameter edpParams,
+            string analysisSeriesName)
         {
-            List<double[]> auxArr = new();
-            switch (edpParams.Direction)
+            var edpResults = results.DriftsOutput.Where(dro => dro.AnalysisSeriesName == analysisSeriesName)
+                                                 .Where(dro => dro.TopNodeId == edpParams.NodeNumber);
+            if (edpResults.Any())
             {
-                case PlanDirection.X:
-                    auxArr.Add(results.DriftsOutput.Where(dro => dro.AnalysisSeriesName == analysisSeriesName)
-                                                   .Where(dro => dro.TopNodeId == edpParams.NodeNumber)
-                                                   .Select(dro => dro.MaxDriftX)
-                                                   .ToArray());
-                    break;
-                case PlanDirection.Y:
-                    auxArr.Add(results.DriftsOutput.Where(dro => dro.AnalysisSeriesName == analysisSeriesName)
-                                                   .Where(dro => dro.TopNodeId == edpParams.NodeNumber)
-                                                   .Select(dro => dro.MaxDriftY)
-                                                   .ToArray());
-                    break;
-                default: throw new Exception();
-            };
-            return auxArr;
+                return edpParams.Direction switch
+                {
+                    PlanDirection.X => edpResults.Select(dro => new double[] { dro.MaxDriftX }).ToList(),
+                    PlanDirection.Y => edpResults.Select(dro => new double[] { dro.MaxDriftY }).ToList(),
+                    _ => throw new ArgumentException("Response for X or Y only"),
+                };
+            }
+            else
+            {
+                throw new ArgumentException($"Drift results for node id = {edpParams.NodeNumber} not found.");
+            }
+            
         }
 
-        public static IEnumerable<double[]> GetNodeResponseArray(OpenSeesResults results, EdpArrayParameter edpParams, string analysisSeriesName)
+        public static IEnumerable<double[]> GetNodeResponseArray(OpenSeesResults results, EdpArrayParameter edpParams,
+            string analysisSeriesName)
         {
-            List<double[]> auxArr = new();
             if (edpParams.EdpType == NodeResponseType.Acceleration)
             {
-                switch (edpParams.Direction)
+                return edpParams.Direction switch
                 {
-                    case PlanDirection.X:
-                        auxArr.Add(results.NodesOutput.Where(d => d.AnalysisSeriesName == analysisSeriesName)
-                                                       .Where(d => d.NodeId == edpParams.NodeNumber)
-                                                       .Select(d => d.MaxAccX)
-                                                       .ToArray());
-                        return auxArr;
-                    case PlanDirection.Y:
-                        auxArr.Add(results.NodesOutput.Where(d => d.AnalysisSeriesName == analysisSeriesName)
-                                                       .Where(d => d.NodeId == edpParams.NodeNumber)
-                                                       .Select(d => d.MaxAccY)
-                                                       .ToArray());
-                        return auxArr;
-                    case PlanDirection.Nondirectional:
-                        var arrX = results.NodesOutput.Where(d => d.AnalysisSeriesName == analysisSeriesName)
-                                                       .Where(d => d.NodeId == edpParams.NodeNumber)
-                                                       .Select(d => d.MaxAccX)
-                                                       .ToArray();
-                        var arrY = results.NodesOutput.Where(d => d.AnalysisSeriesName == analysisSeriesName)
-                                                       .Where(d => d.NodeId == edpParams.NodeNumber)
-                                                       .Select(d => d.MaxAccY)
-                                                       .ToArray();
-                        var arrMax = TakeMaxComponents(arrX, arrY);
-                        auxArr.Add(arrMax);
-                        return auxArr;
-                    default: throw new Exception();
+                    PlanDirection.X => results.NodesOutput.Where(d => d.AnalysisSeriesName == analysisSeriesName)
+                                                        .Where(d => d.NodeId == edpParams.NodeNumber)
+                                                        .Select(d => new double[] { d.MaxAccX })
+                                                        .ToList(),
+                    PlanDirection.Y => results.NodesOutput.Where(d => d.AnalysisSeriesName == analysisSeriesName)
+                                                        .Where(d => d.NodeId == edpParams.NodeNumber)
+                                                        .Select(d => new double[] { d.MaxAccY })
+                                                        .ToList(),
+                    PlanDirection.Nondirectional => results.NodesOutput.Where(d => d.AnalysisSeriesName == analysisSeriesName)
+                                                        .Where(d => d.NodeId == edpParams.NodeNumber)
+                                                        .Select(d => new double[] { Math.Max(d.MaxAccX, d.MaxAccY) })
+                                                        .ToList(),
+                    _ => throw new ArgumentException("Response for X or Y only"),
                 };
             }
 
-            else if (edpParams.EdpType == NodeResponseType.Velocity)
+            if (edpParams.EdpType == NodeResponseType.Velocity)
             {
-                switch (edpParams.Direction)
+                return edpParams.Direction switch
                 {
-                    case PlanDirection.X:
-                        return results.NodesOutput.Where(d => d.AnalysisSeriesName == analysisSeriesName) //It should be like this
-                                                       .Where(d => d.NodeId == edpParams.NodeNumber)
-                                                       .Select(d => d.MaxVelX)
-                                                       .Select(d => new double[] { d })
-                                                       .ToList();
-                        //return auxArr;
-                    case PlanDirection.Y:
-                        auxArr.Add(results.NodesOutput.Where(d => d.AnalysisSeriesName == analysisSeriesName)
-                                                       .Where(d => d.NodeId == edpParams.NodeNumber)
-                                                       .Select(d => d.MaxVelY)
-                                                       .ToArray());
-                        return auxArr;
-                    default: throw new ArgumentException("Response for X or Y only");
+                    PlanDirection.X => results.NodesOutput.Where(d => d.AnalysisSeriesName == analysisSeriesName) //It should be like this
+                                                        .Where(d => d.NodeId == edpParams.NodeNumber)
+                                                        .Select(d => new double[] { d.MaxVelX })
+                                                        .ToList(),
+                    PlanDirection.Y => results.NodesOutput.Where(d => d.AnalysisSeriesName == analysisSeriesName)
+                                                        .Where(d => d.NodeId == edpParams.NodeNumber)
+                                                        .Select(d => new double[] { d.MaxVelY })
+                                                        .ToList(),
+                    _ => throw new ArgumentException("Response for X or Y only"),
                 };
             }
             else

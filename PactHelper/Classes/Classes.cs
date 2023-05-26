@@ -515,8 +515,22 @@ namespace PactHelper.Classes
             get { return _array; }
             set
             {
-                _array = value;
-                ArrayValues = ArrayToString(Array);
+                if (value is IEnumerable<double[]> listArray && listArray is not null)
+                {
+                    if (listArray.FirstOrDefault() is not null)
+                    {
+                        _array = listArray;
+                        ArrayValues = ArrayToString(_array);
+                    }
+                    else
+                    {
+                        throw new ArgumentNullException("EdpArray: first element cannot be null.");
+                    }
+                }
+                else
+                {
+                    throw new ArgumentNullException("EdpArray: array must not be null.");
+                }
             }
         }
 
@@ -524,30 +538,36 @@ namespace PactHelper.Classes
         [XmlElement(ElementName = "ArrayValues")]
         public string ArrayValues { get; set; }
 
-        public static string ArrayToString(IEnumerable<double[]> array) //TODO: this is writing the array but transposed
+        public static string ArrayToString(IEnumerable<double[]> array)
         {
-            StringBuilder arrayBuilder = new StringBuilder();
-            StringBuilder rowBuilder = new StringBuilder();
-            //int nrows = array.Count(); // number of ground motions
-            int ncols = array.FirstOrDefault()!.Length;
-            foreach (var row in array)
+            StringBuilder arrayBuilder = new();
+            StringBuilder rowBuilder = new();
+            if (array.FirstOrDefault() is double[] firstElement)
             {
-                for (int j = 0; j < ncols; j++)
+                int ncols = firstElement!.Length;
+                foreach (double[] row in array)
                 {
-                    if (j == 0)
+                    for (int j = 0; j < ncols; j++)
                     {
-                        rowBuilder.Append($"{row[j]}");
+                        if (j == 0)
+                        {
+                            rowBuilder.Append($"{row[j]}");
+                        }
+                        else
+                        {
+                            rowBuilder.Append($",{row[j]}");
+                        }
                     }
-                    else
-                    {
-                        rowBuilder.Append($",{row[j]}");
-                    }
-
+                    arrayBuilder.AppendLine(rowBuilder.ToString());
+                    rowBuilder.Clear();
                 }
-                arrayBuilder.AppendLine(rowBuilder.ToString());
-                rowBuilder.Clear();
+                return arrayBuilder.ToString();
             }
-            return arrayBuilder.ToString();
+            else
+            {
+                throw new ArgumentNullException("First element of EdpArray cannot be null");
+            }
+            
         }
 
         public static string ArrayToString(double[,] array)
