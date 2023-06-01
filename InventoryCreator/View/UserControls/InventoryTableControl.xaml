@@ -168,7 +168,7 @@
                                     CellStyle="{StaticResource propertyCell}"/>
                 
                 <DataGridTextColumn Header="Node"
-                                    Binding="{Binding NodeNumber}"
+                                    Binding="{Binding NodeNumber, Mode=TwoWay}"
                                     CellStyle="{StaticResource integerCell}"/>
             </DataGrid.Columns>
             <!--MouseLeftButtonDown="">-->

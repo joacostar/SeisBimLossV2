@@ -290,9 +290,9 @@ namespace InventoryCreator.PerformanceModel.Functions
         {
             return edpType switch
             {
-                NodeResponseType.RelativeDisplacementRatio => "Story Drift Ratio",
-                NodeResponseType.Acceleration => "Acceleration",
-                NodeResponseType.Velocity => "Velocity",
+                NodeResponseType.RelativeDisplacementRatio => "Point Drift Ratio",
+                NodeResponseType.Acceleration => "Point Acceleration",
+                NodeResponseType.Velocity => "Point Velocity",
                 _ => throw new ArgumentException("Only drift, velocity, or acceleration considered."),
             };
         }

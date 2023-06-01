@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading.Tasks;
 using System.Xml.Linq;
@@ -22,26 +23,40 @@ namespace PactHelper.Classes
 
         public static void ModifyFrags(IEnumerable<XDocument> frags)
         {
+            //var DrSensitiveFrags = frags.Where(f => f.Descendants("EDPType").FirstOrDefault()!.Element("TypeName")!.Value == "Story Drift Ratio");
             foreach (var frag in frags)
             {
-                var fragId = frag.Element("ID");
+                string id = frag.Descendants("ID")!.FirstOrDefault()!.Value;
                 var edpType = frag.Descendants("EDPType").FirstOrDefault();
-                var edpDim = edpType.Element("Dimension");
-                var edpTypeName = edpType.Element("TypeName");
-                var edpDefUnits = edpType.Element("DefaultUnits");
-                var edpUserDef = edpType.Element("UserDefined");
-                var edpFromFloorAbove = edpType.Descendants("UseEDPValueOfFloorAbove").FirstOrDefault();
-
-                if (edpType.ToString() == "Story Drift Ratio")
+                if (edpType is not null)
                 {
-                    //TODO: change to Point Drift Ratio
-                }
+                    XElement? edpTypeName = edpType!.Element("TypeName");
 
-                if (edpType.ToString() == "Acceleration")
-                {
-                    //TODO: change to Point Acceleration
-                }
+                    if (edpTypeName is not null && edpTypeName.Value.Contains("Drift Ratio"))
+                    {
+                        edpType!.Element("TypeName")!.Value = "Point Drift Ratio";
+                        edpType!.Element("Dimension")!.Value = "SingleValue";
+                        edpType!.Element("DefaultUnits")!.Value = "Radian";
+                        edpType!.Element("UserDefined")!.Value = "true";
+                        frag.Save(@$"{_baseLibraryAddress}\{id}\{id}.xml");
+                    }
+
+                    if (edpTypeName is not null && edpTypeName.Value.Contains("Acceleration"))
+                    {
+                        edpType!.Element("TypeName")!.Value = "Point Acceleration";
+                        edpType!.Element("Dimension")!.Value = "SingleValue";
+                        edpType!.Element("DefaultUnits")!.Value = "g";
+                        edpType!.Element("UserDefined")!.Value = "true";
+                        frag.Descendants("UseEDPValueOfFloorAbove")!.FirstOrDefault()!.Value = "false";
+                        frag.Save(@$"{_baseLibraryAddress}\{id}\{id}.xml");
+                    }
+                }                
             }
+        }
+
+        public static void Main()
+        {
+            ModifyFrags(GetBaseFragilitiesXmlContent());
         }
     }
 }

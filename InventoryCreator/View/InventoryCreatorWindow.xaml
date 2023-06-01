@@ -12,7 +12,7 @@
         WindowStyle="SingleBorderWindow"
         ResizeMode="CanResize"
         WindowStartupLocation="CenterScreen"
-        Title="Inventory Creator" Height="450" Width="1024"
+        Title="Inventory Creator" Height="600" Width="1024"
         Style="{StaticResource wStyle}"
         x:Name="cvw">
 
@@ -113,7 +113,9 @@
                           CommandParameter="{Binding StructuralAnalysisModel}"/>
                 <MenuItem Header="Compute node distance"
                           Command="{Binding ComputeDistanceFromAnalysisNodesCommand}"
-                          CommandParameter="{Binding BuildingInventory.GroupedBuildingComponents}"/>
+                          CommandParameter="{Binding OpenSeesResults}"/>
+                <MenuItem Header="Modify fragility EDP type"
+                          Command="{Binding ModifyFragilitiesCommand}"/>
             </MenuItem>
         </Menu>
         <StatusBar DockPanel.Dock="Bottom">
@@ -147,13 +149,17 @@
         </StatusBar>
 
         <Grid DockPanel.Dock="Left">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="105*"/>
+                <ColumnDefinition Width="53*"/>
+            </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
-            
+
             <StackPanel Grid.Row="0" x:Name="modelLoaderStackPanel">
                 <Button x:Name="loadIfcModelButton"
                         Content="Load Ifc model"
@@ -194,7 +200,7 @@
                                         SelectedGroup="{Binding SelectedGroup, Mode=TwoWay}"
                                         SelectClassificationAndRun="{Binding SelectClassificationCommand}"
                                         SelectElementsFromSelectedGroup="{Binding SelectGroupCommand}"
-                                        HideElementsFromSelectedGroup="{Binding HideGroupCommand}"/>            
+                                        HideElementsFromSelectedGroup="{Binding HideGroupCommand}"/>
             <xbim:IfcMetaDataControl Grid.Row="3"
                                      SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                      Model="{Binding Path=Model}"/>
@@ -239,7 +245,7 @@
                         <MenuItem Header="Isolate by storey" Click="HideElementsInOtherStoreys"/>
                         <Separator/>
                         <MenuItem Header="Show on inventory grid" Click="ShowSelectedItemsOnInventoryGrid"/>
-                        
+
                     </ContextMenu>
                 </xbim:DrawingControl3D.ContextMenu>
             </xbim:DrawingControl3D>
@@ -274,7 +280,7 @@
                     <DataGrid ItemsSource="{Binding EdpArrays}"/>
                 </TabItem>
             </TabControl>
-            
+
             <Button Content="Isolate"
                     HorizontalAlignment="Left"
                     Margin="5,5,0,0"

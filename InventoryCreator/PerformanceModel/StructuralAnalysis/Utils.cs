@@ -2,6 +2,7 @@
 using CsvHelper.Configuration;
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -54,46 +55,91 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
         
         private static Func<Node, bool> FilterNodesHigherThanItem(double zcoord) => node => node.Z >= zcoord;
 
-        public static IEnumerable<InventoryItem> AddClosesNodeNumber(IEnumerable<InventoryItem> items, StructuralAnalysisModel structModel)
-        {
-            IEnumerable<InventoryItem> newItems = items.ToList();
+        //public static IEnumerable<InventoryItem> AddClosesNodeNumber(IEnumerable<InventoryItem> items, StructuralAnalysisModel structModel, OpenSeesResults res)
+        //{
+        //    IEnumerable<InventoryItem> newItems = items.ToList();
 
-            foreach (InventoryItem item in newItems)
+        //    foreach (InventoryItem item in newItems)
+        //    {
+        //        item.NodeNumber = GetItemClosestNodeNumber(item, structModel, res, FilterNodesHigherThanItem(item.Zcoord));
+        //    }
+        //    return newItems;
+        //}
+        public static IEnumerable<InventoryItem> AddClosesNodeNumber(IEnumerable<InventoryItem> items, StructuralAnalysisModel structModel,
+            OpenSeesResults analysisResults)
+        {
+            List<InventoryItem> newItems = items.ToList();
+            //Dictionary<InventoryItem, List<Node>>
+            var nodesWithResponse = analysisResults.NodesOutput.Select(no => no.NodeId)
+                                                               .Distinct()
+                                                               .Select(structModel.GetNodeById)
+                                                               .Where(n => n is not null)
+                                                               .ToList();
+            var nodesWithDrift = analysisResults.DriftsOutput.Select(no => no.TopNodeId)
+                                                             .Distinct()
+                                                             .Select(structModel.GetNodeById)
+                                                             .Where(n => n is not null)
+                                                             .ToList();
+
+            foreach (InventoryItem item in newItems.Where(i => i.Directionality == FragilityUtils.DemandDirectionality.YES))
             {
-                item.NodeNumber = GetItemClosestNodeNumber(item, structModel, FilterNodesHigherThanItem(item.Zcoord));
+                var sortedNodes = nodesWithDrift.OrderBy(n => ItemNodeDistance(item, n));
+                var higherNodes = sortedNodes.Where(n => n.Z >= item.Zcoord);
+                item.NodeNumber = higherNodes.Any() ? higherNodes.First().NodeNumber : sortedNodes.First().NodeNumber;
+            }
+            foreach (InventoryItem item in newItems.Where(i => i.Directionality != FragilityUtils.DemandDirectionality.YES))
+            {
+                var sortedNodes = nodesWithResponse.OrderBy(n => ItemNodeDistance(item, n));
+                var higherNodes = sortedNodes.Where(n => n.Z >= item.Zcoord);
+                item.NodeNumber = higherNodes.Any() ? higherNodes.First().NodeNumber : sortedNodes.First().NodeNumber;
             }
             return newItems;
         }
 
-        private static int GetItemClosestNodeNumber(InventoryItem item, StructuralAnalysisModel structModel, Func<Node, bool> nodeFilter)
-        {
-            Dictionary<int, double> distance =
-                item.Directionality == FragilityUtils.DemandDirectionality.NO
-                ? ItemDistanceToNodesDict(item, structModel, nodeFilter)
-                : ItemDistanceToNodesWithDriftDict(item, structModel, nodeFilter);
+        //private static int GetItemClosestNodeNumber(InventoryItem item, StructuralAnalysisModel structModel, Func<Node, bool> nodeFilter)
+        //{
+        //    Dictionary<int, double> distance =
+        //        item.Directionality == FragilityUtils.DemandDirectionality.NO
+        //        ? ItemDistanceToNodesWithRespDict(item, structModel, nodeFilter)
+        //        : ItemDistanceToNodesWithDriftDict(item, structModel, nodeFilter);
 
-            if (distance is not null && distance.Values.Count > 0)
-            {
-                double minDistance = distance.Values.Min();
-                return distance.FirstOrDefault(nodeNumb => nodeNumb.Value == minDistance).Key;
-            }
-            else
-            {
-                return int.MinValue;
-            }
-        }
+        //    if (distance is not null && distance.Values.Count > 0)
+        //    {
+        //        double minDistance = distance.Values.Min();
+        //        return distance.FirstOrDefault(nodeNumb => nodeNumb.Value == minDistance).Key;
+        //    }
+        //    else
+        //    {
+        //        // If the above fails, get rid of the given filter and just pass the closest node
+        //        distance = item.Directionality == FragilityUtils.DemandDirectionality.NO
+        //            ? ItemDistanceToNodesWithRespDict(item, structModel, n => true)
+        //            : ItemDistanceToNodesWithDriftDict(item, structModel, n => true);
+        //        double minDistance = distance.Values.Min();
+        //        return distance.FirstOrDefault(nodeNumb => nodeNumb.Value == minDistance).Key;
+        //    }
+        //}
         
 
-        private static Dictionary<int, double> ItemDistanceToNodesDict(InventoryItem item, StructuralAnalysisModel structModel,
-            Func<Node, bool> nodeFilter)
-            => structModel.Nodes.Where(nodeFilter)
-                                .ToDictionary(n => n.NodeNumber, n => ItemNodeDistance(item, n));
+        //private static Dictionary<int, double> ItemDistanceToNodesDict(InventoryItem item, List<Node> nodes, Func<Node, bool> nodeFilter)
+        //    => nodes.Where(nodeFilter)
+        //            .ToDictionary(n => n.NodeNumber, n => ItemNodeDistance(item, n));
 
-        private static Dictionary<int, double> ItemDistanceToNodesWithDriftDict(InventoryItem item, StructuralAnalysisModel structModel,
-            Func<Node, bool> nodeFilter)
-            => structModel.Nodes.Where(n => n.HasDrift)
-                                .Where(nodeFilter)
-                                .ToDictionary(n => n.NodeNumber, n => ItemNodeDistance(item, n));
+        //private static Dictionary<int, double> ItemDistanceToNodesDict(InventoryItem item, StructuralAnalysisModel structModel,
+        //    OpenSeesResults analysisResults, Func<Node, bool> nodeFilter)
+        //    => structModel.Nodes.Where(n => analysisResults.NodesOutput.Select(no => no.NodeId).Contains(n.NodeNumber))
+        //                        .Where(nodeFilter)
+        //                        .ToDictionary(n => n.NodeNumber, n => ItemNodeDistance(item, n));
+        //private static Dictionary<int, double> ItemDistanceToNodesWithRespDict(InventoryItem item, StructuralAnalysisModel structModel,
+        //    Func<Node, bool> nodeFilter)
+        //    => structModel.Nodes.Where(n => n.HasResponse)
+        //                        .Where(nodeFilter)                                
+        //                        .ToDictionary(n => n.NodeNumber, n => ItemNodeDistance(item, n));
+
+        //private static Dictionary<int, double> ItemDistanceToNodesWithDriftDict(InventoryItem item, StructuralAnalysisModel structModel,
+        //    Func<Node, bool> nodeFilter)
+        //    => structModel.Nodes.Where(n => n.HasDrift)
+        //                        .Where(nodeFilter)
+        //                        .ToDictionary(n => n.NodeNumber, n => ItemNodeDistance(item, n));
 
         private static double ItemNodeDistance(InventoryItem item, Node node)
             => Math.Sqrt(Math.Pow(item.Xcoord - node.X, 2) +

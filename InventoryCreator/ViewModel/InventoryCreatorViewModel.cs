@@ -382,7 +382,7 @@ namespace InventoryCreator.ViewModel
 
         public ICommand ComputeDistanceFromAnalysisNodesCommand
             => new RelayCommand(obj => ComputeDistanceFromNodes(),
-                                obj => obj is IEnumerable<InventoryItem>);
+                                obj => obj is OpenSeesResults);
 
         public ICommand AssignCommonPGNumberCommand
             => new RelayCommand(obj => AssignCommonPGNumber(),
@@ -415,6 +415,9 @@ namespace InventoryCreator.ViewModel
 
         public ICommand CreateEDPArraysCommand
             => new RelayCommand(obj => CreateEdpArrays(), obj => GroupedBuildingComponents.Count > 0);
+
+        public ICommand ModifyFragilitiesCommand
+            => new RelayCommand(obj => ModifyFragilities(), obj => true);
 
 
         #endregion
@@ -829,13 +832,21 @@ namespace InventoryCreator.ViewModel
         public void LoadOpenSeesResults()
         {
             OpenSeesResults = new OpenSeesResults();
-            IEnumerable<int> nodesWithDrift = OpenSeesResults.DriftsOutput.Select(dr => dr.TopNodeId).Distinct();
-            foreach (var nodeId in nodesWithDrift)
+            List<int> nodesWithDrift = OpenSeesResults.DriftsOutput.Select(dr => dr.TopNodeId).Distinct().ToList();
+            List<int> nodesWithResp = OpenSeesResults.NodesOutput.Select(d => d.NodeId).Distinct().ToList();
+            foreach (int nodeId in nodesWithDrift)
             {
                 if (StructuralAnalysisModel.GetNodeById(nodeId) is Node node)
                 {
                     node.HasDrift = true;
                 }                
+            }
+            foreach (int nodeId in nodesWithResp)
+            {
+                if (StructuralAnalysisModel.GetNodeById(nodeId) is Node node)
+                {
+                    node.HasResponse = true;
+                }
             }
         }
 
@@ -948,11 +959,16 @@ namespace InventoryCreator.ViewModel
             //TODO: serialization for PACT
 
             BuildingInventory.BuildingComponents = new List<InventoryItem>(
-                Utils.AddClosesNodeNumber(BuildingInventory.BuildingComponents!, StructuralAnalysisModel!));
+                Utils.AddClosesNodeNumber(BuildingInventory.BuildingComponents!, StructuralAnalysisModel!, OpenSeesResults));
 
             BuildingInventory.GroupedBuildingComponents = new List<InventoryItem>(
-                Utils.AddClosesNodeNumber(BuildingInventory.GroupedBuildingComponents!, StructuralAnalysisModel!));
+                Utils.AddClosesNodeNumber(BuildingInventory.GroupedBuildingComponents!, StructuralAnalysisModel!, OpenSeesResults));
             UpdateComponents();
+        }
+
+        public void ModifyFragilities()
+        {
+            AdaptFragilityLibrary.Main();
         }
         
     }
