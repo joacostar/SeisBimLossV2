@@ -853,7 +853,7 @@ namespace InventoryCreator.ViewModel
         public void CreatePerformanceGroups()
         {
             PerformanceGroups.Clear();            
-            var pgs = PactInputGen.InventoryToPG(GroupedBuildingComponents, POPULATIONNAME);            
+            var pgs = PactInputGen.InventoryToPG(GroupedBuildingComponents, PopulationName);            
             foreach ( var pg in pgs )
             {
                 PerformanceGroups.Add(pg);
@@ -926,9 +926,9 @@ namespace InventoryCreator.ViewModel
             DrawingControl.OpaquesVisual3D.Children.Add(mvisual);
         }
 
-        private readonly string NODESFILE = @"C:\\Users\\Joaquin\\Dropbox\\BuildingProjects\\FEMAP58_Test_2\\Nodes.csv";
-        private readonly string ELEMENTSFILE = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\\Elements.csv";
-        private readonly string POPULATIONNAME = "Healthcare";
+        private readonly string NodesFile = @"C:\\Users\\Joaquin\\Dropbox\\BuildingProjects\\FEMAP58_Test_2\\Nodes.csv";
+        private readonly string ElementsFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\\Elements.csv";
+        private readonly string PopulationName = "Healthcare";
 
         public void AddStructuralAnalysisNodeTags()
         {
@@ -945,7 +945,7 @@ namespace InventoryCreator.ViewModel
 
         public void AddStructuralAnalysisModel()
         {
-            var x = StructuralAnalysisModelVisual.GetStructuralAnalysisVisual(NODESFILE, ELEMENTSFILE, this);
+            var x = StructuralAnalysisModelVisual.GetStructuralAnalysisVisual(NodesFile, ElementsFile, this);
             StructuralAnalysisModel = x.StructuralAnalysisModel;
             DrawingControl.OpaquesVisual3D.Children.Add(x.NodesVisual);
             DrawingControl.OpaquesVisual3D.Children.Add(x.LinesVisual);
@@ -956,7 +956,6 @@ namespace InventoryCreator.ViewModel
         {
             //TODO: check my calculations agains what's obtained from unions of bounding boxes.
             //TODO: gather inventories from different models in one place
-            //TODO: serialization for PACT
 
             BuildingInventory.BuildingComponents = new List<InventoryItem>(
                 Utils.AddClosesNodeNumber(BuildingInventory.BuildingComponents!, StructuralAnalysisModel!, OpenSeesResults));

@@ -8,6 +8,29 @@ using System.Windows.Navigation;
 
 namespace InventoryCreator.PerformanceModel.StructuralAnalysis
 {
+    public enum NodeResponseType
+    {
+        Force,
+        Moment,
+        Displacement,
+        Velocity,
+        Acceleration,
+        RelativeDisplacement,
+        RelativeDisplacementRatio,
+        RelativeVelocity,
+        RelativeAcceleration
+    }
+
+    public enum Direction
+    {
+        X,
+        Y,
+        Z,
+        RX,
+        RY,
+        RZ
+    }
+
     public class StructureResponse
     {
         public string LoadCaseName { get; set; }
@@ -15,6 +38,7 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
         public List<NodeRelativeResponse> NodesRelativeResponse { get; set; }
         public List<NodeDriftRatio> NodesDriftRatio { get; set; }
     }
+
     public class NodeResponse
     {
         public Node Node { get; set; }
