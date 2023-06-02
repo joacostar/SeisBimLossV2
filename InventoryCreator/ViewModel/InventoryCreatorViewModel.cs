@@ -298,8 +298,8 @@ namespace InventoryCreator.ViewModel
         }
 
         // This is temporary
-        private OpenSeesResults _openSeesResults;
-        public OpenSeesResults OpenSeesResults
+        private StructuralAnalysisResults _openSeesResults;
+        public StructuralAnalysisResults OpenSeesResults
         {
             get { return _openSeesResults; }
             set { _openSeesResults = value; OnPropertyChanged(); }
@@ -382,7 +382,7 @@ namespace InventoryCreator.ViewModel
 
         public ICommand ComputeDistanceFromAnalysisNodesCommand
             => new RelayCommand(obj => ComputeDistanceFromNodes(),
-                                obj => obj is OpenSeesResults);
+                                obj => obj is StructuralAnalysisResults);
 
         public ICommand AssignCommonPGNumberCommand
             => new RelayCommand(obj => AssignCommonPGNumber(),
@@ -831,7 +831,7 @@ namespace InventoryCreator.ViewModel
         //Experimenting
         public void LoadOpenSeesResults()
         {
-            OpenSeesResults = new OpenSeesResults();
+            OpenSeesResults = new StructuralAnalysisResults();
             List<int> nodesWithDrift = OpenSeesResults.DriftsOutput.Select(dr => dr.TopNodeId).Distinct().ToList();
             List<int> nodesWithResp = OpenSeesResults.NodesOutput.Select(d => d.NodeId).Distinct().ToList();
             foreach (int nodeId in nodesWithDrift)
@@ -853,7 +853,7 @@ namespace InventoryCreator.ViewModel
         public void CreatePerformanceGroups()
         {
             PerformanceGroups.Clear();            
-            var pgs = PactInputGen.InventoryToPG(GroupedBuildingComponents, PopulationName);            
+            var pgs = PactInputGen.InventoryToPG(GroupedBuildingComponents, POPULATIONNAME);            
             foreach ( var pg in pgs )
             {
                 PerformanceGroups.Add(pg);
@@ -926,9 +926,9 @@ namespace InventoryCreator.ViewModel
             DrawingControl.OpaquesVisual3D.Children.Add(mvisual);
         }
 
-        private readonly string NodesFile = @"C:\\Users\\Joaquin\\Dropbox\\BuildingProjects\\FEMAP58_Test_2\\Nodes.csv";
-        private readonly string ElementsFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\\Elements.csv";
-        private readonly string PopulationName = "Healthcare";
+        private readonly string NODESFILE = @"C:\\Users\\Joaquin\\Dropbox\\BuildingProjects\\FEMAP58_Test_2\\Nodes.csv";
+        private readonly string ELEMENTSFILE = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\\Elements.csv";
+        private readonly string POPULATIONNAME = "Healthcare";
 
         public void AddStructuralAnalysisNodeTags()
         {
@@ -945,7 +945,7 @@ namespace InventoryCreator.ViewModel
 
         public void AddStructuralAnalysisModel()
         {
-            var x = StructuralAnalysisModelVisual.GetStructuralAnalysisVisual(NodesFile, ElementsFile, this);
+            var x = StructuralAnalysisModelVisual.GetStructuralAnalysisVisual(NODESFILE, ELEMENTSFILE, this);
             StructuralAnalysisModel = x.StructuralAnalysisModel;
             DrawingControl.OpaquesVisual3D.Children.Add(x.NodesVisual);
             DrawingControl.OpaquesVisual3D.Children.Add(x.LinesVisual);
@@ -956,6 +956,7 @@ namespace InventoryCreator.ViewModel
         {
             //TODO: check my calculations agains what's obtained from unions of bounding boxes.
             //TODO: gather inventories from different models in one place
+            //TODO: serialization for PACT
 
             BuildingInventory.BuildingComponents = new List<InventoryItem>(
                 Utils.AddClosesNodeNumber(BuildingInventory.BuildingComponents!, StructuralAnalysisModel!, OpenSeesResults));

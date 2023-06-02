@@ -91,7 +91,7 @@ namespace InventoryCreator.PerformanceModel.Functions
         }
 
         public static IEnumerable<EDPArray> OpenSeesResultsToEdpArrays(IEnumerable<PerformanceGroup> pgs,
-            OpenSeesResults openSeesResults, string analysisSeriesName, Dictionary<string, string> analysisNameAlias)
+            StructuralAnalysisResults openSeesResults, string analysisSeriesName, Dictionary<string, string> analysisNameAlias)
         {
             var edpTags = pgs.Select(pg => pg.EDPGroupName).Distinct().ToList();
             List<EdpArrayParameter> edpParams = edpTags.Select(ParseEdpGroupName).ToList();
@@ -138,7 +138,7 @@ namespace InventoryCreator.PerformanceModel.Functions
             return edpArrays;
         }
 
-        public static IEnumerable<double[]> GetDriftResponseArray(OpenSeesResults results, EdpArrayParameter edpParams,
+        public static IEnumerable<double[]> GetDriftResponseArray(StructuralAnalysisResults results, EdpArrayParameter edpParams,
             string analysisSeriesName)
         {
             var edpResults = results.DriftsOutput.Where(dro => dro.AnalysisSeriesName == analysisSeriesName)
@@ -158,7 +158,7 @@ namespace InventoryCreator.PerformanceModel.Functions
             }            
         }
 
-        public static IEnumerable<double[]> GetDriftResponseArray(OpenSeesResults results, EdpArrayParameter edpParams,
+        public static IEnumerable<double[]> GetDriftResponseArray(StructuralAnalysisResults results, EdpArrayParameter edpParams,
             string analysisSeriesName, PlanDirection direction)
         {
             var edpResults = results.DriftsOutput.Where(dro => dro.AnalysisSeriesName == analysisSeriesName)
@@ -178,7 +178,7 @@ namespace InventoryCreator.PerformanceModel.Functions
             }
         }
 
-        public static IEnumerable<double[]> GetNodeResponseArray(OpenSeesResults results, EdpArrayParameter edpParams,
+        public static IEnumerable<double[]> GetNodeResponseArray(StructuralAnalysisResults results, EdpArrayParameter edpParams,
             string analysisSeriesName)
         {
             var edpResults = results.NodesOutput.Where(d => d.AnalysisSeriesName == analysisSeriesName)
@@ -217,7 +217,7 @@ namespace InventoryCreator.PerformanceModel.Functions
             }
         }
 
-        public static IEnumerable<double[]> GetNodeResponseArray(OpenSeesResults results, EdpArrayParameter edpParams,
+        public static IEnumerable<double[]> GetNodeResponseArray(StructuralAnalysisResults results, EdpArrayParameter edpParams,
             string analysisSeriesName, PlanDirection direction)
         {
             var edpResults = results.NodesOutput.Where(d => d.AnalysisSeriesName == analysisSeriesName)
