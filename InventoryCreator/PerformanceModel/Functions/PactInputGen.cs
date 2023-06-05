@@ -42,7 +42,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                     {
                         performanceGroups.Add(new PerformanceGroup
                         {
-                            Id = item.PerformanceGroup,
+                            Id = $"{item.PerformanceGroup}X",
                             Storey = storey,
                             Direction = PlanDirection.X,
                             Quantity = qx,
@@ -57,6 +57,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                     {
                         performanceGroups.Add(new PerformanceGroup
                         {
+                            Id = $"{item.PerformanceGroup}Y",
                             Storey = storey,
                             Direction = PlanDirection.Y,
                             Quantity = qy,
@@ -74,6 +75,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                     {
                         performanceGroups.Add(new PerformanceGroup
                         {
+                            Id = $"{item.PerformanceGroup}",
                             Storey = storey,
                             Direction = PlanDirection.Nondirectional,
                             Quantity = q,

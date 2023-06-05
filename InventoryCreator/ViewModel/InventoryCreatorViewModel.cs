@@ -320,8 +320,7 @@ namespace InventoryCreator.ViewModel
             set { _edpArrays = value; }
         }
 
-
-
+        public ObservableCollection<PactResultSet> PactResults { get; set; }
 
 
 
@@ -419,6 +418,9 @@ namespace InventoryCreator.ViewModel
         public ICommand ModifyFragilitiesCommand
             => new RelayCommand(obj => ModifyFragilities(), obj => true);
 
+        public ICommand GetPactXmlResultsCommand
+            => new RelayCommand(obj => LoadPactXmlResults(), obj => true);
+
 
         #endregion
 
@@ -432,6 +434,7 @@ namespace InventoryCreator.ViewModel
             SelectedInventoryItems = new ObservableCollection<InventoryItem>();
             PerformanceGroups = new ObservableCollection<PerformanceGroup>();
             EdpArrays = new ObservableCollection<EDPArray>();
+            PactResults = new ObservableCollection<PactResultSet>();
             UpdatingGUI = false;
         }
 
@@ -616,11 +619,32 @@ namespace InventoryCreator.ViewModel
         {
             ClearModel();
             // Configure open file dialog box
+            //var dialog = new Microsoft.Win32.OpenFileDialog
+            //{
+            //    FileName = "Model", // Default file name
+            //    DefaultExt = ".ifc", // Default file extension
+            //    Filter = "Ifc files (.ifc)|*.ifc" // Filter files by extension
+            //};
+
+            // Show open file dialog box
+            //bool? result = dialog.ShowDialog();
+
+            // Process open file dialog box results
+            string? resultFile = LoadFileName("ifc", "Ifc files (.ifc)|*.ifc");
+            if (resultFile is not null)
+            {
+                FilePath = resultFile;
+                await GetModelOverviewAsync();
+            }
+        }
+
+        public string? LoadFileName(string ext, string filter)
+        {
             var dialog = new Microsoft.Win32.OpenFileDialog
             {
-                FileName = "Model", // Default file name
-                DefaultExt = ".ifc", // Default file extension
-                Filter = "Ifc files (.ifc)|*.ifc" // Filter files by extension
+                FileName = "File", // Default file name
+                DefaultExt = $".{ext}", // Default file extension
+                Filter = filter
             };
 
             // Show open file dialog box
@@ -629,11 +653,23 @@ namespace InventoryCreator.ViewModel
             // Process open file dialog box results
             if (result == true)
             {
-                FilePath = dialog.FileName;
-                await GetModelOverviewAsync();
+                return dialog.FileName;                
+            }
+            return null;
+        }
+
+        public void LoadPactXmlResults()
+        {
+            string? resultFile = LoadFileName("xml", "Xml files (.xml)|*.xml");
+            if (resultFile is not null)
+            {
+                foreach (var res in PactResultSet.ReadResultsFromXmlFile(resultFile))
+                {
+                    PactResults.Add(res);
+                }
             }
         }
-        
+
         public void CloseModel()
         {
             Model?.Dispose();

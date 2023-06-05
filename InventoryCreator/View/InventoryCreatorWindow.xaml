@@ -97,6 +97,8 @@
                 <MenuItem Header="Write PGs and EDPs to XML"
                           Command="{Binding WriteToPactInputFileCommand}"
                           CommandParameter="{Binding PerformanceGroups}"/>
+                <MenuItem Header="Load Xml results"
+                          Command="{Binding GetPactXmlResultsCommand}"/>
             </MenuItem>
             <MenuItem Header="_Selection">
                 <MenuItem Header="Select unclassified"
@@ -278,6 +280,9 @@
                 </TabItem>
                 <TabItem Header="EDPs">
                     <DataGrid ItemsSource="{Binding EdpArrays}"/>
+                </TabItem>
+                <TabItem Header="Pact Results">
+                    <DataGrid ItemsSource="{Binding PactResults}"/>
                 </TabItem>
             </TabControl>
 
