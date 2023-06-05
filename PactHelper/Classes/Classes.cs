@@ -431,8 +431,8 @@ namespace PactHelper.Classes
     [XmlRoot(ElementName = "PerformanceGroup")]
     public class PerformanceGroup
     {
-        [XmlIgnore]
-        public int Id { get; set; }
+        
+        public string Id { get; set; }
 
         [XmlIgnore]
         public int Storey { get; set; }
