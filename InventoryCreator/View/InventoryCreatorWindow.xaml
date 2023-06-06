@@ -99,6 +99,8 @@
                           CommandParameter="{Binding PerformanceGroups}"/>
                 <MenuItem Header="Load Xml results"
                           Command="{Binding GetPactXmlResultsCommand}"/>
+                <MenuItem Header="Colour entities"
+                          Command="{Binding ColourEntitiesCommand}"/>
             </MenuItem>
             <MenuItem Header="_Selection">
                 <MenuItem Header="Select unclassified"

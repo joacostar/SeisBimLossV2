@@ -27,6 +27,7 @@ using Xbim.Presentation.Overlay;
 using InventoryCreator.PerformanceModel.StructuralAnalysis;
 using PactHelper.Classes;
 using Xbim.Ifc2x3;
+using System.Collections;
 
 namespace InventoryCreator.ViewModel
 {
@@ -421,6 +422,9 @@ namespace InventoryCreator.ViewModel
         public ICommand GetPactXmlResultsCommand
             => new RelayCommand(obj => LoadPactXmlResults(), obj => true);
 
+        public ICommand ColourEntitiesCommand
+            => new RelayCommand(obj => ColorEntities(), obj => true);
+
 
         #endregion
 
@@ -749,6 +753,37 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        public void ColorEntities(int analysisNum=5, int realizationNum=1)
+        {
+            List<(IPersistEntity, int)> elementStates = new();
+            //List<IPersistEntity> entities = new();
+            if (PactResults is not null)
+            {
+                var selectedResults = PactResults.Where(e => e.AnalysisNumber == analysisNum)
+                                                 .Where(e => e.RealizationNumber == realizationNum);
+                foreach (var resultEntry in selectedResults)
+                {
+                    string PGId = resultEntry.PerformanceGroupId;
+                    int pgIdnum;
+                    if (PGId.Contains("X") || PGId.Contains("Y"))
+                    {
+                        pgIdnum = Int32.Parse(PGId.Substring(0, PGId.Length-1));
+                    }
+                    else
+                    {
+                        pgIdnum = Int32.Parse(PGId);
+                    }
+                    int ds = resultEntry.DamageState;
+                    var element = BuildingComponents.Where(e => e.PerformanceGroup == pgIdnum).FirstOrDefault() as IPersistEntity;
+                    elementStates.Add((element, ds));
+                }
+                Dictionary<int, IEnumerable<IPersistEntity>> elementsStates =
+                    elementStates.GroupBy(x => x.Item2)
+                                 .ToDictionary(group => group.Key,
+                                               group => group.Select(g => g.Item1));
+                DrawingControl.ColorMesh(elementsStates);
+            }
+        }
         #endregion
 
         public IEnumerable<IIfcElement> GetClassifiedElementsBySelectedClassification()
