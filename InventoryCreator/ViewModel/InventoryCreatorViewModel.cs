@@ -755,7 +755,7 @@ namespace InventoryCreator.ViewModel
 
         public void ColorEntities(int analysisNum=5, int realizationNum=1)
         {
-            List<(IPersistEntity, int)> elementStates = new();
+            List<System.Tuple<IPersistEntity, int>> elementStates = new();
             //List<IPersistEntity> entities = new();
             if (PactResults is not null)
             {
@@ -774,13 +774,19 @@ namespace InventoryCreator.ViewModel
                         pgIdnum = Int32.Parse(PGId);
                     }
                     int ds = resultEntry.DamageState;
-                    var element = BuildingComponents.Where(e => e.PerformanceGroup == pgIdnum).FirstOrDefault() as IPersistEntity;
-                    elementStates.Add((element, ds));
+                    InventoryItem item = BuildingInventory.BuildingComponents.Where(e => e.PerformanceGroup == pgIdnum).FirstOrDefault();
+                    var element = Model.Instances.OfType<IPersistEntity>().Where(e => e.EntityLabel == item.EntityLabel).FirstOrDefault();
+                    if (element is IPersistEntity entity)
+                    {
+                        elementStates.Add(Tuple.Create(entity, ds));
+                    }
+                    
                 }
-                Dictionary<int, IEnumerable<IPersistEntity>> elementsStates =
-                    elementStates.GroupBy(x => x.Item2)
+                Dictionary<int, List<IPersistEntity>> elementsStates =
+                    elementStates.OrderBy(x => x.Item2)
+                                 .GroupBy(x => x.Item2)
                                  .ToDictionary(group => group.Key,
-                                               group => group.Select(g => g.Item1));
+                                               group => group.Select(g => g.Item1).ToList());
                 DrawingControl.ColorMesh(elementsStates);
             }
         }
