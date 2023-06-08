@@ -224,6 +224,11 @@ namespace InventoryCreator.View
             groupedInventoryWindow.Show();
         }
 
+        private void MenuItem_Click(object sender, RoutedEventArgs e)
+        {
+            InventoryCreatorVM.DrawingControl.TurnThemRed();
+        }
+
         //private void ApplyUniformPGToSelection(object sender, RoutedEventArgs e)
         //{
         //    InventoryCreatorVM.ShowSelectedItemsOnInventory();

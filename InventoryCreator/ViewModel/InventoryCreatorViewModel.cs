@@ -775,7 +775,7 @@ namespace InventoryCreator.ViewModel
                     }
                     int ds = resultEntry.DamageState;
                     InventoryItem item = BuildingInventory.BuildingComponents.Where(e => e.PerformanceGroup == pgIdnum).FirstOrDefault();
-                    var element = Model.Instances.OfType<IPersistEntity>().Where(e => e.EntityLabel == item.EntityLabel).FirstOrDefault();
+                    var element = Model.Instances[item.EntityLabel];
                     if (element is IPersistEntity entity)
                     {
                         elementStates.Add(Tuple.Create(entity, ds));
