@@ -104,6 +104,8 @@
                           Command="{Binding ColourEntitiesCommand}"/>
                 <MenuItem Header="Turn them red"
                           Click="MenuItem_Click"/>
+                <MenuItem Header="Testing chain"
+                          Command="{Binding LaunchTestingChainCommand}"/>
             </MenuItem>
             <MenuItem Header="_Selection">
                 <MenuItem Header="Select unclassified"
@@ -157,8 +159,9 @@
 
         <Grid DockPanel.Dock="Left">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="105*"/>
-                <ColumnDefinition Width="53*"/>
+                <ColumnDefinition Width="25*"/>
+                <ColumnDefinition Width="54*"/>
+                <ColumnDefinition Width="0*"/>
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -167,7 +170,7 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <StackPanel Grid.Row="0" x:Name="modelLoaderStackPanel">
+            <StackPanel Grid.Row="0" x:Name="modelLoaderStackPanel" Grid.ColumnSpan="2" Margin="5,5,5,5">
                 <Button x:Name="loadIfcModelButton"
                         Content="Load Ifc model"
                         Command="{Binding LoadModelCommand}"/>
@@ -181,7 +184,7 @@
                 </Label>
             </StackPanel>
 
-            <StackPanel Grid.Row="1" x:Name="selectClassificationStackPanel">
+            <StackPanel Grid.Row="1" x:Name="selectClassificationStackPanel" Grid.ColumnSpan="2" Margin="5,5,5,5">
                 <!--<Button x:Name="selectClassificationButton"
                         Content="Compute inventory"
                         Command="{Binding SelectClassificationCommand}"
@@ -207,10 +210,10 @@
                                         SelectedGroup="{Binding SelectedGroup, Mode=TwoWay}"
                                         SelectClassificationAndRun="{Binding SelectClassificationCommand}"
                                         SelectElementsFromSelectedGroup="{Binding SelectGroupCommand}"
-                                        HideElementsFromSelectedGroup="{Binding HideGroupCommand}"/>
-            <xbim:IfcMetaDataControl Grid.Row="3"
+                                        HideElementsFromSelectedGroup="{Binding HideGroupCommand}" Grid.ColumnSpan="2"/>
+            <xbim:IfcMetaDataControl Grid.Row="2"
                                      SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     Model="{Binding Path=Model}"/>
+                                     Model="{Binding Path=Model}" Grid.ColumnSpan="2" Margin="0,185,0,0" Grid.RowSpan="2"/>
         </Grid>
 
         <Grid DockPanel.Dock="Right">
@@ -257,7 +260,8 @@
                 </xbim:DrawingControl3D.ContextMenu>
             </xbim:DrawingControl3D>
 
-            <TabControl Grid.Row="1">
+            <TabControl x:Name="tabsControl"
+                        Grid.Row="1">
                 <TabItem Header="Detailed inventory">
                     <uc:InventoryTableControl Grid.Row="1"
                                               x:Name="inventoryTableControl"
@@ -286,8 +290,9 @@
                 <TabItem Header="EDPs">
                     <DataGrid ItemsSource="{Binding EdpArrays}"/>
                 </TabItem>
-                <TabItem Header="Pact Results">
-                    <DataGrid ItemsSource="{Binding PactResults}"/>    
+                <TabItem x:Name="pactResultsTabItem"
+                         Header="Pact Results">
+                    <DataGrid ItemsSource="{Binding PactResults}"/>
                 </TabItem>
             </TabControl>
 

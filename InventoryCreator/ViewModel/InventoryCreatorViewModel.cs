@@ -28,6 +28,7 @@ using InventoryCreator.PerformanceModel.StructuralAnalysis;
 using PactHelper.Classes;
 using Xbim.Ifc2x3;
 using System.Collections;
+using InventoryCreator.View;
 
 namespace InventoryCreator.ViewModel
 {
@@ -425,6 +426,9 @@ namespace InventoryCreator.ViewModel
         public ICommand ColourEntitiesCommand
             => new RelayCommand(obj => ColorEntities(), obj => true);
 
+        public ICommand LaunchTestingChainCommand
+            => new RelayCommand(obj => TestingChain(), obj => true);
+
 
         #endregion
 
@@ -574,21 +578,24 @@ namespace InventoryCreator.ViewModel
             return await Task.Run(() => new IfcModelOverview(Model));
         }
 
-        public async Task GetModelInventoryAsync(IProgress<int>? inventoryProgress = null)
+        public async Task GetModelInventoryAsync(string classificationName = null)
         {
             //BuildingInventory = null;
             Stopwatch timer = new();
             timer.Start();
-            BuildingInventory = await ComputeModelInventoryAsync();
+            BuildingInventory = await ComputeModelInventoryAsync(classificationName);
             timer.Stop();
             UpdateComponents();
             InventoryComputationTime = (timer.ElapsedMilliseconds / 1000).ToString();
             AddBuildingStoreysAlias(null);
         }
-        async Task<Inventory> ComputeModelInventoryAsync(IProgress<int>? inventoryProgress = null)
+        async Task<Inventory> ComputeModelInventoryAsync(string classificationName = null)
         {
-            return await InventoryFunctions.GenerateInventoryFromModelAsync(
-                Model, SelectedClassification.Name.ToString(), DoAllFromGeom, ExcludedIfcTypes);
+            return (classificationName is null)
+                ? await InventoryFunctions.GenerateInventoryFromModelAsync(
+                    Model, SelectedClassification.Name.ToString(), DoAllFromGeom, ExcludedIfcTypes)
+                : await InventoryFunctions.GenerateInventoryFromModelAsync(
+                    Model, classificationName, DoAllFromGeom, ExcludedIfcTypes);
         }
 
         public void AddBuildingStoreysAlias(IEnumerable<StoreyAlias> storeyAlias)
@@ -906,6 +913,38 @@ namespace InventoryCreator.ViewModel
         #endregion
 
         //Experimenting
+
+        //Testing chain
+        public async void TestingChain()
+        {
+            FilePath = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\Revit\2011-09-14-Clinic-RVT\R2023\Clinic_A_Rev1.ifc";
+            await GetModelOverviewAsync();
+            await GetModelInventoryAsync("FEMAP58");
+            var storeyAliases = new List<StoreyAlias>
+            {
+                new StoreyAlias("TOF Footing", 0),
+                new StoreyAlias("First Floor", 0),
+                new StoreyAlias("Second Floor", 1),
+                new StoreyAlias("Roof - Main", 1)
+            };
+            AddBuildingStoreysAlias(storeyAliases);
+            AddStructuralAnalysisModel();
+            LoadOpenSeesResults();
+            BuildingInventory.CreateGroupedComponents(Inventory.InventoryGroupCriteria.ByPerformanceGroup);
+            UpdateComponents();
+            OnPropertyChanged("BuildingInventory");
+            ComputeDistanceFromNodes();
+            CreatePerformanceGroups();
+            CreateEdpArrays();
+
+            string resultFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\Pact_BIMinventory_1\XdocumentText_2023-06-05_15-01-02_results_2023-06-06T13.13.22.xml";
+            foreach (var res in PactResultSet.ReadResultsFromXmlFile(resultFile))
+            {
+                PactResults.Add(res);
+            }
+
+        }
+        
         public void LoadOpenSeesResults()
         {
             OpenSeesResults = new StructuralAnalysisResults();
