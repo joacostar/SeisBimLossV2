@@ -66,7 +66,7 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
             var nodesWithDrift = analysisResults.DriftsOutput.Select(no => no.TopNodeId)
                                                              .Distinct()
                                                              .Select(structModel.GetNodeById)
-                                                             .Where(n => n != null)
+                                                             .Where(n => n is not null)
                                                              .ToList();
             var directionalItems = newItems.Where(InventoryItem.ItemIsDirectional)
                                            .ToList();

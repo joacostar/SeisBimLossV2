@@ -636,7 +636,7 @@ namespace InventoryCreator.PerformanceModel
                 string code when code.ToUpper().Contains("E2022.11") => FragilityDemandParameter.PeakFloorVelocity,
                 string code when code.ToUpper().Contains("E2022.12") => FragilityDemandParameter.PeakFloorVelocity,
                 string code when code.ToUpper().Contains("F1012.00") => FragilityDemandParameter.PeakFloorAcceleration,
-                _ => FragilityDemandParameter.StoryDriftRatio,
+                _ => FragilityDemandParameter.Unknown, // This needs to be sanitized - Just a quick n' dirty solution to keep going
             };
 
         public static FragilityDemandParameterUnit GetDemandParameterUnitOfMeasure(FragilityDemandParameter parameter)
@@ -648,6 +648,7 @@ namespace InventoryCreator.PerformanceModel
                 FragilityDemandParameter.LinkRotationAngle => FragilityDemandParameterUnit.Radian,
                 FragilityDemandParameter.LinkBeamChordRotation => FragilityDemandParameterUnit.Radian,
                 FragilityDemandParameter.EffectiveDrift => FragilityDemandParameterUnit.Unitless,
+                FragilityDemandParameter.Unknown => FragilityDemandParameterUnit.UnknownUnit,
                 _ => throw new NotImplementedException(),
              };
 
@@ -682,7 +683,8 @@ namespace InventoryCreator.PerformanceModel
             PeakFloorAcceleration,
             LinkRotationAngle,
             LinkBeamChordRotation,
-            EffectiveDrift
+            EffectiveDrift,
+            Unknown
         }
 
         public enum FragilityDemandParameterUnit
@@ -690,7 +692,8 @@ namespace InventoryCreator.PerformanceModel
             Unitless,
             Radian,
             MeterPerSecond,
-            g
+            g,
+            UnknownUnit
         }
     }
 }

@@ -22,4 +22,8 @@
     <ProjectReference Include="..\PactHelper\PactHelper.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Extensions\" />
+  </ItemGroup>
+
 </Project>

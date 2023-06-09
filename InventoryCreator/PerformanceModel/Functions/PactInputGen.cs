@@ -27,66 +27,83 @@ namespace InventoryCreator.PerformanceModel.Functions
         {
             List<PerformanceGroup> performanceGroups = new();
 
-            Dictionary<InventoryItem, NodeResponseType> edps =
+            Dictionary<InventoryItem, NodeResponseType?> edps =
                 items.ToDictionary(item => item,
                                    item => NodeResponseTypeFromFragilityCode(item.Classification!));
 
             foreach (InventoryItem item in items)
             {
-                NodeResponseType edpType = edps[item];
                 int storey = (int)item!.Storey!;
-
-                if (item.Directionality == DemandDirectionality.YES)
+                if (edps[item] is NodeResponseType edpType)
                 {
-                    if (item.NormalizedQuantityX is double qx && qx > 0.0)
+                    if (item.Directionality == DemandDirectionality.YES)
                     {
-                        performanceGroups.Add(new PerformanceGroup
+                        if (item.NormalizedQuantityX is double qx && qx > 0.0)
                         {
-                            Id = $"{item.PerformanceGroup}X",
-                            Storey = storey,
-                            Direction = PlanDirection.X,
-                            Quantity = qx,
-                            PopulationModelName = populationName, 
-                            QuantityUncertainty = quantityUncertainty,
-                            Correlation = correlationCoeff,
-                            EDPGroupName = CreateEdpGroupName(edpType, item.NodeNumber),
-                            FragilityType = item.Classification!,
-                        });
+                            performanceGroups.Add(new PerformanceGroup
+                            {
+                                Id = $"{item.PerformanceGroup}X",
+                                Storey = storey,
+                                Direction = PlanDirection.X,
+                                Quantity = qx,
+                                PopulationModelName = populationName,
+                                QuantityUncertainty = quantityUncertainty,
+                                Correlation = correlationCoeff,
+                                EDPGroupName = CreateEdpGroupName(edpType, item.NodeNumber),
+                                FragilityType = item.Classification!,
+                            });
+                        }
+                        if (item.NormalizedQuantityY is double qy && qy > 0.0)
+                        {
+                            performanceGroups.Add(new PerformanceGroup
+                            {
+                                Id = $"{item.PerformanceGroup}Y",
+                                Storey = storey,
+                                Direction = PlanDirection.Y,
+                                Quantity = qy,
+                                PopulationModelName = populationName,
+                                QuantityUncertainty = quantityUncertainty,
+                                Correlation = correlationCoeff,
+                                EDPGroupName = CreateEdpGroupName(edpType, item.NodeNumber),
+                                FragilityType = item.Classification!,
+                            });
+                        }
                     }
-                    if (item.NormalizedQuantityY is double qy && qy > 0.0)
+                    else
                     {
-                        performanceGroups.Add(new PerformanceGroup
+                        if (item.NormalizedQuantity is double q && q > 0)
                         {
-                            Id = $"{item.PerformanceGroup}Y",
-                            Storey = storey,
-                            Direction = PlanDirection.Y,
-                            Quantity = qy,
-                            PopulationModelName = populationName,
-                            QuantityUncertainty = quantityUncertainty,
-                            Correlation = correlationCoeff,
-                            EDPGroupName = CreateEdpGroupName(edpType, item.NodeNumber),
-                            FragilityType = item.Classification!,
-                        });
+                            performanceGroups.Add(new PerformanceGroup
+                            {
+                                Id = $"{item.PerformanceGroup}",
+                                Storey = storey,
+                                Direction = PlanDirection.Nondirectional,
+                                Quantity = q,
+                                PopulationModelName = populationName,
+                                QuantityUncertainty = quantityUncertainty,
+                                Correlation = correlationCoeff,
+                                EDPGroupName = CreateEdpGroupName(edpType, item.NodeNumber),
+                                FragilityType = item.Classification!,
+                            });
+                        }
                     }
                 }
                 else
                 {
-                    if (item.NormalizedQuantity is double q && q > 0)
+                    performanceGroups.Add(new PerformanceGroup
                     {
-                        performanceGroups.Add(new PerformanceGroup
-                        {
-                            Id = $"{item.PerformanceGroup}",
-                            Storey = storey,
-                            Direction = PlanDirection.Nondirectional,
-                            Quantity = q,
-                            PopulationModelName = populationName,
-                            QuantityUncertainty = quantityUncertainty,
-                            Correlation = correlationCoeff,
-                            EDPGroupName = CreateEdpGroupName(edpType, item.NodeNumber),
-                            FragilityType = item.Classification!,
-                        });
-                    }
+                        Id = $"{item.PerformanceGroup}",
+                        Storey = storey,
+                        Direction = PlanDirection.X,
+                        Quantity = item.Quantity,
+                        PopulationModelName = populationName,
+                        QuantityUncertainty = quantityUncertainty,
+                        Correlation = correlationCoeff,
+                        EDPGroupName = "None",
+                        FragilityType = item.Classification!,
+                    });
                 }
+                
             }
 
             return performanceGroups;
@@ -258,7 +275,7 @@ namespace InventoryCreator.PerformanceModel.Functions
             }
         }
 
-        public static string CreateEdpGroupName(NodeResponseType edpType, int nodeNumber, PlanDirection? direction)
+        public static string CreateEdpGroupName(NodeResponseType? edpType, int nodeNumber, PlanDirection? direction)
         {
             //string dir = Enum.GetName(typeof(PlanDirection), direction)!;
             string dir = direction switch
@@ -273,6 +290,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                 NodeResponseType.RelativeDisplacementRatio => $"Node_{nodeNumber}_{dir}_DriftRatio",
                 NodeResponseType.Acceleration => $"Node_{nodeNumber}_{dir}_Acceleration",
                 NodeResponseType.Velocity => $"Node_{nodeNumber}_{dir}_Velocity",
+                null => $"Node_{nodeNumber}_{dir}_Unknown",
                 _ => throw new ArgumentException("Only drift, velocity, or acceleration considered."),
             };
         }
@@ -462,7 +480,7 @@ namespace InventoryCreator.PerformanceModel.Functions
             NonDirectional = 2
         }
 
-        public static NodeResponseType NodeResponseTypeFromFragilityDemandParameter(FragilityDemandParameter parameter)
+        public static NodeResponseType? NodeResponseTypeFromFragilityDemandParameter(FragilityDemandParameter parameter)
             => parameter switch
             {
                 FragilityDemandParameter.StoryDriftRatio => NodeResponseType.RelativeDisplacementRatio,
@@ -471,10 +489,10 @@ namespace InventoryCreator.PerformanceModel.Functions
                 FragilityDemandParameter.LinkRotationAngle => NodeResponseType.Displacement,
                 FragilityDemandParameter.LinkBeamChordRotation => NodeResponseType.Displacement,
                 FragilityDemandParameter.EffectiveDrift => NodeResponseType.RelativeDisplacementRatio,
-                _ => throw new NotImplementedException()
+                _ => null
             };
 
-        public static NodeResponseType NodeResponseTypeFromFragilityCode(string classificationCode)
+        public static NodeResponseType? NodeResponseTypeFromFragilityCode(string classificationCode)
             => NodeResponseTypeFromFragilityDemandParameter(
                 GetFragilityDemandParameter(classificationCode)
                 );

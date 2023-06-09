@@ -398,7 +398,7 @@ namespace InventoryCreator.ViewModel
                                 obj => obj is not null && EdpArrays.Count > 0);
 
         public ICommand WriteToPactInputFileCommand
-            => new RelayCommand(obj => PactInputGen.WriteToPactFile(PerformanceGroups, EdpArrays),
+            => new RelayCommand(obj => PactInputGen.WriteToPactFile(PerformanceGroups.Where(pg => pg.EDPGroupName != "None"), EdpArrays),
                                 obj => obj is not null && EdpArrays.Count > 0);
 
         //public LoadModelCommand LoadModelCommand => new(this);
@@ -789,11 +789,11 @@ namespace InventoryCreator.ViewModel
                     }
                     
                 }
-                Dictionary<int, List<IPersistEntity>> elementsStates =
+                Dictionary<IPersistEntity, int> elementsStates =
                     elementStates.OrderBy(x => x.Item2)
-                                 .GroupBy(x => x.Item2)
-                                 .ToDictionary(group => group.Key,
-                                               group => group.Select(g => g.Item1).ToList());
+                                 
+                                 .ToDictionary(x => x.Item1,
+                                               x => x.Item2);
                 DrawingControl.ColorMesh(elementsStates);
             }
         }
@@ -994,7 +994,7 @@ namespace InventoryCreator.ViewModel
             EdpArrays.Clear();
             foreach (var analysis in analysisNameAlias)
             {
-                var edpArrays = PactInputGen.OpenSeesResultsToEdpArrays(PerformanceGroups, OpenSeesResults, analysis.Key, analysisNameAlias).OrderBy(e => e.EDPTypeName);
+                var edpArrays = PactInputGen.OpenSeesResultsToEdpArrays(PerformanceGroups.Where(pg => pg.EDPGroupName != "None"), OpenSeesResults, analysis.Key, analysisNameAlias).OrderBy(e => e.EDPTypeName);
 
                 foreach (var edpArr in edpArrays)
                 {
