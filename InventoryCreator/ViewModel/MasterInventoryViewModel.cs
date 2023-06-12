@@ -31,9 +31,9 @@ namespace InventoryCreator.ViewModel
 
         public InventoryCreatorWindow? InventoryCreatorWindow { get; set; }
 
-        private InventoryCreatorViewModel _inventoryCreatorViewModel;
+        private InventoryCreatorVM _inventoryCreatorViewModel;
 
-        public InventoryCreatorViewModel InventoryCreatorViewModel
+        public InventoryCreatorVM InventoryCreatorViewModel
         {
             get { return _inventoryCreatorViewModel; }
             set

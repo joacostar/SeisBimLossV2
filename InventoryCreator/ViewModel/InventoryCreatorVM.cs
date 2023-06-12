@@ -32,7 +32,7 @@ using InventoryCreator.View;
 
 namespace InventoryCreator.ViewModel
 {
-    public class InventoryCreatorViewModel : INotifyPropertyChanged
+    public class InventoryCreatorVM : INotifyPropertyChanged
     {
 
         #region PROPERTIES
@@ -424,7 +424,7 @@ namespace InventoryCreator.ViewModel
             => new RelayCommand(obj => LoadPactXmlResults(), obj => true);
 
         public ICommand ColourEntitiesCommand
-            => new RelayCommand(obj => ColorEntities(), obj => true);
+            => new RelayCommand(obj => ColourEntities(), obj => true);
 
         public ICommand LaunchTestingChainCommand
             => new RelayCommand(obj => TestingChain(), obj => true);
@@ -433,7 +433,7 @@ namespace InventoryCreator.ViewModel
         #endregion
 
         #region CONSTRUCTOR
-        public InventoryCreatorViewModel()
+        public InventoryCreatorVM()
         {
             FilePath = "Ifc file path.";
             ModelOverview = new IfcModelOverview();
@@ -452,7 +452,7 @@ namespace InventoryCreator.ViewModel
 
         #region METHODS
 
-        public void UpdateComponents()
+        public void UpdateBuildingComponents()
         {
             BuildingComponents.Clear();
             GroupedBuildingComponents.Clear();
@@ -483,7 +483,7 @@ namespace InventoryCreator.ViewModel
                 BuildingInventory.BuildingComponents!.Add(item);
             }
             OnPropertyChanged("BuildingInventory");
-            UpdateComponents();
+            UpdateBuildingComponents();
         }
 
         public void CreateGroupedInventory(bool groupByPerformanceGroup = true)
@@ -494,7 +494,7 @@ namespace InventoryCreator.ViewModel
                 : Inventory.InventoryGroupCriteria.ByStoreyAndClassification;
             
             BuildingInventory.CreateGroupedComponents(criterion);
-            UpdateComponents();
+            UpdateBuildingComponents();
             OnPropertyChanged("BuildingInventory");
         }
 
@@ -508,7 +508,7 @@ namespace InventoryCreator.ViewModel
             };                
 
             BuildingInventory.CreateGroupedComponents(criterion);
-            UpdateComponents();
+            UpdateBuildingComponents();
             OnPropertyChanged("BuildingInventory");
         }
 
@@ -568,7 +568,7 @@ namespace InventoryCreator.ViewModel
                 var context = new Xbim3DModelContext(model);
                 context.CreateContext();
                 //Only after creating the geometry we assign the _model so the DrawingControl3D will render it
-                //(changes to the _model object don't reflect as property changes for the control)
+                //(changes to the _model field don't reflect as property changes for the control)
                 Model = model;
                 ModelOverview = await ComputeModelOverviewAsync();
             }
@@ -585,7 +585,7 @@ namespace InventoryCreator.ViewModel
             timer.Start();
             BuildingInventory = await ComputeModelInventoryAsync(classificationName);
             timer.Stop();
-            UpdateComponents();
+            UpdateBuildingComponents();
             InventoryComputationTime = (timer.ElapsedMilliseconds / 1000).ToString();
             AddBuildingStoreysAlias(null);
         }
@@ -622,7 +622,7 @@ namespace InventoryCreator.ViewModel
                                                .FirstOrDefault();
             }
             BuildingInventory.UpdateComponents(oldInventory!);
-            UpdateComponents();
+            UpdateBuildingComponents();
             OnPropertyChanged("BuildingInventory");
         }
 
@@ -696,6 +696,10 @@ namespace InventoryCreator.ViewModel
             GroupedBuildingComponents.Clear();
             SelectedClassification = null;
             InventoryComputationTime = string.Empty;
+            OpenSeesResults = null;
+            PerformanceGroups.Clear();
+            EdpArrays.Clear();
+            PactResults.Clear();
         }
 
         #region Selection Methods
@@ -760,7 +764,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        public void ColorEntities(int analysisNum=5, int realizationNum=1)
+        public void ColourEntities(int analysisNum=5, int realizationNum=1)
         {
             List<System.Tuple<IPersistEntity, int>> elementStates = new();
             //List<IPersistEntity> entities = new();
@@ -931,7 +935,7 @@ namespace InventoryCreator.ViewModel
             AddStructuralAnalysisModel();
             LoadOpenSeesResults();
             BuildingInventory.CreateGroupedComponents(Inventory.InventoryGroupCriteria.ByPerformanceGroup);
-            UpdateComponents();
+            UpdateBuildingComponents();
             OnPropertyChanged("BuildingInventory");
             ComputeDistanceFromNodes();
             CreatePerformanceGroups();
@@ -1079,7 +1083,7 @@ namespace InventoryCreator.ViewModel
 
             BuildingInventory.GroupedBuildingComponents = new List<InventoryItem>(
                 Utils.AddClosesNodeNumber(BuildingInventory.GroupedBuildingComponents!, StructuralAnalysisModel!, OpenSeesResults));
-            UpdateComponents();
+            UpdateBuildingComponents();
         }
 
         public void ModifyFragilities()

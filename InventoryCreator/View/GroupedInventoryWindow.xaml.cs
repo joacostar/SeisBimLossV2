@@ -29,7 +29,7 @@ namespace InventoryCreator.View
         {
             InitializeComponent();
             DataContext = dataContext;
-            BuildingInventory = (DataContext as InventoryCreatorViewModel).BuildingInventory;
+            BuildingInventory = (DataContext as InventoryCreatorVM).BuildingInventory;
         }
 
         public void SaveToCsv(object sender, RoutedEventArgs e)

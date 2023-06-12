@@ -5,9 +5,9 @@ namespace InventoryCreator.ViewModel.Commands
 {
     public class LoadModelCommand : ICommand
     {
-        public InventoryCreatorViewModel VM { get; set; }
+        public InventoryCreatorVM VM { get; set; }
 
-        public LoadModelCommand(InventoryCreatorViewModel vm)
+        public LoadModelCommand(InventoryCreatorVM vm)
         {
             VM = vm;
         }

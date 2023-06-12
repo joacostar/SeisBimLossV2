@@ -7,9 +7,9 @@ namespace InventoryCreator.ViewModel.Commands
 {
     public class SaveInventoryToCsvCommand : ICommand
     {
-        public InventoryCreatorViewModel VM { get; set; }
+        public InventoryCreatorVM VM { get; set; }
 
-        public SaveInventoryToCsvCommand(InventoryCreatorViewModel vm)
+        public SaveInventoryToCsvCommand(InventoryCreatorVM vm)
         {
             VM = vm;
         }

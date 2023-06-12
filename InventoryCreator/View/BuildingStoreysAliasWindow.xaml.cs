@@ -20,7 +20,7 @@ namespace InventoryCreator.View
     /// </summary>
     public partial class BuildingStoreysAliasWindow : Window
     {
-        public InventoryCreatorViewModel VM { get; set; }
+        public InventoryCreatorVM VM { get; set; }
         //public Dictionary<string, int> BuildingStoreysAliases
         //{
         //    get { return (Dictionary<string, int>)GetValue(BuildingStoreysAliasesProperty); }
@@ -32,7 +32,7 @@ namespace InventoryCreator.View
         //    DependencyProperty.Register("BuildingStoreysAliases", typeof(Dictionary<string, int>), typeof(BuildingStoreysAliasWindow), new PropertyMetadata(null));
 
 
-        public BuildingStoreysAliasWindow(InventoryCreatorViewModel vm)
+        public BuildingStoreysAliasWindow(InventoryCreatorVM vm)
         {
             VM = vm;
             DataContext = VM;

@@ -15,12 +15,12 @@ namespace InventoryCreator.View
     /// </summary>
     public partial class InventoryCreatorWindow : Window
     {
-        public InventoryCreatorViewModel InventoryCreatorVM { get; set; }
+        public InventoryCreatorVM InventoryCreatorVM { get; set; }
 
         public InventoryCreatorWindow()
         {
             InitializeComponent();
-            InventoryCreatorVM = (InventoryCreatorViewModel)DataContext!;
+            InventoryCreatorVM = (InventoryCreatorVM)DataContext!;
             InventoryCreatorVM.DrawingControl = DrawingControl;
         }
 
@@ -192,7 +192,7 @@ namespace InventoryCreator.View
 
         private void SetStoreyNameAliases(object sender, RoutedEventArgs e)
         {
-            var vm = Window.GetWindow(sender as DependencyObject).DataContext as InventoryCreatorViewModel;
+            var vm = Window.GetWindow(sender as DependencyObject).DataContext as InventoryCreatorVM;
             BuildingStoreysAliasWindow storeyAliasWindow = new BuildingStoreysAliasWindow(vm);
             storeyAliasWindow.Show();
         }

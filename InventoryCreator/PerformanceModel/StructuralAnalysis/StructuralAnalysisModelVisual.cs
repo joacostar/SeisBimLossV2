@@ -15,7 +15,7 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
 {
     public class StructuralAnalysisModelVisual
     {
-        public static StructuralAnalysisVisual GetStructuralAnalysisVisual(string nodesFilePath, string elementsFilePath, InventoryCreatorViewModel VM)
+        public static StructuralAnalysisVisual GetStructuralAnalysisVisual(string nodesFilePath, string elementsFilePath, InventoryCreatorVM VM)
         {
             var modelReader = new ModelCsvReader(nodesFilePath, elementsFilePath);
             var structuralAnalysisModel = modelReader.ReadModelFromCsv();

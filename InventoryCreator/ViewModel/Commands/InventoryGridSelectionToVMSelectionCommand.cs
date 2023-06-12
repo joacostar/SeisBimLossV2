@@ -9,9 +9,9 @@ namespace InventoryCreator.ViewModel.Commands
 {
     public class InventoryGridSelectionToVMSelectionCommand : ICommand
     {
-        public InventoryCreatorViewModel VM { get; set; }
+        public InventoryCreatorVM VM { get; set; }
 
-        public InventoryGridSelectionToVMSelectionCommand(InventoryCreatorViewModel vm)
+        public InventoryGridSelectionToVMSelectionCommand(InventoryCreatorVM vm)
         {
             VM = vm;
         }

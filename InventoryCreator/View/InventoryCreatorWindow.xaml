@@ -27,7 +27,7 @@
     </Window.Resources>
 
     <Window.DataContext>
-        <vm:InventoryCreatorViewModel x:Name="InventoryCreatorViewModel"/>
+        <vm:InventoryCreatorVM x:Name="InventoryCreatorViewModel"/>
     </Window.DataContext>
 
     <DockPanel x:Name="mainDockPanel">
