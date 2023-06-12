@@ -292,7 +292,18 @@
                 </TabItem>
                 <TabItem x:Name="pactResultsTabItem"
                          Header="Pact Results">
-                    <DataGrid ItemsSource="{Binding PactResults}"/>
+                    <StackPanel>
+                        <Button Content="Load Xml"
+                                Command="{Binding GetPactXmlResultsCommand}"/>
+                        <ComboBox x:Name="analysisResultComboBox"
+                                  ItemsSource="{Binding PactResult2.AnalysisSeries}"
+                                  SelectedValue="{Binding SelectedAnalysisRun}"/>
+                        <ComboBox x:Name="realizationNumberComboBox"
+                                  ItemsSource="{Binding RealizationNumber}"
+                                  SelectedValue="{Binding SelectedRealizationNumber}"/>
+                        <DataGrid ItemsSource="{Binding SelectedAnalysisPerformanceGroupResult}"/>
+                    </StackPanel>
+                    
                 </TabItem>
             </TabControl>
 

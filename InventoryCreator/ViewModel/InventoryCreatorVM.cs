@@ -324,6 +324,43 @@ namespace InventoryCreator.ViewModel
 
         public ObservableCollection<PactResultSet> PactResults { get; set; }
 
+        private AnalysisRunResult _selectedAnalysisRun;
+        public AnalysisRunResult SelectedAnalysisRun
+        {
+            get { return _selectedAnalysisRun; }
+            set
+            {
+                _selectedAnalysisRun = value;
+
+                RealizationNumber.Clear();
+                foreach (var real in Enumerable.Range(0, _selectedAnalysisRun.NumberOfRealizations))
+                {
+                    RealizationNumber.Add(real);
+                }
+                SelectedAnalysisPerformanceGroupResult =
+                    PactResult2.PerformanceGroupResults.ToDictionary(pgr => pgr.PerformanceGroupId,
+                                                                     pgr => pgr.GetDamageState(_selectedAnalysisRun, SelectedRealizationNumber));
+                OnPropertyChanged();
+            }
+        }
+
+        public ObservableCollection<int> RealizationNumber { get; set; }
+        public int SelectedRealizationNumber { get; set; }
+
+        public Dictionary<string, DamageState> SelectedAnalysisPerformanceGroupResult { get; set; }
+
+        private PactResult _pactResult2;
+        public PactResult PactResult2
+        {
+            get { return _pactResult2; }
+            set
+            {
+                _pactResult2 = value;
+                OnPropertyChanged();
+            }
+
+        }
+
 
 
         #endregion
@@ -443,6 +480,8 @@ namespace InventoryCreator.ViewModel
             PerformanceGroups = new ObservableCollection<PerformanceGroup>();
             EdpArrays = new ObservableCollection<EDPArray>();
             PactResults = new ObservableCollection<PactResultSet>();
+            //PactResult2 = new ObservableCollection<PactResult>();
+            RealizationNumber = new ObservableCollection<int>();
             UpdatingGUI = false;
         }
 
@@ -669,15 +708,24 @@ namespace InventoryCreator.ViewModel
             return null;
         }
 
+        //public void LoadPactXmlResults()
+        //{
+        //    string? resultFile = LoadFileName("xml", "Xml files (.xml)|*.xml");
+        //    if (resultFile is not null)
+        //    {
+        //        foreach (var res in PactResultSet.ReadResultsFromXmlFile(resultFile))
+        //        {
+        //            PactResults.Add(res);
+        //        }
+        //    }
+        //}
+
         public void LoadPactXmlResults()
         {
             string? resultFile = LoadFileName("xml", "Xml files (.xml)|*.xml");
             if (resultFile is not null)
             {
-                foreach (var res in PactResultSet.ReadResultsFromXmlFile(resultFile))
-                {
-                    PactResults.Add(res);
-                }
+                PactResult2 = PactResult.ReadResultsFromXmlFile(resultFile);
             }
         }
 
@@ -770,8 +818,8 @@ namespace InventoryCreator.ViewModel
             //List<IPersistEntity> entities = new();
             if (PactResults is not null)
             {
-                var selectedResults = PactResults.Where(e => e.AnalysisNumber == analysisNum)
-                                                 .Where(e => e.RealizationNumber == realizationNum);
+                var selectedResults = PactResults.Where(e => e.AnalysisNumber == SelectedAnalysisRun.AnalysisNumber)
+                                                 .Where(e => e.RealizationNumber == SelectedRealizationNumber);
                 foreach (var resultEntry in selectedResults)
                 {
                     string PGId = resultEntry.PerformanceGroupId;
