@@ -84,7 +84,8 @@
                 <MenuItem Header="View grouped inventory"
                           Click="DisplayGroupedInventoryWindow"/>
                 <MenuItem Header="Load OpenSees Results"
-                          Command="{Binding LoadOpenSeesResultsCommand}"/>
+                          Command="{Binding LoadOpenSeesResultsCommand}"
+                          CommandParameter="{Binding StructuralAnalysisModel}"/>
                 <MenuItem Header="Create PGs"
                           Command="{Binding CreatePerformanceGroupsCommand}"/>
                 <MenuItem Header="Write PGs to XML"

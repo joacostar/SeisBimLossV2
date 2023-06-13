@@ -322,7 +322,8 @@ namespace InventoryCreator.ViewModel
             set { _edpArrays = value; }
         }
 
-        public ObservableCollection<PactResultSet> PactResults { get; set; }
+        //public ObservableCollection<PactResultSet> PactResults { get; set; }
+        public Dictionary<int, InventoryItem> PGsInventoryItemsDict { get; set; }
 
         private AnalysisRunResult _selectedAnalysisRun;
         public AnalysisRunResult SelectedAnalysisRun
@@ -330,24 +331,59 @@ namespace InventoryCreator.ViewModel
             get { return _selectedAnalysisRun; }
             set
             {
-                _selectedAnalysisRun = value;
-
-                RealizationNumber.Clear();
-                foreach (var real in Enumerable.Range(0, _selectedAnalysisRun.NumberOfRealizations))
+                if (value == null)
                 {
-                    RealizationNumber.Add(real);
+                    _selectedAnalysisRun = value;
+                    if (_selectedAnalysisRun.NumberOfRealizations != RealizationNumber.Count)
+                    {
+                        RealizationNumber.Clear();
+                        foreach (var real in Enumerable.Range(0, _selectedAnalysisRun.NumberOfRealizations))
+                        {
+                            RealizationNumber.Add(real);
+                        }
+                        SelectedRealizationNumber = RealizationNumber.First();
+                    }
+
+                    SelectedAnalysisPerformanceGroupResult = PactResult2
+                                                                .PerformanceGroupResults
+                                                                .ToDictionary(pgr => pgr.PerformanceGroupId,
+                                                                              pgr => pgr.GetDamageState(_selectedAnalysisRun, SelectedRealizationNumber));
+                    OnPropertyChanged();
                 }
-                SelectedAnalysisPerformanceGroupResult =
-                    PactResult2.PerformanceGroupResults.ToDictionary(pgr => pgr.PerformanceGroupId,
-                                                                     pgr => pgr.GetDamageState(_selectedAnalysisRun, SelectedRealizationNumber));
-                OnPropertyChanged();
             }
         }
 
         public ObservableCollection<int> RealizationNumber { get; set; }
-        public int SelectedRealizationNumber { get; set; }
 
-        public Dictionary<string, DamageState> SelectedAnalysisPerformanceGroupResult { get; set; }
+        private int _selectedRealizationNumber;
+        public int SelectedRealizationNumber
+        {
+            get { return _selectedRealizationNumber; }
+            set
+            {
+                _selectedRealizationNumber = value;
+                OnPropertyChanged();
+                SelectedAnalysisPerformanceGroupResult = PactResult2
+                                                            .PerformanceGroupResults
+                                                            .ToDictionary(pgr => pgr.PerformanceGroupId,
+                                                                          pgr => pgr.GetDamageState(_selectedAnalysisRun, SelectedRealizationNumber));
+            }
+        }
+
+
+        private Dictionary<string, DamageState> _selectedAnalysisPerformanceGroupResult;
+
+        public Dictionary<string, DamageState> SelectedAnalysisPerformanceGroupResult
+        {
+            get { return _selectedAnalysisPerformanceGroupResult; }
+            set
+            {
+                _selectedAnalysisPerformanceGroupResult = value;
+                ColourEntitiesByState();
+            }
+        }
+
+        //public Dictionary<string, DamageState> SelectedAnalysisPerformanceGroupResult { get; set; }
 
         private PactResult _pactResult2;
         public PactResult PactResult2
@@ -446,7 +482,7 @@ namespace InventoryCreator.ViewModel
         public SaveInventoryToCsvCommand SaveInventoryToCsvCommand => new(this);
         //public RectangleSelectionCommand RectangleSelectionCommand { get; set; }
         public ICommand LoadOpenSeesResultsCommand
-            => new RelayCommand(obj => LoadOpenSeesResults(), obj => true);
+            => new RelayCommand(obj => LoadOpenSeesResults(), obj => obj is StructuralAnalysisModel);
 
         public ICommand CreatePerformanceGroupsCommand
             => new RelayCommand(obj => CreatePerformanceGroups(), obj => GroupedBuildingComponents.Count > 0);
@@ -461,7 +497,7 @@ namespace InventoryCreator.ViewModel
             => new RelayCommand(obj => LoadPactXmlResults(), obj => true);
 
         public ICommand ColourEntitiesCommand
-            => new RelayCommand(obj => ColourEntities(), obj => true);
+            => new RelayCommand(obj => ColourEntitiesByState(), obj => true);
 
         public ICommand LaunchTestingChainCommand
             => new RelayCommand(obj => TestingChain(), obj => true);
@@ -479,7 +515,7 @@ namespace InventoryCreator.ViewModel
             SelectedInventoryItems = new ObservableCollection<InventoryItem>();
             PerformanceGroups = new ObservableCollection<PerformanceGroup>();
             EdpArrays = new ObservableCollection<EDPArray>();
-            PactResults = new ObservableCollection<PactResultSet>();
+            //PactResults = new ObservableCollection<PactResultSet>();
             //PactResult2 = new ObservableCollection<PactResult>();
             RealizationNumber = new ObservableCollection<int>();
             UpdatingGUI = false;
@@ -747,7 +783,7 @@ namespace InventoryCreator.ViewModel
             OpenSeesResults = null;
             PerformanceGroups.Clear();
             EdpArrays.Clear();
-            PactResults.Clear();
+            PactResult2 = null;
         }
 
         #region Selection Methods
@@ -812,40 +848,76 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        public void ColourEntities(int analysisNum=5, int realizationNum=1)
+        //public void ColourEntities(int analysisNum=5, int realizationNum=1)
+        //{
+        //    List<System.Tuple<IPersistEntity, int>> elementStates = new();
+        //    //List<IPersistEntity> entities = new();
+        //    if (PactResults is not null)
+        //    {
+        //        var selectedResults = PactResults.Where(e => e.AnalysisNumber == SelectedAnalysisRun.AnalysisNumber)
+        //                                         .Where(e => e.RealizationNumber == SelectedRealizationNumber);
+        //        foreach (var resultEntry in selectedResults)
+        //        {
+        //            string PGId = resultEntry.PerformanceGroupId;
+        //            int pgIdnum;
+        //            if (PGId.Contains("X") || PGId.Contains("Y"))
+        //            {
+        //                pgIdnum = Int32.Parse(PGId.Substring(0, PGId.Length-1));
+        //            }
+        //            else
+        //            {
+        //                pgIdnum = Int32.Parse(PGId);
+        //            }
+        //            int ds = resultEntry.DamageState;
+        //            InventoryItem item = BuildingInventory.BuildingComponents.Where(e => e.PerformanceGroup == pgIdnum).FirstOrDefault();
+        //            var element = Model.Instances[item.EntityLabel];
+        //            if (element is IPersistEntity entity)
+        //            {
+        //                elementStates.Add(Tuple.Create(entity, ds));
+        //            }
+                    
+        //        }
+        //        Dictionary<IPersistEntity, sbyte> elementsStates =
+        //            elementStates.OrderBy(x => x.Item2)
+                                 
+        //                         .ToDictionary(x => x.Item1,
+        //                                       x => (sbyte)x.Item2);
+        //        DrawingControl.ColorMesh(elementsStates);
+        //    }
+        //}
+
+        public void ColourEntitiesByState()
         {
-            List<System.Tuple<IPersistEntity, int>> elementStates = new();
-            //List<IPersistEntity> entities = new();
-            if (PactResults is not null)
+            List<System.Tuple<IPersistEntity, DamageState>> elementStates = new();
+            
+            if (PactResult2 is not null)
             {
-                var selectedResults = PactResults.Where(e => e.AnalysisNumber == SelectedAnalysisRun.AnalysisNumber)
-                                                 .Where(e => e.RealizationNumber == SelectedRealizationNumber);
-                foreach (var resultEntry in selectedResults)
+                foreach (var resultEntry in SelectedAnalysisPerformanceGroupResult)
                 {
-                    string PGId = resultEntry.PerformanceGroupId;
+                    string PGId = resultEntry.Key;
                     int pgIdnum;
                     if (PGId.Contains("X") || PGId.Contains("Y"))
                     {
-                        pgIdnum = Int32.Parse(PGId.Substring(0, PGId.Length-1));
+                        pgIdnum = Int32.Parse(PGId.Substring(0, PGId.Length - 1));
                     }
                     else
                     {
                         pgIdnum = Int32.Parse(PGId);
                     }
-                    int ds = resultEntry.DamageState;
-                    InventoryItem item = BuildingInventory.BuildingComponents.Where(e => e.PerformanceGroup == pgIdnum).FirstOrDefault();
+                    DamageState ds = resultEntry.Value;
+                    InventoryItem item = PGsInventoryItemsDict[pgIdnum];
                     var element = Model.Instances[item.EntityLabel];
                     if (element is IPersistEntity entity)
                     {
                         elementStates.Add(Tuple.Create(entity, ds));
                     }
-                    
+
                 }
-                Dictionary<IPersistEntity, int> elementsStates =
+                Dictionary<IPersistEntity, sbyte> elementsStates =
                     elementStates.OrderBy(x => x.Item2)
-                                 
+
                                  .ToDictionary(x => x.Item1,
-                                               x => x.Item2);
+                                               x => (sbyte)x.Item2);
                 DrawingControl.ColorMesh(elementsStates);
             }
         }
@@ -989,11 +1061,11 @@ namespace InventoryCreator.ViewModel
             CreatePerformanceGroups();
             CreateEdpArrays();
 
-            string resultFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\Pact_BIMinventory_1\XdocumentText_2023-06-05_15-01-02_results_2023-06-06T13.13.22.xml";
-            foreach (var res in PactResultSet.ReadResultsFromXmlFile(resultFile))
-            {
-                PactResults.Add(res);
-            }
+            //string resultFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\Pact_BIMinventory_1\XdocumentText_2023-06-05_15-01-02_results_2023-06-06T13.13.22.xml";
+            //foreach (var res in PactResultSet.ReadResultsFromXmlFile(resultFile))
+            //{
+            //    PactResults.Add(res);
+            //}
 
         }
         
@@ -1026,7 +1098,8 @@ namespace InventoryCreator.ViewModel
             {
                 PerformanceGroups.Add(pg);
             }
-            
+            PGsInventoryItemsDict = BuildingInventory.BuildingComponents.ToDictionary(e => e.PerformanceGroup, e => e);
+
         }
 
         public void CreateEdpArrays()

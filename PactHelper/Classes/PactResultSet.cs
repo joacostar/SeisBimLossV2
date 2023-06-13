@@ -236,6 +236,11 @@ namespace PactHelper.Classes
         public byte AnalysisNumber;
         public string? AnalysisName { get; set; }
         public int NumberOfRealizations { get; set; }
+
+        public override string ToString()
+        {
+            return $"{AnalysisNumber} - {AnalysisName}";
+        }
     }
 
     public class PerformanceGroupResult
@@ -243,30 +248,35 @@ namespace PactHelper.Classes
         public string PerformanceGroupId { get; set; }
         public byte FloorNumber { get; set; }
         public byte Direction { get; set; }
-        private Dictionary<AnalysisRunResult, List<DamageState>> _damageStates { get; set; }
+        private Dictionary<AnalysisRunResult, DamageState[]> _damageStates { get; set; }
 
         public PerformanceGroupResult(string id, byte floor, byte dir)
         {
             PerformanceGroupId= id;
             FloorNumber= floor;
             Direction= dir;
-            _damageStates = new Dictionary<AnalysisRunResult, List<DamageState>>();
+            _damageStates = new Dictionary<AnalysisRunResult, DamageState[]>();
         }
 
         public void AddDamageState(AnalysisRunResult analysis, int realizationNum, DamageState ds)
         {
-            if (_damageStates.TryGetValue(analysis, out List<DamageState> existingDSs))
+            if (_damageStates.TryGetValue(analysis, out DamageState[] existingDSs))
             {
-                if (existingDSs.Count != realizationNum - 1) //Only add sequentially
+                if (existingDSs.Length >= realizationNum) //Only add sequentially
                 {
-                    existingDSs.Add(ds);
+                    existingDSs[realizationNum] = ds;
                 }
+            }
+            else
+            {
+                _damageStates.Add(analysis, new DamageState[analysis.NumberOfRealizations]);
+                _damageStates[analysis][0] = ds; // realizationNum must be zero if there was not any entry for the analysis
             }
         }
 
-        public void SetDamageStates(AnalysisRunResult analysis, List<DamageState> damageStates)
+        public void SetDamageStates(AnalysisRunResult analysis, DamageState[] damageStates)
         {
-            if (damageStates.Count != analysis.NumberOfRealizations)
+            if (damageStates.Length != analysis.NumberOfRealizations)
             {
                 throw new ArgumentException("Number of damage states must be equal to number of realizations");
             }
@@ -285,7 +295,7 @@ namespace PactHelper.Classes
 
         public DamageState GetDamageState(AnalysisRunResult analysis, int realizationNum)
         {
-            List<DamageState> damageStates;
+            DamageState[] damageStates;
             if (_damageStates.TryGetValue(analysis, out damageStates))
             {
                 return damageStates[realizationNum];
