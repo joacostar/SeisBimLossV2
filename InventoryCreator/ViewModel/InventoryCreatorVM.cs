@@ -331,7 +331,7 @@ namespace InventoryCreator.ViewModel
             get { return _selectedAnalysisRun; }
             set
             {
-                if (value == null)
+                if (value != null)
                 {
                     _selectedAnalysisRun = value;
                     if (_selectedAnalysisRun.NumberOfRealizations != RealizationNumber.Count)
