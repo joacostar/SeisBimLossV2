@@ -303,6 +303,8 @@
                                   ItemsSource="{Binding RealizationNumber}"
                                   SelectedValue="{Binding SelectedRealizationNumber}"/>
                         <DataGrid ItemsSource="{Binding SelectedAnalysisPerformanceGroupResult}"/>
+                        <Button Content="Load Xml"
+                                Command="{Binding GetPactXmlResultsMatrixCommand}"/>
                     </StackPanel>
                     
                 </TabItem>

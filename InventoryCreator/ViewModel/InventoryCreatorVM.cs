@@ -397,6 +397,14 @@ namespace InventoryCreator.ViewModel
 
         }
 
+        private PerformanceGroupResultMatrix _performanceGroupResultMatrix;
+
+        public PerformanceGroupResultMatrix PerformanceGroupResultMatrix
+        {
+            get { return _performanceGroupResultMatrix; }
+            set { _performanceGroupResultMatrix = value; }
+        }
+
 
 
         #endregion
@@ -495,6 +503,9 @@ namespace InventoryCreator.ViewModel
 
         public ICommand GetPactXmlResultsCommand
             => new RelayCommand(obj => LoadPactXmlResults(), obj => true);
+
+        public ICommand GetPactXmlResultsMatrixCommand
+            => new RelayCommand(obj => LoadPactXmlResultsMatrix(), obj => true);
 
         public ICommand ColourEntitiesCommand
             => new RelayCommand(obj => ColourEntitiesByState(), obj => true);
@@ -762,6 +773,15 @@ namespace InventoryCreator.ViewModel
             if (resultFile is not null)
             {
                 PactResult = PactResult.ReadResultsFromXmlFile(resultFile);
+            }
+        }
+
+        public void LoadPactXmlResultsMatrix()
+        {
+            string? resultFile = LoadFileName("xml", "Xml files (.xml)|*.xml");
+            if (resultFile is not null)
+            {
+                PerformanceGroupResultMatrix = PerformanceGroupResultMatrix.ReadFromXmlFile(resultFile);
             }
         }
 
