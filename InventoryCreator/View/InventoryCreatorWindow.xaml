@@ -297,7 +297,7 @@
                         <Button Content="Load Xml"
                                 Command="{Binding GetPactXmlResultsCommand}"/>
                         <ComboBox x:Name="analysisResultComboBox"
-                                  ItemsSource="{Binding PactResult2.AnalysisSeries}"
+                                  ItemsSource="{Binding PactResult.AnalysisSeries}"
                                   SelectedValue="{Binding SelectedAnalysisRun}"/>
                         <ComboBox x:Name="realizationNumberComboBox"
                                   ItemsSource="{Binding RealizationNumber}"

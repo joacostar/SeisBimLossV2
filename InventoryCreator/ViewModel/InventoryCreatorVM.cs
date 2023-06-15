@@ -344,7 +344,7 @@ namespace InventoryCreator.ViewModel
                         SelectedRealizationNumber = RealizationNumber.First();
                     }
 
-                    SelectedAnalysisPerformanceGroupResult = PactResult2
+                    SelectedAnalysisPerformanceGroupResult = PactResult
                                                                 .PerformanceGroupResults
                                                                 .ToDictionary(pgr => pgr.PerformanceGroupId,
                                                                               pgr => pgr.GetDamageState(_selectedAnalysisRun, SelectedRealizationNumber));
@@ -363,7 +363,7 @@ namespace InventoryCreator.ViewModel
             {
                 _selectedRealizationNumber = value;
                 OnPropertyChanged();
-                SelectedAnalysisPerformanceGroupResult = PactResult2
+                SelectedAnalysisPerformanceGroupResult = PactResult
                                                             .PerformanceGroupResults
                                                             .ToDictionary(pgr => pgr.PerformanceGroupId,
                                                                           pgr => pgr.GetDamageState(_selectedAnalysisRun, SelectedRealizationNumber));
@@ -385,13 +385,13 @@ namespace InventoryCreator.ViewModel
 
         //public Dictionary<string, DamageState> SelectedAnalysisPerformanceGroupResult { get; set; }
 
-        private PactResult _pactResult2;
-        public PactResult PactResult2
+        private PactResult _pactResult;
+        public PactResult PactResult
         {
-            get { return _pactResult2; }
+            get { return _pactResult; }
             set
             {
-                _pactResult2 = value;
+                _pactResult = value;
                 OnPropertyChanged();
             }
 
@@ -761,7 +761,7 @@ namespace InventoryCreator.ViewModel
             string? resultFile = LoadFileName("xml", "Xml files (.xml)|*.xml");
             if (resultFile is not null)
             {
-                PactResult2 = PactResult.ReadResultsFromXmlFile(resultFile);
+                PactResult = PactResult.ReadResultsFromXmlFile(resultFile);
             }
         }
 
@@ -783,7 +783,7 @@ namespace InventoryCreator.ViewModel
             OpenSeesResults = null;
             PerformanceGroups.Clear();
             EdpArrays.Clear();
-            PactResult2 = null;
+            PactResult = null;
         }
 
         #region Selection Methods
@@ -890,7 +890,7 @@ namespace InventoryCreator.ViewModel
         {
             List<System.Tuple<IPersistEntity, DamageState>> elementStates = new();
             
-            if (PactResult2 is not null)
+            if (PactResult is not null)
             {
                 foreach (var resultEntry in SelectedAnalysisPerformanceGroupResult)
                 {

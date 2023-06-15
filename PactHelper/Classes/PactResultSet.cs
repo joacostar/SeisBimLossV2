@@ -8,6 +8,7 @@ using System.Xml.Linq;
 
 namespace PactHelper.Classes
 {
+    #region Unused
     public class PactResultSet
     {
         public int AnalysisNumber { get; set; }
@@ -139,6 +140,7 @@ namespace PactHelper.Classes
             return results;
         }
     }
+    #endregion
 
     public class PactResult
     {
@@ -252,9 +254,9 @@ namespace PactHelper.Classes
 
         public PerformanceGroupResult(string id, byte floor, byte dir)
         {
-            PerformanceGroupId= id;
-            FloorNumber= floor;
-            Direction= dir;
+            PerformanceGroupId = id;
+            FloorNumber = floor;
+            Direction = dir;
             _damageStates = new Dictionary<AnalysisRunResult, DamageState[]>();
         }
 
@@ -307,6 +309,12 @@ namespace PactHelper.Classes
         }
     }
 
+    public class PerformanceGroupResultMatrix
+    {
+        public Dictionary<int, int> PerformanceGroupIdIndexes { get; set; }
+        public Dictionary<AnalysisRunResult, DamageState[,]> DamageStates { get; set; }
+    }
+
     public enum DamageState : sbyte
     {
         Unknown = -1,
@@ -316,7 +324,7 @@ namespace PactHelper.Classes
         DS3 = 3,
         DS4 = 4,
         DS5 = 5,
-        DS6 = 6 //I think the highest is DS4. TODO: check
+        DS6 = 6 //I think the highest is DS4. TODO: Validate
     }
     
 }
