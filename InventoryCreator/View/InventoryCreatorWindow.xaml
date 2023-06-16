@@ -303,8 +303,16 @@
                                   ItemsSource="{Binding RealizationNumber}"
                                   SelectedValue="{Binding SelectedRealizationNumber}"/>
                         <DataGrid ItemsSource="{Binding SelectedAnalysisPerformanceGroupResult}"/>
-                        <Button Content="Load Xml"
-                                Command="{Binding GetPactXmlResultsMatrixCommand}"/>
+                        <StackPanel FlowDirection="LeftToRight" Orientation="Horizontal">
+                            <Button Content="Load Xml to Matrix"
+                                    Command="{Binding GetPactXmlResultsMatrixCommand}"/>
+                            <ProgressBar Value="{Binding PactResultProgress, Mode=OneWay}"
+                                         MaxHeight="10"
+                                         Minimum="0"
+                                         Maximum="100"
+                                         Width="120"/>
+                        </StackPanel>
+                        
                     </StackPanel>
                     
                 </TabItem>

@@ -397,8 +397,19 @@ namespace InventoryCreator.ViewModel
 
         }
 
-        private PerformanceGroupResultMatrix _performanceGroupResultMatrix;
+        private int _pactResultProgress;
+        public int PactResultProgress
+        {
+            get { return _pactResultProgress; }
+            set
+            {
+                _pactResultProgress = value;
+                OnPropertyChanged();
+            }
+        }
 
+
+        private PerformanceGroupResultMatrix _performanceGroupResultMatrix;
         public PerformanceGroupResultMatrix PerformanceGroupResultMatrix
         {
             get { return _performanceGroupResultMatrix; }
@@ -505,7 +516,8 @@ namespace InventoryCreator.ViewModel
             => new RelayCommand(obj => LoadPactXmlResults(), obj => true);
 
         public ICommand GetPactXmlResultsMatrixCommand
-            => new RelayCommand(obj => LoadPactXmlResultsMatrix(), obj => true);
+            => new RelayCommand(async obj => await LoadPactXmlResultsMatrixAsync(new Progress<int>(e => PactResultProgress = e)),
+                                obj => true);
 
         public ICommand ColourEntitiesCommand
             => new RelayCommand(obj => ColourEntitiesByState(), obj => true);
@@ -529,6 +541,7 @@ namespace InventoryCreator.ViewModel
             //PactResults = new ObservableCollection<PactResultSet>();
             //PactResult2 = new ObservableCollection<PactResult>();
             RealizationNumber = new ObservableCollection<int>();
+            //IProgress<int> progress = new Progress<int>(e => PactResultProgress = e);
             UpdatingGUI = false;
         }
 
@@ -776,13 +789,22 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        public void LoadPactXmlResultsMatrix()
+        public void LoadPactXmlResultsMatrix(IProgress<int> progress)
         {
             string? resultFile = LoadFileName("xml", "Xml files (.xml)|*.xml");
             if (resultFile is not null)
             {
-                PerformanceGroupResultMatrix = PerformanceGroupResultMatrix.ReadFromXmlFile(resultFile);
+                PerformanceGroupResultMatrix = PerformanceGroupResultMatrix.ReadFromXmlFile(resultFile, progress);
             }
+        }
+
+        public async Task LoadPactXmlResultsMatrixAsync(IProgress<int> progress)
+        {
+            Stopwatch timer = new();
+            timer.Start();
+            await Task.Run(() => LoadPactXmlResultsMatrix(progress));
+            timer.Stop();
+            InventoryComputationTime = (timer.ElapsedMilliseconds / 1000).ToString();
         }
 
         public void CloseModel()
