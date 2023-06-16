@@ -99,8 +99,8 @@
                 <MenuItem Header="Write PGs and EDPs to XML"
                           Command="{Binding WriteToPactInputFileCommand}"
                           CommandParameter="{Binding PerformanceGroups}"/>
-                <MenuItem Header="Load Xml results"
-                          Command="{Binding GetPactXmlResultsCommand}"/>
+                <!--<MenuItem Header="Load Xml results"
+                          Command="{Binding GetPactXmlResultsCommand}"/>-->
                 <MenuItem Header="Colour entities"
                           Command="{Binding ColourEntitiesCommand}"/>
                 <MenuItem Header="Turn them red"
@@ -292,28 +292,47 @@
                     <DataGrid ItemsSource="{Binding EdpArrays}"/>
                 </TabItem>
                 <TabItem x:Name="pactResultsTabItem"
-                         Header="Pact Results">
-                    <StackPanel>
-                        <Button Content="Load Xml"
-                                Command="{Binding GetPactXmlResultsCommand}"/>
-                        <ComboBox x:Name="analysisResultComboBox"
-                                  ItemsSource="{Binding PactResult.AnalysisSeries}"
-                                  SelectedValue="{Binding SelectedAnalysisRun}"/>
-                        <ComboBox x:Name="realizationNumberComboBox"
-                                  ItemsSource="{Binding RealizationNumber}"
-                                  SelectedValue="{Binding SelectedRealizationNumber}"/>
-                        <DataGrid ItemsSource="{Binding SelectedAnalysisPerformanceGroupResult}"/>
-                        <StackPanel FlowDirection="LeftToRight" Orientation="Horizontal">
-                            <Button Content="Load Xml to Matrix"
+                         Header="Pact Results" Height="18" VerticalAlignment="Top">
+                    <Grid HorizontalAlignment="Stretch">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Row="0" Grid.Column="0"
+                                    Content="Load Xml to Matrix"
                                     Command="{Binding GetPactXmlResultsMatrixCommand}"/>
-                            <ProgressBar Value="{Binding PactResultProgress, Mode=OneWay}"
+                        <ProgressBar Grid.Row="0" Grid.Column="1"
+                                         Value="{Binding PactResultProgress, Mode=OneWay}"
                                          MaxHeight="10"
                                          Minimum="0"
                                          Maximum="100"
                                          Width="120"/>
-                        </StackPanel>
+                        <ComboBox Grid.Row="1" Grid.Column="0"
+                                  x:Name="analysisResultComboBox"                                  
+                                  Width="200"
+                                  ItemsSource="{Binding PactResultMatrix.AnalysisSeries}"
+                                  SelectedValue="{Binding SelectedAnalysisRun}"/>
+                        <ComboBox Grid.Row="1" Grid.Column="1"
+                                  x:Name="realizationNumberComboBox"                                  
+                                  Width="100"
+                                  ItemsSource="{Binding RealizationNumber}"
+                                  SelectedValue="{Binding SelectedRealizationNumber}"/>
+                        <DataGrid Grid.Row="2" Grid.ColumnSpan="2"
+                                  ItemsSource="{Binding SelectedAnalysisPerformanceGroupResult}"/>
+                    </Grid>
+
+
+
+
+                    
                         
-                    </StackPanel>
+                        
+                    
                     
                 </TabItem>
             </TabControl>

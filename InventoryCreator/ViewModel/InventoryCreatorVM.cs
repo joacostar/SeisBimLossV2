@@ -325,6 +325,10 @@ namespace InventoryCreator.ViewModel
         //public ObservableCollection<PactResultSet> PactResults { get; set; }
         public Dictionary<int, InventoryItem> PGsInventoryItemsDict { get; set; }
 
+
+        private DamageState[,] _selectedAnalysisDamageStatesMatrix;
+
+
         private AnalysisRunResult _selectedAnalysisRun;
         public AnalysisRunResult SelectedAnalysisRun
         {
@@ -334,6 +338,7 @@ namespace InventoryCreator.ViewModel
                 if (value != null)
                 {
                     _selectedAnalysisRun = value;
+                    OnPropertyChanged();
                     if (_selectedAnalysisRun.NumberOfRealizations != RealizationNumber.Count)
                     {
                         RealizationNumber.Clear();
@@ -343,12 +348,13 @@ namespace InventoryCreator.ViewModel
                         }
                         SelectedRealizationNumber = RealizationNumber.First();
                     }
+                    _selectedAnalysisDamageStatesMatrix = PactResultMatrix.PerformanceGroupResultMatrix.DamageStates[_selectedAnalysisRun];
+                    SelectedAnalysisPerformanceGroupResult = PactResultMatrix
+                                                                .PerformanceGroupResultMatrix
+                                                                .PerformanceGroupIdIndexes
+                                                                .ToDictionary(pgr => pgr.Key,
+                                                                              pgr => _selectedAnalysisDamageStatesMatrix[pgr.Value, SelectedRealizationNumber]);
 
-                    SelectedAnalysisPerformanceGroupResult = PactResult
-                                                                .PerformanceGroupResults
-                                                                .ToDictionary(pgr => pgr.PerformanceGroupId,
-                                                                              pgr => pgr.GetDamageState(_selectedAnalysisRun, SelectedRealizationNumber));
-                    OnPropertyChanged();
                 }
             }
         }
@@ -363,39 +369,46 @@ namespace InventoryCreator.ViewModel
             {
                 _selectedRealizationNumber = value;
                 OnPropertyChanged();
-                SelectedAnalysisPerformanceGroupResult = PactResult
-                                                            .PerformanceGroupResults
-                                                            .ToDictionary(pgr => pgr.PerformanceGroupId,
-                                                                          pgr => pgr.GetDamageState(_selectedAnalysisRun, SelectedRealizationNumber));
+                if (_selectedAnalysisDamageStatesMatrix is not null)
+                {
+                    SelectedAnalysisPerformanceGroupResult = PactResultMatrix
+                                                                .PerformanceGroupResultMatrix
+                                                                .PerformanceGroupIdIndexes
+                                                                .ToDictionary(pgr => pgr.Key,
+                                                                              pgr => _selectedAnalysisDamageStatesMatrix[pgr.Value, _selectedRealizationNumber]);
+                }
+                
             }
         }
 
+        //TODO: try te precompute the dictionaries needed for the coloring
+        private Dictionary<AnalysisRunResult, Dictionary<string, DamageState[]>> _analysisPerformanceGroupResults;
 
         private Dictionary<string, DamageState> _selectedAnalysisPerformanceGroupResult;
-
         public Dictionary<string, DamageState> SelectedAnalysisPerformanceGroupResult
         {
             get { return _selectedAnalysisPerformanceGroupResult; }
             set
             {
                 _selectedAnalysisPerformanceGroupResult = value;
+                OnPropertyChanged();
                 ColourEntitiesByState();
             }
         }
 
         //public Dictionary<string, DamageState> SelectedAnalysisPerformanceGroupResult { get; set; }
 
-        private PactResult _pactResult;
-        public PactResult PactResult
-        {
-            get { return _pactResult; }
-            set
-            {
-                _pactResult = value;
-                OnPropertyChanged();
-            }
+        //private PactResult _pactResult;
+        //public PactResult PactResult
+        //{
+        //    get { return _pactResult; }
+        //    set
+        //    {
+        //        _pactResult = value;
+        //        OnPropertyChanged();
+        //    }
 
-        }
+        //}
 
         private int _pactResultProgress;
         public int PactResultProgress
@@ -409,11 +422,15 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        private PerformanceGroupResultMatrix _performanceGroupResultMatrix;
-        public PerformanceGroupResultMatrix PerformanceGroupResultMatrix
+        private PactResultMatrix _pactResultMatrix;
+        public PactResultMatrix PactResultMatrix
         {
-            get { return _performanceGroupResultMatrix; }
-            set { _performanceGroupResultMatrix = value; }
+            get { return _pactResultMatrix; }
+            set
+            {
+                _pactResultMatrix = value;
+                OnPropertyChanged();
+            }
         }
 
 
@@ -512,8 +529,8 @@ namespace InventoryCreator.ViewModel
         public ICommand ModifyFragilitiesCommand
             => new RelayCommand(obj => ModifyFragilities(), obj => true);
 
-        public ICommand GetPactXmlResultsCommand
-            => new RelayCommand(obj => LoadPactXmlResults(), obj => true);
+        //public ICommand GetPactXmlResultsCommand
+        //    => new RelayCommand(obj => LoadPactXmlResults(), obj => true);
 
         public ICommand GetPactXmlResultsMatrixCommand
             => new RelayCommand(async obj => await LoadPactXmlResultsMatrixAsync(new Progress<int>(e => PactResultProgress = e)),
@@ -780,23 +797,25 @@ namespace InventoryCreator.ViewModel
         //    }
         //}
 
-        public void LoadPactXmlResults()
-        {
-            string? resultFile = LoadFileName("xml", "Xml files (.xml)|*.xml");
-            if (resultFile is not null)
-            {
-                PactResult = PactResult.ReadResultsFromXmlFile(resultFile);
-            }
-        }
+        //public void LoadPactXmlResults()
+        //{
+        //    string? resultFile = LoadFileName("xml", "Xml files (.xml)|*.xml");
+        //    if (resultFile is not null)
+        //    {
+        //        PactResult = PactResult.ReadResultsFromXmlFile(resultFile);
+        //    }
+        //}
 
         public void LoadPactXmlResultsMatrix(IProgress<int> progress)
         {
             string? resultFile = LoadFileName("xml", "Xml files (.xml)|*.xml");
             if (resultFile is not null)
             {
-                PerformanceGroupResultMatrix = PerformanceGroupResultMatrix.ReadFromXmlFile(resultFile, progress);
+                //PerformanceGroupResultMatrix = PerformanceGroupResultMatrix.ReadFromXmlFile2(resultFile, progress);
+                PactResultMatrix = PactResultMatrix.ReadResultsFromXmlFile(resultFile, progress);
             }
         }
+
 
         public async Task LoadPactXmlResultsMatrixAsync(IProgress<int> progress)
         {
@@ -825,7 +844,8 @@ namespace InventoryCreator.ViewModel
             OpenSeesResults = null;
             PerformanceGroups.Clear();
             EdpArrays.Clear();
-            PactResult = null;
+            PactResultMatrix = null;
+            //PactResult = null;
         }
 
         #region Selection Methods
@@ -932,7 +952,7 @@ namespace InventoryCreator.ViewModel
         {
             List<System.Tuple<IPersistEntity, DamageState>> elementStates = new();
             
-            if (PactResult is not null)
+            if (PactResultMatrix is not null)
             {
                 foreach (var resultEntry in SelectedAnalysisPerformanceGroupResult)
                 {
