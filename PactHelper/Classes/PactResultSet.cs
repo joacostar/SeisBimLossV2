@@ -641,7 +641,7 @@ namespace PactHelper.Classes
                     AnalysisRunResult currentAnalysisResult = analysisResults.Where(a => a.AnalysisNumber == currentAnalysisNum).FirstOrDefault();
                     int currentRealNum = currentAnalysisResult.NumberOfRealizations;
                     DamageState[,] currentDamageStates = new DamageState[pgCount, currentRealNum];
-                    sbyte ds;
+                    DamageState ds;
                     
                     while (individualAnalysisReader.Read())
                     {
@@ -662,8 +662,8 @@ namespace PactHelper.Classes
                                 {
                                     pgReader.ReadToDescendant("DSNum");
                                     sbyte DSNum = (sbyte)pgReader.ReadElementContentAsInt();
-                                    ds = DSNum == (sbyte)0 ? (sbyte)-2 : DSNum;
-                                    currentDamageStates[pgIdIndexes[Id], realNum] = (DamageState)(ds);
+                                    ds = DSNum == (sbyte)0 ? DamageState.NoDamage : (DamageState)DSNum;
+                                    currentDamageStates[pgIdIndexes[Id], realNum] = ds;
                                 }
                                 else
                                 {
