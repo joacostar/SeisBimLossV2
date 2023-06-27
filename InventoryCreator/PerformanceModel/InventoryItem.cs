@@ -82,7 +82,7 @@ namespace InventoryCreator.PerformanceModel
             => item.Directionality == FragilityUtils.DemandDirectionality.YES;
 
 
-        public enum QuantityName
+        public enum QuantityName : sbyte
         {
             LENGTH,
             AREA,

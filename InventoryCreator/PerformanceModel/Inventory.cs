@@ -50,12 +50,12 @@ namespace InventoryCreator.PerformanceModel
             NormalizeQuantities(true);
         }
 
-        public void AssignDefaultPG()
+        public void AssignDefaultPG(Dictionary<string, int>? performanceGroups)
         {
             if (BuildingComponents is not null)
             {
                 IEnumerable<InventoryItem> oldItems = BuildingComponents;
-                BuildingComponents = new List<InventoryItem>(GetAssignedDefaultPG(oldItems));
+                BuildingComponents = new List<InventoryItem>(GetAssignedDefaultPG(oldItems, performanceGroups));
             }
         }
 
@@ -169,16 +169,39 @@ namespace InventoryCreator.PerformanceModel
 
         }
 
-        public static IEnumerable<InventoryItem> GetAssignedDefaultPG(IEnumerable<InventoryItem> items)
+        public static IEnumerable<InventoryItem> GetAssignedDefaultPG(IEnumerable<InventoryItem> items, Dictionary<string, int>? performanceGroups)
         {
-            var oldItems = items;
-            int i = 1;
-            foreach (var item in oldItems)
+            var newItems = items;
+            if (performanceGroups is null)
             {
-                item.PerformanceGroup = i;
-                i++;
+                int i = 1;
+                foreach (InventoryItem item in newItems)
+                {
+                    item.PerformanceGroup = i;
+                    i++;
+                }
+                return newItems;
             }
-            return oldItems;
+            else
+            {
+                int i = performanceGroups.Count > 0
+                        ? performanceGroups.Select(pg => pg.Value).OrderByDescending(n => n).FirstOrDefault() + 1
+                        : 1;
+                foreach (InventoryItem item in newItems)
+                {
+                    if (performanceGroups.TryGetValue(item.GlobalId, out int pgNumb))
+                    {
+                        item.PerformanceGroup = pgNumb;
+                    }
+                    else
+                    {
+                        item.PerformanceGroup = i;
+                        i++;
+                    }                    
+                }
+                return newItems;
+            }
+            
         }
 
         public static void SaveInventoryToCsv(IEnumerable<InventoryItem> inventoryItems, string fileName)

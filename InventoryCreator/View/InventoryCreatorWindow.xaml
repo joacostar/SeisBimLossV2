@@ -33,10 +33,16 @@
     <DockPanel x:Name="mainDockPanel">
         <Menu DockPanel.Dock="Top">
             <MenuItem Header="_File">
-                <MenuItem Header="_New" />
-                <MenuItem Header="_Open"
+                <MenuItem Header="_New inventory"
+                          Command="{Binding CreateNewInventoryCommand}"/>
+                <MenuItem Header="_Load inventory"
+                          Command="{Binding LoadSavedInventoryCommand}"/>
+                <MenuItem Header="_Open IFC model"
                           Command="{Binding LoadModelCommand}"/>
                 <MenuItem Header="_Save inventory"
+                          Command="{Binding SaveInventoryChangesCommand}"
+                          CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
+                <MenuItem Header="_Save inventory to CSV"
                           Command="{Binding SaveInventoryToCsvCommand}"
                           CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
                 <Separator />

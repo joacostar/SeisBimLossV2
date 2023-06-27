@@ -17,29 +17,10 @@ namespace InventoryCreator.PerformanceModel.Functions
         /// the classification code for the given classificationTag.
         /// </summary>
         public static Inventory GenerateInventoryFromModel(IfcStore model, string classificationTag,
-            bool doAllFromGeom = true, List<Type>? excludedTypes = null)
+            bool doAllFromGeom = true, List<Type>? excludedTypes = null, Dictionary<string, int>? performanceGroups = null)
         {
             IEnumerable<IIfcBuildingStorey> storeys = model.Instances.OfType<IIfcBuildingStorey>();
-            //Dictionary<IIfcElement, IIfcBuildingStorey> entitiesFromStoreys = HelperContainers.GetEntitiesFromStoreys<IIfcElement>(storeys);
-            //IEnumerable<IIfcElement> entitiesNoAssignedStorey =
-            //    _model.Instances.OfType<IIfcElement>()
-            //                   .Where(e => !entitiesFromStoreys.TryGetValue(e, out IIfcBuildingStorey storeyValue));
-
-            //foreach (IIfcElement elem in entitiesNoAssignedStorey)
-            //{
-            //    IIfcRelAggregates rel = elem.Decomposes.FirstOrDefault();
-
-            //    if (rel?.RelatingObject is IIfcElement parentElement)
-            //    {
-            //        IIfcBuildingStorey parentStorey = entitiesFromStoreys.TryGetValue(parentElement, out IIfcBuildingStorey storeyValue)
-            //                                        ? storeyValue
-            //                                        : null;
-            //        if (parentStorey != null)
-            //        {
-            //            entitiesFromStoreys.Add(elem, parentStorey);
-            //        }
-            //    }
-            //}
+            
             Dictionary<IIfcElement, IIfcBuildingStorey> entitiesFromStoreys = HelperContainers.GetEntitiesFromStoreysAndInnerSpaces(model, storeys);
 
             Inventory inventory;
@@ -50,13 +31,13 @@ namespace InventoryCreator.PerformanceModel.Functions
                     !doAllFromGeom ? ExtrudedElements.Get3DRepresentationPlanBounds(model)
                                    : ElementGeometry.Get3DRepresentationPlanBoundsGeometric(model);
 
-                //NOTE: The following assumes there is only one project in the IFC file
+                //This assumes there is only one project in the IFC file, which should be true.
                 IIfcProject project = model.Instances.OfType<IIfcProject>().FirstOrDefault()!;
 
                 string lengthUnit = HelperQuantities.GetIfcUnitsAssignment(project, IfcUnitEnum.LENGTHUNIT);
                 string areaUnit = HelperQuantities.GetIfcUnitsAssignment(project, IfcUnitEnum.AREAUNIT);
                 string volumeUnit = HelperQuantities.GetIfcUnitsAssignment(project, IfcUnitEnum.VOLUMEUNIT);
-                Dictionary<string, string> defaultUnits = new Dictionary<string, string>()
+                Dictionary<string, string> defaultUnits = new ()
                 {
                     {"LENGTH", lengthUnit},
                     {"AREA", areaUnit},
@@ -75,21 +56,21 @@ namespace InventoryCreator.PerformanceModel.Functions
                 Dictionary<string, BoundingBoxGeometry> productsAndSolidsDict =
                     productsAndSolids.ToDictionary(p => p.Item1.GlobalId.ToString(),
                                                    p => p.Item2);
+
                 var itemsWithCorrectedBounds = inventoryItems
                                                 .AsParallel()
                                                 .Select(i => CorrectItemProjections(i, productsAndSolidsDict, defaultUnits));
                 inventory = new Inventory
                 {
                     IfcModelName = model.FileName,
-                    BuildingComponents = new List<InventoryItem>(
-                        itemsWithCorrectedBounds.OrderBy(i => i.Classification)),
-                    BuildingStoreyAliases = new List<StoreyAlias>(
-                        Inventory.IfcStoreysToInt(storeys)),
+                    BuildingComponents = new List<InventoryItem>(itemsWithCorrectedBounds.OrderBy(i => i.Classification)),
+                    BuildingStoreyAliases = new List<StoreyAlias>(Inventory.IfcStoreysToInt(storeys)),
                     LengthUnit = lengthUnit,
                     AreaUnit = areaUnit,
                     VolumeUnit = volumeUnit
                 };
-                inventory.AssignDefaultPG();
+
+                inventory.AssignDefaultPG(performanceGroups);
                 inventory.NormalizeQuantities();
             }
 
@@ -98,18 +79,18 @@ namespace InventoryCreator.PerformanceModel.Functions
 
 
         public static async Task<Inventory> GenerateInventoryFromModelAsync(IfcStore model, string classificationTag,
-            bool doAllFromGeom, List<Type> excludedTypes)
+            bool doAllFromGeom, List<Type>? excludedTypes, Dictionary<string, int>? performanceGroups)
         {
-            return await Task.Run(() => GenerateInventoryFromModel(model, classificationTag, doAllFromGeom, excludedTypes));
+            return await Task.Run(() => GenerateInventoryFromModel(model, classificationTag, doAllFromGeom, excludedTypes, performanceGroups));
         }
 
-        public static IEnumerable<IIfcClassification> ModelClassifications(IfcStore model)
-            => model.Instances.OfType<IIfcClassification>();
+        //public static IEnumerable<IIfcClassification> ModelClassifications(IfcStore model)
+        //    => model.Instances.OfType<IIfcClassification>();
 
-        public static IEnumerable<string> ModelEntities(IfcStore model)
-            => model.Instances.OfType<IIfcElement>()
-                              .GroupBy(t => t.ExpressType)
-                              .Select(grp => $"{grp.FirstOrDefault()!.ExpressType} ({grp.Count()})");
+        //public static IEnumerable<string> ModelEntities(IfcStore model)
+        //    => model.Instances.OfType<IIfcElement>()
+        //                      .GroupBy(t => t.ExpressType)
+        //                      .Select(grp => $"{grp.FirstOrDefault()!.ExpressType} ({grp.Count()})");
 
         /// <summary>
         /// Return true if the IfcRelAssociates object points to the classification as per classificationTag.
@@ -200,11 +181,13 @@ namespace InventoryCreator.PerformanceModel.Functions
                 item.ComputeDirectionalQuantity();
             }
 
-            //A special case for walls whose length property was not exported from Revit.
-            //This can happen for walls with several door openings.
-            //It is questionable to use their complete length. This should be revised.
-            //Their Pact quantity is their length.
-            //TODO: update the unit for this corrected quantity
+            /*
+            A special case for walls whose length property was not exported from Revit.
+            This can happen for walls with several door openings.
+            It is questionable to use their complete length. This should be revised.
+            Their Pact quantity is their length.
+            TODO: update the unit for this corrected quantity
+            */
             if (FragilityUtils.GetFragilityUnitOfMeasure(item.Classification) == InventoryItem.QuantityName.LENGTH
                 && item.Quantity < 0)
             {

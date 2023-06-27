@@ -20,10 +20,12 @@ namespace InventoryCreator.ViewModel
         #region Properties
 
         public event PropertyChangedEventHandler? PropertyChanged;
+
         private void OnPropertyChanged([CallerMemberName] string propertyName = "")
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
+
         public StructuralAnalysisModel? StructuralAnalysisModel { get; set; }
         public MasterInventory MasterInventory { get; set; }
         public ObservableCollection<Inventory> Inventories { get; set; }
