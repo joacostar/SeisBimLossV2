@@ -7,7 +7,7 @@
              mc:Ignorable="d"
              x:Name="uc">
 
-    <UserControl.Resources>
+    <!--<UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="pack://application:,,,/InventoryCreator;component/Themes/StylesDictionary.xaml"/>
@@ -16,7 +16,7 @@
     </UserControl.Resources>
     <UserControl.Style>
         <StaticResource ResourceKey="userControlStyle"/>
-    </UserControl.Style>
+    </UserControl.Style>-->
 
     <Grid>
         <Grid.RowDefinitions>            

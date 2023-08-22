@@ -14,9 +14,9 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
-    <UserControl.Style>
+    <!--<UserControl.Style>
         <StaticResource ResourceKey="userControlStyle"/>
-    </UserControl.Style>
+    </UserControl.Style>-->
     
     <Grid>
         <Grid.RowDefinitions>
@@ -25,8 +25,8 @@
         </Grid.RowDefinitions>
 
         <TextBlock Grid.Row="0"
-                   Text="List of IfcGroup entities"
-                   Style="{DynamicResource headingTextBlock}"/>
+                   Text="List of IfcGroup entities"/>
+        <!--Style="{DynamicResource headingTextBlock}"/>-->
         <ListView Grid.Row="1"
                   x:Name="GroupListView"
                   HorizontalContentAlignment="Stretch"

@@ -15,9 +15,9 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
-    <UserControl.Style>
+    <!--<UserControl.Style>
         <StaticResource ResourceKey="userControlStyle"/>
-    </UserControl.Style>
+    </UserControl.Style>-->
 
     <Grid>
         <Grid.RowDefinitions>
@@ -36,8 +36,8 @@
         </StackPanel>-->
 
         <TextBlock Grid.Row="1"
-                       Text="List of IfcClassification entities"
-                       Style="{DynamicResource headingTextBlock}"/>        
+                       Text="List of IfcClassification entities"/>
+        <!--Style="{DynamicResource headingTextBlock}"/>-->        
         <ListView Grid.Row="2"
                   x:Name="classificationsListView"
                   HorizontalContentAlignment="Stretch"

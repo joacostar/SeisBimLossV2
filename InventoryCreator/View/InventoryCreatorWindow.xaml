@@ -7,22 +7,22 @@
         xmlns:vm="clr-namespace:InventoryCreator.ViewModel"
         xmlns:uc="clr-namespace:InventoryCreator.View.UserControls"
         xmlns:xbim="http://schemas.Xbim.com/Presentation"
-        xmlns:hx="http://helix-toolkit.org/wpf"
-        xmlns:control="http://filterdatagrid.control.com/2021"
-        mc:Ignorable="d"
-        WindowStyle="SingleBorderWindow"
-        ResizeMode="CanResize"
+        xmlns:hx="http://helix-toolkit.org/wpf"        
+        xmlns:xcad="http://schemas.xceed.com/wpf/xaml/avalondock"
+        mc:Ignorable="d"        
         WindowStartupLocation="CenterScreen"
         Title="Inventory Creator" Height="600" Width="1024"
-        Style="{StaticResource wStyle}"
         x:Name="cvw">
-
+    <!--Style="{StaticResource wStyle}"-->
 
 
     <Window.Resources>
         <ResourceDictionary>
             <vm:NumberOfSelectedItemsConverter x:Key="selectedItemsNumbToText"/>
             <vm:NumberOfSelectedInventoryItemsConverter x:Key="selectedInventoryItemsNumbToText"/>
+            <xcad:VS2010Theme x:Key="VS2010"/>
+            <xcad:MetroTheme x:Key="Metro"/>
+            <xcad:AeroTheme x:Key="Aero"/>
         </ResourceDictionary>
     </Window.Resources>
 
@@ -30,21 +30,27 @@
         <vm:InventoryCreatorVM x:Name="InventoryCreatorViewModel"/>
     </Window.DataContext>
 
-    <DockPanel x:Name="mainDockPanel">
-        <Menu DockPanel.Dock="Top">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Menu Grid.Row="0">
             <MenuItem Header="_File">
                 <MenuItem Header="_New inventory"
                           Command="{Binding CreateNewInventoryCommand}"/>
                 <MenuItem Header="_Load inventory"
                           Command="{Binding LoadSavedInventoryCommand}"/>
                 <MenuItem Header="_Open IFC model"
-                          Command="{Binding LoadModelCommand}"/>
+                  Command="{Binding LoadModelCommand}"/>
                 <MenuItem Header="_Save inventory"
-                          Command="{Binding SaveInventoryChangesCommand}"
-                          CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
+                  Command="{Binding SaveInventoryChangesCommand}"
+                  CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
                 <MenuItem Header="_Save inventory to CSV"
-                          Command="{Binding SaveInventoryToCsvCommand}"
-                          CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
+                  Command="{Binding SaveInventoryToCsvCommand}"
+                  CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
                 <Separator />
                 <MenuItem Header="_Exit" />
             </MenuItem>
@@ -80,70 +86,289 @@
             <!--Menu copied from XbimXplorer-->
             <MenuItem Header="_Tasks">
                 <MenuItem Header="Storey name aliases"
-                          Click="SetStoreyNameAliases"/>
+                  Click="SetStoreyNameAliases"/>
                 <MenuItem Header="Group inventory by storey and classification"
-                          Command="{Binding GroupInventoryByStoreyAndClassificationCommand}"
-                          CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
+                  Command="{Binding GroupInventoryByStoreyAndClassificationCommand}"
+                  CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
                 <MenuItem Header="Group inventory by performance group"
-                          Command="{Binding GroupInventoryByPerformanceGroupCommand}"
-                          CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
+                  Command="{Binding GroupInventoryByPerformanceGroupCommand}"
+                  CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
                 <MenuItem Header="View grouped inventory"
-                          Click="DisplayGroupedInventoryWindow"/>
+                  Click="DisplayGroupedInventoryWindow"/>
                 <MenuItem Header="Load OpenSees Results"
-                          Command="{Binding LoadOpenSeesResultsCommand}"
-                          CommandParameter="{Binding StructuralAnalysisModel}"/>
+                  Command="{Binding LoadOpenSeesResultsCommand}"
+                  CommandParameter="{Binding StructuralAnalysisModel}"/>
                 <MenuItem Header="Create PGs"
-                          Command="{Binding CreatePerformanceGroupsCommand}"/>
+                  Command="{Binding CreatePerformanceGroupsCommand}"/>
                 <MenuItem Header="Write PGs to XML"
-                          Command="{Binding WritePerformanceGroupsToFileCommand}"
-                          CommandParameter="{Binding PerformanceGroups}"/>
+                  Command="{Binding WritePerformanceGroupsToFileCommand}"
+                  CommandParameter="{Binding PerformanceGroups}"/>
                 <MenuItem Header="Create EDPs"
-                          Command="{Binding CreateEDPArraysCommand}"/>
+                  Command="{Binding CreateEDPArraysCommand}"/>
                 <MenuItem Header="Write EDPs to XML"
-                          Command="{Binding WriteEdpArraysToFileCommand}"
-                          CommandParameter="{Binding PerformanceGroups}"/>
+                  Command="{Binding WriteEdpArraysToFileCommand}"
+                  CommandParameter="{Binding PerformanceGroups}"/>
                 <MenuItem Header="Write PGs and EDPs to XML"
-                          Command="{Binding WriteToPactInputFileCommand}"
-                          CommandParameter="{Binding PerformanceGroups}"/>
+                  Command="{Binding WriteToPactInputFileCommand}"
+                  CommandParameter="{Binding PerformanceGroups}"/>
                 <!--<MenuItem Header="Load Xml results"
-                          Command="{Binding GetPactXmlResultsCommand}"/>-->
+                  Command="{Binding GetPactXmlResultsCommand}"/>-->
                 <MenuItem Header="Colour entities"
-                          Command="{Binding ColourEntitiesCommand}"/>
+                  Command="{Binding ColourEntitiesCommand}"/>
                 <MenuItem Header="Turn them red"
-                          Click="MenuItem_Click"/>
+                  Click="MenuItem_Click"/>
                 <MenuItem Header="Testing chain"
-                          Command="{Binding LaunchTestingChainCommand}"/>
+                  Command="{Binding LaunchTestingChainCommand}"/>
             </MenuItem>
             <MenuItem Header="_Selection">
                 <MenuItem Header="Select unclassified"
-                          Click="SelectUnclassifiedElements"/>
+                  Click="SelectUnclassifiedElements"/>
             </MenuItem>
             <MenuItem Header="_Tests">
                 <MenuItem Header="Show project's origin"
-                          Click="ShowProjectOrigin"/>
+                  Click="ShowProjectOrigin"/>
                 <MenuItem Header="Structural analysis model"
-                          Command="{Binding AddStructuralAnalysisModelCommand}"
-                          CommandParameter="{Binding Model}"/>
+                  Command="{Binding AddStructuralAnalysisModelCommand}"
+                  CommandParameter="{Binding Model}"/>
                 <MenuItem Header="Display structural node tags"
-                          Command="{Binding DisplayStructuralAnalysisNodeTagsCommand}"
-                          CommandParameter="{Binding StructuralAnalysisModel}"/>
+                  Command="{Binding DisplayStructuralAnalysisNodeTagsCommand}"
+                  CommandParameter="{Binding StructuralAnalysisModel}"/>
                 <MenuItem Header="Compute node distance"
-                          Command="{Binding ComputeDistanceFromAnalysisNodesCommand}"
-                          CommandParameter="{Binding OpenSeesResults}"/>
+                  Command="{Binding ComputeDistanceFromAnalysisNodesCommand}"
+                  CommandParameter="{Binding OpenSeesResults}"/>
                 <MenuItem Header="Modify fragility EDP type"
-                          Command="{Binding ModifyFragilitiesCommand}"/>
+                  Command="{Binding ModifyFragilitiesCommand}"/>
             </MenuItem>
         </Menu>
-        <StatusBar DockPanel.Dock="Bottom">
+        <!--Theme="{StaticResource Aero}"-->
+        <xcad:DockingManager Grid.Row="1" AllowMixedOrientation="True" Theme="{StaticResource Aero}">
+            <xcad:LayoutRoot x:Name="layoutRoot">
+                <xcad:LayoutPanel Orientation="Horizontal">
+                    <xcad:LayoutAnchorablePaneGroup x:Name="sidePaneGroup"
+                                                    DockWidth="250"
+                                                    Orientation="Vertical">
+                        <xcad:LayoutAnchorablePane>
+                            <xcad:LayoutAnchorable Title="Load Model">
+                                <StackPanel x:Name="modelLoaderStackPanel">
+                                    <Button x:Name="loadIfcModelButton"
+                                            Content="Load Ifc model"
+                                            Command="{Binding LoadModelCommand}"/>
+                                    <Label Content="{Binding FilePath}"
+                                           x:Name="ifcModelAddressLabel">
+                                        <Label.Resources>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="TextWrapping" Value="Wrap"/>
+                                            </Style>
+                                        </Label.Resources>
+                                    </Label>
+                                </StackPanel>
+                            </xcad:LayoutAnchorable>
+                        </xcad:LayoutAnchorablePane>
+                        
+                        <xcad:LayoutAnchorablePane>
+                            <xcad:LayoutAnchorable Title="Classifications">
+                                <StackPanel x:Name="selectClassificationStackPanel">                                    
+                                    <ComboBox Text="Group items by"
+                                              ItemsSource="{Binding ItemsGroupingCriteria}"
+                                              SelectedValue="{Binding SelectedInventoryGroupingCriterion}"/>
+                                    <Button Content="Compute group"
+                                            Command="{Binding ComputeGroupedInventoryCommand}"
+                                            CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
+                                    <CheckBox Content="Process all from Geometry."
+                                              IsChecked="{Binding DoAllFromGeom, Mode=TwoWay}"/>
+                                    <TextBlock x:Name="selectedClassificationName"
+                                               Text="{Binding SelectedClassification.Name, StringFormat={}Selected: {0}.}"/>
+                                    <TextBlock Name="executionTimeLabel"><Run Text="Inventory computation time: "/>
+                                        <Run Text="{Binding InventoryComputationTime, StringFormat={}{0} seconds.}"/>
+                                    </TextBlock>
+                                </StackPanel>
+                            </xcad:LayoutAnchorable>
+                        </xcad:LayoutAnchorablePane>
+                        
+                        <xcad:LayoutAnchorablePane>
+                            <xcad:LayoutAnchorable Title="Building Overview">
+                                <uc:BuildingOverviewControl BuildingModelOverview="{Binding ModelOverview}"
+                                                            SelectedClassification="{Binding SelectedClassification, Mode=TwoWay}"
+                                                            SelectedGroup="{Binding SelectedGroup, Mode=TwoWay}"
+                                                            SelectClassificationAndRun="{Binding SelectClassificationCommand}"
+                                                            SelectElementsFromSelectedGroup="{Binding SelectGroupCommand}"
+                                                            HideElementsFromSelectedGroup="{Binding HideGroupCommand}"/>
+                            </xcad:LayoutAnchorable>
+                        </xcad:LayoutAnchorablePane>
+                        
+                        <xcad:LayoutAnchorablePane>
+                            <xcad:LayoutAnchorable Title="Properties">
+                                <xbim:IfcMetaDataControl SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                         Model="{Binding Path=Model}"/>
+                            </xcad:LayoutAnchorable>
+                        </xcad:LayoutAnchorablePane>
+                    </xcad:LayoutAnchorablePaneGroup>
+                    
+                    <xcad:LayoutAnchorablePaneGroup x:Name="modelViewsPaneGroup" Orientation="Vertical">
+                        <xcad:LayoutAnchorablePane>
+                            <xcad:LayoutAnchorable Title="3D View">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+                                    <ToolBarTray Grid.Row="0">
+                                        <ToolBar>
+                                            <Button Content="Isolate"                                            
+Width="55"
+Click="IsolateSelected"/>
+                                            <Button Content="Restore"                                            
+Width="55"
+Click="RestoreView"/>
+                                            <Button Content="Hide"                                            
+Width="55"
+Click="HideSelected"/>
+                                            <Button Content="GridSelectionToModelSelection"
+CommandParameter="{Binding ElementName=inventoryTableControl, Path=ChildGrid.SelectedItems}"
+Command="{Binding DataGridSelectionToVMCommand}"/>
+                                            <Button Content="UniformPG"                                            
+Command="{Binding AssignCommonPGNumberCommand}"
+CommandParameter="{Binding SelectedInventoryItems}"/>
+                                        </ToolBar>
+                                    </ToolBarTray>
+                                    <xbim:DrawingControl3D Grid.Row="1"
+                                                           x:Name="DrawingControl"
+                                                           SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                           Selection="{Binding Path=SelectedItems, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                           Model="{Binding Path=Model}"
+                                                           Focusable="True"
+                                                           Background="White"
+                                                           Width="Auto"
+                                                           WcsAdjusted="True"
+                                                           ContextMenuOpening="DrawingControl_ContextMenuOpening">
+                                        <xbim:DrawingControl3D.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem Header="Isolate element" Click="IsolateSelected"/>
+                                                <Separator/>
+                                                <MenuItem Header="Select by Ifc class"
+                      Command="{Binding SelectByIfcEntityCommand}"
+                      CommandParameter="{Binding SelectedItem}"/>
+                                                <MenuItem Header="Select by Ifc type"
+                      Command="{Binding SelectByIfcTypeCommand}"
+                      CommandParameter="{Binding SelectedItem}"/>
+                                                <MenuItem Header="Select by IfcGroup." Click="SelectByIfcGroup"/>
+                                                <MenuItem Header="Select by classification code." Click="SelectByClassificationCode"/>
+                                                <MenuItem Header="Select by PG number"
+                      Command="{Binding SelectByPerformanceGroupCommand}"
+                      CommandParameter="{Binding SelectedItem}"/>
+                                                <Separator/>
+                                                <MenuItem Header="Isolate by Ifc class" Click="IsolateByIfcEntity"/>
+                                                <MenuItem Header="Isolate by Ifc type" Click="IsolateByIfcType"/>
+                                                <MenuItem Header="Isolate by IfcGroup." Click="IsolateByIfcGroup"/>
+                                                <MenuItem Header="Isolate by classification code." Click="IsolateByClassificationCode"/>
+                                                <MenuItem Header="Isolate by storey" Click="HideElementsInOtherStoreys"/>
+                                                <Separator/>
+                                                <MenuItem Header="Show on inventory grid" Click="ShowSelectedItemsOnInventoryGrid"/>
+                                            </ContextMenu>
+                                        </xbim:DrawingControl3D.ContextMenu>
+                                    </xbim:DrawingControl3D>
+                                </Grid>
+                                
+                            </xcad:LayoutAnchorable>
+                        </xcad:LayoutAnchorablePane>
+                        
+                        <!--<xcad:LayoutAnchorablePane>
+                            <xcad:LayoutAnchorable Title="3D View">
+                                
+                            </xcad:LayoutAnchorable>
+                        </xcad:LayoutAnchorablePane>-->
+                        
+                        <xcad:LayoutAnchorablePane>
+                            <xcad:LayoutAnchorable Title="Grid view">
+                                <TabControl x:Name="tabsControl">
+                                    <TabItem Header="Detailed inventory">
+                                        <uc:InventoryTableControl x:Name="inventoryTableControl"
+                                                                  BuildingComponents="{Binding Path=BuildingComponents, Mode=TwoWay, NotifyOnSourceUpdated=True}"
+                                                                  SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                  SelectedInventoryItem="{Binding Path=SelectedInventoryItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                  Width="Auto"/>
+                                    </TabItem>
+                                    <TabItem Header="Grouped inventory">
+                                        <uc:InventoryTableControl x:Name="groupedInventoryTableControl"
+                                                                  BuildingComponents="{Binding Path=GroupedBuildingComponents, Mode=TwoWay, NotifyOnSourceUpdated=True}"
+                                                                  SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                  SelectedInventoryItem="{Binding Path=SelectedInventoryItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                  Width="Auto"/>
+                                    </TabItem>
+                                    <TabItem Header="Structural Analysis Results - Nodes">
+                                        <DataGrid ItemsSource="{Binding OpenSeesResults.NodesOutput}"/>
+                                    </TabItem>
+                                    <TabItem Header="Structural Analysis Results - Drift">
+                                        <DataGrid ItemsSource="{Binding OpenSeesResults.DriftsOutput}"/>
+                                    </TabItem>
+                                    <TabItem Header="Performance Groups">
+                                        <DataGrid ItemsSource="{Binding PerformanceGroups}"/>
+                                    </TabItem>
+                                    <TabItem Header="EDPs">
+                                        <DataGrid ItemsSource="{Binding EdpArrays}"/>
+                                    </TabItem>
+                                    <TabItem x:Name="pactResultsTabItem"
+                                             Header="Pact Results" Height="18" VerticalAlignment="Top">
+                                        <Grid HorizontalAlignment="Stretch">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="*"/>
+                                            </Grid.RowDefinitions>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Button Grid.Row="0" Grid.Column="0"
+                                                    Content="Load Xml to Matrix"
+                                                    Command="{Binding GetPactXmlResultsMatrixCommand}"/>
+                                            <ProgressBar Grid.Row="0" Grid.Column="1"
+                                                         Value="{Binding PactResultProgress, Mode=OneWay}"
+                                                         MaxHeight="10"
+                                                         Minimum="0"
+                                                         Maximum="100"
+                                                         Width="120"/>
+                                            <ComboBox Grid.Row="1" Grid.Column="0"
+                                                      x:Name="analysisResultComboBox"
+                                                      Width="200"
+                                                      ItemsSource="{Binding PactResultMatrix.AnalysisSeries}"
+                                                      SelectedValue="{Binding SelectedAnalysisRun}"/>
+                                            <ComboBox Grid.Row="1" Grid.Column="1"
+                                                      x:Name="realizationNumberComboBox"
+                                                      Width="100"
+                                                      ItemsSource="{Binding RealizationNumber}"
+                                                      SelectedValue="{Binding SelectedRealizationNumber}"/>
+                                            <DataGrid Grid.Row="2" Grid.ColumnSpan="2"
+                                                      ItemsSource="{Binding SelectedAnalysisPerformanceGroupResult}"/>
+                                        </Grid>
+
+
+
+
+
+
+
+
+
+                                    </TabItem>
+                                </TabControl>
+                            </xcad:LayoutAnchorable>
+                        </xcad:LayoutAnchorablePane>
+                    </xcad:LayoutAnchorablePaneGroup>
+                </xcad:LayoutPanel>
+            </xcad:LayoutRoot>
+        </xcad:DockingManager>
+
+        <StatusBar Grid.Row="2">
             <StatusBarItem Width="Auto">
                 <TextBlock Name="selectedItemsNumberTextBlock">
-                    <Run Text="Selected items: "/><Run Text="{Binding SelectedItemsNumber, StringFormat={}{0}}"/>
+            <Run Text="Selected items: "/><Run Text="{Binding SelectedItemsNumber, StringFormat={}{0}}"/>
                 </TextBlock>
             </StatusBarItem>
             <Separator/>
             <StatusBarItem Width="Auto">
                 <TextBlock Name="selectedInventoryItemsNumberTextBlock">
-                    <Run Text="Selected inventory items: "/><Run Text="{Binding SelectedInventoryItemsNumber, StringFormat={}{0}}"/>
+            <Run Text="Selected inventory items: "/><Run Text="{Binding SelectedInventoryItemsNumber, StringFormat={}{0}}"/>
                 </TextBlock>
             </StatusBarItem>
             <Separator/>
@@ -153,229 +378,30 @@
                 </Slider.LayoutTransform>
             </Slider>
             <!--<StatusBarItem>
-                <ProgressBar Height="5"
-                             Width="100"
-                             HorizontalAlignment="Right"
-                             Margin="700,0,0,0"
-                             x:Name="progressBar"
-                             Value="{Binding Path=InventoryProgress}"
-                             />
-            </StatusBarItem>-->
+        <ProgressBar Height="5"
+                     Width="100"
+                     HorizontalAlignment="Right"
+                     Margin="700,0,0,0"
+                     x:Name="progressBar"
+                     Value="{Binding Path=InventoryProgress}"
+                     />
+    </StatusBarItem>-->
 
         </StatusBar>
 
-        <Grid DockPanel.Dock="Left">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="25*"/>
-                <ColumnDefinition Width="54*"/>
-                <ColumnDefinition Width="0*"/>
-            </Grid.ColumnDefinitions>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
 
-            <StackPanel Grid.Row="0" x:Name="modelLoaderStackPanel" Grid.ColumnSpan="2" Margin="5,5,5,5">
-                <Button x:Name="loadIfcModelButton"
-                        Content="Load Ifc model"
-                        Command="{Binding LoadModelCommand}"/>
-                <Label Content="{Binding FilePath}"
-                       x:Name="ifcModelAddressLabel">
-                    <Label.Resources>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="TextWrapping" Value="Wrap"/>
-                        </Style>
-                    </Label.Resources>
-                </Label>
-            </StackPanel>
-
-            <StackPanel Grid.Row="1" x:Name="selectClassificationStackPanel" Grid.ColumnSpan="2" Margin="5,5,5,5">
-                <!--<Button x:Name="selectClassificationButton"
-                        Content="Compute inventory"
-                        Command="{Binding SelectClassificationCommand}"
-                        CommandParameter="{Binding SelectedClassification}"/>-->
-                <ComboBox Text="Group items by"
-                          ItemsSource="{Binding ItemsGroupingCriteria}"
-                          SelectedValue="{Binding SelectedInventoryGroupingCriterion}"/>
-                <Button Content="Compute group"
-                        Command="{Binding ComputeGroupedInventoryCommand}"
-                        CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
-                <CheckBox Content="Process all from Geometry."
-                          IsChecked="{Binding DoAllFromGeom, Mode=TwoWay}"/>
-                <TextBlock x:Name="selectedClassificationName"
-                       Text="{Binding SelectedClassification.Name, StringFormat={}Selected: {0}.}"/>
-                <TextBlock Name="executionTimeLabel">
-                    <Run Text="Inventory computation time: "/><Run Text="{Binding InventoryComputationTime, StringFormat={}{0} seconds.}"/>
-                </TextBlock>
-            </StackPanel>
-
-            <uc:BuildingOverviewControl Grid.Row="2"
-                                        BuildingModelOverview="{Binding ModelOverview}"
-                                        SelectedClassification="{Binding SelectedClassification, Mode=TwoWay}"
-                                        SelectedGroup="{Binding SelectedGroup, Mode=TwoWay}"
-                                        SelectClassificationAndRun="{Binding SelectClassificationCommand}"
-                                        SelectElementsFromSelectedGroup="{Binding SelectGroupCommand}"
-                                        HideElementsFromSelectedGroup="{Binding HideGroupCommand}" Grid.ColumnSpan="2"/>
-            <xbim:IfcMetaDataControl Grid.Row="2"
-                                     SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     Model="{Binding Path=Model}" Grid.ColumnSpan="2" Margin="0,185,0,0" Grid.RowSpan="2"/>
-        </Grid>
-
-        <Grid DockPanel.Dock="Right">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="2*"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
-
-            <xbim:DrawingControl3D Grid.Row="0"
-                                   x:Name="DrawingControl"
-                                   SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                   Selection="{Binding Path=SelectedItems, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                   Model="{Binding Path=Model}"
-                                   Focusable="True"
-                                   Background="White"
-                                   Width="Auto"
-                                   WcsAdjusted="True"
-                                   ContextMenuOpening="DrawingControl_ContextMenuOpening">
-                <xbim:DrawingControl3D.ContextMenu>
-                    <ContextMenu>
-                        <MenuItem Header="Isolate element" Click="IsolateSelected"/>
-                        <Separator/>
-                        <MenuItem Header="Select by Ifc class"
-                                  Command="{Binding SelectByIfcEntityCommand}"
-                                  CommandParameter="{Binding SelectedItem}"/>
-                        <MenuItem Header="Select by Ifc type"
-                                  Command="{Binding SelectByIfcTypeCommand}"
-                                  CommandParameter="{Binding SelectedItem}"/>
-                        <MenuItem Header="Select by IfcGroup." Click="SelectByIfcGroup"/>
-                        <MenuItem Header="Select by classification code." Click="SelectByClassificationCode"/>
-                        <MenuItem Header="Select by PG number"
-                                  Command="{Binding SelectByPerformanceGroupCommand}"
-                                  CommandParameter="{Binding SelectedItem}"/>
-                        <Separator/>
-                        <MenuItem Header="Isolate by Ifc class" Click="IsolateByIfcEntity"/>
-                        <MenuItem Header="Isolate by Ifc type" Click="IsolateByIfcType"/>
-                        <MenuItem Header="Isolate by IfcGroup." Click="IsolateByIfcGroup"/>
-                        <MenuItem Header="Isolate by classification code." Click="IsolateByClassificationCode"/>
-                        <MenuItem Header="Isolate by storey" Click="HideElementsInOtherStoreys"/>
-                        <Separator/>
-                        <MenuItem Header="Show on inventory grid" Click="ShowSelectedItemsOnInventoryGrid"/>
-
-                    </ContextMenu>
-                </xbim:DrawingControl3D.ContextMenu>
-            </xbim:DrawingControl3D>
-
-            <TabControl x:Name="tabsControl"
-                        Grid.Row="1">
-                <TabItem Header="Detailed inventory">
-                    <uc:InventoryTableControl Grid.Row="1"
-                                              x:Name="inventoryTableControl"
-                                              BuildingComponents="{Binding Path=BuildingComponents, Mode=TwoWay, NotifyOnSourceUpdated=True}"
-                                              SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                              SelectedInventoryItem="{Binding Path=SelectedInventoryItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                              Width="Auto"/>
-                </TabItem>
-                <TabItem Header="Grouped inventory">
-                    <uc:InventoryTableControl Grid.Row="1"
-                                      x:Name="groupedInventoryTableControl"
-                                      BuildingComponents="{Binding Path=GroupedBuildingComponents, Mode=TwoWay, NotifyOnSourceUpdated=True}"
-                                      SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                      SelectedInventoryItem="{Binding Path=SelectedInventoryItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                      Width="Auto"/>
-                </TabItem>
-                <TabItem Header="Structural Analysis Results - Nodes">
-                    <DataGrid ItemsSource="{Binding OpenSeesResults.NodesOutput}"/>
-                </TabItem>
-                <TabItem Header="Structural Analysis Results - Drift">
-                    <DataGrid ItemsSource="{Binding OpenSeesResults.DriftsOutput}"/>
-                </TabItem>
-                <TabItem Header="Performance Groups">
-                    <DataGrid ItemsSource="{Binding PerformanceGroups}"/>
-                </TabItem>
-                <TabItem Header="EDPs">
-                    <DataGrid ItemsSource="{Binding EdpArrays}"/>
-                </TabItem>
-                <TabItem x:Name="pactResultsTabItem"
-                         Header="Pact Results" Height="18" VerticalAlignment="Top">
-                    <Grid HorizontalAlignment="Stretch">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                        </Grid.RowDefinitions>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Button Grid.Row="0" Grid.Column="0"
-                                    Content="Load Xml to Matrix"
-                                    Command="{Binding GetPactXmlResultsMatrixCommand}"/>
-                        <ProgressBar Grid.Row="0" Grid.Column="1"
-                                         Value="{Binding PactResultProgress, Mode=OneWay}"
-                                         MaxHeight="10"
-                                         Minimum="0"
-                                         Maximum="100"
-                                         Width="120"/>
-                        <ComboBox Grid.Row="1" Grid.Column="0"
-                                  x:Name="analysisResultComboBox"                                  
-                                  Width="200"
-                                  ItemsSource="{Binding PactResultMatrix.AnalysisSeries}"
-                                  SelectedValue="{Binding SelectedAnalysisRun}"/>
-                        <ComboBox Grid.Row="1" Grid.Column="1"
-                                  x:Name="realizationNumberComboBox"                                  
-                                  Width="100"
-                                  ItemsSource="{Binding RealizationNumber}"
-                                  SelectedValue="{Binding SelectedRealizationNumber}"/>
-                        <DataGrid Grid.Row="2" Grid.ColumnSpan="2"
-                                  ItemsSource="{Binding SelectedAnalysisPerformanceGroupResult}"/>
-                    </Grid>
+    </Grid>
 
 
 
 
-                    
-                        
-                        
-                    
-                    
-                </TabItem>
-            </TabControl>
-
-            <Button Content="Isolate"
-                    HorizontalAlignment="Left"
-                    Margin="5,5,0,0"
-                    VerticalAlignment="Top"
-                    Width="55"
-                    Click="IsolateSelected"/>
-            <Button Content="Restore"
-                    HorizontalAlignment="Left"
-                    Margin="65,5,0,0"
-                    VerticalAlignment="Top"
-                    Width="55"
-                    Click="RestoreView"/>
-            <Button Content="Hide"
-                    HorizontalAlignment="Left"
-                    Margin="125,5,0,0"
-                    VerticalAlignment="Top"
-                    Width="55"
-                    Click="HideSelected"/>
-            <Button Content="GridSelectionToModelSelection"
-                    HorizontalAlignment="Left"
-                    Margin="185,5,0,0"
-                    VerticalAlignment="Top"
-                    CommandParameter="{Binding ElementName=inventoryTableControl, Path=ChildGrid.SelectedItems}"
-                    Command="{Binding DataGridSelectionToVMCommand}"/>
-            <Button Content="UniformPG"
-                    HorizontalAlignment="Left"
-                    Margin="374,5,0,0"
-                    VerticalAlignment="Top"
-                    Command="{Binding AssignCommonPGNumberCommand}"
-                    CommandParameter="{Binding SelectedInventoryItems}"/>
-
-        </Grid>
 
 
-    </DockPanel>
+
+    
+
+
+
+
+
 </Window>

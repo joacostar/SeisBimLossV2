@@ -14,9 +14,9 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
-    <UserControl.Style>
+    <!--<UserControl.Style>
         <StaticResource ResourceKey="userControlStyle"/>
-    </UserControl.Style>
+    </UserControl.Style>-->
 
     <Grid>
         <Grid.RowDefinitions>
@@ -24,8 +24,8 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         <TextBlock Grid.Row="0"
-                       Text="Classes of IfcElement in the model"
-                       Style="{DynamicResource headingTextBlock}"/>
+                       Text="Classes of IfcElement in the model"/>
+        <!--Style="{DynamicResource headingTextBlock}"/>-->
         <ListView Grid.Row="1"
                       x:Name="ifcEntitiesListView"
                       ItemsSource="{Binding Path=ElementTypes, ElementName=uc}"
