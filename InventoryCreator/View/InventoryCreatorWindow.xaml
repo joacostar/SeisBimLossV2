@@ -6,8 +6,7 @@
         xmlns:local="clr-namespace:InventoryCreator"
         xmlns:vm="clr-namespace:InventoryCreator.ViewModel"
         xmlns:uc="clr-namespace:InventoryCreator.View.UserControls"
-        xmlns:xbim="http://schemas.Xbim.com/Presentation"
-        xmlns:hx="http://helix-toolkit.org/wpf"        
+        xmlns:xbim="http://schemas.Xbim.com/Presentation"        
         xmlns:xcad="http://schemas.xceed.com/wpf/xaml/avalondock"
         mc:Ignorable="d"        
         WindowStartupLocation="CenterScreen"
@@ -141,7 +140,7 @@
             </MenuItem>
         </Menu>
         <!--Theme="{StaticResource Aero}"-->
-        <xcad:DockingManager Grid.Row="1" AllowMixedOrientation="True" Theme="{StaticResource Aero}">
+        <xcad:DockingManager Grid.Row="1" Theme="{StaticResource Aero}">
             <xcad:LayoutRoot x:Name="layoutRoot">
                 <xcad:LayoutPanel Orientation="Horizontal">
                     <xcad:LayoutAnchorablePaneGroup x:Name="sidePaneGroup"
@@ -150,9 +149,9 @@
                         <xcad:LayoutAnchorablePane>
                             <xcad:LayoutAnchorable Title="Load Model">
                                 <StackPanel x:Name="modelLoaderStackPanel">
-                                    <Button x:Name="loadIfcModelButton"
+                                    <!--<Button x:Name="loadIfcModelButton"
                                             Content="Load Ifc model"
-                                            Command="{Binding LoadModelCommand}"/>
+                                            Command="{Binding LoadModelCommand}"/>-->
                                     <Label Content="{Binding FilePath}"
                                            x:Name="ifcModelAddressLabel">
                                         <Label.Resources>
@@ -161,13 +160,6 @@
                                             </Style>
                                         </Label.Resources>
                                     </Label>
-                                </StackPanel>
-                            </xcad:LayoutAnchorable>
-                        </xcad:LayoutAnchorablePane>
-                        
-                        <xcad:LayoutAnchorablePane>
-                            <xcad:LayoutAnchorable Title="Classifications">
-                                <StackPanel x:Name="selectClassificationStackPanel">                                    
                                     <ComboBox Text="Group items by"
                                               ItemsSource="{Binding ItemsGroupingCriteria}"
                                               SelectedValue="{Binding SelectedInventoryGroupingCriterion}"/>
@@ -183,7 +175,44 @@
                                     </TextBlock>
                                 </StackPanel>
                             </xcad:LayoutAnchorable>
+                            <xcad:LayoutAnchorable Title="Storeys">
+                                <ListView ItemsSource="{Binding BuildingStoreys}">
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Path=Name}">
+                                                <TextBlock.ContextMenu>
+                                                    <ContextMenu>
+                                                        <MenuItem Header="Select storey"/>
+                                                        <MenuItem Header="Isolate storey"/>
+                                                        <MenuItem Header="Hide storey"/>
+                                                    </ContextMenu>
+                                                </TextBlock.ContextMenu>
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                            </xcad:LayoutAnchorable>
                         </xcad:LayoutAnchorablePane>
+                        
+                        <!--<xcad:LayoutAnchorablePane>
+                            <xcad:LayoutAnchorable Title="Classifications">
+                                <StackPanel x:Name="selectClassificationStackPanel">                                    
+                                    --><!--<ComboBox Text="Group items by"
+                                              ItemsSource="{Binding ItemsGroupingCriteria}"
+                                              SelectedValue="{Binding SelectedInventoryGroupingCriterion}"/>
+                                    <Button Content="Compute group"
+                                            Command="{Binding ComputeGroupedInventoryCommand}"
+                                            CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
+                                    <CheckBox Content="Process all from Geometry."
+                                              IsChecked="{Binding DoAllFromGeom, Mode=TwoWay}"/>
+                                    <TextBlock x:Name="selectedClassificationName"
+                                               Text="{Binding SelectedClassification.Name, StringFormat={}Selected: {0}.}"/>
+                                    <TextBlock Name="executionTimeLabel"><Run Text="Inventory computation time: "/>
+                                        <Run Text="{Binding InventoryComputationTime, StringFormat={}{0} seconds.}"/>
+                                    </TextBlock>--><!--
+                                </StackPanel>
+                            </xcad:LayoutAnchorable>
+                        </xcad:LayoutAnchorablePane>-->
                         
                         <xcad:LayoutAnchorablePane>
                             <xcad:LayoutAnchorable Title="Building Overview">
@@ -214,21 +243,18 @@
                                     </Grid.RowDefinitions>
                                     <ToolBarTray Grid.Row="0">
                                         <ToolBar>
-                                            <Button Content="Isolate"                                            
-Width="55"
-Click="IsolateSelected"/>
-                                            <Button Content="Restore"                                            
-Width="55"
-Click="RestoreView"/>
-                                            <Button Content="Hide"                                            
-Width="55"
-Click="HideSelected"/>
+                                            <Button Content="Isolate"
+                                                    Click="IsolateSelected"/>
+                                            <Button Content="Restore"
+                                                    Click="RestoreView"/>
+                                            <Button Content="Hide"
+                                                    Click="HideSelected"/>
                                             <Button Content="GridSelectionToModelSelection"
-CommandParameter="{Binding ElementName=inventoryTableControl, Path=ChildGrid.SelectedItems}"
-Command="{Binding DataGridSelectionToVMCommand}"/>
-                                            <Button Content="UniformPG"                                            
-Command="{Binding AssignCommonPGNumberCommand}"
-CommandParameter="{Binding SelectedInventoryItems}"/>
+                                                    CommandParameter="{Binding ElementName=inventoryTableControl, Path=ChildGrid.SelectedItems}"
+                                                    Command="{Binding DataGridSelectionToVMCommand}"/>
+                                            <Button Content="UniformPG"
+                                                    Command="{Binding AssignCommonPGNumberCommand}"
+                                                    CommandParameter="{Binding SelectedInventoryItems}"/>
                                         </ToolBar>
                                     </ToolBarTray>
                                     <xbim:DrawingControl3D Grid.Row="1"

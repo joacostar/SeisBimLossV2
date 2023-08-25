@@ -103,6 +103,19 @@ namespace InventoryCreator.ViewModel
                 ModelOverview = _model is IfcStore
                                 ? new IfcModelOverview(_model)
                                 : null;
+                BuildingStoreys = _model.Instances.OfType<IIfcBuildingStorey>().ToList();
+            }
+        }
+
+        private List<IIfcBuildingStorey> _buildingStoreys;
+
+        public List<IIfcBuildingStorey> BuildingStoreys
+        {
+            get { return _buildingStoreys; }
+            set
+            {
+                _buildingStoreys = value;
+                OnPropertyChanged();
             }
         }
 
