@@ -139,8 +139,9 @@
                   Command="{Binding ModifyFragilitiesCommand}"/>
             </MenuItem>
         </Menu>
-        <!--Theme="{StaticResource Aero}"-->
-        <xcad:DockingManager Grid.Row="1" Theme="{StaticResource Aero}">
+        
+        <xcad:DockingManager Grid.Row="1"
+                             Theme="{StaticResource Aero}">
             <xcad:LayoutRoot x:Name="layoutRoot">
                 <xcad:LayoutPanel Orientation="Horizontal">
                     <xcad:LayoutAnchorablePaneGroup x:Name="sidePaneGroup"
@@ -234,7 +235,7 @@
                     </xcad:LayoutAnchorablePaneGroup>
                     
                     <xcad:LayoutAnchorablePaneGroup x:Name="modelViewsPaneGroup" Orientation="Vertical">
-                        <xcad:LayoutAnchorablePane>
+                        <xcad:LayoutAnchorablePane DockHeight="400">
                             <xcad:LayoutAnchorable Title="3D View">
                                 <Grid>
                                     <Grid.RowDefinitions>
@@ -272,16 +273,16 @@
                                                 <MenuItem Header="Isolate element" Click="IsolateSelected"/>
                                                 <Separator/>
                                                 <MenuItem Header="Select by Ifc class"
-                      Command="{Binding SelectByIfcEntityCommand}"
-                      CommandParameter="{Binding SelectedItem}"/>
+                                                          Command="{Binding SelectByIfcEntityCommand}"
+                                                          CommandParameter="{Binding SelectedItem}"/>
                                                 <MenuItem Header="Select by Ifc type"
-                      Command="{Binding SelectByIfcTypeCommand}"
-                      CommandParameter="{Binding SelectedItem}"/>
+                                                          Command="{Binding SelectByIfcTypeCommand}"
+                                                          CommandParameter="{Binding SelectedItem}"/>
                                                 <MenuItem Header="Select by IfcGroup." Click="SelectByIfcGroup"/>
                                                 <MenuItem Header="Select by classification code." Click="SelectByClassificationCode"/>
                                                 <MenuItem Header="Select by PG number"
-                      Command="{Binding SelectByPerformanceGroupCommand}"
-                      CommandParameter="{Binding SelectedItem}"/>
+                                                          Command="{Binding SelectByPerformanceGroupCommand}"
+                                                          CommandParameter="{Binding SelectedItem}"/>
                                                 <Separator/>
                                                 <MenuItem Header="Isolate by Ifc class" Click="IsolateByIfcEntity"/>
                                                 <MenuItem Header="Isolate by Ifc type" Click="IsolateByIfcType"/>
