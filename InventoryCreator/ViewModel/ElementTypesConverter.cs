@@ -31,7 +31,7 @@ namespace InventoryCreator.ViewModel
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            return (value is ElementTypesStruct et) ? $"({et.ElementTypeQuantity})" : "(0)";
+            return (value is ElementTypesStruct et) ? $" ({et.ElementTypeQuantity})" : " (0)";
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
