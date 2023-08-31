@@ -20,21 +20,27 @@
 
     <Grid>
         <Grid.RowDefinitions>            
-            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>            
             <RowDefinition Height="*"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>       
+        </Grid.RowDefinitions>
+        
         <local:ClassificationViewControl Grid.Row="0"
                                          ClassificationSchemes="{Binding Path=BuildingModelOverview.ClassificationSchemes, ElementName=uc}"
                                          SelectedClassification="{Binding Path=SelectedClassification, ElementName=uc, Mode=TwoWay}"
                                          SelectClassificationAndRun="{Binding Path=SelectClassificationAndRun, ElementName=uc}"/>
-        <local:ElementTypesViewControl Grid.Row="1"
-                                       ElementTypes="{Binding Path=BuildingModelOverview.ElementTypes, ElementName=uc}"/>
-        <local:IfcGroupViewControl Grid.Row="2"
-                                   SelectedGroup="{Binding Path=SelectedGroup, ElementName=uc, Mode=TwoWay}"
-                                   ModelGroups="{Binding Path=BuildingModelOverview.Groups, ElementName=uc}"
-                                   SelectElementsFromSelectedGroup="{Binding Path=SelectElementsFromSelectedGroup, ElementName=uc}"
-                                   HideElementsFromSelectedGroup="{Binding Path=HideElementsFromSelectedGroup, ElementName=uc}"/>
+        <TabControl Grid.Row="1">
+            <TabItem Header="Elements">
+                <local:ElementTypesViewControl ElementTypes="{Binding Path=BuildingModelOverview.ElementTypes, ElementName=uc}"/>
+            </TabItem>
+            <TabItem Header="Groups">
+                <local:IfcGroupViewControl SelectedGroup="{Binding Path=SelectedGroup, ElementName=uc, Mode=TwoWay}"
+                                           ModelGroups="{Binding Path=BuildingModelOverview.Groups, ElementName=uc}"
+                                           SelectElementsFromSelectedGroup="{Binding Path=SelectElementsFromSelectedGroup, ElementName=uc}"
+                                           HideElementsFromSelectedGroup="{Binding Path=HideElementsFromSelectedGroup, ElementName=uc}"/>
+            </TabItem>
+        </TabControl>
+        
+        
     </Grid>
 
 </UserControl>
