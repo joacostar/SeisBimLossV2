@@ -119,6 +119,18 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        private IIfcBuildingStorey _selectedStorey;
+
+        public IIfcBuildingStorey SelectedStorey
+        {
+            get { return _selectedStorey; }
+            set
+            {
+                _selectedStorey = value;
+                OnPropertyChanged();
+            }
+        }
+
 
         public DrawingControl3D DrawingControl { get; set; }
 
@@ -494,6 +506,13 @@ namespace InventoryCreator.ViewModel
             => new RelayCommand(obj => SelectGeometry3DFromElements(GetElementsWithSamePGNumber()),
                                 obj => true);
 
+        public ICommand SelectElementsInSelectedStoreyCommand
+            => new RelayCommand(obj => SelectGeometry3DFromElements(GetElementsInSelectedStorey()),
+                                obj => true);
+        public ICommand IsolateElementsInSelectedStoreyCommand
+            => new RelayCommand(obj => IsolateEntities(GetElementsInSelectedStorey()),
+                                obj => SelectedStorey is IIfcBuildingStorey);
+
         public ICommand AddStructuralAnalysisModelCommand
             => new RelayCommand(obj => AddStructuralAnalysisModel(),
                                 obj => obj is IfcStore);
@@ -569,7 +588,7 @@ namespace InventoryCreator.ViewModel
         #region CONSTRUCTOR
         public InventoryCreatorVM()
         {
-            FilePath = "Ifc file path.";
+            FilePath = "";
             ModelOverview = new IfcModelOverview();
             BuildingComponents = new ObservableCollection<InventoryItem>();
             GroupedBuildingComponents = new ObservableCollection<InventoryItem>();
@@ -1251,6 +1270,31 @@ namespace InventoryCreator.ViewModel
         {
             SelectedItem = DrawingControl.SelectedEntity;
             return HelperContainers.GetAllElementsInOtherStoreys(Model, SelectedItem as IIfcElement);
+        }
+
+        public IEnumerable<IIfcElement> GetElementsInStoreysOtherThanSelected()
+        {
+            return HelperContainers.GetAllElementsInOtherStoreys(Model, SelectedStorey);
+        }
+
+        public IEnumerable<IIfcElement>? GetElementsInSelectedStorey()
+        {
+            if (SelectedStorey is not null)
+            {
+                var storeyDict = HelperContainers.GetEntitiesFromStoreysAndInnerSpaces(Model, new List<IIfcBuildingStorey> { SelectedStorey });
+                if (storeyDict != null)
+                {
+                    return storeyDict.Keys.ToList();
+                }
+                else
+                {
+                    return null;
+                }
+            }
+            else
+            {
+                return null;
+            }
         }
         #endregion
 

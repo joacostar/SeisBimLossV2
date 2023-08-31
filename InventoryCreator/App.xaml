@@ -34,21 +34,28 @@
         </Style>
 
         <Style TargetType="GroupBox">
-            <Setter Property="Margin" Value="5"/>
-            <Setter Property="Padding" Value="5"/>
+            <Setter Property="Margin" Value="4"/>
+            <Setter Property="Padding" Value="4"/>
+        </Style>
+        <!--<Style TargetType="TextBlock">
+            <Setter Property="Margin" Value="4"/>            
+        </Style>-->
+
+        <Style TargetType="ComboBox">
+            <Setter Property="Margin" Value="4"/>            
         </Style>
 
         <Style TargetType="Button">
             <Setter Property="Background" Value="{StaticResource buttonsColor}"/>
             <Setter Property="Foreground" Value="{StaticResource buttonsTextColor}"/>
             <Setter Property="HorizontalAlignment" Value="Center"/>
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontSize" Value="10"/>
             <Setter Property="Padding" Value="5"/>
             <Setter Property="Margin" Value="5"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Style.Resources>
                 <Style TargetType="Border">
-                    <Setter Property="CornerRadius" Value="5"/>
+                    <Setter Property="CornerRadius" Value="2"/>
                 </Style>
             </Style.Resources>
         </Style>

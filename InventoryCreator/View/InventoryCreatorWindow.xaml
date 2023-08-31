@@ -217,10 +217,8 @@
                         
                         <xcad:LayoutAnchorablePane>
                             <xcad:LayoutAnchorable Title="Building Overview">
-                                <uc:BuildingOverviewControl BuildingModelOverview="{Binding ModelOverview}"
-                                                            SelectedClassification="{Binding SelectedClassification, Mode=TwoWay}"
-                                                            SelectedGroup="{Binding SelectedGroup, Mode=TwoWay}"
-                                                            SelectClassificationAndRun="{Binding SelectClassificationCommand}"
+                                <uc:BuildingOverviewControl BuildingModelOverview="{Binding ModelOverview}"                                                            
+                                                            SelectedGroup="{Binding SelectedGroup, Mode=TwoWay}"                                                            
                                                             SelectElementsFromSelectedGroup="{Binding SelectGroupCommand}"
                                                             HideElementsFromSelectedGroup="{Binding HideGroupCommand}"/>
                             </xcad:LayoutAnchorable>

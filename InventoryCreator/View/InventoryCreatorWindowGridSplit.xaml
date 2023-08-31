@@ -9,7 +9,8 @@
         xmlns:xbim="http://schemas.Xbim.com/Presentation"        
         mc:Ignorable="d"        
         WindowStartupLocation="CenterScreen"
-        Title="Inventory Creator" Height="600" Width="1024"
+        Title="{Binding FilePath, StringFormat=Inventory Creator - {0}}"
+        Height="600" Width="1024"
         x:Name="cvw2">
 
     <Window.Resources>
@@ -185,38 +186,47 @@
                                 <!--<Button x:Name="loadIfcModelButton"
     Content="Load Ifc model"
     Command="{Binding LoadModelCommand}"/>-->
-                                <Label Content="{Binding FilePath}"
-   x:Name="ifcModelAddressLabel">
+                                <!--<Label Content="{Binding FilePath}"
+                                       x:Name="ifcModelAddressLabel">
                                     <Label.Resources>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="TextWrapping" Value="Wrap"/>
                                         </Style>
                                     </Label.Resources>
-                                </Label>
-                                <ComboBox Text="Group items by"
-      ItemsSource="{Binding ItemsGroupingCriteria}"
-      SelectedValue="{Binding SelectedInventoryGroupingCriterion}"/>
-                                <Button Content="Compute group"
-    Command="{Binding ComputeGroupedInventoryCommand}"
-    CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
+                                </Label>-->
+                                <uc:ClassificationViewControl ClassificationSchemes="{Binding Path=ModelOverview.ClassificationSchemes}"
+                                                              SelectedClassification="{Binding SelectedClassification, Mode=TwoWay}"
+                                                              SelectClassificationAndRun="{Binding SelectClassificationCommand}"/>                                
                                 <CheckBox Content="Process all from Geometry."
-      IsChecked="{Binding DoAllFromGeom, Mode=TwoWay}"/>
-                                <TextBlock x:Name="selectedClassificationName"
-       Text="{Binding SelectedClassification.Name, StringFormat={}Selected: {0}.}"/>
-                                <TextBlock Name="executionTimeLabel"><Run Text="Inventory computation time: "/>
-<Run Text="{Binding InventoryComputationTime, StringFormat={}{0} seconds.}"/>
+                                          IsChecked="{Binding DoAllFromGeom, Mode=TwoWay}"/>
+                                <!--<TextBlock x:Name="selectedClassificationName"
+                                           Text="{Binding SelectedClassification.Name, StringFormat={}Selected: {0}.}"/>-->
+                                <TextBlock Name="executionTimeLabel">
+                                    <Run Text="Inventory computation time: "/>
+                                    <Run Text="{Binding InventoryComputationTime, StringFormat={}{0} seconds.}"/>
                                 </TextBlock>
+                                <ComboBox ToolTip="Group items by"
+                                          ItemsSource="{Binding ItemsGroupingCriteria}"
+                                          SelectedValue="{Binding SelectedInventoryGroupingCriterion}"/>
+                                <Button Content="Compute group"
+                                        Command="{Binding ComputeGroupedInventoryCommand}"
+                                        CommandParameter="{Binding BuildingInventory.BuildingComponents}"/> 
                             </StackPanel>
                         </TabItem>
                         <TabItem Header="Storeys">
-                            <ListView ItemsSource="{Binding BuildingStoreys}">
+                            <ListView ItemsSource="{Binding BuildingStoreys}"
+                                      SelectedValue="{Binding SelectedStorey}">
                                 <ListView.ItemTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding Path=Name}">
                                             <TextBlock.ContextMenu>
                                                 <ContextMenu>
-                                                    <MenuItem Header="Select storey"/>
-                                                    <MenuItem Header="Isolate storey"/>
+                                                    <MenuItem Header="Select storey"
+                                                              Command="{Binding Source={x:Reference Name=InventoryCreatorViewModel}, Path=SelectElementsInSelectedStoreyCommand}"
+                                                              CommandParameter="{Binding Source={x:Reference Name=InventoryCreatorViewModel}, Path=SelectedStorey}"/>
+                                                    <MenuItem Header="Isolate storey"
+                                                              Command="{Binding Source={x:Reference Name=InventoryCreatorViewModel}, Path=IsolateElementsInSelectedStoreyCommand}"
+                                                              CommandParameter="{Binding Source={x:Reference Name=InventoryCreatorViewModel}, Path=SelectedStorey}"/>
                                                     <MenuItem Header="Hide storey"/>
                                                 </ContextMenu>
                                             </TextBlock.ContextMenu>
@@ -234,10 +244,8 @@
                 
                 <GroupBox Grid.Row="2"
                           Header="Building Overview">
-                    <uc:BuildingOverviewControl BuildingModelOverview="{Binding ModelOverview}"
-                                                SelectedClassification="{Binding SelectedClassification, Mode=TwoWay}"
-                                                SelectedGroup="{Binding SelectedGroup, Mode=TwoWay}"
-                                                SelectClassificationAndRun="{Binding SelectClassificationCommand}"
+                    <uc:BuildingOverviewControl BuildingModelOverview="{Binding ModelOverview}"                                                
+                                                SelectedGroup="{Binding SelectedGroup, Mode=TwoWay}"                                                
                                                 SelectElementsFromSelectedGroup="{Binding SelectGroupCommand}"
                                                 HideElementsFromSelectedGroup="{Binding HideGroupCommand}"/>
                 </GroupBox>
@@ -292,16 +300,16 @@
                             <MenuItem Header="Isolate element" Click="IsolateSelected"/>
                             <Separator/>
                             <MenuItem Header="Select by Ifc class"
-                      Command="{Binding SelectByIfcEntityCommand}"
-                      CommandParameter="{Binding SelectedItem}"/>
+                                      Command="{Binding SelectByIfcEntityCommand}"
+                                      CommandParameter="{Binding SelectedItem}"/>
                             <MenuItem Header="Select by Ifc type"
-                      Command="{Binding SelectByIfcTypeCommand}"
-                      CommandParameter="{Binding SelectedItem}"/>
+                                      Command="{Binding SelectByIfcTypeCommand}"
+                                      CommandParameter="{Binding SelectedItem}"/>
                             <MenuItem Header="Select by IfcGroup." Click="SelectByIfcGroup"/>
                             <MenuItem Header="Select by classification code." Click="SelectByClassificationCode"/>
                             <MenuItem Header="Select by PG number"
-                      Command="{Binding SelectByPerformanceGroupCommand}"
-                      CommandParameter="{Binding SelectedItem}"/>
+                                      Command="{Binding SelectByPerformanceGroupCommand}"
+                                      CommandParameter="{Binding SelectedItem}"/>
                             <Separator/>
                             <MenuItem Header="Isolate by Ifc class" Click="IsolateByIfcEntity"/>
                             <MenuItem Header="Isolate by Ifc type" Click="IsolateByIfcType"/>
