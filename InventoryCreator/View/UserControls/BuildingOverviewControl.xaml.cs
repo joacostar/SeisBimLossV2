@@ -66,27 +66,27 @@ namespace InventoryCreator.View.UserControls
 
         //public IIfcClassification SelectedClassification { get; set; }
 
-        public IIfcClassification SelectedClassification
-        {
-            get => (IIfcClassification)GetValue(SelectedClassificationProperty);
-            set => SetValue(SelectedClassificationProperty, value);
-        }
+        //public IIfcClassification SelectedClassification
+        //{
+        //    get => (IIfcClassification)GetValue(SelectedClassificationProperty);
+        //    set => SetValue(SelectedClassificationProperty, value);
+        //}
 
-        // Using a DependencyProperty as the backing store for MyProperty.  This enables animation, styling, binding, etc...
-        public static readonly DependencyProperty SelectedClassificationProperty =
-            DependencyProperty.Register("SelectedClassification", typeof(IIfcClassification), typeof(BuildingOverviewControl), new PropertyMetadata(null));
+        //// Using a DependencyProperty as the backing store for MyProperty.  This enables animation, styling, binding, etc...
+        //public static readonly DependencyProperty SelectedClassificationProperty =
+        //    DependencyProperty.Register("SelectedClassification", typeof(IIfcClassification), typeof(BuildingOverviewControl), new PropertyMetadata(null));
 
 
 
-        public ICommand SelectClassificationAndRun
-        {
-            get { return (ICommand)GetValue(SelectClassificationAndRunProperty); }
-            set { SetValue(SelectClassificationAndRunProperty, value); }
-        }
+        //public ICommand SelectClassificationAndRun
+        //{
+        //    get { return (ICommand)GetValue(SelectClassificationAndRunProperty); }
+        //    set { SetValue(SelectClassificationAndRunProperty, value); }
+        //}
 
-        // Using a DependencyProperty as the backing store for SelectClassificationAndRun.  This enables animation, styling, binding, etc...
-        public static readonly DependencyProperty SelectClassificationAndRunProperty =
-            DependencyProperty.Register("SelectClassificationAndRun", typeof(ICommand), typeof(BuildingOverviewControl), new PropertyMetadata(null));
+        //// Using a DependencyProperty as the backing store for SelectClassificationAndRun.  This enables animation, styling, binding, etc...
+        //public static readonly DependencyProperty SelectClassificationAndRunProperty =
+        //    DependencyProperty.Register("SelectClassificationAndRun", typeof(ICommand), typeof(BuildingOverviewControl), new PropertyMetadata(null));
 
 
         public ICommand SelectElementsFromSelectedGroup

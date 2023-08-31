@@ -19,12 +19,15 @@
         <StaticResource ResourceKey="userControlStyle"/>
     </UserControl.Style>-->
 
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
+    <Grid Margin="2">
+        <Grid.RowDefinitions>            
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
 
         <!--<StackPanel Grid.Row="0" Orientation="Horizontal" FlowDirection="LeftToRight">
             <TextBlock x:Name="selectedClassificationName"
@@ -35,10 +38,11 @@
                     Command="{Binding Path=SelectClassificationAndRun, ElementName=cuc}"/>--><!--
         </StackPanel>-->
 
-        <TextBlock Grid.Row="1"
-                       Text="List of IfcClassification entities"/>
+        <TextBlock Grid.Row="0"
+                   Grid.ColumnSpan="2"
+                   Text="Select classification reference"/>
         <!--Style="{DynamicResource headingTextBlock}"/>-->        
-        <ListView Grid.Row="2"
+        <!--<ListView Grid.Row="2"
                   x:Name="classificationsListView"
                   HorizontalContentAlignment="Stretch"
                   ItemsSource="{Binding Path=ClassificationSchemes, ElementName=cuc}"
@@ -54,9 +58,38 @@
                             </ContextMenu>
                         </TextBlock.ContextMenu>
                     </TextBlock>
-                </DataTemplate>
-          
+                </DataTemplate>          
             </ListView.ItemTemplate>
-        </ListView>
+        </ListView>-->
+        
+        <ComboBox Grid.Row="1"
+                  Grid.Column="0"
+                  x:Name="classificationsListView"
+                  HorizontalContentAlignment="Stretch"
+                  ItemsSource="{Binding Path=ClassificationSchemes, ElementName=cuc}"
+                  SelectedValue="{Binding Path=SelectedClassification, ElementName=cuc, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+            
+            
+            <ComboBox.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding Path=Name}">
+                        <TextBlock.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Create inventory with this classification"
+                                  Command="{Binding Source={x:Reference Name=cuc}, Path=SelectClassificationAndRun}"
+                                  CommandParameter="{Binding Source={x:Reference Name=cuc}, Path=SelectedClassification}"/>
+                            </ContextMenu>
+                        </TextBlock.ContextMenu>
+                    </TextBlock>
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+        <Button x:Name="selectClassificationAndRunButton"
+                Grid.Row="1"
+                Grid.Column="1"
+                Content="Run inventory"
+                Height="Auto"                
+                Command="{Binding Path=SelectClassificationAndRun, ElementName=cuc}"
+                CommandParameter="{Binding Path=SelectedClassification, ElementName=cuc}"/>
     </Grid>
 </UserControl>

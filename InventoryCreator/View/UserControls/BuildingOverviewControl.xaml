@@ -24,10 +24,10 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         
-        <local:ClassificationViewControl Grid.Row="0"
+        <!--<local:ClassificationViewControl Grid.Row="0"
                                          ClassificationSchemes="{Binding Path=BuildingModelOverview.ClassificationSchemes, ElementName=uc}"
                                          SelectedClassification="{Binding Path=SelectedClassification, ElementName=uc, Mode=TwoWay}"
-                                         SelectClassificationAndRun="{Binding Path=SelectClassificationAndRun, ElementName=uc}"/>
+                                         SelectClassificationAndRun="{Binding Path=SelectClassificationAndRun, ElementName=uc}"/>-->
         <TabControl Grid.Row="1">
             <TabItem Header="Elements">
                 <local:ElementTypesViewControl ElementTypes="{Binding Path=BuildingModelOverview.ElementTypes, ElementName=uc}"/>
