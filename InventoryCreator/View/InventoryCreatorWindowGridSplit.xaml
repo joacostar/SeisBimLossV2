@@ -10,7 +10,7 @@
         mc:Ignorable="d"        
         WindowStartupLocation="CenterScreen"
         Title="{Binding FilePath, StringFormat=Inventory Creator - {0}}"
-        Height="600" Width="1024"
+        Height="768" Width="1024"
         x:Name="cvw2">
 
     <Window.Resources>
@@ -28,18 +28,19 @@
     <DockPanel>
         <Menu DockPanel.Dock="Top">
             <MenuItem Header="_File">
-                <MenuItem Header="_New inventory"
-              Command="{Binding CreateNewInventoryCommand}"/>
-                <MenuItem Header="_Load inventory"
-              Command="{Binding LoadSavedInventoryCommand}"/>
                 <MenuItem Header="_Open IFC model"
-      Command="{Binding LoadModelCommand}"/>
+                          Command="{Binding LoadModelCommand}"/>
+                <Separator />
+                <MenuItem Header="_New inventory"
+                          Command="{Binding CreateNewInventoryCommand}"/>
+                <MenuItem Header="_Open inventory"
+                          Command="{Binding LoadSavedInventoryCommand}"/>                
                 <MenuItem Header="_Save inventory"
-      Command="{Binding SaveInventoryChangesCommand}"
-      CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
+                          Command="{Binding SaveInventoryChangesCommand}"
+                          CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
                 <MenuItem Header="_Save inventory to CSV"
-      Command="{Binding SaveInventoryToCsvCommand}"
-      CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
+                          Command="{Binding SaveInventoryToCsvCommand}"
+                          CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
                 <Separator />
                 <MenuItem Header="_Exit" />
             </MenuItem>
@@ -75,71 +76,66 @@
             <!--Menu copied from XbimXplorer-->
             <MenuItem Header="_Tasks">
                 <MenuItem Header="Storey name aliases"
-      Click="SetStoreyNameAliases"/>
+                          Click="SetStoreyNameAliases"/>
                 <MenuItem Header="Group inventory by storey and classification"
-      Command="{Binding GroupInventoryByStoreyAndClassificationCommand}"
-      CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
+                          Command="{Binding GroupInventoryByStoreyAndClassificationCommand}"
+                          CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
                 <MenuItem Header="Group inventory by performance group"
-      Command="{Binding GroupInventoryByPerformanceGroupCommand}"
-      CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
+                          Command="{Binding GroupInventoryByPerformanceGroupCommand}"
+                          CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
                 <MenuItem Header="View grouped inventory"
-      Click="DisplayGroupedInventoryWindow"/>
+                          Click="DisplayGroupedInventoryWindow"/>
                 <MenuItem Header="Load OpenSees Results"
-      Command="{Binding LoadOpenSeesResultsCommand}"
-      CommandParameter="{Binding StructuralAnalysisModel}"/>
+                          Command="{Binding LoadOpenSeesResultsCommand}"
+                          CommandParameter="{Binding StructuralAnalysisModel}"/>
                 <MenuItem Header="Create PGs"
-      Command="{Binding CreatePerformanceGroupsCommand}"/>
+                          Command="{Binding CreatePerformanceGroupsCommand}"/>
                 <MenuItem Header="Write PGs to XML"
-      Command="{Binding WritePerformanceGroupsToFileCommand}"
-      CommandParameter="{Binding PerformanceGroups}"/>
+                          Command="{Binding WritePerformanceGroupsToFileCommand}"
+                          CommandParameter="{Binding PerformanceGroups}"/>
                 <MenuItem Header="Create EDPs"
-      Command="{Binding CreateEDPArraysCommand}"/>
+                          Command="{Binding CreateEDPArraysCommand}"/>
                 <MenuItem Header="Write EDPs to XML"
-      Command="{Binding WriteEdpArraysToFileCommand}"
-      CommandParameter="{Binding PerformanceGroups}"/>
+                          Command="{Binding WriteEdpArraysToFileCommand}"
+                          CommandParameter="{Binding PerformanceGroups}"/>
                 <MenuItem Header="Write PGs and EDPs to XML"
-      Command="{Binding WriteToPactInputFileCommand}"
-      CommandParameter="{Binding PerformanceGroups}"/>
+                          Command="{Binding WriteToPactInputFileCommand}"
+                          CommandParameter="{Binding PerformanceGroups}"/>
                 <!--<MenuItem Header="Load Xml results"
       Command="{Binding GetPactXmlResultsCommand}"/>-->
-                <MenuItem Header="Colour entities"
-      Command="{Binding ColourEntitiesCommand}"/>
-                <MenuItem Header="Turn them red"
-      Click="MenuItem_Click"/>
-                <MenuItem Header="Testing chain"
-      Command="{Binding LaunchTestingChainCommand}"/>
+                <MenuItem Header="Colour entities" Command="{Binding ColourEntitiesCommand}"/>
+                <MenuItem Header="Turn them red" Click="MenuItem_Click"/>
+                <MenuItem Header="Testing chain" Command="{Binding LaunchTestingChainCommand}"/>
             </MenuItem>
             <MenuItem Header="_Selection">
-                <MenuItem Header="Select unclassified"
-      Click="SelectUnclassifiedElements"/>
+                <MenuItem Header="Select unclassified" Click="SelectUnclassifiedElements"/>
             </MenuItem>
             <MenuItem Header="_Tests">
-                <MenuItem Header="Show project's origin"
-      Click="ShowProjectOrigin"/>
+                <MenuItem Header="Show project's origin" Click="ShowProjectOrigin"/>
                 <MenuItem Header="Structural analysis model"
-      Command="{Binding AddStructuralAnalysisModelCommand}"
-      CommandParameter="{Binding Model}"/>
+                          Command="{Binding AddStructuralAnalysisModelCommand}"
+                          CommandParameter="{Binding Model}"/>
                 <MenuItem Header="Display structural node tags"
-      Command="{Binding DisplayStructuralAnalysisNodeTagsCommand}"
-      CommandParameter="{Binding StructuralAnalysisModel}"/>
+                          Command="{Binding DisplayStructuralAnalysisNodeTagsCommand}"
+                          CommandParameter="{Binding StructuralAnalysisModel}"/>
                 <MenuItem Header="Compute node distance"
-      Command="{Binding ComputeDistanceFromAnalysisNodesCommand}"
-      CommandParameter="{Binding OpenSeesResults}"/>
+                          Command="{Binding ComputeDistanceFromAnalysisNodesCommand}"
+                          CommandParameter="{Binding OpenSeesResults}"/>
                 <MenuItem Header="Modify fragility EDP type"
-      Command="{Binding ModifyFragilitiesCommand}"/>
+                          Command="{Binding ModifyFragilitiesCommand}"/>
             </MenuItem>
         </Menu>
 
         <StatusBar DockPanel.Dock="Bottom">
             <StatusBarItem Width="Auto">
-                <TextBlock Name="selectedItemsNumberTextBlock">
-        <Run Text="Selected items: "/><Run Text="{Binding SelectedItemsNumber, StringFormat={}{0}}"/>
+                <TextBlock Name="selectedItemsNumberTextBlock"><Run Text="Selected items: "/>
+                    <Run Text="{Binding SelectedItemsNumber, StringFormat={}{0}}"/>
                 </TextBlock>
             </StatusBarItem>
             <Separator/>
             <StatusBarItem Width="Auto">
-                <TextBlock Name="selectedInventoryItemsNumberTextBlock">
-        <Run Text="Selected inventory items: "/><Run Text="{Binding SelectedInventoryItemsNumber, StringFormat={}{0}}"/>
+                <TextBlock Name="selectedInventoryItemsNumberTextBlock"><Run Text="Selected inventory items: "/>
+                    <Run Text="{Binding SelectedInventoryItemsNumber, StringFormat={}{0}}"/>
                 </TextBlock>
             </StatusBarItem>
             <Separator/>
