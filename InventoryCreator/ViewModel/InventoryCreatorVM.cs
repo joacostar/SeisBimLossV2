@@ -14,9 +14,11 @@ using System.Diagnostics;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
+using System.Windows.Threading;
 using Xbim.Common;
 using Xbim.Common.Geometry;
 using Xbim.Common.Metadata;
@@ -132,7 +134,20 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        public DrawingControl3D DrawingControl { get; set; }
+        //public DrawingControl3D DrawingControl { get; set; }
+
+        private DrawingControl3D _drawingControl;
+
+        public DrawingControl3D DrawingControl
+        {
+            get { return _drawingControl; }
+            set
+            {
+                _drawingControl = value;
+                _drawingControl.CreatingVisualsProgressUpdater = new Action<int>(i => { Application.Current.Dispatcher.Invoke(() => { CreatingVisualsProgress = i; }); });
+            }
+        }
+
 
 
         private string _inventoryComputationTime;
@@ -433,6 +448,14 @@ namespace InventoryCreator.ViewModel
         //    }
 
         //}
+
+        private int _creatingVisualsProgress;
+        public int CreatingVisualsProgress
+        {
+            get { return _creatingVisualsProgress; }
+            set { _creatingVisualsProgress = value; }
+        }
+
 
         private int _pactResultProgress;
         public int PactResultProgress

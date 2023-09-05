@@ -144,15 +144,15 @@
                     <ScaleTransform ScaleY="0.8" CenterX="15" CenterY="15"/>
                 </Slider.LayoutTransform>
             </Slider>
-            <!--<StatusBarItem>
-    <ProgressBar Height="5"
-                 Width="100"
-                 HorizontalAlignment="Right"
-                 Margin="700,0,0,0"
-                 x:Name="progressBar"
-                 Value="{Binding Path=InventoryProgress}"
-                 />
-</StatusBarItem>-->
+            <StatusBarItem HorizontalAlignment="Right">
+                <ProgressBar Height="5"
+                             Width="100"
+                             x:Name="progressBar"
+                             Value="{Binding CreatingVisualsProgress}"
+                             Minimum="0"
+                             Maximum="100"/>
+                
+            </StatusBarItem>
         </StatusBar>
         
         <Grid>
