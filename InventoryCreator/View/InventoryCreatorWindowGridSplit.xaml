@@ -145,12 +145,20 @@
                 </Slider.LayoutTransform>
             </Slider>
             <StatusBarItem HorizontalAlignment="Right">
-                <ProgressBar Height="5"
-                             Width="100"
-                             x:Name="progressBar"
-                             Value="{Binding CreatingVisualsProgress}"
-                             Minimum="0"
-                             Maximum="100"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock x:Name="statusMessageTextblock"
+                               Grid.Column="0"
+                               Text="{Binding OpeningIfcProgressStatus}"/>
+                    <ProgressBar Grid.Column="1" Height="5" Width="100" x:Name="progressBar"
+                                 Value="{Binding OpeningIfcProgressPercent}"
+                                 Minimum="0" Maximum="100"/>
+                </Grid>
+                
                 
             </StatusBarItem>
         </StatusBar>
@@ -362,14 +370,14 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <Button Grid.Row="0" Grid.Column="0"
-                    Content="Load Xml to Matrix"
-                    Command="{Binding GetPactXmlResultsMatrixCommand}"/>
+                                        Content="Load Xml to Matrix"
+                                        Command="{Binding GetPactXmlResultsMatrixCommand}"/>
                                 <ProgressBar Grid.Row="0" Grid.Column="1"
-                         Value="{Binding PactResultProgress, Mode=OneWay}"
-                         MaxHeight="10"
-                         Minimum="0"
-                         Maximum="100"
-                         Width="120"/>
+                                             Value="{Binding PactResultProgress, Mode=OneWay}"
+                                             MaxHeight="10"
+                                             Minimum="0"
+                                             Maximum="100"
+                                             Width="120"/>
                                 <ComboBox Grid.Row="1" Grid.Column="0"
                       x:Name="analysisResultComboBox"
                       Width="200"

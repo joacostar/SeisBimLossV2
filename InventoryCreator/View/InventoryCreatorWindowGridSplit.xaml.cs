@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -22,14 +23,21 @@ namespace InventoryCreator.View
             InitializeComponent();
             InventoryCreatorVM = (InventoryCreatorVM)DataContext!;
             InventoryCreatorVM.DrawingControl = DrawingControl;
+            //InventoryCreatorVM.ProgressPercentageReport = new Progress<int>(progress =>
+            //{
+            //    Application.Current.Dispatcher.Invoke(() =>
+            //    {
+            //        InventoryCreatorVM.OpeningIfcProgressPercent = progress;
+            //    });
+
+            //});
         }
 
-
-        #region SELECTION
-
+            #region SELECTION
 
 
-        private void HideSelected(object sender, RoutedEventArgs e)
+
+            private void HideSelected(object sender, RoutedEventArgs e)
         {
             InventoryCreatorVM.HideEntities(DrawingControl.Selection);
         }

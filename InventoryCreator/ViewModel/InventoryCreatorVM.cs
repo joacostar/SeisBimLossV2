@@ -623,6 +623,8 @@ namespace InventoryCreator.ViewModel
             RealizationNumber = new ObservableCollection<int>();
             //IProgress<int> progress = new Progress<int>(e => PactResultProgress = e);
             UpdatingGUI = false;
+            //ProgressPercentageReport = new Progress<int>(progress => OpeningIfcProgressPercent = progress);
+            //ProgressStatusReport = new Progress<string>(progress => OpeningIfcProgressStatus = progress);
         }
 
 
@@ -731,7 +733,43 @@ namespace InventoryCreator.ViewModel
                 }
             }
         }
+
+        private int _openingIfcProgressPercent;
+        public int OpeningIfcProgressPercent
+        {
+            get { return _openingIfcProgressPercent; }
+            set { _openingIfcProgressPercent = value; OnPropertyChanged(); }
+        }
+
+        private string _openingIfcProgressStatus;
+        public string OpeningIfcProgressStatus
+        {
+            get { return _openingIfcProgressStatus; }
+            set { _openingIfcProgressStatus = value; OnPropertyChanged(); }
+        }
+
+
         
+        //public void ProgressReporting(object s, ProgressChangedEventArgs args)
+        //{
+        //    ProgressReport = (args.ProgressPercentage, (string)args.UserState).ToTuple();
+        //}
+        //public IProgress<int> ProgressPercentageReport;
+        //public IProgress<string> ProgressStatusReport;
+
+        public void ProgressReporting(int progress, object status)
+        {
+            //Application.Current.Dispatcher.Invoke(() =>
+            //{
+            //    OpeningIfcProgressStatus = (string)status;
+            //});
+            //ProgressPercentageReport.Report(progress);
+            //ProgressStatusReport.Report((string)status);
+            OpeningIfcProgressPercent = progress;
+            OpeningIfcProgressStatus = (string)status;
+
+        }
+
         public async Task GetModelOverviewAsync()
         {
             if (_filePath != null)
@@ -741,17 +779,22 @@ namespace InventoryCreator.ViewModel
                 //besides taking too long, it caused an error about different threads using the same object
 
                 //IfcStore.ModelProviderFactory.UseHeuristicModelProvider();
+                await Task.Run(() =>
+                {
+                    var model = IfcStore.Open(_filePath, null, null, ProgressReporting);
 
-                var model = IfcStore.Open(_filePath);
-                //Creating the mesh geometry (in XbimXplorer this is done in a try-catch...)
-                var context = new Xbim3DModelContext(model);
-                context.CreateContext();
+                    //Creating the mesh geometry (in XbimXplorer this is done in a try-catch...)
+                    var context = new Xbim3DModelContext(model);
+                    context.CreateContext(ProgressReporting);
+                    Model = model;
+                });
                 //Only after creating the geometry we assign the _model so the DrawingControl3D will render it
                 //(changes to the _model field don't reflect as property changes for the control)
-                Model = model;
+                
                 ModelOverview = await ComputeModelOverviewAsync();
             }
         }
+
         async Task<IfcModelOverview> ComputeModelOverviewAsync()
         {
             return await Task.Run(() => new IfcModelOverview(Model));
