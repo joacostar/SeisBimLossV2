@@ -151,7 +151,7 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <TextBlock x:Name="statusMessageTextblock"
+                    <TextBlock x:Name="statusMessageTextBlock"
                                Grid.Column="0"
                                Text="{Binding OpeningIfcProgressStatus}"/>
                     <ProgressBar Grid.Column="1" Height="5" Width="100" x:Name="progressBar"

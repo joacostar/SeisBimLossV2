@@ -1,9 +1,11 @@
 ﻿using System;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using InventoryCreator.PerformanceModel;
 using InventoryCreator.ViewModel;
 using Xbim.Presentation;
@@ -23,6 +25,8 @@ namespace InventoryCreator.View
             InitializeComponent();
             InventoryCreatorVM = (InventoryCreatorVM)DataContext!;
             InventoryCreatorVM.DrawingControl = DrawingControl;
+            DrawingControl.ProgressPercentageReport = new Progress<int>(progress => InventoryCreatorVM.OpeningIfcProgressPercent = progress);
+            //DrawingControl.DefaultLayerStyler.ProgressChanged += OnProgressChanged;
             //InventoryCreatorVM.ProgressPercentageReport = new Progress<int>(progress =>
             //{
             //    Application.Current.Dispatcher.Invoke(() =>
@@ -247,5 +251,20 @@ namespace InventoryCreator.View
         //{
         //    InventoryCreatorVM.ComputeDistanceFromNodes();
         //}
+
+        private void OnProgressChanged(object s, ProgressChangedEventArgs args)
+        {
+            if (args.ProgressPercentage < 0 || args.ProgressPercentage > 100)
+                return;
+
+            Application.Current.Dispatcher.BeginInvoke(
+                DispatcherPriority.Send,
+                new Action(() =>
+                {
+                    progressBar.Value = args.ProgressPercentage;
+                    statusMessageTextBlock.Text = (string)args.UserState;
+                }));
+
+        }
     }
 }

@@ -625,6 +625,8 @@ namespace InventoryCreator.ViewModel
             UpdatingGUI = false;
             //ProgressPercentageReport = new Progress<int>(progress => OpeningIfcProgressPercent = progress);
             //ProgressStatusReport = new Progress<string>(progress => OpeningIfcProgressStatus = progress);
+            //DrawingControl.ProgressPercentageReport = new Progress<int>(progress => OpeningIfcProgressPercent = progress);
+
         }
 
 
@@ -787,7 +789,10 @@ namespace InventoryCreator.ViewModel
                     var context = new Xbim3DModelContext(model);
                     context.CreateContext(ProgressReporting);
                     Model = model;
+                    OpeningIfcProgressPercent = 0;
+                    OpeningIfcProgressStatus = "Ready";
                 });
+                
                 //Only after creating the geometry we assign the _model so the DrawingControl3D will render it
                 //(changes to the _model field don't reflect as property changes for the control)
                 
