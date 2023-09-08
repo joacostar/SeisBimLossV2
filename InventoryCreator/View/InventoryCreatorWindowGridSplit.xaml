@@ -101,6 +101,12 @@
                 <MenuItem Header="Write PGs and EDPs to XML"
                           Command="{Binding WriteToPactInputFileCommand}"
                           CommandParameter="{Binding PerformanceGroups}"/>
+                <MenuItem Header="Display PG tags"
+                          Command="{Binding DisplayPerformanceGroupTagsCommand}"
+                          CommandParameter="{Binding BuildingComponents}"/>
+                <MenuItem Header="Display PG tags 3D"
+          Command="{Binding DisplayPerformanceGroupTags3DCommand}"
+          CommandParameter="{Binding BuildingComponents}"/>
                 <!--<MenuItem Header="Load Xml results"
       Command="{Binding GetPactXmlResultsCommand}"/>-->
                 <MenuItem Header="Colour entities" Command="{Binding ColourEntitiesCommand}"/>

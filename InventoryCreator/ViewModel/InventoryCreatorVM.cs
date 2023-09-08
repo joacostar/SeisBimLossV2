@@ -6,6 +6,7 @@ using InventoryCreator.Storage;
 using InventoryCreator.ViewModel.Commands;
 using MyIfcMethodsLibrary;
 using PactHelper.Classes;
+//using PactHelper.ResultsClasses;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -26,7 +27,9 @@ using Xbim.Ifc;
 using Xbim.Ifc4.Interfaces;
 using Xbim.ModelGeometry.Scene;
 using Xbim.Presentation;
+using Xbim.Presentation.LayerStyling;
 using Xbim.Presentation.Overlay;
+//using static System.Net.Mime.MediaTypeNames;
 
 namespace InventoryCreator.ViewModel
 {
@@ -102,10 +105,13 @@ namespace InventoryCreator.ViewModel
             {
                 _model = value;
                 OnPropertyChanged();
-                ModelOverview = _model is IfcStore
-                                ? new IfcModelOverview(_model)
-                                : null;
-                BuildingStoreys = _model.Instances.OfType<IIfcBuildingStorey>().ToList();
+                if (value is not null)
+                {
+                    ModelOverview = _model is IfcStore
+                                    ? new IfcModelOverview(_model)
+                                    : null;
+                    BuildingStoreys = _model.Instances.OfType<IIfcBuildingStorey>().ToList();
+                }                
             }
         }
 
@@ -544,6 +550,14 @@ namespace InventoryCreator.ViewModel
             => new RelayCommand(obj => AddStructuralAnalysisNodeTags(),
                                 obj => obj is StructuralAnalysisModel);
 
+        public ICommand DisplayPerformanceGroupTagsCommand
+            => new RelayCommand(obj => DisplayPerformanceGroupTags(),
+                                obj => BuildingComponents is not null);
+
+        public ICommand DisplayPerformanceGroupTags3DCommand
+            => new RelayCommand(obj => DisplayPerformanceGroupTags3D(),
+                                obj => BuildingComponents is not null);
+
         public ICommand ComputeDistanceFromAnalysisNodesCommand
             => new RelayCommand(obj => ComputeDistanceFromNodes(),
                                 obj => obj is StructuralAnalysisResults);
@@ -759,7 +773,7 @@ namespace InventoryCreator.ViewModel
         //public IProgress<int> ProgressPercentageReport;
         //public IProgress<string> ProgressStatusReport;
 
-        public void ProgressReporting(int progress, object status)
+        public async void ProgressReporting(int progress, object status)
         {
             //Application.Current.Dispatcher.Invoke(() =>
             //{
@@ -767,13 +781,19 @@ namespace InventoryCreator.ViewModel
             //});
             //ProgressPercentageReport.Report(progress);
             //ProgressStatusReport.Report((string)status);
-            OpeningIfcProgressPercent = progress;
-            OpeningIfcProgressStatus = (string)status;
+            //OpeningIfcProgressPercent = progress;
+            //OpeningIfcProgressStatus = (string)status;
+            await Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                OpeningIfcProgressPercent = progress;
+                OpeningIfcProgressStatus = (string)status;
+            });
 
         }
 
         public async Task GetModelOverviewAsync()
         {
+            
             if (_filePath != null)
             {
                 //The instruction below is recommended by the Xbim Team for performance,
@@ -789,6 +809,15 @@ namespace InventoryCreator.ViewModel
                     var context = new Xbim3DModelContext(model);
                     context.CreateContext(ProgressReporting);
                     Model = model;
+                    //OpeningIfcProgressPercent = 0;
+                    //OpeningIfcProgressStatus = "Creating Visuals";
+                    //var progressReport = new Progress<int>(i => OpeningIfcProgressPercent = i);
+                    //Application.Current.Dispatcher.Invoke(() =>
+                    //{                        
+                    //    DrawingControl.ReloadModel();
+                    //});
+                    
+
                     OpeningIfcProgressPercent = 0;
                     OpeningIfcProgressStatus = "Ready";
                 });
@@ -1073,12 +1102,21 @@ namespace InventoryCreator.ViewModel
 
         public void CloseModel()
         {
+            
             Model?.Dispose();
+            Model = null;
         }
 
         public void ClearModel()
         {
             CloseModel();
+            if (!(DrawingControl.DefaultLayerStyler is SurfaceLayerStyler))
+            {
+                DrawingControl.DefaultLayerStyler = new SurfaceLayerStyler();
+                //ConnectStylerFeedBack();
+                DrawingControl.ReloadModel();
+            }
+                
             //Model = null;
             ModelOverview = null;
             BuildingInventory = null;
@@ -1126,10 +1164,14 @@ namespace InventoryCreator.ViewModel
             {
                 if (DrawingControl.IsolateInstances != null)
                 {
+                    //IEnumerable<IPersistEntity> singleEntities = DrawingControl.IsolateInstances
+                    //                                            .Concat(entities)
+                    //                                            .GroupBy(e => (e as IIfcElement).GlobalId)
+                    //                                            .Select(g => g.FirstOrDefault())
+                    //                                            .ToList()
+                    //                                            .AsParallel();
                     IEnumerable<IPersistEntity> singleEntities = DrawingControl.IsolateInstances
-                                                                .Concat(entities)
-                                                                .GroupBy(e => (e as IIfcElement).GlobalId)
-                                                                .Select(g => g.FirstOrDefault())
+                                                                .Where(i => entities.Contains(i))
                                                                 .ToList()
                                                                 .AsParallel();
                     //DrawingControl.IsolateInstances = new List<IPersistEntity>(singleEntities);
@@ -1370,6 +1412,89 @@ namespace InventoryCreator.ViewModel
         #endregion
 
         #endregion
+
+        public List<TextOverlay> GetPerformanceGroupTags()
+        {
+            var textStyle = new TextOverlayStyle
+            {
+                PinBrush = null,
+                Foreground = Brushes.Lime,
+                Background = null,
+                Border = null,
+                Offset = new Vector(0, 0)
+            };
+            var isolatedEntities = BuildingComponents.Where(c => DrawingControl.IsolateInstances.Select(i => i.EntityLabel).Contains(c.EntityLabel)).ToList();
+            var unhiddenEntities = BuildingComponents.Where(c => !DrawingControl.HiddenInstances.Select(i => i.EntityLabel).Contains(c.EntityLabel)).ToList();
+            var visibleBuildingComponents = unhiddenEntities.Where(e => isolatedEntities.Contains(e)).Distinct();
+            return visibleBuildingComponents.Select(n => new TextOverlay($"{n.PerformanceGroup}", new XbimPoint3D(n.Xcoord, n.Ycoord, n.Zcoord), textStyle)).ToList();
+            //foreach (var n in visibleBuildingComponents)
+            //{
+            //    var x = TextTag3D.CreateTextLabel3D($"{n.PerformanceGroup}", Brushes.Lime, true, 10, new Point3D(n.Xcoord, n.Ycoord, n.Zcoord), true, new Vector3D(1, 0, 0), new Vector3D(0, 0, 1));
+            //}
+            //XbimPoint3D graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
+            //return visibleBuildingComponents.Select(n => TextTag3D.CreateTextLabel3D($"{n.PerformanceGroup}", Brushes.Lime, true, 1, new Point3D(n.Xcoord, n.Ycoord, n.Zcoord), true, new Vector3D(1, 0, 0), new Vector3D(0, 0, 1), -graphicalOffset.X, -graphicalOffset.Y, -graphicalOffset.Z)).ToList();
+            //var y = x.FirstOrDefault();
+            //y.Children.Clear();
+            //foreach (var xx in x) { y.Children.Add(xx.Content);}
+
+
+        }
+
+        public List<ModelVisual3D> GetPerformanceGroupTags3D()
+        {
+            var textStyle = new TextOverlayStyle
+            {
+                PinBrush = null,
+                Foreground = Brushes.Lime,
+                Background = null,
+                Border = null,
+                Offset = new Vector(0, 0)
+            };
+            var isolatedEntities = BuildingComponents.Where(c => DrawingControl.IsolateInstances.Select(i => i.EntityLabel).Contains(c.EntityLabel)).ToList();
+            var unhiddenEntities = BuildingComponents.Where(c => !DrawingControl.HiddenInstances.Select(i => i.EntityLabel).Contains(c.EntityLabel)).ToList();
+            var visibleBuildingComponents = unhiddenEntities.Where(e => isolatedEntities.Contains(e)).Distinct();
+            //return visibleBuildingComponents.Select(n => new TextOverlay($"{n.PerformanceGroup}", new XbimPoint3D(n.Xcoord, n.Ycoord, n.Zcoord), textStyle)).ToList();
+            //foreach (var n in visibleBuildingComponents)
+            //{
+            //    var x = TextTag3D.CreateTextLabel3D($"{n.PerformanceGroup}", Brushes.Lime, true, 10, new Point3D(n.Xcoord, n.Ycoord, n.Zcoord), true, new Vector3D(1, 0, 0), new Vector3D(0, 0, 1));
+            //}
+            XbimPoint3D graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
+            return visibleBuildingComponents.Select(n => TextTag3D.CreateTextLabel3D($"{n.PerformanceGroup}", Brushes.Lime, true, 0.1*n.LengthZ, new Point3D(n.Xcoord, n.Ycoord, n.Zcoord+0.501*n.LengthZ), false, new Vector3D(1, 0, 0), new Vector3D(0, 0, 1), -graphicalOffset.X, -graphicalOffset.Y, -graphicalOffset.Z)).ToList();
+            //var y = x.FirstOrDefault();
+            //y.Children.Clear();
+            //foreach (var xx in x) { y.Children.Add(xx.Content);}
+
+
+        }
+
+        public void DisplayPerformanceGroupTags()
+        {
+            List<TextOverlay> nodeNumberOverlay = GetPerformanceGroupTags();
+            DrawingControl.Overlays.Children.Clear();
+            foreach (var text in nodeNumberOverlay)
+            {
+                DrawingControl.AddTextOverlay(text);
+            }
+            //foreach (var x in GetPerformanceGroupTags())
+            //{
+            //    DrawingControl.Opaques.Children.Add(x);
+            //}
+        }
+
+        public void DisplayPerformanceGroupTags3D()
+        {
+            //List<ModelVisual3D> nodeNumberOverlay = GetPerformanceGroupTags3D();
+            DrawingControl.Overlays.Children.Clear();
+            //DrawingControl.OpaquesVisual3D.Children.Clear();
+            //foreach (var text in nodeNumberOverlay)
+            //{
+            //    DrawingControl.AddTextOverlay(text);
+            //}
+            foreach (var x in GetPerformanceGroupTags3D())
+            {
+                DrawingControl.Overlays.Children.Add(x);
+            }
+        }
 
         //Experimenting
 
