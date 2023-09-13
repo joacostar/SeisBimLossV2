@@ -558,6 +558,10 @@ namespace InventoryCreator.ViewModel
             => new RelayCommand(obj => DisplayPerformanceGroupTags3D(),
                                 obj => BuildingComponents is not null);
 
+        public ICommand ClearOverlaysCommand
+            => new RelayCommand(obj => ClearOverlays(),
+                                obj => obj is true);
+
         public ICommand ComputeDistanceFromAnalysisNodesCommand
             => new RelayCommand(obj => ComputeDistanceFromNodes(),
                                 obj => obj is StructuralAnalysisResults);
@@ -637,6 +641,7 @@ namespace InventoryCreator.ViewModel
             RealizationNumber = new ObservableCollection<int>();
             //IProgress<int> progress = new Progress<int>(e => PactResultProgress = e);
             UpdatingGUI = false;
+            TagsShown = false;
             //ProgressPercentageReport = new Progress<int>(progress => OpeningIfcProgressPercent = progress);
             //ProgressStatusReport = new Progress<string>(progress => OpeningIfcProgressStatus = progress);
             //DrawingControl.ProgressPercentageReport = new Progress<int>(progress => OpeningIfcProgressPercent = progress);
@@ -1440,7 +1445,7 @@ namespace InventoryCreator.ViewModel
 
         }
 
-        public List<ModelVisual3D> GetPerformanceGroupTags3D()
+        public List<ModelVisual3D>? GetPerformanceGroupTags3D()
         {
             var textStyle = new TextOverlayStyle
             {
@@ -1450,21 +1455,55 @@ namespace InventoryCreator.ViewModel
                 Border = null,
                 Offset = new Vector(0, 0)
             };
-            var isolatedEntities = BuildingComponents.Where(c => DrawingControl.IsolateInstances.Select(i => i.EntityLabel).Contains(c.EntityLabel)).ToList();
-            var unhiddenEntities = BuildingComponents.Where(c => !DrawingControl.HiddenInstances.Select(i => i.EntityLabel).Contains(c.EntityLabel)).ToList();
-            var visibleBuildingComponents = unhiddenEntities.Where(e => isolatedEntities.Contains(e)).Distinct();
+
+            var isolatedEntities = new List<InventoryItem?>();
+            var unhiddenEntities = new List<InventoryItem?>();
+            var visibleBuildingComponents = new List<InventoryItem?>();
+
+            if (DrawingControl.IsolateInstances is List<IPersistEntity> isolated && isolated.Count > 0)
+            {
+                isolatedEntities.AddRange(
+                    BuildingComponents.Where(c => DrawingControl.IsolateInstances.Select(i => i.EntityLabel)
+                                                                                 .Contains(c.EntityLabel))
+                    );
+            }
+
+            if (DrawingControl.HiddenInstances is List<IPersistEntity> hidden && hidden.Count > 0)
+            {
+                unhiddenEntities.AddRange(
+                    BuildingComponents.Where(c => !DrawingControl.HiddenInstances.Select(i => i.EntityLabel)
+                                                                                 .Contains(c.EntityLabel))
+                    );
+            }
+            
+            if (unhiddenEntities.Count > 0 && isolatedEntities.Count > 0)
+            {
+                visibleBuildingComponents.AddRange(unhiddenEntities.Where(isolatedEntities.Contains).Distinct());
+            }
+            else if (unhiddenEntities.Count == 0 && isolatedEntities.Count > 0)
+            {
+                visibleBuildingComponents.AddRange(isolatedEntities);
+            }
+            else
+            {
+                visibleBuildingComponents.AddRange(BuildingComponents);
+            }
+            
             //return visibleBuildingComponents.Select(n => new TextOverlay($"{n.PerformanceGroup}", new XbimPoint3D(n.Xcoord, n.Ycoord, n.Zcoord), textStyle)).ToList();
             //foreach (var n in visibleBuildingComponents)
             //{
             //    var x = TextTag3D.CreateTextLabel3D($"{n.PerformanceGroup}", Brushes.Lime, true, 10, new Point3D(n.Xcoord, n.Ycoord, n.Zcoord), true, new Vector3D(1, 0, 0), new Vector3D(0, 0, 1));
             //}
             XbimPoint3D graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
-            return visibleBuildingComponents.Select(n => TextTag3D.CreateTextLabel3D($"{n.PerformanceGroup}", Brushes.Lime, true, 0.1*n.LengthZ, new Point3D(n.Xcoord, n.Ycoord, n.Zcoord+0.501*n.LengthZ), false, new Vector3D(1, 0, 0), new Vector3D(0, 0, 1), -graphicalOffset.X, -graphicalOffset.Y, -graphicalOffset.Z)).ToList();
-            //var y = x.FirstOrDefault();
-            //y.Children.Clear();
-            //foreach (var xx in x) { y.Children.Add(xx.Content);}
 
-
+            return visibleBuildingComponents.Count > 0
+                ? visibleBuildingComponents.Select(n =>
+                        TextTag3D.CreateTextLabel3D($"{n.PerformanceGroup}", Brushes.Lime, true, 0.1 * n.LengthZ,
+                        new Point3D(n.Xcoord, n.Ycoord, n.Zcoord + 0.501 * n.LengthZ), false, n.BBoxLongSideVector != null ? new Vector3D(n.BBoxLongSideVector[0], n.BBoxLongSideVector[1], n.BBoxLongSideVector[2]) : new Vector3D(1,0,0), new Vector3D(0, 0, 1),
+                        -graphicalOffset.X, -graphicalOffset.Y, -graphicalOffset.Z)
+                        ).ToList()
+                : null;
+            
         }
 
         public void DisplayPerformanceGroupTags()
@@ -1483,17 +1522,32 @@ namespace InventoryCreator.ViewModel
 
         public void DisplayPerformanceGroupTags3D()
         {
-            //List<ModelVisual3D> nodeNumberOverlay = GetPerformanceGroupTags3D();
-            DrawingControl.Overlays.Children.Clear();
-            //DrawingControl.OpaquesVisual3D.Children.Clear();
-            //foreach (var text in nodeNumberOverlay)
-            //{
-            //    DrawingControl.AddTextOverlay(text);
-            //}
-            foreach (var x in GetPerformanceGroupTags3D())
+            ClearOverlays();
+
+            if (GetPerformanceGroupTags3D() is List<ModelVisual3D> tags)
             {
-                DrawingControl.Overlays.Children.Add(x);
-            }
+                foreach (var tag in tags)
+                {
+                    DrawingControl.Overlays.Children.Add(tag);
+                }
+
+                TagsShown = true;
+            }            
+        }
+
+        private bool _tagsShown;
+
+        public bool TagsShown
+        {
+            get { return _tagsShown; }
+            set { _tagsShown = value; OnPropertyChanged(); }
+        }
+
+
+        public void ClearOverlays()
+        {
+            DrawingControl.Overlays.Children.Clear();
+            TagsShown = false;
         }
 
         //Experimenting

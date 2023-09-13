@@ -49,6 +49,7 @@ namespace InventoryCreator.PerformanceModel
         public double Xcoord { get; set; }
         public double Ycoord { get; set; }
         public double Zcoord { get; set; }
+        public double[] BBoxLongSideVector { get; set; }
         public int NodeNumber { get; set; }
         public NodeResponse? EDP { get; set; }
         public NodeResponseType EDPType { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }

@@ -10,7 +10,7 @@
         mc:Ignorable="d"        
         WindowStartupLocation="CenterScreen"
         Title="{Binding FilePath, StringFormat=Inventory Creator - {0}}"
-        Height="768" Width="1024"
+        Height="768" Width="1365"
         x:Name="cvw2">
 
     <Window.Resources>
@@ -293,6 +293,11 @@
                         <Button Content="Uniform PG"
                                 Command="{Binding AssignCommonPGNumberCommand}"
                                 CommandParameter="{Binding SelectedInventoryItems}"/>
+                        <Button Content="Display PGs"
+                                Command="{Binding DisplayPerformanceGroupTags3DCommand}"/>
+                        <Button Content="Clear overlays"
+                                Command="{Binding ClearOverlaysCommand}"
+                                CommandParameter="{Binding TagsShown}"/>
                     </ToolBar>
                 </ToolBarTray>
                 <xbim:DrawingControl3D Grid.Row="1"

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Windows.Media.Media3D;
 using InventoryCreator.PerformanceModel;
 using MyIfcMethodsLibrary;
 using Xbim.Ifc;
@@ -178,6 +179,16 @@ namespace InventoryCreator.PerformanceModel.Functions
                 item.Xcoord = boundingBox.Xcg;
                 item.Ycoord = boundingBox.Ycg;
                 item.Zcoord = boundingBox.Zcg;
+                if (boundingBox.LengthVec is double[] vec)
+                {
+                    double norm = Math.Sqrt(vec[0]*vec[0] + vec[1]*vec[1] + vec[2]*vec[2]);
+
+                    item.BBoxLongSideVector = new double[] { vec[0]/norm, vec[1]/norm, vec[2]/norm };
+                }
+                else
+                {
+                    item.BBoxLongSideVector = new double[] { 1, 0, 0 }; // Arbitrarily assigned X direction
+                }
                 item.ComputeDirectionalQuantity();
             }
 

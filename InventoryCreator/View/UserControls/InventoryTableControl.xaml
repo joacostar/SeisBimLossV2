@@ -6,8 +6,7 @@
              xmlns:local="clr-namespace:InventoryCreator.View.UserControls"
              mc:Ignorable="d"
              x:Name="uc"
-             xmlns:vm="clr-namespace:InventoryCreator.ViewModel"
-             d:DesignHeight="450" d:DesignWidth="800">
+             xmlns:vm="clr-namespace:InventoryCreator.ViewModel">
 
 
     <UserControl.Resources>
@@ -170,6 +169,16 @@
                 <DataGridTextColumn Header="Node"
                                     Binding="{Binding NodeNumber, Mode=TwoWay}"
                                     CellStyle="{StaticResource integerCell}"/>
+
+                <DataGridTextColumn Header="VecX"
+                    Binding="{Binding BBoxLongSideVector[0], StringFormat={}{0:F4}}"
+                    CellStyle="{StaticResource propertyCell}"/>
+                <DataGridTextColumn Header="VecY"
+                    Binding="{Binding BBoxLongSideVector[1], StringFormat={}{0:F4}}"
+                    CellStyle="{StaticResource propertyCell}"/>
+                <DataGridTextColumn Header="VecZ"
+                    Binding="{Binding BBoxLongSideVector[2], StringFormat={}{0:F4}}"
+                    CellStyle="{StaticResource propertyCell}"/>
             </DataGrid.Columns>
             <!--MouseLeftButtonDown="">-->
             <!--ItemsSource="{Binding BuildingInventory.BuildingComponents, ElementName=uc}"-->
