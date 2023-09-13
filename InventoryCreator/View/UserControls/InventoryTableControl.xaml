@@ -170,7 +170,7 @@
                                     Binding="{Binding NodeNumber, Mode=TwoWay}"
                                     CellStyle="{StaticResource integerCell}"/>
 
-                <DataGridTextColumn Header="VecX"
+                <!--<DataGridTextColumn Header="VecX"
                     Binding="{Binding BBoxLongSideVector[0], StringFormat={}{0:F4}}"
                     CellStyle="{StaticResource propertyCell}"/>
                 <DataGridTextColumn Header="VecY"
@@ -178,7 +178,7 @@
                     CellStyle="{StaticResource propertyCell}"/>
                 <DataGridTextColumn Header="VecZ"
                     Binding="{Binding BBoxLongSideVector[2], StringFormat={}{0:F4}}"
-                    CellStyle="{StaticResource propertyCell}"/>
+                    CellStyle="{StaticResource propertyCell}"/>-->
             </DataGrid.Columns>
             <!--MouseLeftButtonDown="">-->
             <!--ItemsSource="{Binding BuildingInventory.BuildingComponents, ElementName=uc}"-->
