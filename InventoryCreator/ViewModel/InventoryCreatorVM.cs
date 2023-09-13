@@ -1495,15 +1495,15 @@ namespace InventoryCreator.ViewModel
             //    var x = TextTag3D.CreateTextLabel3D($"{n.PerformanceGroup}", Brushes.Lime, true, 10, new Point3D(n.Xcoord, n.Ycoord, n.Zcoord), true, new Vector3D(1, 0, 0), new Vector3D(0, 0, 1));
             //}
             XbimPoint3D graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
-
+            double verticalTextSize = 0.2; //20 cm
             return visibleBuildingComponents.Count > 0
                 ? visibleBuildingComponents.Select(n =>
-                        TextTag3D.CreateTextLabel3D($"{n.PerformanceGroup}", Brushes.Lime, true, 0.1 * n.LengthZ,
+                        TextTag3D.CreateTextLabel3D($"{n.PerformanceGroup}", Brushes.Lime, true, verticalTextSize,
                         new Point3D(n.Xcoord, n.Ycoord, n.Zcoord + 0.501 * n.LengthZ), false, n.BBoxLongSideVector != null ? new Vector3D(n.BBoxLongSideVector[0], n.BBoxLongSideVector[1], n.BBoxLongSideVector[2]) : new Vector3D(1,0,0), new Vector3D(0, 0, 1),
                         -graphicalOffset.X, -graphicalOffset.Y, -graphicalOffset.Z)
                         ).ToList()
                 : null;
-            
+            //TODO: make text horizontal for horizontal surface elements
         }
 
         public void DisplayPerformanceGroupTags()
