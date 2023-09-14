@@ -6,7 +6,8 @@
         xmlns:local="clr-namespace:InventoryCreator"
         xmlns:vm="clr-namespace:InventoryCreator.ViewModel"
         xmlns:uc="clr-namespace:InventoryCreator.View.UserControls"
-        xmlns:xbim="http://schemas.Xbim.com/Presentation"        
+        xmlns:xbim="http://schemas.Xbim.com/Presentation"
+        xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
         mc:Ignorable="d"        
         WindowStartupLocation="CenterScreen"
         Title="{Binding FilePath, StringFormat=Inventory Creator - {0}}"
@@ -16,7 +17,8 @@
     <Window.Resources>
         <ResourceDictionary>
             <vm:NumberOfSelectedItemsConverter x:Key="selectedItemsNumbToText"/>
-            <vm:NumberOfSelectedInventoryItemsConverter x:Key="selectedInventoryItemsNumbToText"/>            
+            <vm:NumberOfSelectedInventoryItemsConverter x:Key="selectedInventoryItemsNumbToText"/>
+            <vm:TextDoubleConverter x:Key="textDoubleConverter"/>
         </ResourceDictionary>
     </Window.Resources>
 
@@ -101,9 +103,9 @@
                 <MenuItem Header="Write PGs and EDPs to XML"
                           Command="{Binding WriteToPactInputFileCommand}"
                           CommandParameter="{Binding PerformanceGroups}"/>
-                <MenuItem Header="Display PG tags"
+                <!--<MenuItem Header="Display PG tags"
                           Command="{Binding DisplayPerformanceGroupTagsCommand}"
-                          CommandParameter="{Binding BuildingComponents}"/>
+                          CommandParameter="{Binding BuildingComponents}"/>-->
                 <MenuItem Header="Display PG tags 3D"
           Command="{Binding DisplayPerformanceGroupTags3DCommand}"
           CommandParameter="{Binding BuildingComponents}"/>
@@ -118,6 +120,7 @@
             </MenuItem>
             <MenuItem Header="_Tests">
                 <MenuItem Header="Show project's origin" Click="ShowProjectOrigin"/>
+                <MenuItem Header="View bounds" Click="ViewBounds"/>
                 <MenuItem Header="Structural analysis model"
                           Command="{Binding AddStructuralAnalysisModelCommand}"
                           CommandParameter="{Binding Model}"/>
@@ -298,6 +301,19 @@
                         <Button Content="Clear overlays"
                                 Command="{Binding ClearOverlaysCommand}"
                                 CommandParameter="{Binding TagsShown}"/>
+                        <xctk:ColorPicker DisplayColorAndName="True" SelectedColor="{Binding SelectedTagColor}"></xctk:ColorPicker>
+                        <Button Content="Cut"
+                                Command="{Binding AddCuttingPlaneCommand}"
+                                CommandParameter="{Binding Model}"/>
+                        <TextBox Text="{Binding VerticalCuttingHeight, Mode=TwoWay, StringFormat={}{0:N2}, Converter={StaticResource textDoubleConverter}}"
+                                 Width="50"/>
+                        <Slider Value="{Binding VerticalCuttingHeight, Mode=TwoWay}"                                
+                                TickFrequency="0.1"
+                                Width="100"
+                                Minimum="{Binding MinModelHeight}"
+                                Maximum="{Binding MaxModelHeight}"/>
+
+
                     </ToolBar>
                 </ToolBarTray>
                 <xbim:DrawingControl3D Grid.Row="1"

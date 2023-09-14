@@ -40,8 +40,12 @@ namespace InventoryCreator.PerformanceModel
                 // Allows the application of a 2-D brush,
                 // like a SolidColorBrush or TileBrush, to a diffusely-lit 3-D model.
                 // we are creating the brush from the TextBlock
-                Brush = new VisualBrush(textblock)
+                Brush = new VisualBrush(textblock),
+                AmbientColor = Colors.White,
+               
             };
+            //mataterialWithLabel.Freeze();
+
 
             //calculation of text width (assuming that characters are square):
             double width = text.Length * height;

@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Drawing;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
@@ -550,9 +551,9 @@ namespace InventoryCreator.ViewModel
             => new RelayCommand(obj => AddStructuralAnalysisNodeTags(),
                                 obj => obj is StructuralAnalysisModel);
 
-        public ICommand DisplayPerformanceGroupTagsCommand
-            => new RelayCommand(obj => DisplayPerformanceGroupTags(),
-                                obj => BuildingComponents is not null);
+        //public ICommand DisplayPerformanceGroupTagsCommand
+        //    => new RelayCommand(obj => DisplayPerformanceGroupTags(),
+        //                        obj => BuildingComponents is not null);
 
         public ICommand DisplayPerformanceGroupTags3DCommand
             => new RelayCommand(obj => DisplayPerformanceGroupTags3D(),
@@ -561,6 +562,10 @@ namespace InventoryCreator.ViewModel
         public ICommand ClearOverlaysCommand
             => new RelayCommand(obj => ClearOverlays(),
                                 obj => obj is true);
+
+        public ICommand AddCuttingPlaneCommand
+            => new RelayCommand(obj => AddCuttingPlane(),
+                                obj => obj is not null);
 
         public ICommand ComputeDistanceFromAnalysisNodesCommand
             => new RelayCommand(obj => ComputeDistanceFromNodes(),
@@ -686,6 +691,10 @@ namespace InventoryCreator.ViewModel
             }
             OnPropertyChanged("BuildingInventory");
             UpdateBuildingComponents();
+            if (TagsShown)
+            {
+                DisplayPerformanceGroupTags3D();
+            }
         }
 
         public void CreateGroupedInventory(bool groupByPerformanceGroup = true)
@@ -849,6 +858,9 @@ namespace InventoryCreator.ViewModel
             UpdateBuildingComponents();
             InventoryComputationTime = (timer.ElapsedMilliseconds / 1000).ToString();
             AddBuildingStoreysAlias(null);
+            XbimPoint3D graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));            
+            MaxModelHeight = BuildingComponents.Select(c => c.Zcoord + c.LengthZ / 2).OrderBy(c => c).Last() - graphicalOffset.Z;
+            MinModelHeight = BuildingComponents.Select(c => c.Zcoord - c.LengthZ / 2).OrderBy(c => c).First() - graphicalOffset.Z;
         }
         async Task<Inventory> ComputeModelInventoryAsync(string? classificationName = null, Dictionary<string, int>? performanceGroups = null)
         {
@@ -1418,34 +1430,34 @@ namespace InventoryCreator.ViewModel
 
         #endregion
 
-        public List<TextOverlay> GetPerformanceGroupTags()
-        {
-            var textStyle = new TextOverlayStyle
-            {
-                PinBrush = null,
-                Foreground = Brushes.Lime,
-                Background = null,
-                Border = null,
-                Offset = new Vector(0, 0)
-            };
-            var isolatedEntities = BuildingComponents.Where(c => DrawingControl.IsolateInstances.Select(i => i.EntityLabel).Contains(c.EntityLabel)).ToList();
-            var unhiddenEntities = BuildingComponents.Where(c => !DrawingControl.HiddenInstances.Select(i => i.EntityLabel).Contains(c.EntityLabel)).ToList();
-            var visibleBuildingComponents = unhiddenEntities.Where(e => isolatedEntities.Contains(e)).Distinct();
-            return visibleBuildingComponents.Select(n => new TextOverlay($"{n.PerformanceGroup}", new XbimPoint3D(n.Xcoord, n.Ycoord, n.Zcoord), textStyle)).ToList();
-            //foreach (var n in visibleBuildingComponents)
-            //{
-            //    var x = TextTag3D.CreateTextLabel3D($"{n.PerformanceGroup}", Brushes.Lime, true, 10, new Point3D(n.Xcoord, n.Ycoord, n.Zcoord), true, new Vector3D(1, 0, 0), new Vector3D(0, 0, 1));
-            //}
-            //XbimPoint3D graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
-            //return visibleBuildingComponents.Select(n => TextTag3D.CreateTextLabel3D($"{n.PerformanceGroup}", Brushes.Lime, true, 1, new Point3D(n.Xcoord, n.Ycoord, n.Zcoord), true, new Vector3D(1, 0, 0), new Vector3D(0, 0, 1), -graphicalOffset.X, -graphicalOffset.Y, -graphicalOffset.Z)).ToList();
-            //var y = x.FirstOrDefault();
-            //y.Children.Clear();
-            //foreach (var xx in x) { y.Children.Add(xx.Content);}
+        //public List<TextOverlay> GetPerformanceGroupTags()
+        //{
+        //    var textStyle = new TextOverlayStyle
+        //    {
+        //        PinBrush = null,
+        //        Foreground = Brushes.Lime,
+        //        Background = null,
+        //        Border = null,
+        //        Offset = new Vector(0, 0)
+        //    };
+        //    var isolatedEntities = BuildingComponents.Where(c => DrawingControl.IsolateInstances.Select(i => i.EntityLabel).Contains(c.EntityLabel)).ToList();
+        //    var unhiddenEntities = BuildingComponents.Where(c => !DrawingControl.HiddenInstances.Select(i => i.EntityLabel).Contains(c.EntityLabel)).ToList();
+        //    var visibleBuildingComponents = unhiddenEntities.Where(e => isolatedEntities.Contains(e)).Distinct();
+        //    return visibleBuildingComponents.Select(n => new TextOverlay($"{n.PerformanceGroup}", new XbimPoint3D(n.Xcoord, n.Ycoord, n.Zcoord), textStyle)).ToList();
+        //    //foreach (var n in visibleBuildingComponents)
+        //    //{
+        //    //    var x = TextTag3D.CreateTextLabel3D($"{n.PerformanceGroup}", Brushes.Lime, true, 10, new Point3D(n.Xcoord, n.Ycoord, n.Zcoord), true, new Vector3D(1, 0, 0), new Vector3D(0, 0, 1));
+        //    //}
+        //    //XbimPoint3D graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
+        //    //return visibleBuildingComponents.Select(n => TextTag3D.CreateTextLabel3D($"{n.PerformanceGroup}", Brushes.Lime, true, 1, new Point3D(n.Xcoord, n.Ycoord, n.Zcoord), true, new Vector3D(1, 0, 0), new Vector3D(0, 0, 1), -graphicalOffset.X, -graphicalOffset.Y, -graphicalOffset.Z)).ToList();
+        //    //var y = x.FirstOrDefault();
+        //    //y.Children.Clear();
+        //    //foreach (var xx in x) { y.Children.Add(xx.Content);}
 
 
-        }
+        //}
 
-        public List<ModelVisual3D>? GetPerformanceGroupTags3D()
+        public List<ModelVisual3D> GetPerformanceGroupTags3D()
         {
             var textStyle = new TextOverlayStyle
             {
@@ -1488,37 +1500,80 @@ namespace InventoryCreator.ViewModel
             {
                 visibleBuildingComponents.AddRange(BuildingComponents);
             }
-            
-            //return visibleBuildingComponents.Select(n => new TextOverlay($"{n.PerformanceGroup}", new XbimPoint3D(n.Xcoord, n.Ycoord, n.Zcoord), textStyle)).ToList();
-            //foreach (var n in visibleBuildingComponents)
-            //{
-            //    var x = TextTag3D.CreateTextLabel3D($"{n.PerformanceGroup}", Brushes.Lime, true, 10, new Point3D(n.Xcoord, n.Ycoord, n.Zcoord), true, new Vector3D(1, 0, 0), new Vector3D(0, 0, 1));
-            //}
+
+            visibleBuildingComponents = visibleBuildingComponents.Where(c => c.PerformanceGroup > 0).ToList();
+
             XbimPoint3D graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
-            double verticalTextSize = 0.2; //20 cm
-            return visibleBuildingComponents.Count > 0
-                ? visibleBuildingComponents.Select(n =>
-                        TextTag3D.CreateTextLabel3D($"{n.PerformanceGroup}", Brushes.Lime, true, verticalTextSize,
-                        new Point3D(n.Xcoord, n.Ycoord, n.Zcoord + 0.501 * n.LengthZ), false, n.BBoxLongSideVector != null ? new Vector3D(n.BBoxLongSideVector[0], n.BBoxLongSideVector[1], n.BBoxLongSideVector[2]) : new Vector3D(1,0,0), new Vector3D(0, 0, 1),
-                        -graphicalOffset.X, -graphicalOffset.Y, -graphicalOffset.Z)
-                        ).ToList()
-                : null;
-            //TODO: make text horizontal for horizontal surface elements
+            double minVerticalTextSize = 0.1; // m
+            double MaxVerticalTextSize = 0.75; // m
+            var output = new List<ModelVisual3D>();
+            if (visibleBuildingComponents.Count > 0)
+            {                
+                var verticalComponents = visibleBuildingComponents.Where(c => c.LengthZ/c.LengthY >= c.LengthX/c.LengthY || c.LengthZ/c.LengthX >= c.LengthY/c.LengthX);
+                var nonVerticalComponents = visibleBuildingComponents.Where(c => !verticalComponents.Contains(c));
+
+                Vector3D globalX = new(1, 0, 0);
+                Vector3D globalY = new(0, 1, 0);
+                Vector3D globalZ = new(0, 0, 1);
+                Vector3D globalZneg = new(0, 0, -1);
+
+                if (verticalComponents.Any())
+                {                    
+                    foreach (var vc in verticalComponents)
+                    {
+                        output.Add(
+                            TextTag3D.CreateTextLabel3D($"{vc.PerformanceGroup}",
+                            TagsColor,
+                            true,
+                            Math.Min(MaxVerticalTextSize, Math.Max(minVerticalTextSize, 0.125 * vc.LengthZ)),
+                            new Point3D(vc.Xcoord, vc.Ycoord, vc.Zcoord + 0.501 * vc.LengthZ),
+                            false,
+                            vc.BBoxLongSideVector != null ? new Vector3D(vc.BBoxLongSideVector[0], vc.BBoxLongSideVector[1], vc.BBoxLongSideVector[2])
+                                                          : globalX,
+                            globalZ,
+                            -graphicalOffset.X, -graphicalOffset.Y, -graphicalOffset.Z));
+                    }
+                }
+                if (nonVerticalComponents.Any())
+                {
+                    double slendernessThreshold = 3;
+                    foreach (var nvc in nonVerticalComponents)
+                    {
+                        Vector3D longSideVec = nvc.BBoxLongSideVector != null ? new Vector3D(nvc.BBoxLongSideVector[0], nvc.BBoxLongSideVector[1], nvc.BBoxLongSideVector[2])
+                                                                              : globalX;
+                        Vector3D perpSideVec = Vector3D.CrossProduct(longSideVec, globalZneg);
+
+                        var vecLong = nvc.LengthX / nvc.LengthY >= slendernessThreshold || nvc.LengthY / nvc.LengthX >= slendernessThreshold ? longSideVec : globalX;
+                        var vecShort = nvc.LengthX / nvc.LengthY >= slendernessThreshold || nvc.LengthY / nvc.LengthX >= slendernessThreshold ? perpSideVec : globalY;
+
+                        output.Add(
+                            TextTag3D.CreateTextLabel3D($"{nvc.PerformanceGroup}",
+                            TagsColor,
+                            true,
+                            Math.Min(MaxVerticalTextSize, Math.Max(minVerticalTextSize, 0.25 * Math.Min(nvc.LengthX, nvc.LengthY))),
+                            new Point3D(nvc.Xcoord, nvc.Ycoord, nvc.Zcoord + 0.501 * nvc.LengthZ),
+                            false,
+                            vecLong, vecShort, -graphicalOffset.X, -graphicalOffset.Y, -graphicalOffset.Z));
+                    }
+                }
+                
+            }
+            return output;            
         }
 
-        public void DisplayPerformanceGroupTags()
-        {
-            List<TextOverlay> nodeNumberOverlay = GetPerformanceGroupTags();
-            DrawingControl.Overlays.Children.Clear();
-            foreach (var text in nodeNumberOverlay)
-            {
-                DrawingControl.AddTextOverlay(text);
-            }
-            //foreach (var x in GetPerformanceGroupTags())
-            //{
-            //    DrawingControl.Opaques.Children.Add(x);
-            //}
-        }
+        //public void DisplayPerformanceGroupTags()
+        //{
+        //    List<TextOverlay> nodeNumberOverlay = GetPerformanceGroupTags();
+        //    DrawingControl.Overlays.Children.Clear();
+        //    foreach (var text in nodeNumberOverlay)
+        //    {
+        //        DrawingControl.AddTextOverlay(text);
+        //    }
+        //    //foreach (var x in GetPerformanceGroupTags())
+        //    //{
+        //    //    DrawingControl.Opaques.Children.Add(x);
+        //    //}
+        //}
 
         public void DisplayPerformanceGroupTags3D()
         {
@@ -1543,6 +1598,45 @@ namespace InventoryCreator.ViewModel
             set { _tagsShown = value; OnPropertyChanged(); }
         }
 
+        private Brush _tagsColor = Brushes.Lime;
+        public Brush TagsColor
+        {
+            get { return _tagsColor; }
+            set
+            {
+                _tagsColor = value;
+                OnPropertyChanged();
+                if (TagsShown)
+                {
+                    DisplayPerformanceGroupTags3D();
+                }
+            }
+        }
+
+        private System.Windows.Media.Color? _selectedTagColor = System.Windows.Media.Colors.Lime;
+        public System.Windows.Media.Color? SelectedTagColor
+        {
+            get { return _selectedTagColor; }
+            set
+            {
+                _selectedTagColor = value;
+                OnPropertyChanged();
+                UpdateTagColorFromSelection();                              
+            }
+        }
+
+        public void UpdateTagColorFromSelection()
+        {
+            if (SelectedTagColor is System.Windows.Media.Color color)
+            {
+                byte a = color.A;
+                byte r = color.R;
+                byte g = color.G;
+                byte b = color.B;
+                TagsColor = new SolidColorBrush(System.Windows.Media.Color.FromArgb(a, r, g, b));
+            }            
+        }
+
 
         public void ClearOverlays()
         {
@@ -1551,6 +1645,48 @@ namespace InventoryCreator.ViewModel
         }
 
         //Experimenting
+
+        public void AddCuttingPlane()
+        {
+            DrawingControl.SetCutPlane(0, 0, VerticalCuttingHeight, 0, 0, -1);
+            //DrawingControl.SetCutPlane(1, 1, 1, -1, 0, 0);
+        }
+
+        private double _verticalCuttingHeight = 0.0;
+        public double VerticalCuttingHeight
+        {
+            get { return _verticalCuttingHeight; }
+            set
+            {
+                _verticalCuttingHeight = value;
+                OnPropertyChanged();
+                AddCuttingPlane();
+            }
+        }
+
+        private double _maxModelHeight;
+        public double MaxModelHeight
+        {
+            get { return _maxModelHeight; }
+            set
+            {
+                _maxModelHeight = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private double _minModelHeight;
+        public double MinModelHeight
+        {
+            get { return _minModelHeight; }
+            set
+            {
+                _minModelHeight = value;
+                OnPropertyChanged();
+            }
+        }
+
+
 
         //Testing chain
         public async void TestingChain()
@@ -1671,6 +1807,38 @@ namespace InventoryCreator.ViewModel
 
             var graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
             Transform3D transform = new TranslateTransform3D(-graphicalOffset.X, -graphicalOffset.Y, -graphicalOffset.Z);
+
+            GeometryModel3D geom = new()
+            {
+                Material = material,
+                Transform = transform,
+                Geometry = meshGeometry
+            };
+
+            mvisual.Content = geom;
+            DrawingControl.OpaquesVisual3D.Children.Add(mvisual);
+        }
+
+        public void ShowProjectBounds() // does not work right
+        {
+            XbimRect3D bounds = DrawingControl.ModelPositions.ViewSpaceBounds;
+            Point3D point = new(0.5*(bounds.Min.X + bounds.Max.X), 0.5 * (bounds.Min.Y + bounds.Max.Y), 0.5 * (bounds.Min.Z + bounds.Max.Z));
+            XbimPoint3D bounds2 = DrawingControl.ModelPositions.GetPoint(new XbimPoint3D(0, 0, 0));
+            Point3D point2 = new(bounds2.X, bounds2.Y, bounds2.Z);
+            MeshBuilder meshBuilder = new();
+            meshBuilder.AddBox(point2, bounds.SizeX, bounds.SizeY, bounds.SizeZ);
+
+            ModelVisual3D mvisual = new();
+            MeshGeometry3D meshGeometry = meshBuilder.ToMesh();
+
+            DiffuseMaterial material = new()
+            {
+                Brush = new SolidColorBrush(System.Windows.Media.Color.FromRgb(255, 0, 0))
+            };
+
+            var graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
+            Transform3D transform = new TranslateTransform3D(-graphicalOffset.X, -graphicalOffset.Y, -graphicalOffset.Z);
+            //Transform3D transform = new TranslateTransform3D(0, 0, 0);
 
             GeometryModel3D geom = new()
             {

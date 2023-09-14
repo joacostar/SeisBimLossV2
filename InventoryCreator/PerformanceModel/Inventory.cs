@@ -156,7 +156,12 @@ namespace InventoryCreator.PerformanceModel
 
             if (items is not null && items.Any())
             {
-                int uniformPG = pgNumber is not null ? (int)pgNumber : items.OrderBy(i => i.PerformanceGroup).FirstOrDefault()!.PerformanceGroup;
+                int mostCommonPGnumb = items.GroupBy(i => i.PerformanceGroup)
+                                            .OrderBy(grp => grp.Key)
+                                            .Last() // last group will have the most repeated PG number
+                                            .First()
+                                            .PerformanceGroup;
+                int uniformPG = pgNumber is not null ? (int)pgNumber : mostCommonPGnumb;
 
                 foreach (InventoryItem item in items)
                 {
@@ -175,7 +180,7 @@ namespace InventoryCreator.PerformanceModel
             if (performanceGroups is null)
             {
                 int i = 1;
-                foreach (InventoryItem item in newItems)
+                foreach (InventoryItem item in newItems.Where(i => i.Classification is not null))
                 {
                     item.PerformanceGroup = i;
                     i++;

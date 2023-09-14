@@ -266,5 +266,10 @@ namespace InventoryCreator.View
                 }));
 
         }
+
+        private void ViewBounds(object sender, RoutedEventArgs e)
+        {
+            InventoryCreatorVM.ShowProjectBounds();
+        }
     }
 }
