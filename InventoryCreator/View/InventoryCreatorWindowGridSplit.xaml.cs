@@ -55,7 +55,9 @@ namespace InventoryCreator.View
         {
             DrawingControl.IsolateInstances = null;
             DrawingControl.HiddenInstances = null;
+            //DrawingControl.Opaques.Content = DrawingControl.Opaques.Content;
             DrawingControl.ReloadModel(DrawingControl3D.ModelRefreshOptions.ViewPreserveCameraPosition);
+            //DrawingControl.RecalculateView(DrawingControl3D.ModelRefreshOptions.ViewPreserveCameraPosition);
         }
 
         private void SelectUnclassifiedElements(object sender, RoutedEventArgs e)

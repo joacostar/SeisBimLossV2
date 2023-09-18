@@ -151,7 +151,6 @@ namespace InventoryCreator.ViewModel
             set
             {
                 _drawingControl = value;
-                _drawingControl.CreatingVisualsProgressUpdater = new Action<int>(i => { Application.Current.Dispatcher.Invoke(() => { CreatingVisualsProgress = i; }); });
             }
         }
 
@@ -822,15 +821,16 @@ namespace InventoryCreator.ViewModel
                     //Creating the mesh geometry (in XbimXplorer this is done in a try-catch...)
                     var context = new Xbim3DModelContext(model);
                     context.CreateContext(ProgressReporting);
+                    DrawingControl.ProgressReport = ProgressReporting;
                     Model = model;
                     //OpeningIfcProgressPercent = 0;
                     //OpeningIfcProgressStatus = "Creating Visuals";
                     //var progressReport = new Progress<int>(i => OpeningIfcProgressPercent = i);
                     //Application.Current.Dispatcher.Invoke(() =>
-                    //{                        
+                    //{
                     //    DrawingControl.ReloadModel();
                     //});
-                    
+
 
                     OpeningIfcProgressPercent = 0;
                     OpeningIfcProgressStatus = "Ready";
@@ -902,6 +902,7 @@ namespace InventoryCreator.ViewModel
         public async void LoadModel()
         {
             ClearModel();
+                        
             // Configure open file dialog box
             //var dialog = new Microsoft.Win32.OpenFileDialog
             //{
