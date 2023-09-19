@@ -25,7 +25,7 @@ namespace InventoryCreator.View
             InitializeComponent();
             InventoryCreatorVM = (InventoryCreatorVM)DataContext!;
             InventoryCreatorVM.DrawingControl = DrawingControl;
-            DrawingControl.ProgressPercentageReport = new Progress<int>(progress => InventoryCreatorVM.OpeningIfcProgressPercent = progress);
+            //DrawingControl.ProgressPercentageReport = new Progress<int>(progress => InventoryCreatorVM.OpeningIfcProgressPercent = progress);
             //DrawingControl.DefaultLayerStyler.ProgressChanged += OnProgressChanged;
             //InventoryCreatorVM.ProgressPercentageReport = new Progress<int>(progress =>
             //{
