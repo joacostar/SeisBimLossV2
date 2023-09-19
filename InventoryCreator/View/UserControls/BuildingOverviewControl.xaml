@@ -30,13 +30,17 @@
                                          SelectClassificationAndRun="{Binding Path=SelectClassificationAndRun, ElementName=uc}"/>-->
         <TabControl Grid.Row="1">
             <TabItem Header="Elements">
-                <local:ElementTypesViewControl ElementTypes="{Binding Path=BuildingModelOverview.ElementTypes, ElementName=uc}"/>
+                <local:ElementTypesViewControl ElementTypes="{Binding Path=BuildingModelOverview.ElementClasses, ElementName=uc}"/>
             </TabItem>
             <TabItem Header="Groups">
                 <local:IfcGroupViewControl SelectedGroup="{Binding Path=SelectedGroup, ElementName=uc, Mode=TwoWay}"
                                            ModelGroups="{Binding Path=BuildingModelOverview.Groups, ElementName=uc}"
                                            SelectElementsFromSelectedGroup="{Binding Path=SelectElementsFromSelectedGroup, ElementName=uc}"
                                            HideElementsFromSelectedGroup="{Binding Path=HideElementsFromSelectedGroup, ElementName=uc}"/>
+            </TabItem>
+            <TabItem Header="Types">
+                <local:IfcTypesViewControl IfcElementTypes="{Binding Path=BuildingModelOverview.IfcTypes, ElementName=uc}"/>
+
             </TabItem>
         </TabControl>
         
