@@ -455,14 +455,7 @@ namespace InventoryCreator.ViewModel
 
         //}
 
-        private int _creatingVisualsProgress;
-        public int CreatingVisualsProgress
-        {
-            get { return _creatingVisualsProgress; }
-            set { _creatingVisualsProgress = value; }
-        }
-
-
+        
         private int _pactResultProgress;
         public int PactResultProgress
         {
@@ -486,7 +479,73 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        private bool _tagsShown;
+        public bool TagsShown
+        {
+            get { return _tagsShown; }
+            set { _tagsShown = value; OnPropertyChanged(); }
+        }
 
+        private Brush _tagsColor = Brushes.Lime;
+        public Brush TagsColor
+        {
+            get { return _tagsColor; }
+            set
+            {
+                _tagsColor = value;
+                OnPropertyChanged();
+                if (TagsShown)
+                {
+                    DisplayPerformanceGroupTags3D();
+                }
+            }
+        }
+
+        private System.Windows.Media.Color? _selectedTagColor = System.Windows.Media.Colors.Lime;
+        public System.Windows.Media.Color? SelectedTagColor
+        {
+            get { return _selectedTagColor; }
+            set
+            {
+                _selectedTagColor = value;
+                OnPropertyChanged();
+                UpdateTagColorFromSelection();
+            }
+        }
+
+        private double _verticalCuttingHeight = 0.0;
+        public double VerticalCuttingHeight
+        {
+            get { return _verticalCuttingHeight; }
+            set
+            {
+                _verticalCuttingHeight = value;
+                OnPropertyChanged();
+                AddCuttingPlane();
+            }
+        }
+
+        private double _maxModelHeight;
+        public double MaxModelHeight
+        {
+            get { return _maxModelHeight; }
+            set
+            {
+                _maxModelHeight = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private double _minModelHeight;
+        public double MinModelHeight
+        {
+            get { return _minModelHeight; }
+            set
+            {
+                _minModelHeight = value;
+                OnPropertyChanged();
+            }
+        }
 
         #endregion
 
@@ -1272,22 +1331,24 @@ namespace InventoryCreator.ViewModel
                         pgIdnum = Int32.Parse(PGId);
                     }
                     DamageState ds = resultEntry.Value;
-                    IEnumerable<InventoryItem> items = PGsInventoryItemsDict[pgIdnum];
-                    var elements = items.Select(i => Model.Instances[i.EntityLabel]);
-                    foreach (var element in elements)
+                    if (PGsInventoryItemsDict.TryGetValue(pgIdnum, out List<InventoryItem>? items))
                     {
-                        if (element is IPersistEntity entity)
+                        var elements = items.Select(i => Model.Instances[i.EntityLabel]);
+                        foreach (var element in elements)
                         {
-                            elementStates.Add(Tuple.Create(entity, ds));
+                            if (element is IPersistEntity entity)
+                            {
+                                elementStates.Add(Tuple.Create(entity, ds));
+                            }
                         }
-                    }                    
-
+                    }
                 }
+
                 Dictionary<IPersistEntity, sbyte> elementsStates =
                     elementStates.OrderBy(x => x.Item2)
-
                                  .ToDictionary(x => x.Item1,
                                                x => (sbyte)x.Item2);
+
                 DrawingControl.ColorMesh(elementsStates);
             }
         }
@@ -1429,35 +1490,6 @@ namespace InventoryCreator.ViewModel
         }
         #endregion
 
-        #endregion
-
-        //public List<TextOverlay> GetPerformanceGroupTags()
-        //{
-        //    var textStyle = new TextOverlayStyle
-        //    {
-        //        PinBrush = null,
-        //        Foreground = Brushes.Lime,
-        //        Background = null,
-        //        Border = null,
-        //        Offset = new Vector(0, 0)
-        //    };
-        //    var isolatedEntities = BuildingComponents.Where(c => DrawingControl.IsolateInstances.Select(i => i.EntityLabel).Contains(c.EntityLabel)).ToList();
-        //    var unhiddenEntities = BuildingComponents.Where(c => !DrawingControl.HiddenInstances.Select(i => i.EntityLabel).Contains(c.EntityLabel)).ToList();
-        //    var visibleBuildingComponents = unhiddenEntities.Where(e => isolatedEntities.Contains(e)).Distinct();
-        //    return visibleBuildingComponents.Select(n => new TextOverlay($"{n.PerformanceGroup}", new XbimPoint3D(n.Xcoord, n.Ycoord, n.Zcoord), textStyle)).ToList();
-        //    //foreach (var n in visibleBuildingComponents)
-        //    //{
-        //    //    var x = TextTag3D.CreateTextLabel3D($"{n.PerformanceGroup}", Brushes.Lime, true, 10, new Point3D(n.Xcoord, n.Ycoord, n.Zcoord), true, new Vector3D(1, 0, 0), new Vector3D(0, 0, 1));
-        //    //}
-        //    //XbimPoint3D graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
-        //    //return visibleBuildingComponents.Select(n => TextTag3D.CreateTextLabel3D($"{n.PerformanceGroup}", Brushes.Lime, true, 1, new Point3D(n.Xcoord, n.Ycoord, n.Zcoord), true, new Vector3D(1, 0, 0), new Vector3D(0, 0, 1), -graphicalOffset.X, -graphicalOffset.Y, -graphicalOffset.Z)).ToList();
-        //    //var y = x.FirstOrDefault();
-        //    //y.Children.Clear();
-        //    //foreach (var xx in x) { y.Children.Add(xx.Content);}
-
-
-        //}
-
         public List<ModelVisual3D> GetPerformanceGroupTags3D()
         {
             var textStyle = new TextOverlayStyle
@@ -1488,7 +1520,7 @@ namespace InventoryCreator.ViewModel
                                                                                  .Contains(c.EntityLabel))
                     );
             }
-            
+
             if (unhiddenEntities.Count > 0 && isolatedEntities.Count > 0)
             {
                 visibleBuildingComponents.AddRange(unhiddenEntities.Where(isolatedEntities.Contains).Distinct());
@@ -1509,8 +1541,8 @@ namespace InventoryCreator.ViewModel
             double MaxVerticalTextSize = 0.75; // m
             var output = new List<ModelVisual3D>();
             if (visibleBuildingComponents.Count > 0)
-            {                
-                var verticalComponents = visibleBuildingComponents.Where(c => c.LengthZ/c.LengthY >= c.LengthX/c.LengthY || c.LengthZ/c.LengthX >= c.LengthY/c.LengthX);
+            {
+                var verticalComponents = visibleBuildingComponents.Where(c => c.LengthZ / c.LengthY >= c.LengthX / c.LengthY || c.LengthZ / c.LengthX >= c.LengthY / c.LengthX);
                 var nonVerticalComponents = visibleBuildingComponents.Where(c => !verticalComponents.Contains(c));
 
                 Vector3D globalX = new(1, 0, 0);
@@ -1519,7 +1551,7 @@ namespace InventoryCreator.ViewModel
                 Vector3D globalZneg = new(0, 0, -1);
 
                 if (verticalComponents.Any())
-                {                    
+                {
                     foreach (var vc in verticalComponents)
                     {
                         output.Add(
@@ -1557,24 +1589,10 @@ namespace InventoryCreator.ViewModel
                             vecLong, vecShort, -graphicalOffset.X, -graphicalOffset.Y, -graphicalOffset.Z));
                     }
                 }
-                
-            }
-            return output;            
-        }
 
-        //public void DisplayPerformanceGroupTags()
-        //{
-        //    List<TextOverlay> nodeNumberOverlay = GetPerformanceGroupTags();
-        //    DrawingControl.Overlays.Children.Clear();
-        //    foreach (var text in nodeNumberOverlay)
-        //    {
-        //        DrawingControl.AddTextOverlay(text);
-        //    }
-        //    //foreach (var x in GetPerformanceGroupTags())
-        //    //{
-        //    //    DrawingControl.Opaques.Children.Add(x);
-        //    //}
-        //}
+            }
+            return output;
+        }
 
         public void DisplayPerformanceGroupTags3D()
         {
@@ -1588,41 +1606,6 @@ namespace InventoryCreator.ViewModel
                 }
 
                 TagsShown = true;
-            }            
-        }
-
-        private bool _tagsShown;
-
-        public bool TagsShown
-        {
-            get { return _tagsShown; }
-            set { _tagsShown = value; OnPropertyChanged(); }
-        }
-
-        private Brush _tagsColor = Brushes.Lime;
-        public Brush TagsColor
-        {
-            get { return _tagsColor; }
-            set
-            {
-                _tagsColor = value;
-                OnPropertyChanged();
-                if (TagsShown)
-                {
-                    DisplayPerformanceGroupTags3D();
-                }
-            }
-        }
-
-        private System.Windows.Media.Color? _selectedTagColor = System.Windows.Media.Colors.Lime;
-        public System.Windows.Media.Color? SelectedTagColor
-        {
-            get { return _selectedTagColor; }
-            set
-            {
-                _selectedTagColor = value;
-                OnPropertyChanged();
-                UpdateTagColorFromSelection();                              
             }
         }
 
@@ -1635,15 +1618,19 @@ namespace InventoryCreator.ViewModel
                 byte g = color.G;
                 byte b = color.B;
                 TagsColor = new SolidColorBrush(System.Windows.Media.Color.FromArgb(a, r, g, b));
-            }            
+            }
         }
-
 
         public void ClearOverlays()
         {
             DrawingControl.Overlays.Children.Clear();
             TagsShown = false;
         }
+
+        #endregion
+
+
+
 
         //Experimenting
 
@@ -1653,39 +1640,7 @@ namespace InventoryCreator.ViewModel
             //DrawingControl.SetCutPlane(1, 1, 1, -1, 0, 0);
         }
 
-        private double _verticalCuttingHeight = 0.0;
-        public double VerticalCuttingHeight
-        {
-            get { return _verticalCuttingHeight; }
-            set
-            {
-                _verticalCuttingHeight = value;
-                OnPropertyChanged();
-                AddCuttingPlane();
-            }
-        }
-
-        private double _maxModelHeight;
-        public double MaxModelHeight
-        {
-            get { return _maxModelHeight; }
-            set
-            {
-                _maxModelHeight = value;
-                OnPropertyChanged();
-            }
-        }
-
-        private double _minModelHeight;
-        public double MinModelHeight
-        {
-            get { return _minModelHeight; }
-            set
-            {
-                _minModelHeight = value;
-                OnPropertyChanged();
-            }
-        }
+        
 
 
 

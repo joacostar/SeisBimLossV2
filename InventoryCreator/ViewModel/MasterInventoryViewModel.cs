@@ -31,7 +31,7 @@ namespace InventoryCreator.ViewModel
         public ObservableCollection<Inventory> Inventories { get; set; }
         public ObservableCollection<InventoryItem> InventoryItems { get; set; }
 
-        public InventoryCreatorWindow? InventoryCreatorWindow { get; set; }
+        public InventoryCreatorWindowGridSplit? InventoryCreatorWindow { get; set; }
 
         private InventoryCreatorVM _inventoryCreatorViewModel;
 
@@ -101,7 +101,7 @@ namespace InventoryCreator.ViewModel
 
         public void CreateNewInventoryFromIfc()
         {
-            InventoryCreatorWindow = new InventoryCreatorWindow();
+            InventoryCreatorWindow = new InventoryCreatorWindowGridSplit();
             InventoryCreatorWindow.Show();
             InventoryCreatorViewModel = InventoryCreatorWindow.InventoryCreatorVM;
         }

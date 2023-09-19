@@ -1,7 +1,7 @@
 ﻿<Application x:Class="InventoryCreator.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:InventoryCreator"
+             xmlns:local="clr-namespace:InventoryCreator"             
              StartupUri="View/InventoryCreatorWindowGridSplit.xaml">
     <Application.Resources>
         <SolidColorBrush x:Key="buttonsColor" Color="RoyalBlue"/>
