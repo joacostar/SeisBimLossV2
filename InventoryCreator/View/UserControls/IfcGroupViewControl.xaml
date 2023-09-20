@@ -31,14 +31,22 @@
                   x:Name="GroupListView"
                   HorizontalContentAlignment="Stretch"
                   ItemsSource="{Binding Path=ModelGroups, ElementName=uc}"
-                  SelectedValue="{Binding Path=SelectedGroup, ElementName=uc, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                  SelectedValue="{Binding Path=SelectedGroup, ElementName=uc}">
             <ListView.ItemTemplate>
                 <DataTemplate>
-                    <TextBlock Text="{Binding Path=Name}">
+                    <TextBlock>
+                        <Run Text="{Binding Path=ExpressName}"
+                             Foreground="DodgerBlue"/>
+                        <Run Text="{Binding Path=GroupName, StringFormat={} - {0}}"/>
+                        <Run Text="{Binding Path=GroupElementCount, StringFormat={} ({0})}"
+                             Foreground="DodgerBlue"/>
                         <TextBlock.ContextMenu>
                             <ContextMenu>
                                 <MenuItem Header="Select elements in this group"
                                           Command="{Binding Source={x:Reference Name=uc}, Path=SelectElementsFromSelectedGroup}"
+                                          CommandParameter="{Binding Source={x:Reference Name=uc}, Path=SelectedGroup}"/>
+                                <MenuItem Header="Isolate elements in this group"
+                                          Command="{Binding Source={x:Reference Name=uc}, Path=IsolateSelectedGroup}"
                                           CommandParameter="{Binding Source={x:Reference Name=uc}, Path=SelectedGroup}"/>
                                 <MenuItem Header="Hide elements in this group"
                                           Command="{Binding Source={x:Reference Name=uc}, Path=HideElementsFromSelectedGroup}"

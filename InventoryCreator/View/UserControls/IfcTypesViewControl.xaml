@@ -30,12 +30,15 @@
               x:Name="IfcTypesListView"
               HorizontalContentAlignment="Stretch"
               ItemsSource="{Binding Path=IfcElementTypes, ElementName=uc}"
-              SelectedValue="{Binding Path=SelectedIfcElementType, ElementName=uc, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+              SelectedValue="{Binding Path=SelectedIfcElementType, ElementName=uc}">
             <ListView.ItemTemplate>
                 <DataTemplate>
                     <TextBlock>
-                        <Run Text="{Binding Path=ExpressType, ElementName=uc}"/>
-                        <Run Text="{Binding Path=TypedElementCount, ElementName=uc, StringFormat={} ({0})}"/>
+                        <Run Text="{Binding Path=ExpressType}"
+                             Foreground="DodgerBlue"/>
+                        <Run Text="{Binding Path=TypeName, StringFormat={} - {0}}"/>
+                        <Run Text="{Binding Path=TypedElementCount, StringFormat={} ({0})}"
+                             Foreground="DodgerBlue"/>
                     </TextBlock>
                 </DataTemplate>
             </ListView.ItemTemplate>

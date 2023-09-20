@@ -51,13 +51,11 @@ namespace InventoryCreator.View
             InventoryCreatorVM.IsolateEntities(DrawingControl.Selection);
         }
 
-        private void RestoreView(object sender, RoutedEventArgs e)
+        private void ReloadModel(object sender, RoutedEventArgs e)
         {
             DrawingControl.IsolateInstances = null;
-            DrawingControl.HiddenInstances = null;
-            //DrawingControl.Opaques.Content = DrawingControl.Opaques.Content;
-            DrawingControl.ReloadModel(DrawingControl3D.ModelRefreshOptions.ViewPreserveCameraPosition);
-            //DrawingControl.RecalculateView(DrawingControl3D.ModelRefreshOptions.ViewPreserveCameraPosition);
+            DrawingControl.HiddenInstances = null;            
+            DrawingControl.ReloadModel(DrawingControl3D.ModelRefreshOptions.ViewPreserveCameraPosition);            
         }
 
         private void SelectUnclassifiedElements(object sender, RoutedEventArgs e)
@@ -272,6 +270,11 @@ namespace InventoryCreator.View
         private void ViewBounds(object sender, RoutedEventArgs e)
         {
             InventoryCreatorVM.ShowProjectBounds();
+        }
+
+        private void RestoreView(object sender, RoutedEventArgs e)
+        {
+            DrawingControl.RestoreView2();
         }
     }
 }

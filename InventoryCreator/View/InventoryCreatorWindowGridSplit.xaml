@@ -257,9 +257,10 @@
                 
                 <GroupBox Grid.Row="2"
                           Header="Building Overview">
-                    <uc:BuildingOverviewControl BuildingModelOverview="{Binding ModelOverview}"                                                
-                                                SelectedGroup="{Binding SelectedGroup, Mode=TwoWay}"                                                
+                    <uc:BuildingOverviewControl BuildingModelOverview="{Binding ModelOverview}"
+                                                SelectedGroup="{Binding SelectedGroup, Mode=TwoWay}"
                                                 SelectElementsFromSelectedGroup="{Binding SelectGroupCommand}"
+                                                IsolateSelectedGroup="{Binding IsolateGroupCommand}"
                                                 HideElementsFromSelectedGroup="{Binding HideGroupCommand}"/>
                 </GroupBox>
                 
@@ -286,10 +287,13 @@
                     <ToolBar>
                         <Button Content="Isolate"
                                 Click="IsolateSelected"/>
-                        <Button Content="Restore"
-                                Click="RestoreView"/>
                         <Button Content="Hide"
                                 Click="HideSelected"/>
+                        <Button Content="Restore view"
+                                Click="ReloadModel"/>
+                        <Button Content="Reload Model"
+                                Click="ReloadModel"/>
+                        
                         <Button Content="GridSelectionToModelSelection"
                                 CommandParameter="{Binding ElementName=inventoryTableControl, Path=ChildGrid.SelectedItems}"
                                 Command="{Binding DataGridSelectionToVMCommand}"/>
@@ -312,6 +316,7 @@
                                 Width="100"
                                 Minimum="{Binding MinModelHeight}"
                                 Maximum="{Binding MaxModelHeight}"/>
+                        
 
 
                     </ToolBar>

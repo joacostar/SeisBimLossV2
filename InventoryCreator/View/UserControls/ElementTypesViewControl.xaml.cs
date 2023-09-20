@@ -27,15 +27,15 @@ namespace InventoryCreator.View.UserControls
             InitializeComponent();
         }
 
-        public IEnumerable<ElementTypesStruct> ElementTypes
+        public IEnumerable<IfcElementOverview> ElementTypes
         {
-            get { return (IEnumerable<ElementTypesStruct>)GetValue(ElementTypesProperty); }
+            get { return (IEnumerable<IfcElementOverview>)GetValue(ElementTypesProperty); }
             set { SetValue(ElementTypesProperty, value); }
         }
 
         // Using a DependencyProperty as the backing store for ElementTypes.  This enables animation, styling, binding, etc...
         public static readonly DependencyProperty ElementTypesProperty =
-            DependencyProperty.Register("ElementTypes", typeof(IEnumerable<ElementTypesStruct>), typeof(ElementTypesViewControl), new PropertyMetadata(null, SetValue));
+            DependencyProperty.Register("ElementTypes", typeof(IEnumerable<IfcElementOverview>), typeof(ElementTypesViewControl), new PropertyMetadata(null, SetValue));
 
         private static void SetValue(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {

@@ -19,7 +19,7 @@ namespace InventoryCreator.ViewModel
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            return (value is ElementTypesStruct et) ? $"{et.ElementType}" : "Express Type";
+            return (value is IfcElementOverview et) ? $"{et.ElementClass}" : "Express Type";
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
@@ -32,7 +32,7 @@ namespace InventoryCreator.ViewModel
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            return (value is ElementTypesStruct et) ? $" ({et.ElementTypeQuantity})" : " (0)";
+            return (value is IfcElementOverview et) ? $" ({et.ElementClassCount})" : " (0)";
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)

@@ -33,7 +33,7 @@
                       SelectionChanged="ifcEntitiesListView_SelectionChanged">
             <ListView.ItemTemplate>
                 <DataTemplate>
-                    <local:ElementTypeGroupDisplay ElementType="{Binding}"/>
+                    <local:ElementTypeGroupDisplay ElementClass="{Binding}"/>
                 </DataTemplate>
             </ListView.ItemTemplate>
         </ListView>

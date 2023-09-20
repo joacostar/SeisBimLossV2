@@ -10,8 +10,8 @@ namespace InventoryCreator.PerformanceModel
     {
         public IfcStore? Model { get; set; }
         public IEnumerable<IIfcClassification>? ClassificationSchemes { get; set; }
-        public IEnumerable<ElementTypesStruct>? ElementClasses { get; set; }
-        public IEnumerable<IIfcGroup>? Groups { get; set; }
+        public IEnumerable<IfcElementOverview>? ElementClasses { get; set; }
+        public IEnumerable<IfcGroupOverview>? Groups { get; set; }
         public IEnumerable<IfcElementTypeOverview>? IfcTypes { get; set; }
 
         public IfcModelOverview()
@@ -32,41 +32,34 @@ namespace InventoryCreator.PerformanceModel
             IfcTypes = GetIfcTypesInModel(model);
         }
 
-        //public IfcModelOverview(IEnumerable<IIfcClassification> classificationSchemes, IEnumerable<ElementTypesStruct> elementTypes)
-        //{
-        //    ClassificationSchemes = classificationSchemes;
-        //    ElementTypes = elementTypes;
-        //}
-
-
-
+        
         // Static functions to get the required properties from a _model
         public static IEnumerable<IIfcClassification> GetClassificationSchemes(IfcStore model)
         {
             return model.Instances.OfType<IIfcClassification>();
         }
-        public static IEnumerable<ElementTypesStruct> GetElementTypes(IfcStore model)
+        public static IEnumerable<IfcElementOverview> GetElementTypes(IfcStore model)
         {
             return model.Instances.OfType<IIfcElement>()
                 .GroupBy(t => t.ExpressType)
-                .Select(g => new ElementTypesStruct(g.FirstOrDefault()!.ExpressType, g.Count()));
+                .Select(g => new IfcElementOverview(g.FirstOrDefault()!.ExpressType, g.Count()));
         }
 
-        public static IEnumerable<IIfcGroup> GetGroupsInModel(IfcStore model)
+        public static IEnumerable<IfcGroupOverview> GetGroupsInModel(IfcStore model)
         {
-            return model.Instances.OfType<IIfcGroup>();
+            //return model.Instances.OfType<IIfcGroup>();
+            return model.Instances.OfType<IIfcRelAssignsToGroup>()
+                .Where(r => r.RelatingGroup is IIfcGroup)
+                .Select(r => new IfcGroupOverview(r.RelatingGroup, r.RelatedObjects.Count))
+                .OrderByDescending(r => r.GroupElementCount);
         }
 
         public static List<IfcElementTypeOverview> GetIfcTypesInModel(IfcStore model)
         {
-            //return model.Instances.OfType<IIfcElementType>().GroupBy(i => i.Name).Select(grp => (grp.FirstOrDefault(), grp.Count()));
-            //return model.Instances.OfType<IIfcRelDefinesByType>()
-            //                      .Where(r => r.RelatingType is IIfcElementType && r.RelatingType is not IIfcSpatialStructureElementType)
-            //                      .Select(r => Tuple.Create(r.RelatingType as IIfcElementType, r.RelatedObjects.Count))
-            //                      .ToList();
             return model.Instances.OfType<IIfcRelDefinesByType>()
                                   .Where(r => r.RelatingType is IIfcElementType && r.RelatingType is not IIfcSpatialStructureElementType)
-                                  .Select(r => new IfcElementTypeOverview((IIfcElementType)r.RelatingType, r.RelatingType.Name, r.RelatedObjects.Count))
+                                  .Select(r => new IfcElementTypeOverview((IIfcElementType)r.RelatingType, r.RelatedObjects.Count))
+                                  .OrderByDescending(r => r.TypedElementCount)
                                   .ToList();
         }
     }

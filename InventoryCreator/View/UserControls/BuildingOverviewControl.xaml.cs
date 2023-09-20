@@ -30,8 +30,6 @@ namespace InventoryCreator.View.UserControls
             InitializeComponent();
         }
 
-
-
         public IfcModelOverview BuildingModelOverview
         {
             get => (IfcModelOverview)GetValue(BuildingModelOverviewProperty);
@@ -54,15 +52,15 @@ namespace InventoryCreator.View.UserControls
             }
         }
 
-        public IIfcGroup SelectedGroup
+        public IfcGroupOverview SelectedGroup
         {
-            get { return (IIfcGroup)GetValue(SelectedGroupProperty); }
+            get { return (IfcGroupOverview)GetValue(SelectedGroupProperty); }
             set { SetValue(SelectedGroupProperty, value); }
         }
 
         // Using a DependencyProperty as the backing store for SelectedGroup.  This enables animation, styling, binding, etc...
         public static readonly DependencyProperty SelectedGroupProperty =
-            DependencyProperty.Register("SelectedGroup", typeof(IIfcGroup), typeof(BuildingOverviewControl), new PropertyMetadata(null));
+            DependencyProperty.Register("SelectedGroup", typeof(IfcGroupOverview), typeof(BuildingOverviewControl), new PropertyMetadata(null));
 
         //public IIfcClassification SelectedClassification { get; set; }
 
@@ -108,5 +106,15 @@ namespace InventoryCreator.View.UserControls
         // Using a DependencyProperty as the backing store for SelectElementsFromSelectedGroup.  This enables animation, styling, binding, etc...
         public static readonly DependencyProperty HideElementsFromSelectedGroupProperty =
             DependencyProperty.Register("HideElementsFromSelectedGroup", typeof(ICommand), typeof(BuildingOverviewControl), new PropertyMetadata(null));
+
+        public ICommand IsolateSelectedGroup
+        {
+            get { return (ICommand)GetValue(IsolateSelectedGroupProperty); }
+            set { SetValue(IsolateSelectedGroupProperty, value); }
+        }
+
+        // Using a DependencyProperty as the backing store for IsolateSelectedGroup.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty IsolateSelectedGroupProperty =
+            DependencyProperty.Register("IsolateSelectedGroup", typeof(ICommand), typeof(BuildingOverviewControl), new PropertyMetadata(null));
     }
 }

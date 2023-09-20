@@ -10,14 +10,14 @@ namespace InventoryCreator.PerformanceModel
 {
     public class IfcElementTypeOverview
     {
-        public ExpressType ExpressType { get; set; }
-        public string TypeName { get; set; }
+        public string ExpressType { get; set; }
+        public string? TypeName { get; set; }
         public int TypedElementCount { get; set; }
 
-        public IfcElementTypeOverview(IIfcElementType ifcType, string name, int count)
+        public IfcElementTypeOverview(IIfcElementType ifcType, int count)
         {
-            ExpressType = ifcType.ExpressType;
-            TypeName = name;
+            ExpressType = ifcType.ExpressType.ExpressName;
+            TypeName = ifcType.Name;
             TypedElementCount = count;
         }
     }

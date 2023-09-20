@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using InventoryCreator.PerformanceModel;
+using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -17,26 +18,26 @@ namespace InventoryCreator.View.UserControls
         }
 
 
-        public IIfcGroup SelectedGroup
+        public IfcGroupOverview SelectedGroup
         {
-            get { return (IIfcGroup)GetValue(SelectedGroupProperty); }
+            get { return (IfcGroupOverview)GetValue(SelectedGroupProperty); }
             set { SetValue(SelectedGroupProperty, value); }
         }
 
         // Using a DependencyProperty as the backing store for SelectedGroup.  This enables animation, styling, binding, etc...
         public static readonly DependencyProperty SelectedGroupProperty =
-            DependencyProperty.Register("SelectedGroup", typeof(IIfcGroup), typeof(IfcGroupViewControl), new PropertyMetadata(null));
+            DependencyProperty.Register("SelectedGroup", typeof(IfcGroupOverview), typeof(IfcGroupViewControl), new PropertyMetadata(null));
 
 
-        public IEnumerable<IIfcGroup> ModelGroups
+        public IEnumerable<IfcGroupOverview> ModelGroups
         {
-            get { return (IEnumerable<IIfcGroup>)GetValue(ModelGroupsProperty); }
+            get { return (IEnumerable<IfcGroupOverview>)GetValue(ModelGroupsProperty); }
             set { SetValue(ModelGroupsProperty, value); }
         }
 
         // Using a DependencyProperty as the backing store for ModelGroups.  This enables animation, styling, binding, etc...
         public static readonly DependencyProperty ModelGroupsProperty =
-            DependencyProperty.Register("ModelGroups", typeof(IEnumerable<IIfcGroup>), typeof(IfcGroupViewControl), new PropertyMetadata(null));
+            DependencyProperty.Register("ModelGroups", typeof(IEnumerable<IfcGroupOverview>), typeof(IfcGroupViewControl), new PropertyMetadata(null));
 
 
         public ICommand SelectElementsFromSelectedGroup
@@ -59,5 +60,19 @@ namespace InventoryCreator.View.UserControls
         // Using a DependencyProperty as the backing store for SelectElementsFromSelectedGroup.  This enables animation, styling, binding, etc...
         public static readonly DependencyProperty HideElementsFromSelectedGroupProperty =
             DependencyProperty.Register("HideElementsFromSelectedGroup", typeof(ICommand), typeof(IfcGroupViewControl), new PropertyMetadata(null));
+
+
+
+        public ICommand IsolateSelectedGroup
+        {
+            get { return (ICommand)GetValue(IsolateSelectedGroupProperty); }
+            set { SetValue(IsolateSelectedGroupProperty, value); }
+        }
+
+        // Using a DependencyProperty as the backing store for IsolateSelectedGroup.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty IsolateSelectedGroupProperty =
+            DependencyProperty.Register("IsolateSelectedGroup", typeof(ICommand), typeof(IfcGroupViewControl), new PropertyMetadata(null));
+
+
     }
 }

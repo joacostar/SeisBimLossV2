@@ -297,8 +297,8 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        private IIfcGroup _selectedGroup;
-        public IIfcGroup SelectedGroup
+        private IfcGroupOverview _selectedGroup;
+        public IfcGroupOverview SelectedGroup
         {
             get => _selectedGroup;
             set
@@ -551,24 +551,24 @@ namespace InventoryCreator.ViewModel
 
         #region COMMANDS
 
-        //public ComputeInventoryCommand  SelectClassificationCommand { get; set; }
+        
         public ICommand SelectClassificationCommand
             => new RelayCommand(async obj => await GetModelInventoryAsync(),
                                       obj => obj is IIfcClassification);
 
-        //public SelectGroupCommand SelectGroupCommand { get; set; }
+        
         public ICommand SelectGroupCommand
             => new RelayCommand(obj => SelectElementsFromSelectedGroup(),
-                                obj => obj is IIfcGroup);
+                                obj => obj is IfcGroupOverview);
 
-        //public HideGroupCommand HideGroupCommand { get; set; }
+        
         public ICommand HideGroupCommand
             => new RelayCommand(obj => HideElementsFromSelectedGroup(),
-                                obj => obj is IIfcGroup);
+                                obj => obj is IfcGroupOverview);
 
         public ICommand IsolateGroupCommand
             => new RelayCommand(obj => IsolateElementsFromSelectedGroup(),
-                                obj => obj is IIfcGroup);
+                                obj => obj is IfcGroupOverview);
 
         public ICommand GroupInventoryByStoreyAndClassificationCommand
             => new RelayCommand(obj => CreateGroupedInventory(false),
@@ -1212,11 +1212,11 @@ namespace InventoryCreator.ViewModel
 
         #region Basic Selection Methods
         //The following two methods use logic copied from XbimXplorer
-        public void HideEntities(IEnumerable<IPersistEntity> entities)
+        public void HideEntities(IEnumerable<IPersistEntity>? entities)
         {
             if (entities != null)
             {
-                if (DrawingControl.HiddenInstances != null)
+                if (DrawingControl.HiddenInstances != null && DrawingControl.HiddenInstances.Count > 0)
                 {
                     IEnumerable<IPersistEntity> singleEntities = DrawingControl.HiddenInstances
                                                                 .Concat(entities)
@@ -1239,7 +1239,7 @@ namespace InventoryCreator.ViewModel
         {
             if (entities != null)
             {
-                if (DrawingControl.IsolateInstances != null)
+                if (DrawingControl.IsolateInstances != null && DrawingControl.IsolateInstances.Count > 0)
                 {
                     //IEnumerable<IPersistEntity> singleEntities = DrawingControl.IsolateInstances
                     //                                            .Concat(entities)
@@ -1387,9 +1387,9 @@ namespace InventoryCreator.ViewModel
             return assignsTosystem != null ? assignsTosystem.RelatedObjects.OfType<IIfcElement>() : null;
         }
 
-        public IEnumerable<IIfcElement> GetElementsFromSelectedGroup()
+        public IEnumerable<IIfcElement>? GetElementsFromSelectedGroup()
         {
-            return SelectedGroup?.IsGroupedBy.FirstOrDefault().RelatedObjects.OfType<IIfcElement>();
+            return SelectedGroup?.IfcGroupEntity?.IsGroupedBy?.FirstOrDefault()?.RelatedObjects.OfType<IIfcElement>();
         }
 
         public void SelectElementsFromSelectedGroup()
@@ -1397,7 +1397,10 @@ namespace InventoryCreator.ViewModel
             if (SelectedGroup != null)
             {
                 var elementsFromGroup = GetElementsFromSelectedGroup();
-                SelectGeometry3DFromElements(elementsFromGroup);
+                if (elementsFromGroup != null)
+                {
+                    SelectGeometry3DFromElements(elementsFromGroup);
+                }                
             }
         }
 
@@ -1405,7 +1408,11 @@ namespace InventoryCreator.ViewModel
         {
             if (SelectedGroup != null)
             {
-                HideEntities(GetElementsFromSelectedGroup());
+                var elementsFromGroup = GetElementsFromSelectedGroup();
+                if (elementsFromGroup != null)
+                {
+                    HideEntities(elementsFromGroup);
+                }
             }
         }
 
@@ -1414,7 +1421,10 @@ namespace InventoryCreator.ViewModel
             if (SelectedGroup != null)
             {
                 var elementsFromGroup = GetElementsFromSelectedGroup();
-                IsolateEntities(elementsFromGroup);
+                if (elementsFromGroup != null)
+                {
+                    IsolateEntities(elementsFromGroup);
+                }
             }
         }
 

@@ -29,23 +29,23 @@ namespace InventoryCreator.View.UserControls
             InitializeComponent();
         }
 
-        public ElementTypesStruct ElementType
+        public IfcElementOverview ElementClass
         {
-            get { return (ElementTypesStruct)GetValue(ElementTypeProperty); }
-            set { SetValue(ElementTypeProperty, value); }
+            get { return (IfcElementOverview)GetValue(ElementClassProperty); }
+            set { SetValue(ElementClassProperty, value); }
         }
 
         // Using a DependencyProperty as the backing store for MyProperty.  This enables animation, styling, binding, etc...
-        public static readonly DependencyProperty ElementTypeProperty =
-            DependencyProperty.Register("ElementType", typeof(ElementTypesStruct), typeof(ElementTypeGroupDisplay), new PropertyMetadata(new ElementTypesStruct(new ExpressType(typeof(IfcBuildingElement)), 0), SetValue));
+        public static readonly DependencyProperty ElementClassProperty =
+            DependencyProperty.Register("ElementClass", typeof(IfcElementOverview), typeof(ElementTypeGroupDisplay), new PropertyMetadata(null));
 
-        private static void SetValue(DependencyObject d, DependencyPropertyChangedEventArgs e)
-        {
-            if (d is ElementTypeGroupDisplay elementTypeGroup)
-            {
-                elementTypeGroup.DataContext = elementTypeGroup.ElementType;
-            }
-        }
+        //private static void SetValue(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        //{
+        //    if (d is ElementTypeGroupDisplay elementTypeGroup)
+        //    {
+        //        elementTypeGroup.DataContext = elementTypeGroup.ElementClass;
+        //    }
+        //}
     }
 
     //public struct ElementTypeGroupStruct
