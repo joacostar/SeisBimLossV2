@@ -290,7 +290,7 @@
                         <Button Content="Hide"
                                 Click="HideSelected"/>
                         <Button Content="Restore view"
-                                Click="ReloadModel"/>
+                                Click="RestoreView"/>
                         <Button Content="Reload Model"
                                 Click="ReloadModel"/>
                         
