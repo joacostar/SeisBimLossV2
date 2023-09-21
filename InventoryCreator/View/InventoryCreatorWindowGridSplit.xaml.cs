@@ -274,7 +274,7 @@ namespace InventoryCreator.View
 
         private void RestoreView(object sender, RoutedEventArgs e)
         {
-            DrawingControl.RestoreView2();
+            DrawingControl.RestoreView();
         }
     }
 }

@@ -11,7 +11,8 @@ namespace InventoryCreator.Storage
     {
         [PrimaryKey]
         public int Id { get; set; }
-        public string IfcModelName { get; set; }
-        public string IfcModelFilePath { get; set; }
+        public string? IfcModelName { get; set; }
+        public string? IfcModelFilePath { get; set; }
+        //TODO: add name of reference classification, storey alias
     }
 }

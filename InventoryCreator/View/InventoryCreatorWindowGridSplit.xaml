@@ -291,8 +291,7 @@
                                 Click="HideSelected"/>
                         <Button Content="Restore view"
                                 Click="RestoreView"/>
-                        <Button Content="Reload Model"
-                                Click="ReloadModel"/>
+                        
                         
                         <Button Content="GridSelectionToModelSelection"
                                 CommandParameter="{Binding ElementName=inventoryTableControl, Path=ChildGrid.SelectedItems}"
@@ -316,6 +315,11 @@
                                 Width="100"
                                 Minimum="{Binding MinModelHeight}"
                                 Maximum="{Binding MaxModelHeight}"/>
+                        <Button Content="Rename PGs"
+                                Command="{Binding RenamePerformanceGroupsCommand}"
+                                CommandParameter="{Binding BuildingInventory}"/>
+                        <Button Content="Reload Model"
+                                Click="ReloadModel"/>
                         
 
 

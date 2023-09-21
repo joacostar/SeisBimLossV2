@@ -117,7 +117,6 @@ namespace InventoryCreator.ViewModel
         }
 
         private List<IIfcBuildingStorey> _buildingStoreys;
-
         public List<IIfcBuildingStorey> BuildingStoreys
         {
             get { return _buildingStoreys; }
@@ -129,7 +128,6 @@ namespace InventoryCreator.ViewModel
         }
 
         private IIfcBuildingStorey _selectedStorey;
-
         public IIfcBuildingStorey SelectedStorey
         {
             get { return _selectedStorey; }
@@ -141,10 +139,7 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        //public DrawingControl3D DrawingControl { get; set; }
-
         private DrawingControl3D _drawingControl;
-
         public DrawingControl3D DrawingControl
         {
             get { return _drawingControl; }
@@ -265,12 +260,7 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        //public void BuildingComponentsChanged()
-        //{
-        //    OnPropertyChanged("BuildingInventory");
-        //}
-
-        //public IEnumerable<InventoryItem> PreviousBuildingComponents { get; set; }
+        
 
 
         private IIfcClassification _selectedClassification;
@@ -547,11 +537,23 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        private Dictionary<string, int>? _globalIdPerformanceGroupDict = null;
+        public Dictionary<string, int>? GlobalIdPerformanceGroupDict
+        {
+            get { return _globalIdPerformanceGroupDict; }
+            set
+            {
+                _globalIdPerformanceGroupDict = value;
+                OnPropertyChanged();
+            }
+        }
+
+
         #endregion
 
         #region COMMANDS
 
-        
+
         public ICommand SelectClassificationCommand
             => new RelayCommand(async obj => await GetModelInventoryAsync(),
                                       obj => obj is IIfcClassification);
@@ -681,7 +683,10 @@ namespace InventoryCreator.ViewModel
             => new RelayCommand(obj => CreateNewInventory(), obj => true);
 
         public ICommand LoadSavedInventoryCommand
-            => new RelayCommand(obj => LoadSavedInventory(), obj => true);
+            => new RelayCommand(obj => LoadIndividualStoredInventory(), obj => true);
+
+        public ICommand RenamePerformanceGroupsCommand
+            => new RelayCommand(obj => RenamePerformanceGroups(), obj => true);
 
         public ICommand SaveInventoryChangesCommand
             => new RelayCommand(obj => SaveInventoryChanges(), obj => obj is IEnumerable<InventoryItem>);
@@ -917,17 +922,19 @@ namespace InventoryCreator.ViewModel
             UpdateBuildingComponents();
             InventoryComputationTime = (timer.ElapsedMilliseconds / 1000).ToString();
             AddBuildingStoreysAlias(null);
+            GlobalIdPerformanceGroupDict = BuildingInventory!.BuildingComponents!.ToDictionary(c => c.GlobalId!, c => c.PerformanceGroup);
             XbimPoint3D graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));            
             MaxModelHeight = BuildingComponents.Select(c => c.Zcoord + c.LengthZ / 2).OrderBy(c => c).Last() - graphicalOffset.Z;
             MinModelHeight = BuildingComponents.Select(c => c.Zcoord - c.LengthZ / 2).OrderBy(c => c).First() - graphicalOffset.Z;
         }
         async Task<Inventory> ComputeModelInventoryAsync(string? classificationName = null, Dictionary<string, int>? performanceGroups = null)
         {
+            var globalIdPerformanceGroups = performanceGroups is null ? GlobalIdPerformanceGroupDict : performanceGroups;
             return (classificationName is null)
                 ? await InventoryFunctions.GenerateInventoryFromModelAsync(
-                    Model, SelectedClassification.Name.ToString(), DoAllFromGeom, ExcludedIfcTypes, performanceGroups)
+                    Model, SelectedClassification.Name.ToString(), DoAllFromGeom, ExcludedIfcTypes, globalIdPerformanceGroups)
                 : await InventoryFunctions.GenerateInventoryFromModelAsync(
-                    Model, classificationName, DoAllFromGeom, ExcludedIfcTypes, performanceGroups);
+                    Model, classificationName, DoAllFromGeom, ExcludedIfcTypes, globalIdPerformanceGroups);
         }
 
         public void AddBuildingStoreysAlias(IEnumerable<StoreyAlias> storeyAlias)
@@ -1036,9 +1043,10 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        public async void LoadSavedInventory()
+        public async void LoadIndividualStoredInventory()
         {
-            var fileName = LoadFileName("db3", "(.db3)|*.db3");
+            string? fileName = LoadFileName("db3", "(.db3)|*.db3");
+
             if (fileName is not null)
             {
                 InventoryStorageDbFile = fileName;
@@ -1062,12 +1070,35 @@ namespace InventoryCreator.ViewModel
                 LoadOpenSeesResults();
                 BuildingInventory.CreateGroupedComponents(Inventory.InventoryGroupCriteria.ByPerformanceGroup);
                 UpdateBuildingComponents();
-                OnPropertyChanged("BuildingInventory");
+                OnPropertyChanged(nameof(BuildingInventory));
                 ComputeDistanceFromNodes();
                 CreatePerformanceGroups();
                 CreateEdpArrays();
             }
         }
+
+        public void RenamePerformanceGroups()
+        {
+            var performanceGroupsItems = BuildingInventory!.BuildingComponents!
+                .Where(c => c.PerformanceGroup > 0)
+                .GroupBy(c => c.PerformanceGroup)
+                .ToDictionary(grp => grp.Key, grp => grp.ToList());
+            int numberOfPGs = performanceGroupsItems.Keys.Count;
+            var PGnumberSwap = performanceGroupsItems.Keys.Select((c, index) => (c, index)).ToDictionary(c => c.c, c => c.index);
+            var newNumbers = Enumerable.Range(1, numberOfPGs);
+            foreach (var performanceGroup in performanceGroupsItems)
+            {
+                foreach (var item in performanceGroup.Value)
+                {
+                    item.PerformanceGroup = PGnumberSwap[performanceGroup.Key];
+                }
+            }
+            UpdateBuildingComponents();
+            OnPropertyChanged(nameof(BuildingInventory));
+            ComputeDistanceFromNodes();            
+        }
+
+        //TODO: make a method and graphical tools to better assign PG numbers to elements selected (it should show a list with the available ones, the user selects it or writes it into a textbox
 
         //TODO: the inventory Id is not working logically. Where should I create it? -> MasterInventory
         public void SaveInventoryChanges()
