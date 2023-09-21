@@ -737,6 +737,7 @@ namespace InventoryCreator.ViewModel
                     GroupedBuildingComponents.Add(item);
                 }
             }
+            GlobalIdPerformanceGroupDict = BuildingInventory!.BuildingComponents!.ToDictionary(c => c.GlobalId!, c => c.PerformanceGroup);
         }
 
         public void AssignCommonPGNumber()
@@ -752,7 +753,8 @@ namespace InventoryCreator.ViewModel
             {
                 BuildingInventory.BuildingComponents!.Add(item);
             }
-            OnPropertyChanged("BuildingInventory");
+            
+            OnPropertyChanged(nameof(BuildingInventory));
             UpdateBuildingComponents();
             if (TagsShown)
             {
@@ -922,7 +924,7 @@ namespace InventoryCreator.ViewModel
             UpdateBuildingComponents();
             InventoryComputationTime = (timer.ElapsedMilliseconds / 1000).ToString();
             AddBuildingStoreysAlias(null);
-            GlobalIdPerformanceGroupDict = BuildingInventory!.BuildingComponents!.ToDictionary(c => c.GlobalId!, c => c.PerformanceGroup);
+            
             XbimPoint3D graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));            
             MaxModelHeight = BuildingComponents.Select(c => c.Zcoord + c.LengthZ / 2).OrderBy(c => c).Last() - graphicalOffset.Z;
             MinModelHeight = BuildingComponents.Select(c => c.Zcoord - c.LengthZ / 2).OrderBy(c => c).First() - graphicalOffset.Z;
