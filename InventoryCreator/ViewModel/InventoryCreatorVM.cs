@@ -249,7 +249,13 @@ namespace InventoryCreator.ViewModel
         public ObservableCollection<InventoryItem> BuildingComponents
         {
             get { return _buildingComponents; }
-            set { _buildingComponents = value; }
+            set
+            {
+                _buildingComponents = value;
+                OnPropertyChanged();
+                BuildingInventory?.BuildingComponents?.Clear();
+                BuildingInventory?.BuildingComponents?.AddRange(BuildingComponents);
+            }
         }
 
         private ObservableCollection<InventoryItem> _groupedBuildingComponents;
@@ -1086,7 +1092,7 @@ namespace InventoryCreator.ViewModel
                 .GroupBy(c => c.PerformanceGroup)
                 .ToDictionary(grp => grp.Key, grp => grp.ToList());
             int numberOfPGs = performanceGroupsItems.Keys.Count;
-            var PGnumberSwap = performanceGroupsItems.Keys.Select((c, index) => (c, index)).ToDictionary(c => c.c, c => c.index);
+            var PGnumberSwap = performanceGroupsItems.Keys.Select((c, index) => (c, index)).ToDictionary(c => c.c, c => c.index + 1);
             var newNumbers = Enumerable.Range(1, numberOfPGs);
             foreach (var performanceGroup in performanceGroupsItems)
             {

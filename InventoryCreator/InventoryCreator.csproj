@@ -7,7 +7,12 @@
     <UseWPF>true</UseWPF>
     <StartupObject>InventoryCreator.App</StartupObject>
     <Platforms>AnyCPU;x64;x86</Platforms>
+    <ApplicationIcon>View\Icon\Icon1.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="View\Icon\Icon1.ico" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="CsvHelper" Version="30.0.1" />
