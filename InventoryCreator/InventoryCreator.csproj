@@ -7,13 +7,13 @@
     <UseWPF>true</UseWPF>
     <StartupObject>InventoryCreator.App</StartupObject>
     <Platforms>AnyCPU;x64;x86</Platforms>
-    <ApplicationIcon>View\Icon\Icon1.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
-    <Resource Include="View\Icon\Icon1.ico" />
+    <None Remove="View\Icon\icontest.png" />
   </ItemGroup>
-
+  
+  
   <ItemGroup>
     <PackageReference Include="CsvHelper" Version="30.0.1" />
     <PackageReference Include="Extended.Wpf.Toolkit" Version="4.5.1" />
@@ -26,6 +26,10 @@
     <ProjectReference Include="..\..\..\xBIM\MyIfcMethodsLibrary\MyIfcMethodsLibrary.csproj" />
     <ProjectReference Include="..\..\..\xBIM\XbimXplorerModified\Xbim.Presentation\Xbim.Presentation.csproj" />
     <ProjectReference Include="..\PactHelper\PactHelper.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="View\Icon\icontest.png" />
   </ItemGroup>
 
 </Project>

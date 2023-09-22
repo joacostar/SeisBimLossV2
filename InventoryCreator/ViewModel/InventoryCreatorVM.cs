@@ -554,6 +554,16 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        private List<PerformanceGroupColor> _performanceGroupsColors;
+        public List<PerformanceGroupColor> PerformanceGroupsColors
+        {
+            get { return _performanceGroupsColors; }
+            set
+            {
+                _performanceGroupsColors = value;
+                OnPropertyChanged();
+            }
+        }
 
         #endregion
 
@@ -609,6 +619,10 @@ namespace InventoryCreator.ViewModel
             => new RelayCommand(obj => IsolateEntities(GetElementsInSelectedStorey()),
                                 obj => SelectedStorey is IIfcBuildingStorey);
 
+        public ICommand HideElementsInSelectedStoreyCommand
+            => new RelayCommand(obj => HideEntities(GetElementsInSelectedStorey()),
+                                obj => SelectedStorey is IIfcBuildingStorey);
+
         public ICommand AddStructuralAnalysisModelCommand
             => new RelayCommand(obj => AddStructuralAnalysisModel(),
                                 obj => obj is IfcStore);
@@ -617,12 +631,12 @@ namespace InventoryCreator.ViewModel
             => new RelayCommand(obj => AddStructuralAnalysisNodeTags(),
                                 obj => obj is StructuralAnalysisModel);
 
-        //public ICommand DisplayPerformanceGroupTagsCommand
-        //    => new RelayCommand(obj => DisplayPerformanceGroupTags(),
-        //                        obj => BuildingComponents is not null);
-
         public ICommand DisplayPerformanceGroupTags3DCommand
             => new RelayCommand(obj => DisplayPerformanceGroupTags3D(),
+                                obj => BuildingComponents is not null);
+
+        public ICommand DisplayPerformanceGroupTags3DHorizontalCommand
+            => new RelayCommand(obj => DisplayPerformanceGroupTags3D(true),
                                 obj => BuildingComponents is not null);
 
         public ICommand ClearOverlaysCommand
@@ -744,6 +758,41 @@ namespace InventoryCreator.ViewModel
                 }
             }
             GlobalIdPerformanceGroupDict = BuildingInventory!.BuildingComponents!.ToDictionary(c => c.GlobalId!, c => c.PerformanceGroup);
+            UpdatePerformanceGroupColors();
+        }
+
+        public void UpdatePerformanceGroupColors()
+        {
+            //TODO: PG = 0 gets white color, other get random color
+            //TODO: function to color visible elements by performance group color (or maybe just color the tags?)
+            PerformanceGroupsColors = BuildingInventory!.BuildingComponents!
+                .GroupBy(i => i.PerformanceGroup)
+                .OrderBy(i => i.Key)
+                .Select(i => new PerformanceGroupColor(i.Key, Colors.AliceBlue)).ToList();
+        }
+
+        //TODO: make this a dictionary with <pgnumb, color> entries
+        public List<System.Windows.Media.Color> GetColorFromPGNumber(List<int> pgNumbers)
+        {
+            var rnd = new Random();
+            List<System.Windows.Media.Color> colors = new List<System.Windows.Media.Color>();
+
+            foreach (int numb in pgNumbers)
+            {
+                if (numb == 0)
+                {
+                    colors.Add(Colors.White);
+                }
+                else
+                {
+
+                    float r = (float)rnd.NextDouble();
+                    float g = (float)rnd.NextDouble();
+                    float b = (float)rnd.NextDouble();
+                    colors.Add(System.Windows.Media.Color.FromScRgb(1.0f, r, g, b));
+                }
+            }
+            return colors;
         }
 
         public void AssignCommonPGNumber()
@@ -1053,6 +1102,8 @@ namespace InventoryCreator.ViewModel
 
         public async void LoadIndividualStoredInventory()
         {
+            ClearModel();
+
             string? fileName = LoadFileName("db3", "(.db3)|*.db3");
 
             if (fileName is not null)
@@ -1087,23 +1138,34 @@ namespace InventoryCreator.ViewModel
 
         public void RenamePerformanceGroups()
         {
-            var performanceGroupsItems = BuildingInventory!.BuildingComponents!
-                .Where(c => c.PerformanceGroup > 0)
-                .GroupBy(c => c.PerformanceGroup)
-                .ToDictionary(grp => grp.Key, grp => grp.ToList());
-            int numberOfPGs = performanceGroupsItems.Keys.Count;
-            var PGnumberSwap = performanceGroupsItems.Keys.Select((c, index) => (c, index)).ToDictionary(c => c.c, c => c.index + 1);
-            var newNumbers = Enumerable.Range(1, numberOfPGs);
-            foreach (var performanceGroup in performanceGroupsItems)
+            if (BuildingInventory.BuildingComponents is not null)
             {
-                foreach (var item in performanceGroup.Value)
+                foreach (InventoryItem item in BuildingInventory.BuildingComponents.Where(i => i.Classification is null))
                 {
-                    item.PerformanceGroup = PGnumberSwap[performanceGroup.Key];
+                    item.PerformanceGroup = 0;
                 }
+
+                var performanceGroupsItems = BuildingInventory!.BuildingComponents!
+                    .Where(c => c.Classification is not null)
+                    .GroupBy(c => c.PerformanceGroup)
+                    .ToDictionary(grp => grp.Key, grp => grp.ToList());
+
+                int numberOfPGs = performanceGroupsItems.Keys.Count;
+                var PGnumberSwap = performanceGroupsItems.Keys.Select((c, index) => (c, index)).ToDictionary(c => c.c, c => c.index + 1);
+                //var newNumbers = Enumerable.Range(1, numberOfPGs);
+                foreach (var performanceGroup in performanceGroupsItems)
+                {
+                    foreach (var item in performanceGroup.Value)
+                    {
+                        item.PerformanceGroup = PGnumberSwap[performanceGroup.Key];
+                    }
+                }
+
+                UpdateBuildingComponents();
+                OnPropertyChanged(nameof(BuildingInventory));
+                ComputeDistanceFromNodes();
             }
-            UpdateBuildingComponents();
-            OnPropertyChanged(nameof(BuildingInventory));
-            ComputeDistanceFromNodes();            
+            
         }
 
         //TODO: make a method and graphical tools to better assign PG numbers to elements selected (it should show a list with the available ones, the user selects it or writes it into a textbox
@@ -1257,10 +1319,9 @@ namespace InventoryCreator.ViewModel
             {
                 if (DrawingControl.HiddenInstances != null && DrawingControl.HiddenInstances.Count > 0)
                 {
-                    IEnumerable<IPersistEntity> singleEntities = DrawingControl.HiddenInstances
+                    IEnumerable<IPersistEntity>? singleEntities = DrawingControl.HiddenInstances
                                                                 .Concat(entities)
-                                                                .GroupBy(e => (e as IIfcElement).GlobalId)
-                                                                .Select(g => g.FirstOrDefault())
+                                                                .Distinct()
                                                                 .ToList()
                                                                 .AsParallel();
                     DrawingControl.HiddenInstances.Clear();
@@ -1274,7 +1335,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        public void IsolateEntities(IEnumerable<IPersistEntity> entities)
+        public void IsolateEntities(IEnumerable<IPersistEntity>? entities)
         {
             if (entities != null)
             {
@@ -1539,17 +1600,8 @@ namespace InventoryCreator.ViewModel
         }
         #endregion
 
-        public List<ModelVisual3D> GetPerformanceGroupTags3D()
+        public List<InventoryItem?> GetVisibleItems()
         {
-            var textStyle = new TextOverlayStyle
-            {
-                PinBrush = null,
-                Foreground = Brushes.Lime,
-                Background = null,
-                Border = null,
-                Offset = new Vector(0, 0)
-            };
-
             var isolatedEntities = new List<InventoryItem?>();
             var unhiddenEntities = new List<InventoryItem?>();
             var visibleBuildingComponents = new List<InventoryItem?>();
@@ -1558,21 +1610,21 @@ namespace InventoryCreator.ViewModel
             {
                 isolatedEntities.AddRange(
                     BuildingComponents.Where(c => DrawingControl.IsolateInstances.Select(i => i.EntityLabel)
-                                                                                 .Contains(c.EntityLabel))
-                    );
+                                                                                 .Contains(c.EntityLabel)));
             }
 
             if (DrawingControl.HiddenInstances is List<IPersistEntity> hidden && hidden.Count > 0)
             {
                 unhiddenEntities.AddRange(
                     BuildingComponents.Where(c => !DrawingControl.HiddenInstances.Select(i => i.EntityLabel)
-                                                                                 .Contains(c.EntityLabel))
-                    );
+                                                                                 .Contains(c.EntityLabel)));
             }
 
             if (unhiddenEntities.Count > 0 && isolatedEntities.Count > 0)
             {
-                visibleBuildingComponents.AddRange(unhiddenEntities.Where(isolatedEntities.Contains).Distinct());
+                visibleBuildingComponents.AddRange(
+                    unhiddenEntities.Where(isolatedEntities.Contains)
+                                    .Distinct());
             }
             else if (unhiddenEntities.Count == 0 && isolatedEntities.Count > 0)
             {
@@ -1583,15 +1635,19 @@ namespace InventoryCreator.ViewModel
                 visibleBuildingComponents.AddRange(BuildingComponents);
             }
 
-            visibleBuildingComponents = visibleBuildingComponents.Where(c => c.PerformanceGroup > 0).ToList();
+            return visibleBuildingComponents.Where(c => c.PerformanceGroup > 0).ToList();
+        }
 
+
+        public List<ModelVisual3D> Get3DTagsAligned(List<InventoryItem?> visibleBuildingComponents, double minVerticalTextSize = 0.1, double MaxVerticalTextSize = 0.75)
+        {
             XbimPoint3D graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
-            double minVerticalTextSize = 0.1; // m
-            double MaxVerticalTextSize = 0.75; // m
+            
             var output = new List<ModelVisual3D>();
+
             if (visibleBuildingComponents.Count > 0)
             {
-                var verticalComponents = visibleBuildingComponents.Where(c => c.LengthZ / c.LengthY >= c.LengthX / c.LengthY || c.LengthZ / c.LengthX >= c.LengthY / c.LengthX);
+                var verticalComponents = visibleBuildingComponents.Where(InventoryItem.ItemIsVertical);
                 var nonVerticalComponents = visibleBuildingComponents.Where(c => !verticalComponents.Contains(c));
 
                 Vector3D globalX = new(1, 0, 0);
@@ -1643,11 +1699,65 @@ namespace InventoryCreator.ViewModel
             return output;
         }
 
-        public void DisplayPerformanceGroupTags3D()
+        public List<ModelVisual3D> Get3DTagsHorizontal(List<InventoryItem?> visibleBuildingComponents, double minVerticalTextSize = 0.2, double MaxVerticalTextSize = 0.75)
+        {
+            XbimPoint3D graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
+
+            var output = new List<ModelVisual3D>();
+
+            if (visibleBuildingComponents.Count > 0)
+            {
+                Vector3D globalX = new(1, 0, 0);
+                Vector3D globalY = new(0, 1, 0);
+                Vector3D globalZ = new(0, 0, 1);
+                Vector3D globalZneg = new(0, 0, -1);
+
+                double slendernessThreshold = 3;
+                foreach (var visibleComp in visibleBuildingComponents)
+                {
+                    Vector3D longSideVec = visibleComp.BBoxLongSideVector != null
+                        ? new Vector3D(visibleComp.BBoxLongSideVector[0], visibleComp.BBoxLongSideVector[1], visibleComp.BBoxLongSideVector[2])
+                        : globalX;
+                    Vector3D perpSideVec = Vector3D.CrossProduct(longSideVec, globalZneg);
+
+                    var vecLong = visibleComp.LengthX / visibleComp.LengthY >= slendernessThreshold || visibleComp.LengthY / visibleComp.LengthX >= slendernessThreshold ? longSideVec : globalX;
+                    var vecShort = visibleComp.LengthX / visibleComp.LengthY >= slendernessThreshold || visibleComp.LengthY / visibleComp.LengthX >= slendernessThreshold ? perpSideVec : globalY;
+
+                    output.Add(
+                        TextTag3D.CreateTextLabel3D($"{visibleComp.PerformanceGroup}",
+                        TagsColor,
+                        true,
+                        Math.Min(MaxVerticalTextSize, Math.Max(minVerticalTextSize, 0.25 * Math.Min(visibleComp.LengthX, visibleComp.LengthY))),
+                        new Point3D(visibleComp.Xcoord, visibleComp.Ycoord, visibleComp.Zcoord + 0.501 * visibleComp.LengthZ),
+                        false,
+                        vecLong, vecShort, -graphicalOffset.X, -graphicalOffset.Y, -graphicalOffset.Z));
+                }
+
+            }
+            return output;
+        }
+
+        public List<ModelVisual3D> GetPerformanceGroupTags3D(bool horizontalTags = false)
+        {
+            var textStyle = new TextOverlayStyle
+            {
+                PinBrush = null,
+                Foreground = Brushes.Lime,
+                Background = null,
+                Border = null,
+                Offset = new Vector(0, 0)
+            };
+
+            List<InventoryItem?> visibleBuildingComponents = GetVisibleItems();
+            
+            return horizontalTags ? Get3DTagsHorizontal(visibleBuildingComponents) : Get3DTagsAligned(visibleBuildingComponents);
+        }
+
+        public void DisplayPerformanceGroupTags3D(bool horizontalTags = false)
         {
             ClearOverlays();
 
-            if (GetPerformanceGroupTags3D() is List<ModelVisual3D> tags)
+            if (GetPerformanceGroupTags3D(horizontalTags) is List<ModelVisual3D> tags)
             {
                 foreach (var tag in tags)
                 {

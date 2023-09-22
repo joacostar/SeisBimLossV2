@@ -12,13 +12,13 @@
         WindowStartupLocation="CenterScreen"
         Title="{Binding FilePath, StringFormat=Inventory Creator - {0}}"
         Height="768" Width="1365"
-        x:Name="cvw2">
+        x:Name="cvw2" Icon="/View/Icon/icontest.png">
 
     <Window.Resources>
         <ResourceDictionary>
             <vm:NumberOfSelectedItemsConverter x:Key="selectedItemsNumbToText"/>
             <vm:NumberOfSelectedInventoryItemsConverter x:Key="selectedInventoryItemsNumbToText"/>
-            <vm:TextDoubleConverter x:Key="textDoubleConverter"/>
+            <vm:TextDoubleConverter x:Key="textDoubleConverter"/>            
         </ResourceDictionary>
     </Window.Resources>
 
@@ -240,7 +240,9 @@
                                                     <MenuItem Header="Isolate storey"
                                                               Command="{Binding Source={x:Reference Name=InventoryCreatorViewModel}, Path=IsolateElementsInSelectedStoreyCommand}"
                                                               CommandParameter="{Binding Source={x:Reference Name=InventoryCreatorViewModel}, Path=SelectedStorey}"/>
-                                                    <MenuItem Header="Hide storey"/>
+                                                    <MenuItem Header="Hide storey"                                                              
+                                                              Command="{Binding Source={x:Reference Name=InventoryCreatorViewModel}, Path=HideElementsInSelectedStoreyCommand}"
+                                                              CommandParameter="{Binding Source={x:Reference Name=InventoryCreatorViewModel}, Path=SelectedStorey}"/>
                                                 </ContextMenu>
                                             </TextBlock.ContextMenu>
                                         </TextBlock>
@@ -301,6 +303,8 @@
                                 CommandParameter="{Binding SelectedInventoryItems}"/>
                         <Button Content="Display PGs"
                                 Command="{Binding DisplayPerformanceGroupTags3DCommand}"/>
+                        <Button Content="Display PGs Horizontal"
+                                Command="{Binding DisplayPerformanceGroupTags3DHorizontalCommand}"/>
                         <Button Content="Clear overlays"
                                 Command="{Binding ClearOverlaysCommand}"
                                 CommandParameter="{Binding TagsShown}"/>
@@ -320,7 +324,11 @@
                                 CommandParameter="{Binding BuildingInventory}"/>
                         <Button Content="Reload Model"
                                 Click="ReloadModel"/>
-                        
+                        <Button Content="Plan view"
+                                Click="SetPlanView"/>
+                        <Button Content="3D view"
+                                Click="SetPerspectiveView"/>
+
 
 
                     </ToolBar>
@@ -388,13 +396,25 @@
                             <DataGrid ItemsSource="{Binding OpenSeesResults.DriftsOutput}"/>
                         </TabItem>
                         <TabItem Header="Performance Groups">
+                            <ListView ItemsSource="{Binding PerformanceGroupsColors}">
+                                <ListView.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding PerformanceGroupNumber}" Margin="5" VerticalAlignment="Center"/>
+                                            <xctk:ColorPicker SelectedColor="{Binding PerformanceGroupVisualColor}" Width="50" Margin="5"></xctk:ColorPicker>
+                                        </StackPanel>                                        
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                                
+                            </ListView>
+                        </TabItem>
+                        <TabItem Header="PACT Performance Groups">
                             <DataGrid ItemsSource="{Binding PerformanceGroups}"/>
                         </TabItem>
-                        <TabItem Header="EDPs">
+                        <TabItem Header="PACT EDPs">
                             <DataGrid ItemsSource="{Binding EdpArrays}"/>
                         </TabItem>
-                        <TabItem x:Name="pactResultsTabItem"
-             Header="Pact Results" Height="18" VerticalAlignment="Top">
+                        <TabItem x:Name="pactResultsTabItem" Header="Pact Results" Height="18" VerticalAlignment="Top">
                             <Grid HorizontalAlignment="Stretch">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>

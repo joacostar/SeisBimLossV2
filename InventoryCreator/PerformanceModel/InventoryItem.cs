@@ -82,6 +82,15 @@ namespace InventoryCreator.PerformanceModel
         public static bool ItemIsDirectional(InventoryItem item)
             => item.Directionality == FragilityUtils.DemandDirectionality.YES;
 
+        /// <summary>
+        /// Return true if the aspect ratio of one of the vertical faces of an item's bounding box
+        /// has a larger aspect ratio than its corresponding horizontal ratio. This is definition is made-up,
+        /// but it works for the purpose of giving 3D text tags a better orientation.
+        /// </summary>
+        /// <param name="item"></param>
+        /// <returns></returns>
+        public static bool ItemIsVertical(InventoryItem item)
+            => (item.LengthZ/item.LengthY >= item.LengthX/item.LengthY) || (item.LengthZ/item.LengthX >= item.LengthY/item.LengthX);
 
         public enum QuantityName : sbyte
         {

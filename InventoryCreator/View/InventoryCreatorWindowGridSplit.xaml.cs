@@ -5,9 +5,12 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Media3D;
 using System.Windows.Threading;
+using HelixToolkit.Wpf;
 using InventoryCreator.PerformanceModel;
 using InventoryCreator.ViewModel;
+using Xbim.Common.Geometry;
 using Xbim.Presentation;
 
 
@@ -275,6 +278,23 @@ namespace InventoryCreator.View
         private void RestoreView(object sender, RoutedEventArgs e)
         {
             DrawingControl.RestoreView();
+        }
+
+        private void SetPlanView(object sender, RoutedEventArgs e)
+        {
+            DrawingControl.Viewport.Orthographic = true;
+            XbimPoint3D origin = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
+            Vector3D lookAt = new(0, 0, -1);
+            //var newPosition = DrawingControl.Viewport.Camera.Position;
+            var newPosition = new Point3D(origin.X, origin.Y, origin.Z);
+            //DrawingControl.Viewport.CameraController.ChangeDirection(lookAt, new Vector3D(0,1,0));
+            DrawingControl.Viewport.SetView(newPosition, lookAt, new Vector3D(0, 1, 0));
+        }
+
+        private void SetPerspectiveView(object sender, RoutedEventArgs e)
+        {
+            DrawingControl.Viewport.Orthographic = false;
+            DrawingControl.ViewHome();
         }
     }
 }
