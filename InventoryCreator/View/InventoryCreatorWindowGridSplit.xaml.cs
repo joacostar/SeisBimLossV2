@@ -44,7 +44,7 @@ namespace InventoryCreator.View
 
 
 
-            private void HideSelected(object sender, RoutedEventArgs e)
+        private void HideSelected(object sender, RoutedEventArgs e)
         {
             InventoryCreatorVM.HideEntities(DrawingControl.Selection);
         }
@@ -68,39 +68,29 @@ namespace InventoryCreator.View
         }
         private void SelectByClassificationCode(object sender, RoutedEventArgs e)
         {
-            var classifiedElements = InventoryCreatorVM.SelectClassifiedElements();
+            var classifiedElements = InventoryCreatorVM.GetClassifiedElementsBySelectedClassification();
             InventoryCreatorVM.SelectGeometry3DFromElements(classifiedElements);
         }
 
-        private void IsolateByClassificationCode(object sender, RoutedEventArgs e)
-        {
-            var classifiedElements = InventoryCreatorVM.SelectClassifiedElements();
-            InventoryCreatorVM.IsolateEntities(classifiedElements);
-        }
+        //private void IsolateByClassificationCode(object sender, RoutedEventArgs e)
+        //{
+        //    var classifiedElements = InventoryCreatorVM.GetClassifiedElementsBySelectedClassification();
+        //    InventoryCreatorVM.IsolateEntities(classifiedElements);
+        //}
+             
 
-        //private void SelectByIfcEntity(object sender, RoutedEventArgs e)
+        //private void IsolateByIfcEntity(object sender, RoutedEventArgs e)
         //{
         //    var elementsToSelect = InventoryCreatorVM.GetElementsOfSelectedIfcClass();
-        //    InventoryCreatorVM.SelectGeometry3DFromElements(elementsToSelect);
+        //    InventoryCreatorVM.IsolateEntities(elementsToSelect);
         //}
 
-        private void IsolateByIfcEntity(object sender, RoutedEventArgs e)
-        {
-            var elementsToSelect = InventoryCreatorVM.GetElementsOfSelectedIfcClass();
-            InventoryCreatorVM.IsolateEntities(elementsToSelect);
-        }
-
-        //private void SelectByIfcType(object sender, RoutedEventArgs e)
+       
+        //private void IsolateByIfcType(object sender, RoutedEventArgs e)
         //{
         //    var elementsToSelect = InventoryCreatorVM.GetElementsOfSelectedIfcType();
-        //    InventoryCreatorVM.SelectGeometry3DFromElements(elementsToSelect);
+        //    InventoryCreatorVM.IsolateEntities(elementsToSelect);
         //}
-
-        private void IsolateByIfcType(object sender, RoutedEventArgs e)
-        {
-            var elementsToSelect = InventoryCreatorVM.GetElementsOfSelectedIfcType();
-            InventoryCreatorVM.IsolateEntities(elementsToSelect);
-        }
 
         private void SelectByIfcGroup(object sender, RoutedEventArgs e)
         {
@@ -108,17 +98,17 @@ namespace InventoryCreator.View
             InventoryCreatorVM.SelectGeometry3DFromElements(selectedElements);
         }
 
-        private void IsolateByIfcGroup(object sender, RoutedEventArgs e)
-        {
-            var classifiedElements = InventoryCreatorVM.GetElementsInElementSameGroup();
-            InventoryCreatorVM.IsolateEntities(classifiedElements);
-        }
+        //private void IsolateByIfcGroup(object sender, RoutedEventArgs e)
+        //{
+        //    var classifiedElements = InventoryCreatorVM.GetElementsInElementSameGroup();
+        //    InventoryCreatorVM.IsolateEntities(classifiedElements);
+        //}
 
-        private void HideElementsInOtherStoreys(object sender, RoutedEventArgs e)
-        {
-            var elemensInOtherStoreys = InventoryCreatorVM.SelectAllElementsInOtherStoreys();
-            InventoryCreatorVM.HideEntities(elemensInOtherStoreys);
-        }
+        //private void HideElementsInOtherStoreys(object sender, RoutedEventArgs e)
+        //{
+        //    var elemensInOtherStoreys = InventoryCreatorVM.GetElementsInOtherStoreys();
+        //    InventoryCreatorVM.HideEntities(elemensInOtherStoreys);
+        //}
 
 
 

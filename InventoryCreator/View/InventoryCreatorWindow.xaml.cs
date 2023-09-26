@@ -53,13 +53,13 @@ namespace InventoryCreator.View
         }
         private void SelectByClassificationCode(object sender, RoutedEventArgs e)
         {
-            var classifiedElements = InventoryCreatorVM.SelectClassifiedElements();
+            var classifiedElements = InventoryCreatorVM.GetClassifiedElementsBySelectedClassification();
             InventoryCreatorVM.SelectGeometry3DFromElements(classifiedElements);
         }
 
         private void IsolateByClassificationCode(object sender, RoutedEventArgs e)
         {
-            var classifiedElements = InventoryCreatorVM.SelectClassifiedElements();
+            var classifiedElements = InventoryCreatorVM.GetClassifiedElementsBySelectedClassification();
             InventoryCreatorVM.IsolateEntities(classifiedElements);
         }
 
@@ -101,7 +101,7 @@ namespace InventoryCreator.View
 
         private void HideElementsInOtherStoreys(object sender, RoutedEventArgs e)
         {
-            var elemensInOtherStoreys = InventoryCreatorVM.SelectAllElementsInOtherStoreys();
+            var elemensInOtherStoreys = InventoryCreatorVM.GetElementsInOtherStoreys();
             InventoryCreatorVM.HideEntities(elemensInOtherStoreys);
         }
 

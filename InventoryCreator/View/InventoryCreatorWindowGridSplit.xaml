@@ -117,6 +117,7 @@
             </MenuItem>
             <MenuItem Header="_Selection">
                 <MenuItem Header="Select unclassified" Click="SelectUnclassifiedElements"/>
+                <MenuItem Header="Isolate unclassified" Command="{Binding IsolateUnclassifiedElementsCommand}" CommandParameter="{Binding SelectedClassification}"/>
             </MenuItem>
             <MenuItem Header="_Tests">
                 <MenuItem Header="Show project's origin" Click="ShowProjectOrigin"/>
@@ -292,7 +293,7 @@
                         <Button Content="Hide"
                                 Click="HideSelected"/>
                         <Button Content="Restore view"
-                                Click="RestoreView"/>
+                                Command="{Binding RestoreViewCommand}" CommandParameter="{Binding DrawingControl}"/>
                         
                         
                         <Button Content="GridSelectionToModelSelection"
@@ -361,12 +362,18 @@
                             <MenuItem Header="Select by PG number"
                                       Command="{Binding SelectByPerformanceGroupCommand}"
                                       CommandParameter="{Binding SelectedItem}"/>
+                            <MenuItem Header="Change PG colour">
+                                <xctk:ColorPicker SelectedColor="{Binding SelectedItemPGColour, Mode=TwoWay}"/>                                
+                            </MenuItem>
                             <Separator/>
-                            <MenuItem Header="Isolate by Ifc class" Click="IsolateByIfcEntity"/>
-                            <MenuItem Header="Isolate by Ifc type" Click="IsolateByIfcType"/>
-                            <MenuItem Header="Isolate by IfcGroup." Click="IsolateByIfcGroup"/>
-                            <MenuItem Header="Isolate by classification code." Click="IsolateByClassificationCode"/>
-                            <MenuItem Header="Isolate by storey" Click="HideElementsInOtherStoreys"/>
+                            <MenuItem Header="Isolate by Ifc class" Command="{Binding IsolateByIfcClassCommand}"/>
+                            <MenuItem Header="Isolate by Ifc type" Command="{Binding IsolateByIfcTypeCommand}"/>
+                            <MenuItem Header="Isolate by IfcGroup" Command="{Binding IsolateByIfcGroupOfElementCommand}"/>
+                            <MenuItem Header="Isolate by classification code" Command="{Binding IsolateByClassificationCodeCommand}" CommandParameter="{Binding SelectedClassification}"/>
+                            <MenuItem Header="Isolate by storey" Command="{Binding IsolateByStoreyCommand}"/>
+                            <Separator/>
+                            <MenuItem Header="Hide by Ifc class" Command="{Binding HideByIfcClassCommand}"/>
+                            <MenuItem Header="Hide by Ifc type" Command="{Binding HideByIfcTypeCommand}"/>
                             <Separator/>
                             <MenuItem Header="Show on inventory grid" Click="ShowSelectedItemsOnInventoryGrid"/>
                         </ContextMenu>

@@ -62,9 +62,21 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        private bool _colouredByPerformanceGroupNumber = false;
+        public bool ColouredByPerformanceGroupNumber
+        {
+            get { return _colouredByPerformanceGroupNumber; }
+            set
+            {
+                _colouredByPerformanceGroupNumber = value;
+                OnPropertyChanged();
+            }
+        }
 
-        public ObservableCollection<string> ItemsGroupingCriteria
-            => new ObservableCollection<string>(Enum.GetNames(typeof(Inventory.InventoryGroupCriteria)));
+
+
+        public static ObservableCollection<string> ItemsGroupingCriteria
+            => new(Enum.GetNames(typeof(Inventory.InventoryGroupCriteria)));
 
 
         private Inventory.InventoryGroupCriteria _selectedInventoryGroupingCriterion;
@@ -147,6 +159,7 @@ namespace InventoryCreator.ViewModel
             set
             {
                 _drawingControl = value;
+                OnPropertyChanged();
             }
         }
 
@@ -172,10 +185,14 @@ namespace InventoryCreator.ViewModel
             {
                 _selectedItem = value;
                 OnPropertyChanged();
-                //OnSelectedItemChanged();
+                if (ColouredByPerformanceGroupNumber)
+                {
+                    UpdateSelectedItemPGColour();
+                }                
             }
         }
 
+        
 
         private EntitySelection _selectedItems;
         public EntitySelection SelectedItems
@@ -184,7 +201,7 @@ namespace InventoryCreator.ViewModel
             set
             {
                 _selectedItems = value;
-                SelectedItemsNumber = _selectedItems.ToList().Count();
+                SelectedItemsNumber = _selectedItems.ToList().Count;
                 OnPropertyChanged();
             }
         }
@@ -209,7 +226,7 @@ namespace InventoryCreator.ViewModel
             set
             {
                 _selectedInventoryItems = value;
-                SelectedInventoryItemsNumber = _selectedInventoryItems.ToList().Count();
+                SelectedInventoryItemsNumber = _selectedInventoryItems.Count;
                 OnPropertyChanged();
             }
         }
@@ -480,7 +497,11 @@ namespace InventoryCreator.ViewModel
         public bool TagsShown
         {
             get { return _tagsShown; }
-            set { _tagsShown = value; OnPropertyChanged(); }
+            set
+            {
+                _tagsShown = value;
+                OnPropertyChanged();
+            }
         }
 
         private Brush _tagsColor = Brushes.Lime;
@@ -498,7 +519,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private System.Windows.Media.Color? _selectedTagColor = System.Windows.Media.Colors.Lime;
+        private System.Windows.Media.Color? _selectedTagColor = Colors.Lime;
         public System.Windows.Media.Color? SelectedTagColor
         {
             get { return _selectedTagColor; }
@@ -555,8 +576,22 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private List<PerformanceGroupColor> _performanceGroupsColors;
-        public List<PerformanceGroupColor> PerformanceGroupsColors
+        private Dictionary<IPersistEntity, int> _entitiesPerformanceGroupNumbers;
+        public Dictionary<IPersistEntity, int> EntitiesPerformanceGroupNumbers
+        {
+            get { return _entitiesPerformanceGroupNumbers; }
+            set
+            {
+                _entitiesPerformanceGroupNumbers = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private Dictionary<int, System.Windows.Media.Color> _performanceGroupsColorsDict;
+
+
+        private HashSet<PerformanceGroupColor> _performanceGroupsColors;
+        public HashSet<PerformanceGroupColor> PerformanceGroupsColors
         {
             get { return _performanceGroupsColors; }
             set
@@ -565,9 +600,36 @@ namespace InventoryCreator.ViewModel
                 {
                     _performanceGroupsColors = value;
                     OnPropertyChanged();
+                    _performanceGroupsColorsDict = _performanceGroupsColors.ToDictionary(i => i.PerformanceGroupNumber, i => i.PerformanceGroupVisualColor);
+                    //if (ColouredByPerformanceGroupNumber)
+                    //{
+                    //    ColourEntitiesByPerformanceGroup();
+                    //}
+
                 }                
             }
         }
+
+        private System.Windows.Media.Color _selectedItemPGColour;
+        public System.Windows.Media.Color SelectedItemPGColour
+        {
+            get { return _selectedItemPGColour; }
+            set
+            {
+                _selectedItemPGColour = value;
+                if (EntitiesPerformanceGroupNumbers.TryGetValue(SelectedItem, out int pgNum))
+                {
+                    _performanceGroupsColorsDict[pgNum] = _selectedItemPGColour;
+                    PerformanceGroupsColors.Where(i => i.PerformanceGroupNumber ==  pgNum).FirstOrDefault().PerformanceGroupVisualColor = _selectedItemPGColour;
+                }
+                OnPropertyChanged();
+                //if (ColouredByPerformanceGroupNumber)
+                //{
+                //    ColourEntitiesByPerformanceGroup();
+                //}
+            }
+        }
+
 
         #endregion
 
@@ -587,10 +649,44 @@ namespace InventoryCreator.ViewModel
         public ICommand HideGroupCommand
             => new RelayCommand(obj => HideElementsFromSelectedGroup(),
                                 obj => obj is IfcGroupOverview);
+        public ICommand HideElementsInSelectedStoreyCommand
+            => new RelayCommand(obj => HideEntities(GetElementsInSelectedStorey()),
+                                obj => SelectedStorey is IIfcBuildingStorey);
+        public ICommand HideByIfcClassCommand
+            => new RelayCommand(obj => HideEntities(GetElementsOfSelectedIfcClass()),
+                                obj => true);
+        public ICommand HideByIfcTypeCommand
+            => new RelayCommand(obj => HideEntities(GetElementsOfSelectedIfcType()),
+                                obj => true);
 
+
+
+        public ICommand IsolateByClassificationCodeCommand
+            => new RelayCommand(obj => IsolateEntities(GetClassifiedElementsBySelectedClassification()),
+                                obj => obj is IIfcClassification);
+        public ICommand IsolateByIfcClassCommand
+            => new RelayCommand(obj => IsolateEntities(GetElementsOfSelectedIfcClass()),
+                                obj => true);
+        public ICommand IsolateByIfcTypeCommand
+            => new RelayCommand(obj => IsolateEntities(GetElementsOfSelectedIfcType()),
+                                obj => true);
+        public ICommand IsolateByIfcGroupOfElementCommand
+            => new RelayCommand(obj => IsolateEntities(GetElementsInElementSameGroup()),
+                                obj => true);
         public ICommand IsolateGroupCommand
             => new RelayCommand(obj => IsolateElementsFromSelectedGroup(),
                                 obj => obj is IfcGroupOverview);
+        public ICommand IsolateByStoreyCommand
+            => new RelayCommand(obj => HideEntities(GetElementsInOtherStoreys()),
+                                obj => true);
+        public ICommand IsolateElementsInSelectedStoreyCommand
+            => new RelayCommand(obj => IsolateEntities(GetElementsInSelectedStorey()),
+                                obj => obj is IIfcBuildingStorey);
+        public ICommand IsolateUnclassifiedElementsCommand
+            => new RelayCommand(obj => IsolateEntities(GetUnclassifiedElements()),
+                                obj => obj is IIfcClassification);
+
+
 
         public ICommand GroupInventoryByStoreyAndClassificationCommand
             => new RelayCommand(obj => CreateGroupedInventory(false),
@@ -619,13 +715,9 @@ namespace InventoryCreator.ViewModel
         public ICommand SelectElementsInSelectedStoreyCommand
             => new RelayCommand(obj => SelectGeometry3DFromElements(GetElementsInSelectedStorey()),
                                 obj => true);
-        public ICommand IsolateElementsInSelectedStoreyCommand
-            => new RelayCommand(obj => IsolateEntities(GetElementsInSelectedStorey()),
-                                obj => SelectedStorey is IIfcBuildingStorey);
+        
 
-        public ICommand HideElementsInSelectedStoreyCommand
-            => new RelayCommand(obj => HideEntities(GetElementsInSelectedStorey()),
-                                obj => SelectedStorey is IIfcBuildingStorey);
+        
 
         public ICommand AddStructuralAnalysisModelCommand
             => new RelayCommand(obj => AddStructuralAnalysisModel(),
@@ -718,6 +810,10 @@ namespace InventoryCreator.ViewModel
         public ICommand SaveInventoryChangesCommand
             => new RelayCommand(obj => SaveInventoryChanges(), obj => obj is IEnumerable<InventoryItem>);
 
+        public ICommand RestoreViewCommand
+            => new RelayCommand(obj => RestoreDrawingView(),
+                                obj => obj is DrawingControl3D);
+
 
         #endregion
 
@@ -765,13 +861,14 @@ namespace InventoryCreator.ViewModel
                 }
             }
             GlobalIdPerformanceGroupDict = BuildingInventory!.BuildingComponents!.ToDictionary(c => c.GlobalId!, c => c.PerformanceGroup);
+            EntitiesPerformanceGroupNumbers = Model.Instances.OfType<IIfcElement>()
+                .ToDictionary(e => e as IPersistEntity,
+                              e => GlobalIdPerformanceGroupDict.GetValueOrDefault(e.GlobalId, 0));
             UpdatePerformanceGroupColors();
         }
 
         public void UpdatePerformanceGroupColors()
         {
-            //TODO: PG = 0 gets white color, other get random color
-            //TODO: function to color visible elements by performance group color (or maybe just color the tags?)
             var colors = GetColorFromPGNumber(BuildingInventory!.BuildingComponents!
                 .Select(i => i.PerformanceGroup)
                 .ToList());
@@ -779,7 +876,24 @@ namespace InventoryCreator.ViewModel
                 .GroupBy(i => i.PerformanceGroup)
                 .OrderBy(i => i.Key)
                 .Select(i => new PerformanceGroupColor(i.Key, colors[i.Key]))
-                .ToList();
+                .ToHashSet();
+
+            if (ColouredByPerformanceGroupNumber)
+            {
+                ColourEntitiesByPerformanceGroup();
+            }
+        }
+
+        private void UpdateSelectedItemPGColour()
+        {
+            if (SelectedItem is not null)
+            {
+                if (EntitiesPerformanceGroupNumbers.TryGetValue(SelectedItem, out int pgNum))
+                {
+                    var color = _performanceGroupsColorsDict.GetValueOrDefault(pgNum, Colors.White);
+                    SelectedItemPGColour = color;
+                }
+            }
         }
 
         //TODO: store this in a property
@@ -839,7 +953,7 @@ namespace InventoryCreator.ViewModel
             
             BuildingInventory.CreateGroupedComponents(criterion);
             UpdateBuildingComponents();
-            OnPropertyChanged("BuildingInventory");
+            OnPropertyChanged(nameof(BuildingInventory));
         }
 
         public void CreateGroupedInventory()
@@ -853,7 +967,7 @@ namespace InventoryCreator.ViewModel
 
             BuildingInventory.CreateGroupedComponents(criterion);
             UpdateBuildingComponents();
-            OnPropertyChanged("BuildingInventory");
+            OnPropertyChanged(nameof(BuildingInventory));
         }
 
         public void ShowSelectedItemOnInventory()
@@ -1149,6 +1263,12 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        public void RestoreDrawingView()
+        {
+            ColouredByPerformanceGroupNumber = false;
+            DrawingControl.RestoreView();
+        }
+
         public void RenamePerformanceGroups()
         {
             if (BuildingInventory.BuildingComponents is not null)
@@ -1348,23 +1468,19 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        #region IsolateFunctions
         public void IsolateEntities(IEnumerable<IPersistEntity>? entities)
         {
             if (entities != null)
             {
+                entities = entities.ToHashSet();
+
                 if (DrawingControl.IsolateInstances != null && DrawingControl.IsolateInstances.Count > 0)
-                {
-                    //IEnumerable<IPersistEntity> singleEntities = DrawingControl.IsolateInstances
-                    //                                            .Concat(entities)
-                    //                                            .GroupBy(e => (e as IIfcElement).GlobalId)
-                    //                                            .Select(g => g.FirstOrDefault())
-                    //                                            .ToList()
-                    //                                            .AsParallel();
+                {                    
                     IEnumerable<IPersistEntity> singleEntities = DrawingControl.IsolateInstances
                                                                 .Where(i => entities.Contains(i))
                                                                 .ToList()
-                                                                .AsParallel();
-                    //DrawingControl.IsolateInstances = new List<IPersistEntity>(singleEntities);
+                                                                .AsParallel();                    
                     DrawingControl.IsolateInstances.Clear();
                     DrawingControl.IsolateInstances.AddRange(singleEntities);
                 }
@@ -1372,11 +1488,30 @@ namespace InventoryCreator.ViewModel
                 {
                     DrawingControl.IsolateInstances = new List<IPersistEntity>(entities);
                 }
+
                 DrawingControl.ReloadModel(DrawingControl3D.ModelRefreshOptions.ViewPreserveCameraPosition);
             }
         }
 
-        public void SelectGeometry3DFromElements(IEnumerable<IPersistEntity> entities)
+
+        
+
+        public void IsolateElementsFromSelectedGroup()
+        {
+            if (SelectedGroup != null)
+            {
+                var elementsFromGroup = GetElementsFromSelectedGroup();
+                if (elementsFromGroup != null)
+                {
+                    IsolateEntities(elementsFromGroup);
+                }
+            }
+        }
+
+        #endregion
+        private void SelectByIfcGroup() => SelectGeometry3DFromElements(GetElementsInElementSameGroup());
+
+        public void SelectGeometry3DFromElements(IEnumerable<IPersistEntity>? entities)
         {
             if (entities != null)
             {
@@ -1471,27 +1606,30 @@ namespace InventoryCreator.ViewModel
             var colorDict = PerformanceGroupsColors.ToDictionary(
                 p => p.PerformanceGroupNumber,
                 p => p.PerformanceGroupVisualColor);
+
             var visibleItems = GetVisibleItems();
+            
             var pgNumColors = visibleItems.GroupBy(i => i.PerformanceGroup).ToDictionary(grp => grp.Key, grp => colorDict[grp.Key]);
             
-            var entityPgNum = visibleItems.ToDictionary(i => Model.Instances.OfType<IIfcElement>().Where(e => e.GlobalId == i.GlobalId).FirstOrDefault()! as IPersistEntity, i => i.PerformanceGroup);
+            //var entityPgNum = visibleItems.ToDictionary(i => Model.Instances.OfType<IIfcElement>().Where(e => e.GlobalId == i.GlobalId).FirstOrDefault()! as IPersistEntity, i => i.PerformanceGroup);
 
-            DrawingControl.ColorMesh(pgNumColors, entityPgNum);
+            DrawingControl.ColorMesh(colorDict, EntitiesPerformanceGroupNumbers);
+            ColouredByPerformanceGroupNumber = true;
         }
         #endregion
 
         
-        public IEnumerable<IIfcElement> GetClassifiedElementsBySelectedClassification()
+        public IEnumerable<IIfcElement>? GetClassifiedElementsBySelectedClassification()
         {
             var element = SelectedItem as IIfcElement;
             return SelectedClassification is not null
-                    ? GetClassifiedElements(Model, element, SelectedClassification.Name.ToString())
+                    ? GetClassifiedElements(Model, element!, SelectedClassification.Name.ToString())
                     : null;
         }
 
-        public static IEnumerable<IIfcElement> GetClassifiedElements(IfcStore model, IIfcElement element, string classificationTag)
+        public static IEnumerable<IIfcElement>? GetClassifiedElements(IfcStore model, IIfcElement element, string classificationTag)
         {
-            string elementCode = InventoryFunctions.ElementClassificationFacet(element, classificationTag);
+            string? elementCode = InventoryFunctions.ElementClassificationFacet(element, classificationTag);
 
             return elementCode != null
                     ? model.Instances.OfType<IIfcRelAssociatesClassification>()
@@ -1501,17 +1639,27 @@ namespace InventoryCreator.ViewModel
                     : null;
         }
                 
-        public IEnumerable<IIfcElement> SelectClassifiedElements()
-        {
-            SelectedItem = DrawingControl.SelectedEntity;
-            return GetClassifiedElementsBySelectedClassification();
-        }
+        //public IEnumerable<IIfcElement> SelectClassifiedElements()
+        //{
+        //    SelectedItem = DrawingControl.SelectedEntity;
+        //    return GetClassifiedElementsBySelectedClassification();
+        //}
 
-        public IEnumerable<IIfcElement> GetElementsInElementSameGroup()
+        /// <summary>
+        /// Return the elements whithin and element's IfcGroup. Only first group is considered.
+        /// </summary>
+        /// <returns></returns>
+        public IEnumerable<IIfcElement>? GetElementsInElementSameGroup()
         {
             SelectedItem = DrawingControl.SelectedEntity;
-            IIfcRelAssignsToGroup assignsTosystem = (SelectedItem as IIfcElement).HasAssignments.OfType<IIfcRelAssignsToGroup>().FirstOrDefault();
-            return assignsTosystem != null ? assignsTosystem.RelatedObjects.OfType<IIfcElement>() : null;
+
+            if (SelectedItem is IIfcElement ifcElement)
+            {
+                IIfcRelAssignsToGroup? assignsTosystem = ifcElement.HasAssignments.OfType<IIfcRelAssignsToGroup>()?.FirstOrDefault();
+                return assignsTosystem?.RelatedObjects.OfType<IIfcElement>();
+            }
+            
+            return null;
         }
 
         public IEnumerable<IIfcElement>? GetElementsFromSelectedGroup()
@@ -1543,17 +1691,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        public void IsolateElementsFromSelectedGroup()
-        {
-            if (SelectedGroup != null)
-            {
-                var elementsFromGroup = GetElementsFromSelectedGroup();
-                if (elementsFromGroup != null)
-                {
-                    IsolateEntities(elementsFromGroup);
-                }
-            }
-        }
+        
 
         public IEnumerable<IIfcElement> GetElementsOfSelectedIfcClass()
         {
@@ -1591,21 +1729,33 @@ namespace InventoryCreator.ViewModel
                                   //.Where(e => InventoryFunctions.ElementClassificationFacet(e, classificationTag) == null);
             var relations = Model.Instances.OfType<IIfcRelAssociatesClassification>()
                                            .Where(r => ((r.RelatingClassification as IIfcClassificationReference).ReferencedSource as IIfcClassification).Name == classificationTag);
-            var relatedElements = relations.SelectMany(r => r.RelatedObjects);
-            return Model.Instances.OfType<IIfcElement>().Where(e => !relatedElements.Contains(e));
+            var classifiedElements = relations.SelectMany(r => r.RelatedObjects).ToHashSet();
+            return Model.Instances.OfType<IIfcElement>().Where(e => !classifiedElements.Contains(e));
         }
 
-        public IEnumerable<IIfcElement> SelectAllElementsInOtherStoreys()
+        /// <summary>
+        /// Return all the elements contained in storeys other than the selected element's storey.
+        /// </summary>
+        /// <returns></returns>
+        public IEnumerable<IIfcElement> GetElementsInOtherStoreys()
         {
             SelectedItem = DrawingControl.SelectedEntity;
             return HelperContainers.GetAllElementsInOtherStoreys(Model, SelectedItem as IIfcElement);
         }
 
+        /// <summary>
+        /// Return all the elements contained in storeys other than the selected IfcBuildingStorey.
+        /// </summary>
+        /// <returns></returns>
         public IEnumerable<IIfcElement> GetElementsInStoreysOtherThanSelected()
         {
             return HelperContainers.GetAllElementsInOtherStoreys(Model, SelectedStorey);
         }
 
+        /// <summary>
+        /// Return all the elements contained in the selected IfcBuildingStorey.
+        /// </summary>
+        /// <returns></returns>
         public IEnumerable<IIfcElement>? GetElementsInSelectedStorey()
         {
             if (SelectedStorey is not null)
@@ -1627,24 +1777,28 @@ namespace InventoryCreator.ViewModel
         }
         #endregion
 
+        /// <summary>
+        /// Return a list with the InventoryItem corresponding to entities that are visible on the DrawingControl.
+        /// </summary>
+        /// <returns></returns>
         public List<InventoryItem?> GetVisibleItems()
         {
             var isolatedEntities = new List<InventoryItem?>();
             var unhiddenEntities = new List<InventoryItem?>();
-            var visibleBuildingComponents = new List<InventoryItem?>();
+            var visibleBuildingComponents = new List<InventoryItem?>();            
 
             if (DrawingControl.IsolateInstances is List<IPersistEntity> isolated && isolated.Count > 0)
             {
+                var drawingIsolated = DrawingControl.IsolateInstances.Select(i => i.EntityLabel).ToHashSet();
                 isolatedEntities.AddRange(
-                    BuildingComponents.Where(c => DrawingControl.IsolateInstances.Select(i => i.EntityLabel)
-                                                                                 .Contains(c.EntityLabel)));
+                    BuildingComponents.Where(c => drawingIsolated.Contains(c.EntityLabel)));
             }
 
             if (DrawingControl.HiddenInstances is List<IPersistEntity> hidden && hidden.Count > 0)
             {
+                var drawingHidden = DrawingControl.HiddenInstances.Select(i => i.EntityLabel).ToHashSet();
                 unhiddenEntities.AddRange(
-                    BuildingComponents.Where(c => !DrawingControl.HiddenInstances.Select(i => i.EntityLabel)
-                                                                                 .Contains(c.EntityLabel)));
+                    BuildingComponents.Where(c => !drawingHidden.Contains(c.EntityLabel)));
             }
 
             if (unhiddenEntities.Count > 0 && isolatedEntities.Count > 0)
