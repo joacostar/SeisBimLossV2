@@ -328,6 +328,9 @@
                                 Click="SetPlanView"/>
                         <Button Content="3D view"
                                 Click="SetPerspectiveView"/>
+                        <Button Content="Colour by PG"
+                                Command="{Binding ColourEntitiesByPerformanceGroupCommand}"
+                                CommandParameter="{Binding PerformanceGroupsColors}"/>
 
 
 
@@ -400,8 +403,13 @@
                                 <ListView.ItemTemplate>
                                     <DataTemplate>
                                         <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="{Binding PerformanceGroupNumber}" Margin="5" VerticalAlignment="Center"/>
-                                            <xctk:ColorPicker SelectedColor="{Binding PerformanceGroupVisualColor}" Width="50" Margin="5"></xctk:ColorPicker>
+                                            <TextBlock Text="{Binding PerformanceGroupNumber}"
+                                                       Margin="5"
+                                                       VerticalAlignment="Center"/>
+                                            <xctk:ColorPicker ColorMode="ColorPalette"
+                                                              SelectedColor="{Binding PerformanceGroupVisualColor, Mode=TwoWay}"
+                                                              Width="50"
+                                                              Margin="5"></xctk:ColorPicker>
                                         </StackPanel>                                        
                                     </DataTemplate>
                                 </ListView.ItemTemplate>

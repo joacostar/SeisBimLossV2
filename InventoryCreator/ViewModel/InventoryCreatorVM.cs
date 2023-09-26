@@ -7,6 +7,7 @@ using InventoryCreator.ViewModel.Commands;
 using MyIfcMethodsLibrary;
 using PactHelper.Classes;
 //using PactHelper.ResultsClasses;
+//using PactHelper.ResultsClasses;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -560,8 +561,11 @@ namespace InventoryCreator.ViewModel
             get { return _performanceGroupsColors; }
             set
             {
-                _performanceGroupsColors = value;
-                OnPropertyChanged();
+                if (value is not null)
+                {
+                    _performanceGroupsColors = value;
+                    OnPropertyChanged();
+                }                
             }
         }
 
@@ -696,6 +700,9 @@ namespace InventoryCreator.ViewModel
         public ICommand ColourEntitiesCommand
             => new RelayCommand(obj => ColourEntitiesByState(), obj => true);
 
+        public ICommand ColourEntitiesByPerformanceGroupCommand
+            => new RelayCommand(obj => ColourEntitiesByPerformanceGroup(), obj => true);
+
         public ICommand LaunchTestingChainCommand
             => new RelayCommand(obj => TestingChain(), obj => true);
 
@@ -765,31 +772,37 @@ namespace InventoryCreator.ViewModel
         {
             //TODO: PG = 0 gets white color, other get random color
             //TODO: function to color visible elements by performance group color (or maybe just color the tags?)
+            var colors = GetColorFromPGNumber(BuildingInventory!.BuildingComponents!
+                .Select(i => i.PerformanceGroup)
+                .ToList());
             PerformanceGroupsColors = BuildingInventory!.BuildingComponents!
                 .GroupBy(i => i.PerformanceGroup)
                 .OrderBy(i => i.Key)
-                .Select(i => new PerformanceGroupColor(i.Key, Colors.AliceBlue)).ToList();
+                .Select(i => new PerformanceGroupColor(i.Key, colors[i.Key]))
+                .ToList();
         }
 
-        //TODO: make this a dictionary with <pgnumb, color> entries
-        public List<System.Windows.Media.Color> GetColorFromPGNumber(List<int> pgNumbers)
+        //TODO: store this in a property
+        public static Dictionary<int, System.Windows.Media.Color> GetColorFromPGNumber(List<int> pgNumbers)
         {
             var rnd = new Random();
-            List<System.Windows.Media.Color> colors = new List<System.Windows.Media.Color>();
+            byte r;
+            byte g;
+            byte b;
+            Dictionary<int, System.Windows.Media.Color> colors = new();
 
-            foreach (int numb in pgNumbers)
+            foreach (int numb in pgNumbers.Distinct())
             {
                 if (numb == 0)
                 {
-                    colors.Add(Colors.White);
+                    colors.Add(numb, Colors.White);
                 }
                 else
                 {
-
-                    float r = (float)rnd.NextDouble();
-                    float g = (float)rnd.NextDouble();
-                    float b = (float)rnd.NextDouble();
-                    colors.Add(System.Windows.Media.Color.FromScRgb(1.0f, r, g, b));
+                    r = (byte)rnd.Next(0, 255);
+                    g = (byte)rnd.Next(0, 255);
+                    b = (byte)rnd.Next(0, 255);                    
+                    colors.Add(numb, System.Windows.Media.Color.FromRgb(r, g, b));
                 }
             }
             return colors;
@@ -1444,16 +1457,30 @@ namespace InventoryCreator.ViewModel
                     }
                 }
 
-                Dictionary<IPersistEntity, sbyte> elementsStates =
+                Dictionary<IPersistEntity, int> elementsStates =
                     elementStates.OrderBy(x => x.Item2)
                                  .ToDictionary(x => x.Item1,
-                                               x => (sbyte)x.Item2);
+                                               x => (int)x.Item2);
 
                 DrawingControl.ColorMesh(elementsStates);
             }
         }
+
+        public void ColourEntitiesByPerformanceGroup()
+        {
+            var colorDict = PerformanceGroupsColors.ToDictionary(
+                p => p.PerformanceGroupNumber,
+                p => p.PerformanceGroupVisualColor);
+            var visibleItems = GetVisibleItems();
+            var pgNumColors = visibleItems.GroupBy(i => i.PerformanceGroup).ToDictionary(grp => grp.Key, grp => colorDict[grp.Key]);
+            
+            var entityPgNum = visibleItems.ToDictionary(i => Model.Instances.OfType<IIfcElement>().Where(e => e.GlobalId == i.GlobalId).FirstOrDefault()! as IPersistEntity, i => i.PerformanceGroup);
+
+            DrawingControl.ColorMesh(pgNumColors, entityPgNum);
+        }
         #endregion
 
+        
         public IEnumerable<IIfcElement> GetClassifiedElementsBySelectedClassification()
         {
             var element = SelectedItem as IIfcElement;
@@ -1791,17 +1818,14 @@ namespace InventoryCreator.ViewModel
 
 
 
-        //Experimenting
+        #region Experimenting
 
         public void AddCuttingPlane()
         {
             DrawingControl.SetCutPlane(0, 0, VerticalCuttingHeight, 0, 0, -1);
             //DrawingControl.SetCutPlane(1, 1, 1, -1, 0, 0);
         }
-
-        
-
-
+            
 
         //Testing chain
         public async void TestingChain()
@@ -2010,6 +2034,6 @@ namespace InventoryCreator.ViewModel
         {
             AdaptFragilityLibrary.Main();
         }
-        
+        #endregion
     }
 }
