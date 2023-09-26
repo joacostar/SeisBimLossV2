@@ -54,7 +54,7 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
         //private static Func<Node, bool> FilterNodesHigherThanItem(double zcoord) => node => node.Z >= zcoord;
 
         
-        public static IEnumerable<InventoryItem> AddClosesNodeNumber(IEnumerable<InventoryItem> items, StructuralAnalysisModel structModel,
+        public static IEnumerable<InventoryItem> AddClosestNodeNumber(IEnumerable<InventoryItem> items, StructuralAnalysisModel structModel,
             StructuralAnalysisResults analysisResults)
         {
             List<InventoryItem> newItems = items.ToList();            

@@ -185,10 +185,10 @@ namespace InventoryCreator.ViewModel
             {
                 _selectedItem = value;
                 OnPropertyChanged();
-                if (ColouredByPerformanceGroupNumber)
+                if (!ColouredByPerformanceGroupNumber) // TODO: this mostly works without affecting mouse selection, but the colour shown in the context menu is lagging behind
                 {
                     UpdateSelectedItemPGColour();
-                }                
+                }
             }
         }
 
@@ -617,16 +617,17 @@ namespace InventoryCreator.ViewModel
             set
             {
                 _selectedItemPGColour = value;
+                OnPropertyChanged();
                 if (EntitiesPerformanceGroupNumbers.TryGetValue(SelectedItem, out int pgNum))
                 {
                     _performanceGroupsColorsDict[pgNum] = _selectedItemPGColour;
                     PerformanceGroupsColors.Where(i => i.PerformanceGroupNumber ==  pgNum).FirstOrDefault().PerformanceGroupVisualColor = _selectedItemPGColour;
                 }
-                OnPropertyChanged();
-                //if (ColouredByPerformanceGroupNumber)
-                //{
-                //    ColourEntitiesByPerformanceGroup();
-                //}
+
+                if (ColouredByPerformanceGroupNumber)
+                {
+                    ColourEntitiesByPerformanceGroup();
+                }
             }
         }
 
@@ -1121,7 +1122,7 @@ namespace InventoryCreator.ViewModel
                     Model, classificationName, DoAllFromGeom, ExcludedIfcTypes, globalIdPerformanceGroups);
         }
 
-        public void AddBuildingStoreysAlias(IEnumerable<StoreyAlias> storeyAlias)
+        public void AddBuildingStoreysAlias(IEnumerable<StoreyAlias>? storeyAlias)
         {
             var storeys = Model.Instances.OfType<IIfcBuildingStorey>();
 
@@ -1146,7 +1147,7 @@ namespace InventoryCreator.ViewModel
             }
             BuildingInventory.UpdateComponents(oldInventory!);
             UpdateBuildingComponents();
-            OnPropertyChanged("BuildingInventory");
+            OnPropertyChanged(nameof(BuildingInventory));
         }
 
         public async void LoadModel()
@@ -1284,7 +1285,8 @@ namespace InventoryCreator.ViewModel
                     .ToDictionary(grp => grp.Key, grp => grp.ToList());
 
                 int numberOfPGs = performanceGroupsItems.Keys.Count;
-                var PGnumberSwap = performanceGroupsItems.Keys.Select((c, index) => (c, index)).ToDictionary(c => c.c, c => c.index + 1);
+                var PGnumberSwap = performanceGroupsItems.Keys.Select((c, index) => (c, index))
+                                                              .ToDictionary(c => c.c, c => c.index + 1);
                 //var newNumbers = Enumerable.Range(1, numberOfPGs);
                 foreach (var performanceGroup in performanceGroupsItems)
                 {
@@ -2177,10 +2179,10 @@ namespace InventoryCreator.ViewModel
             //TODO: serialization for PACT
 
             BuildingInventory.BuildingComponents = new List<InventoryItem>(
-                Utils.AddClosesNodeNumber(BuildingInventory.BuildingComponents!, StructuralAnalysisModel!, OpenSeesResults));
+                Utils.AddClosestNodeNumber(BuildingInventory.BuildingComponents!, StructuralAnalysisModel!, OpenSeesResults));
 
             BuildingInventory.GroupedBuildingComponents = new List<InventoryItem>(
-                Utils.AddClosesNodeNumber(BuildingInventory.GroupedBuildingComponents!, StructuralAnalysisModel!, OpenSeesResults));
+                Utils.AddClosestNodeNumber(BuildingInventory.GroupedBuildingComponents!, StructuralAnalysisModel!, OpenSeesResults));
             UpdateBuildingComponents();
         }
 
