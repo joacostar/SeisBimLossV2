@@ -122,9 +122,12 @@
             <MenuItem Header="_Tests">
                 <MenuItem Header="Show project's origin" Click="ShowProjectOrigin"/>
                 <MenuItem Header="View bounds" Click="ViewBounds"/>
-                <MenuItem Header="Structural analysis model"
+                <MenuItem Header="Add structural analysis model"
                           Command="{Binding AddStructuralAnalysisModelCommand}"
                           CommandParameter="{Binding Model}"/>
+                <MenuItem Header="Hide structural analysis model"
+                          Command="{Binding HideStructuralAnalysisCommand}"
+                          CommandParameter="{Binding StructuralModelShown}"/>
                 <MenuItem Header="Display structural node tags"
                           Command="{Binding DisplayStructuralAnalysisNodeTagsCommand}"
                           CommandParameter="{Binding StructuralAnalysisModel}"/>
@@ -299,6 +302,8 @@
                         <Button Content="GridSelectionToModelSelection"
                                 CommandParameter="{Binding ElementName=inventoryTableControl, Path=ChildGrid.SelectedItems}"
                                 Command="{Binding DataGridSelectionToVMCommand}"/>
+                        <Button Content="Assign PG"
+                                Command="{Binding OpenAssignPGNumberWindowCommand}"/>
                         <Button Content="Uniform PG"
                                 Command="{Binding AssignCommonPGNumberCommand}"
                                 CommandParameter="{Binding SelectedInventoryItems}"/>
@@ -376,6 +381,7 @@
                             <MenuItem Header="Hide by Ifc type" Command="{Binding HideByIfcTypeCommand}"/>
                             <Separator/>
                             <MenuItem Header="Show on inventory grid" Click="ShowSelectedItemsOnInventoryGrid"/>
+                            <MenuItem Header="Show on grouped inventory grid" Click="ShowSelectedItemsOnGroupedInventoryGrid"/>
                         </ContextMenu>
                     </xbim:DrawingControl3D.ContextMenu>
                 </xbim:DrawingControl3D>
@@ -389,7 +395,7 @@
                             <uc:InventoryTableControl x:Name="inventoryTableControl"
                                   BuildingComponents="{Binding Path=BuildingComponents, Mode=TwoWay, NotifyOnSourceUpdated=True}"
                                   SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                  SelectedInventoryItem="{Binding Path=SelectedInventoryItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                  SelectedInventoryItem="{Binding Path=SelectedInventoryItem, Mode=TwoWay}"
                                   Width="Auto"/>
                         </TabItem>
                         <TabItem Header="Grouped inventory">

@@ -3,6 +3,7 @@ using InventoryCreator.PerformanceModel;
 using InventoryCreator.PerformanceModel.Functions;
 using InventoryCreator.PerformanceModel.StructuralAnalysis;
 using InventoryCreator.Storage;
+using InventoryCreator.View;
 using InventoryCreator.ViewModel.Commands;
 using MyIfcMethodsLibrary;
 using PactHelper.Classes;
@@ -18,6 +19,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
@@ -504,6 +506,18 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        private bool _structuralModelShown;
+        public bool StructuralModelShown
+        {
+            get { return _structuralModelShown; }
+            set
+            {
+                _structuralModelShown = value;
+                OnPropertyChanged();
+            }
+        }
+
+
         private Brush _tagsColor = Brushes.Lime;
         public Brush TagsColor
         {
@@ -728,6 +742,10 @@ namespace InventoryCreator.ViewModel
             => new RelayCommand(obj => AddStructuralAnalysisNodeTags(),
                                 obj => obj is StructuralAnalysisModel);
 
+        public ICommand HideStructuralAnalysisCommand
+            => new RelayCommand(obj => HideStructuralAnalysisModel(),
+                                obj => obj is true);
+
         public ICommand DisplayPerformanceGroupTags3DCommand
             => new RelayCommand(obj => DisplayPerformanceGroupTags3D(),
                                 obj => BuildingComponents is not null);
@@ -814,6 +832,9 @@ namespace InventoryCreator.ViewModel
         public ICommand RestoreViewCommand
             => new RelayCommand(obj => RestoreDrawingView(),
                                 obj => obj is DrawingControl3D);
+        public ICommand OpenAssignPGNumberWindowCommand
+            => new RelayCommand(obj => OpenAssignCustomPGNumberWindow(),
+                                obj => true);
 
 
         #endregion
@@ -1011,6 +1032,33 @@ namespace InventoryCreator.ViewModel
                 }
             }
         }
+
+        private void OpenAssignCustomPGNumberWindow()
+        {            
+            AssignCustomPGWindow pgNumbWindow = new(this);
+            var vm = pgNumbWindow.DataContext as AssignCustomPGNumberVM;
+            var numbs = SelectedItems.Select(i => EntitiesPerformanceGroupNumbers[i]);
+            vm.SetAvailablePGNumbs(numbs);
+            //TODO : need to set the PGnumb from the inner vm into the larger VM
+            
+            pgNumbWindow.Show();
+        }
+
+        private int _pgNumbToAssign;
+        public int PgNumbToAssign
+        {
+            get { return _pgNumbToAssign; }
+            set
+            {
+                _pgNumbToAssign = value;
+                OnPropertyChanged();
+                var selectedItemIds = SelectedItems.Select(i => (i as IIfcElement).GlobalId);
+                var selectedItems = selectedItemIds.Select(guid => BuildingInventory.BuildingComponents.Where(i => i.GlobalId == guid).FirstOrDefault());
+                AssignCustomPerformanceGroupNumber(selectedItems, _pgNumbToAssign);
+                UpdateBuildingComponents();
+            }
+        }
+
 
         private int _openingIfcProgressPercent;
         public int OpeningIfcProgressPercent
@@ -1268,6 +1316,17 @@ namespace InventoryCreator.ViewModel
         {
             ColouredByPerformanceGroupNumber = false;
             DrawingControl.RestoreView();
+        }
+
+        public static void AssignCustomPerformanceGroupNumber(IEnumerable<InventoryItem>? items, int newPgNumb)
+        {
+            if (items is not null)
+            {
+                foreach (InventoryItem item in items)
+                {
+                    item.PerformanceGroup = newPgNumb;
+                }
+            }            
         }
 
         public void RenamePerformanceGroups()
@@ -1966,7 +2025,14 @@ namespace InventoryCreator.ViewModel
         public void ClearOverlays()
         {
             DrawingControl.Overlays.Children.Clear();
+            DrawingControl.Extras.Children.Clear();
             TagsShown = false;
+        }
+
+        public void HideStructuralAnalysisModel()
+        {            
+            DrawingControl.Extras.Children.Clear();
+            StructuralModelShown = false;
         }
 
         #endregion
@@ -2167,10 +2233,11 @@ namespace InventoryCreator.ViewModel
         {
             var x = StructuralAnalysisModelVisual.GetStructuralAnalysisVisual(NODESFILE, ELEMENTSFILE, this);
             StructuralAnalysisModel = x.StructuralAnalysisModel;
-            DrawingControl.OpaquesVisual3D.Children.Add(x.NodesVisual);
-            DrawingControl.OpaquesVisual3D.Children.Add(x.LinesVisual);
+            DrawingControl.Extras.Children.Add(x.NodesVisual);
+            DrawingControl.Extras.Children.Add(x.LinesVisual);
+            StructuralModelShown = true;
         }
-
+                
 
         public void ComputeDistanceFromNodes()
         {
