@@ -21,6 +21,18 @@ namespace InventoryCreator.ViewModel
 
         public InventoryCreatorVM VM { get; set; }
 
+        private int _maximumPGNumber = 0;
+        public int MaximumPGNumber
+        {
+            get { return _maximumPGNumber; }
+            set
+            {
+                _maximumPGNumber = value;
+                OnPropertyChanged();
+            }
+        }
+
+
         private int _pgNumbToAssign;
         public int PgNumToAssign
         {

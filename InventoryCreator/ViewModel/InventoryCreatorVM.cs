@@ -1036,12 +1036,14 @@ namespace InventoryCreator.ViewModel
         private void OpenAssignCustomPGNumberWindow()
         {            
             AssignCustomPGWindow pgNumbWindow = new(this);
-            var vm = pgNumbWindow.DataContext as AssignCustomPGNumberVM;
-            var numbs = SelectedItems.Select(i => EntitiesPerformanceGroupNumbers[i]);
-            vm.SetAvailablePGNumbs(numbs);
-            //TODO : need to set the PGnumb from the inner vm into the larger VM
-            
-            pgNumbWindow.Show();
+            var pgNumbVM = pgNumbWindow.DataContext as AssignCustomPGNumberVM;
+            if (pgNumbVM is not null)
+            {
+                var numbs = SelectedItems.Select(i => EntitiesPerformanceGroupNumbers[i]);
+                pgNumbVM.MaximumPGNumber = PGsInventoryItemsDict.Keys.OrderByDescending(n => n).FirstOrDefault();
+                pgNumbVM.SetAvailablePGNumbs(numbs);
+                pgNumbWindow.Show();
+            }
         }
 
         private int _pgNumbToAssign;

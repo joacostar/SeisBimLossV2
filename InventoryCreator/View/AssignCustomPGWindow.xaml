@@ -24,9 +24,12 @@
             <ColumnDefinition Width="2*"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
-        
-        <Label Content="Select or define new number"
-               Grid.ColumnSpan="2"/>
+
+        <TextBlock x:Name="instructionLabel"
+               Grid.ColumnSpan="2">            
+            <Run Text="Select or define new number. (Max = "/>
+            <Run Text="{Binding MaximumPGNumber, StringFormat={}{0})}"/>           
+        </TextBlock>
         <TextBox x:Name="pgNumberToAssignTextBox"
                    Text="{Binding PgNumToAssign, Mode=TwoWay}"
                    Grid.Row="1"/>
