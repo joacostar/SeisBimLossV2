@@ -6,6 +6,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using Xbim.Ifc4.Interfaces;
+using Xbim.Ifc4.MeasureResource;
 
 namespace InventoryCreator.PerformanceModel
 {
@@ -80,9 +81,10 @@ namespace InventoryCreator.PerformanceModel
         #endregion
 
         #region Static Methods
-        public static IEnumerable<StoreyAlias> IfcStoreysToInt(IEnumerable<IIfcBuildingStorey> storeys)
+        public static IEnumerable<StoreyAlias> IfcStoreysToStoreyAlias(IEnumerable<IIfcBuildingStorey> storeys)
         {
-            return storeys.Select((storey, index) => new StoreyAlias(storey.Name.ToString()!, index));
+            return storeys.Select((storey, index) =>
+                new StoreyAlias(storey.GlobalId, storey.Name.ToString()!, index, storey.Elevation is IfcLengthMeasure? storey.Elevation.Value : 0));
         }
 
         public static IEnumerable<InventoryItem> GetGroupedInventory(IEnumerable<InventoryItem> buildingComponents)

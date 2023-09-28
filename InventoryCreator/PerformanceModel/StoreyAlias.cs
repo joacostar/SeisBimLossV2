@@ -8,13 +8,17 @@ namespace InventoryCreator.PerformanceModel
 {
     public class StoreyAlias
     {
+        public string GlobalId { get; set; }
         public string IfcStoreyName { get; set; }
         public int StoreyNumber { get; set; }
+        public double? Elevation { get; set; }
 
-        public StoreyAlias(string ifcStoreyName, int storeyNumber)
+        public StoreyAlias(string globalId, string ifcStoreyName, int storeyNumber, double elevation)
         {
+            GlobalId = globalId;
             IfcStoreyName = ifcStoreyName;
             StoreyNumber = storeyNumber;
+            Elevation = elevation;
         }
     }
 }

@@ -254,6 +254,20 @@
                                 </ListView.ItemTemplate>
                             </ListView>
                         </TabItem>
+                        <TabItem Header="Storey Alias">
+                            <ListView ItemsSource="{Binding StoreyAliases}"
+                                      SelectedValue="{Binding SelectedStoreyAlias}">
+                                <ListView.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock>
+                                            <Run Text="{Binding Path=StoreyNumber, StringFormat={}{0} - }"/>
+                                            <Run Text="{Binding Path=IfcStoreyName, StringFormat={}{0} }"/>
+                                            <Run Text="{Binding Path=Elevation, StringFormat={}(Elevation: {0:F2})}"/>                                            
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                        </TabItem>
                     </TabControl>
                 </GroupBox>
                

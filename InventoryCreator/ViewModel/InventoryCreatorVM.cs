@@ -153,6 +153,37 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        private List<StoreyAlias> _storeyAliases;
+        public List<StoreyAlias> StoreyAliases
+        {
+            get { return _storeyAliases; }
+            set
+            {
+                if (value is not null)
+                {
+                    _storeyAliases = value;
+                    OnPropertyChanged();
+                    if (BuildingInventory is not null)
+                    {
+                        BuildingInventory.BuildingStoreyAliases = new List<StoreyAlias>(_storeyAliases);
+                    }                        
+                }                
+            }
+        }
+
+        private StoreyAlias _selectedStoreyAlias;
+        public StoreyAlias SelectedStoreyAlias
+        {
+            get { return _selectedStoreyAlias; }
+            set
+            {
+                _selectedStoreyAlias = value; 
+                OnPropertyChanged();
+            }
+        }
+
+
+
 
         private DrawingControl3D _drawingControl;
         public DrawingControl3D DrawingControl
@@ -254,8 +285,8 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        private Inventory _buildingInventory;
-        public Inventory BuildingInventory
+        private Inventory? _buildingInventory;
+        public Inventory? BuildingInventory
         {
             get { return _buildingInventory; }
             set
@@ -635,7 +666,11 @@ namespace InventoryCreator.ViewModel
                 if (EntitiesPerformanceGroupNumbers.TryGetValue(SelectedItem, out int pgNum))
                 {
                     _performanceGroupsColorsDict[pgNum] = _selectedItemPGColour;
-                    PerformanceGroupsColors.Where(i => i.PerformanceGroupNumber ==  pgNum).FirstOrDefault().PerformanceGroupVisualColor = _selectedItemPGColour;
+                    var pgNumColors = PerformanceGroupsColors.Where(i => i.PerformanceGroupNumber == pgNum);
+                    if (pgNumColors is not null && pgNumColors.Any())
+                    {
+                        pgNumColors.FirstOrDefault()!.PerformanceGroupVisualColor = _selectedItemPGColour;
+                    }                    
                 }
 
                 if (ColouredByPerformanceGroupNumber)
@@ -871,22 +906,30 @@ namespace InventoryCreator.ViewModel
         {
             BuildingComponents.Clear();
             GroupedBuildingComponents.Clear();
-            foreach (var item in BuildingInventory.BuildingComponents!)
+
+            if (BuildingInventory is not null)
             {
-                BuildingComponents.Add(item);
-            }
-            if (BuildingInventory.GroupedBuildingComponents is not null)
-            {
-                foreach (var item in BuildingInventory.GroupedBuildingComponents!)
+                if (BuildingInventory.BuildingComponents is not null)
                 {
-                    GroupedBuildingComponents.Add(item);
+                    foreach (var item in BuildingInventory.BuildingComponents)
+                    {
+                        BuildingComponents.Add(item);
+                    }
+                }                
+
+                if (BuildingInventory.GroupedBuildingComponents is not null)
+                {
+                    foreach (var item in BuildingInventory.GroupedBuildingComponents)
+                    {
+                        GroupedBuildingComponents.Add(item);
+                    }
                 }
+                GlobalIdPerformanceGroupDict = BuildingInventory!.BuildingComponents!.ToDictionary(c => c.GlobalId!, c => c.PerformanceGroup);
+                EntitiesPerformanceGroupNumbers = Model.Instances.OfType<IIfcElement>()
+                    .ToDictionary(e => e as IPersistEntity,
+                                  e => GlobalIdPerformanceGroupDict.GetValueOrDefault(e.GlobalId, 0));
+                UpdatePerformanceGroupColors();
             }
-            GlobalIdPerformanceGroupDict = BuildingInventory!.BuildingComponents!.ToDictionary(c => c.GlobalId!, c => c.PerformanceGroup);
-            EntitiesPerformanceGroupNumbers = Model.Instances.OfType<IIfcElement>()
-                .ToDictionary(e => e as IPersistEntity,
-                              e => GlobalIdPerformanceGroupDict.GetValueOrDefault(e.GlobalId, 0));
-            UpdatePerformanceGroupColors();
         }
 
         public void UpdatePerformanceGroupColors()
@@ -959,11 +1002,14 @@ namespace InventoryCreator.ViewModel
             }
             
             OnPropertyChanged(nameof(BuildingInventory));
-            UpdateBuildingComponents();
+            
             if (TagsShown)
             {
                 DisplayPerformanceGroupTags3D();
             }
+
+            BuildingInventory.CreateGroupedComponents(Inventory.InventoryGroupCriteria.ByPerformanceGroup);
+            UpdateBuildingComponents();
         }
 
         public void CreateGroupedInventory(bool groupByPerformanceGroup = true)
@@ -1000,14 +1046,14 @@ namespace InventoryCreator.ViewModel
                 {
                     if (SelectedInventoryItem.GlobalId != selectedElement.GlobalId)
                     {
-                        SelectedInventoryItem = BuildingInventory.BuildingComponents!
+                        SelectedInventoryItem = BuildingInventory!.BuildingComponents!
                                                    .Where(i => i.GlobalId == selectedElement.GlobalId)
                                                    .FirstOrDefault()!;
                     }
                 }
                 else
                 {
-                    SelectedInventoryItem = BuildingInventory.BuildingComponents!
+                    SelectedInventoryItem = BuildingInventory!.BuildingComponents!
                                                 .Where(i => i.GlobalId == selectedElement.GlobalId)
                                                 .FirstOrDefault()!;
                 }
@@ -1148,16 +1194,19 @@ namespace InventoryCreator.ViewModel
         }
 
         public async Task GetModelInventoryAsync(string? classificationName = null, Dictionary<string, int>? performanceGroups = null)
-        {
-            //BuildingInventory = null;
+        {            
+            var aliases = StoreyAliases is not null ? new List<StoreyAlias>(StoreyAliases) : null;
+
             Stopwatch timer = new();
             timer.Start();
             BuildingInventory = await ComputeModelInventoryAsync(classificationName, performanceGroups);
             timer.Stop();
-            UpdateBuildingComponents();
             InventoryComputationTime = (timer.ElapsedMilliseconds / 1000).ToString();
-            AddBuildingStoreysAlias(null);
             
+            AddBuildingStoreysAlias(aliases);
+            UpdateBuildingComponents();
+
+
             XbimPoint3D graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));            
             MaxModelHeight = BuildingComponents.Select(c => c.Zcoord + c.LengthZ / 2).OrderBy(c => c).Last() - graphicalOffset.Z;
             MinModelHeight = BuildingComponents.Select(c => c.Zcoord - c.LengthZ / 2).OrderBy(c => c).First() - graphicalOffset.Z;
@@ -1178,11 +1227,13 @@ namespace InventoryCreator.ViewModel
 
             if (storeyAlias is not null)
             {
-                BuildingInventory.BuildingStoreyAliases = new List<StoreyAlias>(storeyAlias);
+                //BuildingInventory.BuildingStoreyAliases = new List<StoreyAlias>(storeyAlias);
+                StoreyAliases = new List<StoreyAlias>(storeyAlias);
             }
             else
             {
-                BuildingInventory.BuildingStoreyAliases = new List<StoreyAlias>(Inventory.IfcStoreysToInt(storeys));
+                //BuildingInventory.BuildingStoreyAliases = new List<StoreyAlias>(Inventory.IfcStoreysToStoreyAlias(storeys));
+                StoreyAliases = new List<StoreyAlias>(Inventory.IfcStoreysToStoreyAlias(storeys));
             }
 
             var oldInventory = BuildingInventory.BuildingComponents!.ToList();
@@ -1303,6 +1354,12 @@ namespace InventoryCreator.ViewModel
                 FilePath = inventoryInStore.IfcModelFilePath;
                 await GetModelOverviewAsync();
                 await GetModelInventoryAsync("FEMAP58", itemsInStore); //TODO: classification is hard-coded here
+
+                var aliases = DatabaseHelper.Read<StoreyAliasStorage>(InventoryStorageDbFile)
+                                            .Where(i => i.InventoryId == inventoryInStore.Id)
+                                            .Select(s => new StoreyAlias(s.GlobalId, s.IfcStoreyName, s.StoreyNumber, s.Elevation is null ? 0.0 : (double)s.Elevation))
+                                            .ToList();
+                AddBuildingStoreysAlias(aliases);
                 AddStructuralAnalysisModel();
                 LoadOpenSeesResults();
                 BuildingInventory.CreateGroupedComponents(Inventory.InventoryGroupCriteria.ByPerformanceGroup);
@@ -1320,7 +1377,7 @@ namespace InventoryCreator.ViewModel
             DrawingControl.RestoreView();
         }
 
-        public static void AssignCustomPerformanceGroupNumber(IEnumerable<InventoryItem>? items, int newPgNumb)
+        public void AssignCustomPerformanceGroupNumber(IEnumerable<InventoryItem>? items, int newPgNumb)
         {
             if (items is not null)
             {
@@ -1328,6 +1385,8 @@ namespace InventoryCreator.ViewModel
                 {
                     item.PerformanceGroup = newPgNumb;
                 }
+                BuildingInventory.CreateGroupedComponents(Inventory.InventoryGroupCriteria.ByPerformanceGroup);
+                UpdateBuildingComponents();
             }            
         }
 
@@ -1363,8 +1422,7 @@ namespace InventoryCreator.ViewModel
             }
             
         }
-
-        //TODO: make a method and graphical tools to better assign PG numbers to elements selected (it should show a list with the available ones, the user selects it or writes it into a textbox
+                
 
         //TODO: the inventory Id is not working logically. Where should I create it? -> MasterInventory
         public void SaveInventoryChanges()
@@ -1423,7 +1481,39 @@ namespace InventoryCreator.ViewModel
                     else
                     {
                         DatabaseHelper.Insert(saveItem, InventoryStorageDbFile);
-                    }                    
+                    }
+                }
+
+                // Update or save StoreyAlias
+                List<StoreyAliasStorage> saveStoreyAliases = BuildingInventory.BuildingStoreyAliases.Select(s =>
+                new StoreyAliasStorage
+                {                    
+                    InventoryId = saveInventory.Id,
+                    GlobalId = s.GlobalId,
+                    IfcStoreyName = s.IfcStoreyName,
+                    StoreyNumber = s.StoreyNumber,
+                    Elevation = s.Elevation,
+                })
+                .ToList();
+
+                Dictionary<string, StoreyAliasStorage> storeyAliasesInStore =
+                    DatabaseHelper.Read<StoreyAliasStorage>(InventoryStorageDbFile)
+                                  .Where(i => i.InventoryId == saveInventory.Id)
+                                  .ToDictionary(i => i.GlobalId, i => i);
+
+                foreach (StoreyAliasStorage saveStoreyAlias in saveStoreyAliases)
+                {
+                    if (storeyAliasesInStore.TryGetValue(saveStoreyAlias.GlobalId, out StoreyAliasStorage storeyAliasInStore))
+                    {
+                        if (saveStoreyAlias != storeyAliasInStore) // Value comparison
+                        {
+                            DatabaseHelper.Update(saveStoreyAlias, InventoryStorageDbFile);
+                        }
+                    }
+                    else
+                    {
+                        DatabaseHelper.Insert(saveStoreyAlias, InventoryStorageDbFile);
+                    }
                 }
             }
             else
@@ -1498,6 +1588,8 @@ namespace InventoryCreator.ViewModel
             GroupedBuildingComponents.Clear();
             SelectedClassification = null;
             InventoryComputationTime = string.Empty;
+            StoreyAliases = null;
+            ColouredByPerformanceGroupNumber = false;
             OpenSeesResults = null;
             PerformanceGroups.Clear();
             EdpArrays.Clear();
@@ -2059,17 +2151,17 @@ namespace InventoryCreator.ViewModel
             await GetModelInventoryAsync("FEMAP58");
             var storeyAliases = new List<StoreyAlias>
             {
-                new StoreyAlias("TOF Footing", 0),
-                new StoreyAlias("First Floor", 0),
-                new StoreyAlias("Second Floor", 1),
-                new StoreyAlias("Roof - Main", 1)
+                new StoreyAlias("", "TOF Footing", 0, 0),
+                new StoreyAlias("", "First Floor", 0, 0),
+                new StoreyAlias("", "Second Floor", 1, 0),
+                new StoreyAlias("", "Roof - Main", 1, 0)
             };
             AddBuildingStoreysAlias(storeyAliases);
             AddStructuralAnalysisModel();
             LoadOpenSeesResults();
             BuildingInventory.CreateGroupedComponents(Inventory.InventoryGroupCriteria.ByPerformanceGroup);
             UpdateBuildingComponents();
-            OnPropertyChanged("BuildingInventory");
+            OnPropertyChanged(nameof(BuildingInventory));
             ComputeDistanceFromNodes();
             CreatePerformanceGroups();
             CreateEdpArrays();
