@@ -192,7 +192,7 @@ namespace InventoryCreator.PerformanceModel
             else
             {
                 int i = performanceGroups.Count > 0
-                        ? performanceGroups.Select(pg => pg.Value).OrderByDescending(n => n).FirstOrDefault() + 1
+                        ? performanceGroups.Values.OrderByDescending(n => n).FirstOrDefault() + 1
                         : 1;
                 foreach (InventoryItem item in newItems)
                 {
