@@ -157,6 +157,20 @@
                     <ScaleTransform ScaleY="0.8" CenterX="15" CenterY="15"/>
                 </Slider.LayoutTransform>
             </Slider>
+            <StatusBarItem>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Cumulative Quantity: "/>
+                    <TextBlock Grid.Column="1" Text="{Binding SelectedItemsCumulativeQuantity, StringFormat={}Q: {0:F2}}"/>
+                    <TextBlock Grid.Column="2" Text="{Binding SelectedItemsCumulativeQuantityX, StringFormat={} QX: {0:F2}}"/>
+                    <TextBlock Grid.Column="3" Text="{Binding SelectedItemsCumulativeQuantityY, StringFormat={} QY: {0:F2}}"/>
+                </Grid>
+            </StatusBarItem>
             <StatusBarItem HorizontalAlignment="Right">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -288,8 +302,8 @@
                 
                 <GroupBox Grid.Row="4"
                           Header="Selected Element Properties">
-                    <xbim:IfcMetaDataControl SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                         Model="{Binding Path=Model}"/>
+                    <xbim:IfcMetaDataControl SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay}"
+                                             Model="{Binding Path=Model}"/>
                 </GroupBox>
             </Grid>
             
@@ -358,8 +372,8 @@
                 </ToolBarTray>
                 <xbim:DrawingControl3D Grid.Row="1"
                                        x:Name="DrawingControl"
-                                       SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                       Selection="{Binding Path=SelectedItems, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                       SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay}"
+                                       Selection="{Binding Path=SelectedItems, Mode=TwoWay}"
                                        Model="{Binding Path=Model}"
                                        Focusable="True"
                                        Background="White"

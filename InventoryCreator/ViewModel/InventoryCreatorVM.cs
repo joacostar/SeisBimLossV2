@@ -218,6 +218,8 @@ namespace InventoryCreator.ViewModel
             {
                 _selectedItem = value;
                 OnPropertyChanged();
+                UpdateCumulativeQuantities();
+
                 if (!ColouredByPerformanceGroupNumber) // TODO: this mostly works without affecting mouse selection, but the colour shown in the context menu is lagging behind
                 {
                     UpdateSelectedItemPGColour();
@@ -234,10 +236,53 @@ namespace InventoryCreator.ViewModel
             set
             {
                 _selectedItems = value;
-                SelectedItemsNumber = _selectedItems.ToList().Count;
+                UpdateCumulativeQuantities();
                 OnPropertyChanged();
             }
         }
+
+        private void UpdateCumulativeQuantities()
+        {
+            SelectedItemsNumber = SelectedItems.ToList().Count;
+            var items = _selectedItems.Select(i => EntitiesInventoryItems[i as IIfcElement]).Where(i => i is not null);
+            SelectedItemsCumulativeQuantity = items.Select(i => i.NormalizedQuantity).Sum();
+            SelectedItemsCumulativeQuantityX = items.Select(i => i.NormalizedQuantityX).Sum();
+            SelectedItemsCumulativeQuantityY = items.Select(i => i.NormalizedQuantityY).Sum();
+        }
+
+        private double _selectedItemsCumulativeQuantity;
+        public double SelectedItemsCumulativeQuantity
+        {
+            get { return _selectedItemsCumulativeQuantity; }
+            set
+            {
+                _selectedItemsCumulativeQuantity = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private double _selectedItemsCumulativeQuantityX;
+        public double SelectedItemsCumulativeQuantityX
+        {
+            get { return _selectedItemsCumulativeQuantityX; }
+            set
+            {
+                _selectedItemsCumulativeQuantityX = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private double _selectedItemsCumulativeQuantityY;
+        public double SelectedItemsCumulativeQuantityY
+        {
+            get { return _selectedItemsCumulativeQuantityY; }
+            set
+            {
+                _selectedItemsCumulativeQuantityY = value;
+                OnPropertyChanged();
+            }
+        }
+
 
 
         private InventoryItem _selectedInventoryItem;
@@ -632,6 +677,18 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        private Dictionary<IIfcElement, InventoryItem> _entitiesInventoryItems;
+        public Dictionary<IIfcElement, InventoryItem> EntitiesInventoryItems
+        {
+            get { return _entitiesInventoryItems; }
+            set
+            {
+                _entitiesInventoryItems = value;
+                OnPropertyChanged();
+            }
+        }
+
+
         private Dictionary<int, System.Windows.Media.Color> _performanceGroupsColorsDict;
 
 
@@ -925,6 +982,7 @@ namespace InventoryCreator.ViewModel
                     }
                 }
                 GlobalIdPerformanceGroupDict = BuildingInventory!.BuildingComponents!.ToDictionary(c => c.GlobalId!, c => c.PerformanceGroup);
+                UpdatePGInventoryItemDict();
                 EntitiesPerformanceGroupNumbers = Model.Instances.OfType<IIfcElement>()
                     .ToDictionary(e => e as IPersistEntity,
                                   e => GlobalIdPerformanceGroupDict.GetValueOrDefault(e.GlobalId, 0));
@@ -1202,6 +1260,8 @@ namespace InventoryCreator.ViewModel
             BuildingInventory = await ComputeModelInventoryAsync(classificationName, performanceGroups);
             timer.Stop();
             InventoryComputationTime = (timer.ElapsedMilliseconds / 1000).ToString();
+            var items = BuildingInventory!.BuildingComponents!.ToHashSet();
+            EntitiesInventoryItems = Model.Instances.OfType<IIfcElement>().ToDictionary(i => i, i => items.FirstOrDefault(e => e.GlobalId == i.GlobalId));
             
             AddBuildingStoreysAlias(aliases);
             UpdateBuildingComponents();
@@ -2203,10 +2263,15 @@ namespace InventoryCreator.ViewModel
             {
                 PerformanceGroups.Add(pg);
             }
+            UpdatePGInventoryItemDict();
+
+        }
+
+        private void UpdatePGInventoryItemDict()
+        {
             PGsInventoryItemsDict = BuildingInventory.BuildingComponents.GroupBy(e => e.PerformanceGroup)
                                                                         .ToDictionary(grp => grp.Key,
                                                                                       grp => grp.ToList());
-
         }
 
         public void CreateEdpArrays()
