@@ -167,8 +167,8 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock Text="Cumulative Quantity: "/>
                     <TextBlock Grid.Column="1" Text="{Binding SelectedItemsCumulativeQuantity, StringFormat={}Q: {0:F2}}"/>
-                    <TextBlock Grid.Column="2" Text="{Binding SelectedItemsCumulativeQuantityX, StringFormat={} QX: {0:F2}}"/>
-                    <TextBlock Grid.Column="3" Text="{Binding SelectedItemsCumulativeQuantityY, StringFormat={} QY: {0:F2}}"/>
+                    <TextBlock Grid.Column="2" Text="{Binding SelectedItemsCumulativeQuantityX, StringFormat={}  QX: {0:F2}}"/>
+                    <TextBlock Grid.Column="3" Text="{Binding SelectedItemsCumulativeQuantityY, StringFormat={}  QY: {0:F2}}"/>
                 </Grid>
             </StatusBarItem>
             <StatusBarItem HorizontalAlignment="Right">
@@ -302,7 +302,8 @@
                 
                 <GroupBox Grid.Row="4"
                           Header="Selected Element Properties">
-                    <xbim:IfcMetaDataControl SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay}"
+                    <xbim:IfcMetaDataControl x:Name="propertiesControl"
+                                             SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay}"
                                              Model="{Binding Path=Model}"/>
                 </GroupBox>
             </Grid>

@@ -101,8 +101,8 @@ namespace InventoryCreator.ViewModel
         public bool DoAllFromGeom { get; set; } = true;
         
 
-        private string _filePath;
-        public string FilePath
+        private string? _filePath;
+        public string? FilePath
         {
             get { return _filePath; }
             set
@@ -113,19 +113,19 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        private IfcStore _model;
-        public IfcStore Model
+        private IfcStore? _model;
+        public IfcStore? Model
         {
             get { return _model; }
             set
             {
                 _model = value;
+                ModelOverview = _model is not null
+                                ? new IfcModelOverview(_model)
+                                : null;
                 OnPropertyChanged();
-                if (value is not null)
+                if (_model is not null)
                 {
-                    ModelOverview = _model is IfcStore
-                                    ? new IfcModelOverview(_model)
-                                    : null;
                     BuildingStoreys = _model.Instances.OfType<IIfcBuildingStorey>().ToList();
                 }                
             }
@@ -243,11 +243,24 @@ namespace InventoryCreator.ViewModel
 
         private void UpdateCumulativeQuantities()
         {
-            SelectedItemsNumber = SelectedItems.ToList().Count;
-            var items = _selectedItems.Select(i => EntitiesInventoryItems[i as IIfcElement]).Where(i => i is not null);
-            SelectedItemsCumulativeQuantity = items.Select(i => i.NormalizedQuantity).Sum();
-            SelectedItemsCumulativeQuantityX = items.Select(i => i.NormalizedQuantityX).Sum();
-            SelectedItemsCumulativeQuantityY = items.Select(i => i.NormalizedQuantityY).Sum();
+            if (SelectedItems is not null)
+            {
+                var selectedIfcElements = SelectedItems.Where(i => i is IIfcElement).Select(i => i as IIfcElement); //Other entities like relationships can be selected through the Ifc properties control
+                SelectedItemsNumber = selectedIfcElements.Count();
+                var items = selectedIfcElements.Select(i => EntitiesInventoryItems.GetValueOrDefault(i, null)).Where(i => i is not null);
+                double q = items.Select(i => i!.NormalizedQuantity).Sum();
+                SelectedItemsCumulativeQuantityX = items.Select(i => i!.NormalizedQuantityX).Sum();
+                SelectedItemsCumulativeQuantityY = items.Select(i => i!.NormalizedQuantityY).Sum();
+                SelectedItemsCumulativeQuantity = (SelectedItemsCumulativeQuantityX > 0 || SelectedItemsCumulativeQuantityY > 0) ? 0 : q;
+            }
+            else
+            {
+                SelectedItemsNumber = 0;
+                SelectedItemsCumulativeQuantityX = 0.0;
+                SelectedItemsCumulativeQuantityY = 0.0;
+                SelectedItemsCumulativeQuantity = 0.0;
+            }
+            
         }
 
         private double _selectedItemsCumulativeQuantity;
@@ -934,7 +947,7 @@ namespace InventoryCreator.ViewModel
         #region CONSTRUCTOR
         public InventoryCreatorVM()
         {
-            FilePath = "";
+            FilePath = String.Empty;
             ModelOverview = new IfcModelOverview();
             BuildingComponents = new ObservableCollection<InventoryItem>();
             GroupedBuildingComponents = new ObservableCollection<InventoryItem>();
@@ -959,7 +972,7 @@ namespace InventoryCreator.ViewModel
 
         #region METHODS
 
-        public void UpdateBuildingComponents()
+        public void UpdateObservableBuildingComponents()
         {
             BuildingComponents.Clear();
             GroupedBuildingComponents.Clear();
@@ -983,23 +996,20 @@ namespace InventoryCreator.ViewModel
                 }
                 GlobalIdPerformanceGroupDict = BuildingInventory!.BuildingComponents!.ToDictionary(c => c.GlobalId!, c => c.PerformanceGroup);
                 UpdatePGInventoryItemDict();
-                EntitiesPerformanceGroupNumbers = Model.Instances.OfType<IIfcElement>()
+                EntitiesPerformanceGroupNumbers = Model!.Instances.OfType<IIfcElement>()
                     .ToDictionary(e => e as IPersistEntity,
                                   e => GlobalIdPerformanceGroupDict.GetValueOrDefault(e.GlobalId, 0));
-                UpdatePerformanceGroupColors();
+                UpdatePerformanceGroupColours();
             }
         }
 
-        public void UpdatePerformanceGroupColors()
+        public void UpdatePerformanceGroupColours()
         {
-            var colors = GetColorFromPGNumber(BuildingInventory!.BuildingComponents!
-                .Select(i => i.PerformanceGroup)
-                .ToList());
-            PerformanceGroupsColors = BuildingInventory!.BuildingComponents!
-                .GroupBy(i => i.PerformanceGroup)
-                .OrderBy(i => i.Key)
-                .Select(i => new PerformanceGroupColor(i.Key, colors[i.Key]))
-                .ToHashSet();
+            List<int> pgNumbers = BuildingInventory!.BuildingComponents!.Select(i => i.PerformanceGroup).Distinct().OrderBy(n => n).ToList();
+
+            Dictionary<int, System.Windows.Media.Color> colors = GetRandomColorFromPGNumber(pgNumbers);
+
+            PerformanceGroupsColors = pgNumbers.Select(n => new PerformanceGroupColor(n, colors[n])).ToHashSet();
 
             if (ColouredByPerformanceGroupNumber)
             {
@@ -1020,7 +1030,7 @@ namespace InventoryCreator.ViewModel
         }
 
         //TODO: store this in a property
-        public static Dictionary<int, System.Windows.Media.Color> GetColorFromPGNumber(List<int> pgNumbers)
+        public static Dictionary<int, System.Windows.Media.Color> GetRandomColorFromPGNumber(List<int> pgNumbers)
         {
             var rnd = new Random();
             byte r;
@@ -1052,11 +1062,11 @@ namespace InventoryCreator.ViewModel
             var newItems = Inventory.ApplyUniformPG(SelectedInventoryItems);
             foreach (var item in items)
             {
-                BuildingInventory.BuildingComponents!.Remove(item);
+                BuildingInventory!.BuildingComponents!.Remove(item);
             }
             foreach (var item in newItems)
             {
-                BuildingInventory.BuildingComponents!.Add(item);
+                BuildingInventory!.BuildingComponents!.Add(item);
             }
             
             OnPropertyChanged(nameof(BuildingInventory));
@@ -1066,8 +1076,9 @@ namespace InventoryCreator.ViewModel
                 DisplayPerformanceGroupTags3D();
             }
 
-            BuildingInventory.CreateGroupedComponents(Inventory.InventoryGroupCriteria.ByPerformanceGroup);
-            UpdateBuildingComponents();
+            BuildingInventory!.CreateGroupedComponents(Inventory.InventoryGroupCriteria.ByPerformanceGroup);
+
+            UpdateObservableBuildingComponents();
         }
 
         public void CreateGroupedInventory(bool groupByPerformanceGroup = true)
@@ -1078,7 +1089,7 @@ namespace InventoryCreator.ViewModel
                 : Inventory.InventoryGroupCriteria.ByStoreyAndClassification;
             
             BuildingInventory.CreateGroupedComponents(criterion);
-            UpdateBuildingComponents();
+            UpdateObservableBuildingComponents();
             OnPropertyChanged(nameof(BuildingInventory));
         }
 
@@ -1092,7 +1103,7 @@ namespace InventoryCreator.ViewModel
             };                
 
             BuildingInventory.CreateGroupedComponents(criterion);
-            UpdateBuildingComponents();
+            UpdateObservableBuildingComponents();
             OnPropertyChanged(nameof(BuildingInventory));
         }
 
@@ -1161,7 +1172,7 @@ namespace InventoryCreator.ViewModel
                 var selectedItemIds = SelectedItems.Select(i => (i as IIfcElement).GlobalId);
                 var selectedItems = selectedItemIds.Select(guid => BuildingInventory.BuildingComponents.Where(i => i.GlobalId == guid).FirstOrDefault());
                 AssignCustomPerformanceGroupNumber(selectedItems, _pgNumbToAssign);
-                UpdateBuildingComponents();
+                UpdateObservableBuildingComponents();
             }
         }
 
@@ -1264,7 +1275,7 @@ namespace InventoryCreator.ViewModel
             EntitiesInventoryItems = Model.Instances.OfType<IIfcElement>().ToDictionary(i => i, i => items.FirstOrDefault(e => e.GlobalId == i.GlobalId));
             
             AddBuildingStoreysAlias(aliases);
-            UpdateBuildingComponents();
+            UpdateObservableBuildingComponents();
 
 
             XbimPoint3D graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));            
@@ -1307,7 +1318,7 @@ namespace InventoryCreator.ViewModel
                                                .FirstOrDefault();
             }
             BuildingInventory.UpdateComponents(oldInventory!);
-            UpdateBuildingComponents();
+            UpdateObservableBuildingComponents();
             OnPropertyChanged(nameof(BuildingInventory));
         }
 
@@ -1355,7 +1366,7 @@ namespace InventoryCreator.ViewModel
             return null;
         }
 
-        public string? SaveFileName(string ext, string filter)
+        public static string? SaveFileName(string ext, string filter)
         {
             // Configure save file dialog box
             Microsoft.Win32.SaveFileDialog dlg = new()
@@ -1367,7 +1378,7 @@ namespace InventoryCreator.ViewModel
             };
 
             // Show save file dialog box
-            Nullable<bool> result = dlg.ShowDialog();
+            bool? result = dlg.ShowDialog();
 
             // Process save file dialog box results
             if (result == true)
@@ -1422,8 +1433,8 @@ namespace InventoryCreator.ViewModel
                 AddBuildingStoreysAlias(aliases);
                 AddStructuralAnalysisModel();
                 LoadOpenSeesResults();
-                BuildingInventory.CreateGroupedComponents(Inventory.InventoryGroupCriteria.ByPerformanceGroup);
-                UpdateBuildingComponents();
+                BuildingInventory!.CreateGroupedComponents(Inventory.InventoryGroupCriteria.ByPerformanceGroup);
+                UpdateObservableBuildingComponents();
                 OnPropertyChanged(nameof(BuildingInventory));
                 ComputeDistanceFromNodes();
                 CreatePerformanceGroups();
@@ -1445,14 +1456,14 @@ namespace InventoryCreator.ViewModel
                 {
                     item.PerformanceGroup = newPgNumb;
                 }
-                BuildingInventory.CreateGroupedComponents(Inventory.InventoryGroupCriteria.ByPerformanceGroup);
-                UpdateBuildingComponents();
+                BuildingInventory!.CreateGroupedComponents(Inventory.InventoryGroupCriteria.ByPerformanceGroup);
+                UpdateObservableBuildingComponents();
             }            
         }
 
         public void RenamePerformanceGroups()
         {
-            if (BuildingInventory.BuildingComponents is not null)
+            if (BuildingInventory is not null && BuildingInventory.BuildingComponents is not null)
             {
                 foreach (InventoryItem item in BuildingInventory.BuildingComponents.Where(i => i.Classification is null))
                 {
@@ -1467,16 +1478,19 @@ namespace InventoryCreator.ViewModel
                 int numberOfPGs = performanceGroupsItems.Keys.Count;
                 var PGnumberSwap = performanceGroupsItems.Keys.Select((c, index) => (c, index))
                                                               .ToDictionary(c => c.c, c => c.index + 1);
-                //var newNumbers = Enumerable.Range(1, numberOfPGs);
+                
                 foreach (var performanceGroup in performanceGroupsItems)
                 {
                     foreach (var item in performanceGroup.Value)
                     {
-                        item.PerformanceGroup = PGnumberSwap[performanceGroup.Key];
+                        if (item.PerformanceGroup != 0)
+                        {
+                            item.PerformanceGroup = PGnumberSwap[performanceGroup.Key];
+                        }                        
                     }
                 }
 
-                UpdateBuildingComponents();
+                UpdateObservableBuildingComponents();
                 OnPropertyChanged(nameof(BuildingInventory));
                 ComputeDistanceFromNodes();
             }
@@ -2220,7 +2234,7 @@ namespace InventoryCreator.ViewModel
             AddStructuralAnalysisModel();
             LoadOpenSeesResults();
             BuildingInventory.CreateGroupedComponents(Inventory.InventoryGroupCriteria.ByPerformanceGroup);
-            UpdateBuildingComponents();
+            UpdateObservableBuildingComponents();
             OnPropertyChanged(nameof(BuildingInventory));
             ComputeDistanceFromNodes();
             CreatePerformanceGroups();
@@ -2404,12 +2418,22 @@ namespace InventoryCreator.ViewModel
             //TODO: gather inventories from different models in one place
             //TODO: serialization for PACT
 
-            BuildingInventory.BuildingComponents = new List<InventoryItem>(
-                Utils.AddClosestNodeNumber(BuildingInventory.BuildingComponents!, StructuralAnalysisModel!, OpenSeesResults));
-
-            BuildingInventory.GroupedBuildingComponents = new List<InventoryItem>(
-                Utils.AddClosestNodeNumber(BuildingInventory.GroupedBuildingComponents!, StructuralAnalysisModel!, OpenSeesResults));
-            UpdateBuildingComponents();
+            if (BuildingInventory is not null)
+            {
+                if (BuildingInventory.BuildingComponents is not null)
+                {
+                    BuildingInventory.BuildingComponents = new List<InventoryItem>(
+                        Utils.AddClosestNodeNumber(BuildingInventory.BuildingComponents!, StructuralAnalysisModel!, OpenSeesResults));
+                }
+                
+                if (BuildingInventory.GroupedBuildingComponents is not null)
+                {
+                    BuildingInventory.GroupedBuildingComponents = new List<InventoryItem>(
+                        Utils.AddClosestNodeNumber(BuildingInventory.GroupedBuildingComponents!, StructuralAnalysisModel!, OpenSeesResults));
+                }
+                
+                UpdateObservableBuildingComponents();
+            }            
         }
 
         public void ModifyFragilities()

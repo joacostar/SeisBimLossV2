@@ -56,7 +56,7 @@ namespace InventoryCreator.PerformanceModel
             if (BuildingComponents is not null)
             {
                 IEnumerable<InventoryItem> oldItems = BuildingComponents;
-                BuildingComponents = new List<InventoryItem>(GetAssignedDefaultPG(oldItems, performanceGroups));
+                BuildingComponents = GetAssignedDefaultPG(oldItems, performanceGroups);
             }
         }
 
@@ -176,9 +176,10 @@ namespace InventoryCreator.PerformanceModel
 
         }
 
-        public static IEnumerable<InventoryItem> GetAssignedDefaultPG(IEnumerable<InventoryItem> items, Dictionary<string, int>? performanceGroups)
+        public static List<InventoryItem> GetAssignedDefaultPG(IEnumerable<InventoryItem> items, Dictionary<string, int>? performanceGroups)
         {
-            var newItems = items;
+            List<InventoryItem> newItems = new (items);
+
             if (performanceGroups is null)
             {
                 int i = 1;
@@ -196,7 +197,7 @@ namespace InventoryCreator.PerformanceModel
                         : 1;
                 foreach (InventoryItem item in newItems)
                 {
-                    if (performanceGroups.TryGetValue(item.GlobalId, out int pgNumb))
+                    if (performanceGroups.TryGetValue(item.GlobalId!, out int pgNumb))
                     {
                         item.PerformanceGroup = pgNumb;
                     }
