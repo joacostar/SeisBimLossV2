@@ -146,6 +146,7 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
 
     public class StructuralAnalysisResults
     {
+        //TODO: hardcoded results in here
         private const string nodeOutputFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\python\node_output_df.csv";
         private const string driftOutputFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\python\drift_output_df.csv";
 

@@ -14,7 +14,6 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Drawing;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
@@ -195,6 +194,7 @@ namespace InventoryCreator.ViewModel
                 OnPropertyChanged();
             }
         }
+        //public DrawingControl3D DrawingControl { get; set; }
 
 
 
@@ -351,6 +351,7 @@ namespace InventoryCreator.ViewModel
             {
                 _buildingInventory = value;
                 OnPropertyChanged();
+                ComputeDistanceFromNodes();
             }
         }
 
@@ -476,7 +477,7 @@ namespace InventoryCreator.ViewModel
         public Dictionary<int, List<InventoryItem>>? PGsInventoryItemsDict { get; set; }
 
 
-        private DamageState[,] _selectedAnalysisDamageStatesMatrix;
+        private DamageState[,]? _selectedAnalysisDamageStatesMatrix;
 
 
         private AnalysisRunResult? _selectedAnalysisRun;
@@ -539,7 +540,7 @@ namespace InventoryCreator.ViewModel
         }
 
         //TODO: try te precompute the dictionaries needed for the coloring
-        private readonly Dictionary<AnalysisRunResult, Dictionary<string, DamageState[]>> _analysisPerformanceGroupResults;
+        //private readonly Dictionary<AnalysisRunResult, Dictionary<string, DamageState[]>> _analysisPerformanceGroupResults;
 
         private Dictionary<string, DamageState> _selectedAnalysisPerformanceGroupResult = new();
         public Dictionary<string, DamageState> SelectedAnalysisPerformanceGroupResult
@@ -629,8 +630,8 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private System.Windows.Media.Color? _selectedTagColor = Colors.Lime;
-        public System.Windows.Media.Color? SelectedTagColor
+        private Color? _selectedTagColor = Colors.Lime;
+        public Color? SelectedTagColor
         {
             get { return _selectedTagColor; }
             set
@@ -709,7 +710,7 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        private Dictionary<int, System.Windows.Media.Color> _performanceGroupsColorsDict;
+        private Dictionary<int, Color>? _performanceGroupsColorsDict;
 
 
         private HashSet<PerformanceGroupColor>? _performanceGroupsColors;
@@ -732,8 +733,8 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private System.Windows.Media.Color _selectedItemPGColour;
-        public System.Windows.Media.Color SelectedItemPGColour
+        private Color _selectedItemPGColour;
+        public Color SelectedItemPGColour
         {
             get { return _selectedItemPGColour; }
             set
@@ -854,7 +855,7 @@ namespace InventoryCreator.ViewModel
                                 obj => obj is IfcStore);
 
         public ICommand DisplayStructuralAnalysisNodeTagsCommand
-            => new RelayCommand(obj => AddStructuralAnalysisNodeTags(),
+            => new RelayCommand(obj => DisplayStructuralAnalysisNodeTags(),
                                 obj => obj is StructuralAnalysisModel);
 
         public ICommand HideStructuralAnalysisCommand
@@ -1018,7 +1019,8 @@ namespace InventoryCreator.ViewModel
         {
             List<int> pgNumbers = BuildingInventory!.BuildingComponents!.Select(i => i.PerformanceGroup).Distinct().OrderBy(n => n).ToList();
 
-            Dictionary<int, System.Windows.Media.Color> colors = GetRandomColorFromPGNumber(pgNumbers);
+            int whiteColourNumb = 0;
+            Dictionary<int, Color> colors = PerformanceGroupColor.GetRandomColoursFromPGNumbers(pgNumbers, whiteColourNumb);
 
             PerformanceGroupsColors = pgNumbers.Select(n => new PerformanceGroupColor(n, colors[n])).ToHashSet();
 
@@ -1040,32 +1042,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        //TODO: store this in a property
-        public static Dictionary<int, System.Windows.Media.Color> GetRandomColorFromPGNumber(List<int> pgNumbers)
-        {
-            var rnd = new Random();
-            byte r;
-            byte g;
-            byte b;
-            Dictionary<int, System.Windows.Media.Color> colors = new();
-
-            foreach (int numb in pgNumbers.Distinct())
-            {
-                if (numb == 0)
-                {
-                    colors.Add(numb, Colors.White);
-                }
-                else
-                {
-                    r = (byte)rnd.Next(0, 255);
-                    g = (byte)rnd.Next(0, 255);
-                    b = (byte)rnd.Next(0, 255);                    
-                    colors.Add(numb, System.Windows.Media.Color.FromRgb(r, g, b));
-                }
-            }
-            return colors;
-        }
-
+        
         public void AssignCommonPGNumber()
         {
             ShowSelectedItemsOnInventory();
@@ -1073,7 +1050,7 @@ namespace InventoryCreator.ViewModel
             var newItems = Inventory.ApplyUniformPG(SelectedInventoryItems);
             foreach (var item in items)
             {
-                BuildingInventory!.BuildingComponents!.Remove(item);
+                BuildingInventory!.BuildingComponents!.Remove(item); //TODO: is this reliable? Am I getting the elements?
             }
             foreach (var item in newItems)
             {
@@ -1087,9 +1064,16 @@ namespace InventoryCreator.ViewModel
                 DisplayPerformanceGroupTags3D();
             }
 
-            BuildingInventory!.CreateGroupedComponents(Inventory.InventoryGroupCriteria.ByPerformanceGroup);
+            UpdateGroupedComponents();
 
             UpdateObservableBuildingComponents();
+        }
+
+        public void UpdateGroupedComponents()
+        {
+            BuildingInventory!.CreateGroupedComponents(Inventory.InventoryGroupCriteria.ByPerformanceGroup);
+            ComputeDistanceFromNodes();
+
         }
 
         public void CreateGroupedInventory(bool groupByPerformanceGroup = true)
@@ -1195,7 +1179,7 @@ namespace InventoryCreator.ViewModel
             set { _openingIfcProgressPercent = value; OnPropertyChanged(); }
         }
 
-        private string _openingIfcProgressStatus;
+        private string _openingIfcProgressStatus = String.Empty;
         public string OpeningIfcProgressStatus
         {
             get { return _openingIfcProgressStatus; }
@@ -1203,24 +1187,10 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        
-        //public void ProgressReporting(object s, ProgressChangedEventArgs args)
-        //{
-        //    ProgressReport = (args.ProgressPercentage, (string)args.UserState).ToTuple();
-        //}
-        //public IProgress<int> ProgressPercentageReport;
-        //public IProgress<string> ProgressStatusReport;
+                
 
         public async void ProgressReporting(int progress, object status)
         {
-            //Application.Current.Dispatcher.Invoke(() =>
-            //{
-            //    OpeningIfcProgressStatus = (string)status;
-            //});
-            //ProgressPercentageReport.Report(progress);
-            //ProgressStatusReport.Report((string)status);
-            //OpeningIfcProgressPercent = progress;
-            //OpeningIfcProgressStatus = (string)status;
             await Application.Current.Dispatcher.InvokeAsync(() =>
             {
                 OpeningIfcProgressPercent = progress;
@@ -1270,7 +1240,7 @@ namespace InventoryCreator.ViewModel
 
         async Task<IfcModelOverview> ComputeModelOverviewAsync()
         {
-            return await Task.Run(() => new IfcModelOverview(Model));
+            return await Task.Run(() => new IfcModelOverview(Model!));
         }
 
         public async Task GetModelInventoryAsync(string? classificationName = null, Dictionary<string, int>? performanceGroups = null)
@@ -1283,7 +1253,7 @@ namespace InventoryCreator.ViewModel
             timer.Stop();
             InventoryComputationTime = (timer.ElapsedMilliseconds / 1000).ToString();
             var items = BuildingInventory!.BuildingComponents!.ToHashSet();
-            EntitiesInventoryItems = Model.Instances.OfType<IIfcElement>().ToDictionary(i => i, i => items.FirstOrDefault(e => e.GlobalId == i.GlobalId));
+            EntitiesInventoryItems = Model!.Instances!.OfType<IIfcElement>()!.ToDictionary(i => i, i => items.FirstOrDefault(e => e.GlobalId == i.GlobalId));
             
             AddBuildingStoreysAlias(aliases);
             UpdateObservableBuildingComponents();
@@ -1298,14 +1268,14 @@ namespace InventoryCreator.ViewModel
             var globalIdPerformanceGroups = performanceGroups is null ? GlobalIdPerformanceGroupDict : performanceGroups;
             return (classificationName is null)
                 ? await InventoryFunctions.GenerateInventoryFromModelAsync(
-                    Model, SelectedClassification.Name.ToString(), DoAllFromGeom, ExcludedIfcTypes, globalIdPerformanceGroups)
+                    Model!, SelectedClassification!.Name.ToString(), DoAllFromGeom, ExcludedIfcTypes, globalIdPerformanceGroups)
                 : await InventoryFunctions.GenerateInventoryFromModelAsync(
-                    Model, classificationName, DoAllFromGeom, ExcludedIfcTypes, globalIdPerformanceGroups);
+                    Model!, classificationName, DoAllFromGeom, ExcludedIfcTypes, globalIdPerformanceGroups);
         }
 
         public void AddBuildingStoreysAlias(IEnumerable<StoreyAlias>? storeyAlias)
         {
-            var storeys = Model.Instances.OfType<IIfcBuildingStorey>();
+            var storeys = Model!.Instances.OfType<IIfcBuildingStorey>();
 
             if (storeyAlias is not null)
             {
@@ -1318,12 +1288,12 @@ namespace InventoryCreator.ViewModel
                 StoreyAliases = new List<StoreyAlias>(Inventory.IfcStoreysToStoreyAlias(storeys));
             }
 
-            var oldInventory = BuildingInventory.BuildingComponents!.ToList();
+            var oldInventory = BuildingInventory!.BuildingComponents!.ToList();
 
             foreach (var item in oldInventory)
             {
                 string storeyName = item.ContainedIn!;
-                item.Storey = BuildingInventory.BuildingStoreyAliases
+                item.Storey = BuildingInventory!.BuildingStoreyAliases!
                                                .Where(s => s.IfcStoreyName == storeyName)
                                                .Select(s => s.StoreyNumber)
                                                .FirstOrDefault();
@@ -1443,8 +1413,9 @@ namespace InventoryCreator.ViewModel
                                             .ToList();
                 AddBuildingStoreysAlias(aliases);
                 AddStructuralAnalysisModel();
+                HideStructuralAnalysisModel();
                 LoadOpenSeesResults();
-                BuildingInventory!.CreateGroupedComponents(Inventory.InventoryGroupCriteria.ByPerformanceGroup);
+                UpdateGroupedComponents();
                 UpdateObservableBuildingComponents();
                 OnPropertyChanged(nameof(BuildingInventory));
                 ComputeDistanceFromNodes();
@@ -1519,7 +1490,7 @@ namespace InventoryCreator.ViewModel
                 {
                     Id = 1,
                     IfcModelFilePath = this.FilePath,
-                    IfcModelName = this.Model.FileName,
+                    IfcModelName = Model!.FileName,
                 };
 
                 InventoryStorage? inventoryInStore =
@@ -1544,7 +1515,7 @@ namespace InventoryCreator.ViewModel
                 {
                     Id = item.EntityLabel,
                     InventoryId = saveInventory.Id,
-                    GlobalId = item.GlobalId,
+                    GlobalId = item.GlobalId!,
                     PerformanceGroup = item.PerformanceGroup
                 })
                 .ToList();
@@ -1570,7 +1541,7 @@ namespace InventoryCreator.ViewModel
                 }
 
                 // Update or save StoreyAlias
-                List<StoreyAliasStorage> saveStoreyAliases = BuildingInventory.BuildingStoreyAliases.Select(s =>
+                List<StoreyAliasStorage> saveStoreyAliases = BuildingInventory!.BuildingStoreyAliases!.Select(s =>
                 new StoreyAliasStorage
                 {                    
                     InventoryId = saveInventory.Id,
@@ -1659,6 +1630,7 @@ namespace InventoryCreator.ViewModel
         public void ClearModel()
         {
             CloseModel();
+            DrawingControl.ClearGraphics();
             if (!(DrawingControl.DefaultLayerStyler is SurfaceLayerStyler))
             {
                 DrawingControl.DefaultLayerStyler = new SurfaceLayerStyler();
@@ -1749,7 +1721,7 @@ namespace InventoryCreator.ViewModel
         }
 
         #endregion
-        private void SelectByIfcGroup() => SelectGeometry3DFromElements(GetElementsInElementSameGroup());
+        //private void SelectByIfcGroup() => SelectGeometry3DFromElements(GetElementsInElementSameGroup());
 
         public void SelectGeometry3DFromElements(IEnumerable<IPersistEntity>? entities)
         {
@@ -1821,7 +1793,7 @@ namespace InventoryCreator.ViewModel
                     DamageState ds = resultEntry.Value;
                     if (PGsInventoryItemsDict.TryGetValue(pgIdnum, out List<InventoryItem>? items))
                     {
-                        var elements = items.Select(i => Model.Instances[i.EntityLabel]);
+                        var elements = items.Select(i => Model!.Instances[i.EntityLabel]);
                         foreach (var element in elements)
                         {
                             if (element is IPersistEntity entity)
@@ -1859,15 +1831,15 @@ namespace InventoryCreator.ViewModel
         #endregion
 
         
-        public IEnumerable<IIfcElement>? GetClassifiedElementsBySelectedClassification()
+        public IEnumerable<IIfcElement?>? GetClassifiedElementsBySelectedClassification()
         {
             var element = SelectedItem as IIfcElement;
             return SelectedClassification is not null
-                    ? GetClassifiedElements(Model, element!, SelectedClassification.Name.ToString())
+                    ? GetClassifiedElements(Model!, element!, SelectedClassification.Name.ToString())
                     : null;
         }
 
-        public static IEnumerable<IIfcElement>? GetClassifiedElements(IfcStore model, IIfcElement element, string classificationTag)
+        public static IEnumerable<IIfcElement?>? GetClassifiedElements(IfcStore model, IIfcElement element, string classificationTag)
         {
             string? elementCode = InventoryFunctions.ElementClassificationFacet(element, classificationTag);
 
@@ -1937,37 +1909,37 @@ namespace InventoryCreator.ViewModel
         {
             SelectedItem = DrawingControl.SelectedEntity;
             ExpressType type = SelectedItem.ExpressType;
-            return Model.Instances.OfType<IIfcElement>()
+            return Model!.Instances.OfType<IIfcElement>()
                                   .Where(elem => elem.ExpressType == type);
         }
 
         public IEnumerable<IIfcElement> GetElementsWithSamePGNumber()
         {
             SelectedItem = DrawingControl.SelectedEntity;
-            int pg = BuildingInventory.BuildingComponents!.FirstOrDefault(item => item.GlobalId! == ((IIfcElement)SelectedItem)!.GlobalId)!.PerformanceGroup;
+            int pg = BuildingInventory!.BuildingComponents!.FirstOrDefault(item => item.GlobalId! == ((IIfcElement)SelectedItem)!.GlobalId)!.PerformanceGroup;
             var itemsWithSamePg = BuildingInventory.BuildingComponents!.Where(item => item.PerformanceGroup == pg);
             List<IIfcElement> elementsWithSamePg = new();
             foreach (var item in itemsWithSamePg)
             {
-                elementsWithSamePg.Add(Model.Instances.OfType<IIfcElement>().FirstOrDefault(e => e.GlobalId == item.GlobalId)!);
+                elementsWithSamePg.Add(Model!.Instances.OfType<IIfcElement>().FirstOrDefault(e => e.GlobalId == item.GlobalId)!);
             }
             return elementsWithSamePg;
         }
 
-        public IEnumerable<IIfcElement> GetElementsOfSelectedIfcType()
-        {//TODO: null checks
+        public IEnumerable<IIfcElement>? GetElementsOfSelectedIfcType()
+        {
             SelectedItem = DrawingControl.SelectedEntity;
-            IIfcRelDefinesByType definesByType = (SelectedItem as IIfcElement).IsTypedBy.OfType<IIfcRelDefinesByType>().FirstOrDefault();
-            return definesByType.RelatedObjects.OfType<IIfcElement>();
+            IIfcRelDefinesByType? definesByType = (SelectedItem as IIfcElement)?.IsTypedBy.OfType<IIfcRelDefinesByType>().FirstOrDefault();
+            return definesByType?.RelatedObjects.OfType<IIfcElement>();
                                   
         }
 
         public IEnumerable<IIfcElement> GetUnclassifiedElements()
         {//TODO: this still is very slow!
-            string classificationTag = SelectedClassification.Name.ToString();
+            string classificationTag = SelectedClassification!.Name.ToString();
             //return Model.Instances.OfType<IIfcElement>()
                                   //.Where(e => InventoryFunctions.ElementClassificationFacet(e, classificationTag) == null);
-            var relations = Model.Instances.OfType<IIfcRelAssociatesClassification>()
+            var relations = Model!.Instances.OfType<IIfcRelAssociatesClassification>()
                                            .Where(r => ((r.RelatingClassification as IIfcClassificationReference).ReferencedSource as IIfcClassification).Name == classificationTag);
             var classifiedElements = relations.SelectMany(r => r.RelatedObjects).ToHashSet();
             return Model.Instances.OfType<IIfcElement>().Where(e => !classifiedElements.Contains(e));
@@ -2023,22 +1995,22 @@ namespace InventoryCreator.ViewModel
         /// <returns></returns>
         public List<InventoryItem?> GetVisibleItems()
         {
-            var isolatedEntities = new List<InventoryItem?>();
-            var unhiddenEntities = new List<InventoryItem?>();
+            var isolatedEntities = new List<InventoryItem>();
+            var unhiddenEntities = new List<InventoryItem>();
             var visibleBuildingComponents = new List<InventoryItem?>();            
 
             if (DrawingControl.IsolateInstances is List<IPersistEntity> isolated && isolated.Count > 0)
             {
                 var drawingIsolated = DrawingControl.IsolateInstances.Select(i => i.EntityLabel).ToHashSet();
                 isolatedEntities.AddRange(
-                    BuildingComponents.Where(c => drawingIsolated.Contains(c.EntityLabel)));
+                    BuildingInventory!.BuildingComponents!.Where(c => drawingIsolated.Contains(c.EntityLabel)));
             }
 
             if (DrawingControl.HiddenInstances is List<IPersistEntity> hidden && hidden.Count > 0)
             {
                 var drawingHidden = DrawingControl.HiddenInstances.Select(i => i.EntityLabel).ToHashSet();
                 unhiddenEntities.AddRange(
-                    BuildingComponents.Where(c => !drawingHidden.Contains(c.EntityLabel)));
+                    BuildingInventory!.BuildingComponents!.Where(c => !drawingHidden.Contains(c.EntityLabel)));
             }
 
             if (unhiddenEntities.Count > 0 && isolatedEntities.Count > 0)
@@ -2053,125 +2025,21 @@ namespace InventoryCreator.ViewModel
             }
             else
             {
-                visibleBuildingComponents.AddRange(BuildingComponents);
+                visibleBuildingComponents.AddRange(BuildingInventory!.BuildingComponents!);
             }
 
-            return visibleBuildingComponents.Where(c => c.PerformanceGroup > 0).ToList();
+            return visibleBuildingComponents.Where(c => c  is not null && c.PerformanceGroup > 0).ToList();
         }
 
-
-        public List<ModelVisual3D> Get3DTagsAligned(List<InventoryItem?> visibleBuildingComponents, double minVerticalTextSize = 0.1, double MaxVerticalTextSize = 0.75)
-        {
-            XbimPoint3D graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
-            
-            var output = new List<ModelVisual3D>();
-
-            if (visibleBuildingComponents.Count > 0)
-            {
-                var verticalComponents = visibleBuildingComponents.Where(InventoryItem.ItemIsVertical);
-                var nonVerticalComponents = visibleBuildingComponents.Where(c => !verticalComponents.Contains(c));
-
-                Vector3D globalX = new(1, 0, 0);
-                Vector3D globalY = new(0, 1, 0);
-                Vector3D globalZ = new(0, 0, 1);
-                Vector3D globalZneg = new(0, 0, -1);
-
-                if (verticalComponents.Any())
-                {
-                    foreach (var vc in verticalComponents)
-                    {
-                        output.Add(
-                            TextTag3D.CreateTextLabel3D($"{vc.PerformanceGroup}",
-                            TagsColor,
-                            true,
-                            Math.Min(MaxVerticalTextSize, Math.Max(minVerticalTextSize, 0.125 * vc.LengthZ)),
-                            new Point3D(vc.Xcoord, vc.Ycoord, vc.Zcoord + 0.501 * vc.LengthZ),
-                            false,
-                            vc.BBoxLongSideVector != null ? new Vector3D(vc.BBoxLongSideVector[0], vc.BBoxLongSideVector[1], vc.BBoxLongSideVector[2])
-                                                          : globalX,
-                            globalZ,
-                            -graphicalOffset.X, -graphicalOffset.Y, -graphicalOffset.Z));
-                    }
-                }
-                if (nonVerticalComponents.Any())
-                {
-                    double slendernessThreshold = 3;
-                    foreach (var nvc in nonVerticalComponents)
-                    {
-                        Vector3D longSideVec = nvc.BBoxLongSideVector != null ? new Vector3D(nvc.BBoxLongSideVector[0], nvc.BBoxLongSideVector[1], nvc.BBoxLongSideVector[2])
-                                                                              : globalX;
-                        Vector3D perpSideVec = Vector3D.CrossProduct(longSideVec, globalZneg);
-
-                        var vecLong = nvc.LengthX / nvc.LengthY >= slendernessThreshold || nvc.LengthY / nvc.LengthX >= slendernessThreshold ? longSideVec : globalX;
-                        var vecShort = nvc.LengthX / nvc.LengthY >= slendernessThreshold || nvc.LengthY / nvc.LengthX >= slendernessThreshold ? perpSideVec : globalY;
-
-                        output.Add(
-                            TextTag3D.CreateTextLabel3D($"{nvc.PerformanceGroup}",
-                            TagsColor,
-                            true,
-                            Math.Min(MaxVerticalTextSize, Math.Max(minVerticalTextSize, 0.25 * Math.Min(nvc.LengthX, nvc.LengthY))),
-                            new Point3D(nvc.Xcoord, nvc.Ycoord, nvc.Zcoord + 0.501 * nvc.LengthZ),
-                            false,
-                            vecLong, vecShort, -graphicalOffset.X, -graphicalOffset.Y, -graphicalOffset.Z));
-                    }
-                }
-
-            }
-            return output;
-        }
-
-        public List<ModelVisual3D> Get3DTagsHorizontal(List<InventoryItem?> visibleBuildingComponents, double minVerticalTextSize = 0.2, double MaxVerticalTextSize = 0.75)
-        {
-            XbimPoint3D graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
-
-            var output = new List<ModelVisual3D>();
-
-            if (visibleBuildingComponents.Count > 0)
-            {
-                Vector3D globalX = new(1, 0, 0);
-                Vector3D globalY = new(0, 1, 0);
-                Vector3D globalZ = new(0, 0, 1);
-                Vector3D globalZneg = new(0, 0, -1);
-
-                double slendernessThreshold = 3;
-                foreach (var visibleComp in visibleBuildingComponents)
-                {
-                    Vector3D longSideVec = visibleComp.BBoxLongSideVector != null
-                        ? new Vector3D(visibleComp.BBoxLongSideVector[0], visibleComp.BBoxLongSideVector[1], visibleComp.BBoxLongSideVector[2])
-                        : globalX;
-                    Vector3D perpSideVec = Vector3D.CrossProduct(longSideVec, globalZneg);
-
-                    var vecLong = visibleComp.LengthX / visibleComp.LengthY >= slendernessThreshold || visibleComp.LengthY / visibleComp.LengthX >= slendernessThreshold ? longSideVec : globalX;
-                    var vecShort = visibleComp.LengthX / visibleComp.LengthY >= slendernessThreshold || visibleComp.LengthY / visibleComp.LengthX >= slendernessThreshold ? perpSideVec : globalY;
-
-                    output.Add(
-                        TextTag3D.CreateTextLabel3D($"{visibleComp.PerformanceGroup}",
-                        TagsColor,
-                        true,
-                        Math.Min(MaxVerticalTextSize, Math.Max(minVerticalTextSize, 0.25 * Math.Min(visibleComp.LengthX, visibleComp.LengthY))),
-                        new Point3D(visibleComp.Xcoord, visibleComp.Ycoord, visibleComp.Zcoord + 0.501 * visibleComp.LengthZ),
-                        false,
-                        vecLong, vecShort, -graphicalOffset.X, -graphicalOffset.Y, -graphicalOffset.Z));
-                }
-
-            }
-            return output;
-        }
+                
 
         public List<ModelVisual3D> GetPerformanceGroupTags3D(bool horizontalTags = false)
         {
-            var textStyle = new TextOverlayStyle
-            {
-                PinBrush = null,
-                Foreground = Brushes.Lime,
-                Background = null,
-                Border = null,
-                Offset = new Vector(0, 0)
-            };
-
             List<InventoryItem?> visibleBuildingComponents = GetVisibleItems();
-            
-            return horizontalTags ? Get3DTagsHorizontal(visibleBuildingComponents) : Get3DTagsAligned(visibleBuildingComponents);
+            XbimPoint3D graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
+
+            return horizontalTags ? TextTag3D.Get3DTagsHorizontal(graphicalOffset, TagsColor, visibleBuildingComponents)
+                                  : TextTag3D.Get3DTagsAligned(graphicalOffset, TagsColor, visibleBuildingComponents);
         }
 
         public void DisplayPerformanceGroupTags3D(bool horizontalTags = false)
@@ -2191,13 +2059,13 @@ namespace InventoryCreator.ViewModel
 
         public void UpdateTagColorFromSelection()
         {
-            if (SelectedTagColor is System.Windows.Media.Color color)
+            if (SelectedTagColor is Color color)
             {
                 byte a = color.A;
                 byte r = color.R;
                 byte g = color.G;
                 byte b = color.B;
-                TagsColor = new SolidColorBrush(System.Windows.Media.Color.FromArgb(a, r, g, b));
+                TagsColor = new SolidColorBrush(Color.FromArgb(a, r, g, b));
             }
         }
 
@@ -2403,11 +2271,16 @@ namespace InventoryCreator.ViewModel
             DrawingControl.OpaquesVisual3D.Children.Add(mvisual);
         }
 
-        private readonly string NODESFILE = @"C:\\Users\\Joaquin\\Dropbox\\BuildingProjects\\FEMAP58_Test_2\\Nodes.csv";
-        private readonly string ELEMENTSFILE = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\\Elements.csv";
+        //TODO: these hardcoded values need proper handling
+        private readonly string StructuralAnalysisNodesFile = @"C:\\Users\\Joaquin\\Dropbox\\BuildingProjects\\FEMAP58_Test_2\\Nodes.csv";
+        private readonly string StructuralAnalysisElementsFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\\Elements.csv";
         private readonly string POPULATIONNAME = "Healthcare";
+        //Offset between the IFC models and the analysis model in S-FRAME for the 2-storey clinic building
+        private readonly double ModelOffsetX = -51.9;
+        private readonly double ModelOffsetY = 0;
+        private readonly double ModelOffsetZ = -0.6;
 
-        public void AddStructuralAnalysisNodeTags()
+        public void DisplayStructuralAnalysisNodeTags()
         {
             if (StructuralAnalysisModel is not null)
             {
@@ -2417,12 +2290,14 @@ namespace InventoryCreator.ViewModel
                 {
                     DrawingControl.AddTextOverlay(text);
                 }
+                TagsShown = true;
             }
         }
 
         public void AddStructuralAnalysisModel()
         {
-            var x = StructuralAnalysisModelVisual.GetStructuralAnalysisVisual(NODESFILE, ELEMENTSFILE, this);
+            XbimPoint3D graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
+            var x = StructuralAnalysisModelVisual.GetStructuralAnalysisVisual(StructuralAnalysisNodesFile, StructuralAnalysisElementsFile, graphicalOffset, ModelOffsetX, ModelOffsetY, ModelOffsetZ);
             StructuralAnalysisModel = x.StructuralAnalysisModel;
             DrawingControl.Extras.Children.Add(x.NodesVisual);
             DrawingControl.Extras.Children.Add(x.LinesVisual);

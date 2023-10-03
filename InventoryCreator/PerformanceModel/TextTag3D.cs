@@ -1,15 +1,25 @@
 ﻿//https://www.codeproject.com/Articles/33893/WPF-Creation-of-Text-Labels-for-3D-Scene
 
+using System.Collections.Generic;
+using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
+using Xbim.Common.Geometry;
+using Xbim.Presentation;
+using System.Linq;
 
 namespace InventoryCreator.PerformanceModel
 {
     public class TextTag3D
     {
+        public static readonly Vector3D GlobalX = new(1, 0, 0);
+        public static readonly Vector3D GlobalY = new(0, 1, 0);
+        public static readonly Vector3D GlobalZ = new(0, 0, 1);
+        public static readonly Vector3D GlobalZneg = new(0, 0, -1);
+
         /// <summary> 
         /// Creates a ModelVisual3D containing a text label. 
         /// </summary> 
@@ -122,6 +132,92 @@ namespace InventoryCreator.PerformanceModel
             };
             result.Content.Transform = new TranslateTransform3D(X, Y, Z);
             return result;
+        }
+
+        public static List<ModelVisual3D> Get3DTagsAligned(XbimPoint3D graphicalOffset, Brush TagsColorBrush, List<InventoryItem?> visibleBuildingComponents, double minVerticalTextSize = 0.1, double MaxVerticalTextSize = 0.75, bool isDoubleSided = true)
+        {
+            var output = new List<ModelVisual3D>();
+
+            if (visibleBuildingComponents.Count > 0)
+            {
+                var verticalComponents = visibleBuildingComponents.Where(InventoryItem.ItemIsVertical);
+                var nonVerticalComponents = visibleBuildingComponents.Where(c => !verticalComponents.Contains(c));
+                
+
+                if (verticalComponents.Any())
+                {
+                    foreach (var vc in verticalComponents)
+                    {
+                        output.Add(
+                            CreateTextLabel3D($"{vc.PerformanceGroup}",
+                                TagsColorBrush,
+                                isDoubleSided,
+                                Math.Min(MaxVerticalTextSize, Math.Max(minVerticalTextSize, 0.125 * vc.LengthZ)),
+                                new Point3D(vc.Xcoord, vc.Ycoord, vc.Zcoord + 0.501 * vc.LengthZ),
+                                false,
+                                vc.BBoxLongSideVector != null ? new Vector3D(vc.BBoxLongSideVector[0], vc.BBoxLongSideVector[1], vc.BBoxLongSideVector[2])
+                                                              : GlobalX,
+                                GlobalZ,
+                                -graphicalOffset.X, -graphicalOffset.Y, -graphicalOffset.Z));
+                    }
+                }
+                if (nonVerticalComponents.Any())
+                {
+                    double slendernessThreshold = 3;
+                    foreach (var nvc in nonVerticalComponents)
+                    {
+                        Vector3D longSideVec = nvc.BBoxLongSideVector != null ? new Vector3D(nvc.BBoxLongSideVector[0], nvc.BBoxLongSideVector[1], nvc.BBoxLongSideVector[2])
+                                                                              : GlobalX;
+                        Vector3D perpSideVec = Vector3D.CrossProduct(longSideVec, GlobalZneg);
+
+                        var vecLong = nvc.LengthX / nvc.LengthY >= slendernessThreshold || nvc.LengthY / nvc.LengthX >= slendernessThreshold ? longSideVec : GlobalX;
+                        var vecShort = nvc.LengthX / nvc.LengthY >= slendernessThreshold || nvc.LengthY / nvc.LengthX >= slendernessThreshold ? perpSideVec : GlobalY;
+
+                        output.Add(
+                            CreateTextLabel3D($"{nvc.PerformanceGroup}",
+                                TagsColorBrush,
+                                isDoubleSided,
+                                Math.Min(MaxVerticalTextSize, Math.Max(minVerticalTextSize, 0.25 * Math.Min(nvc.LengthX, nvc.LengthY))),
+                                new Point3D(nvc.Xcoord, nvc.Ycoord, nvc.Zcoord + 0.501 * nvc.LengthZ),
+                                false,
+                                vecLong, vecShort, -graphicalOffset.X, -graphicalOffset.Y, -graphicalOffset.Z));
+                    }
+                }
+
+            }
+            return output;
+        }
+
+        //TODO: some tags are written upside down. It should be along the positive directions of the bbox
+        public static List<ModelVisual3D> Get3DTagsHorizontal(XbimPoint3D graphicalOffset, Brush tagsColorBrush, List<InventoryItem?> visibleBuildingComponents, double minVerticalTextSize = 0.2, double MaxVerticalTextSize = 0.75, bool isDoubleSided = true)
+        {
+            var output = new List<ModelVisual3D>();
+
+            if (visibleBuildingComponents.Count > 0)
+            {
+                double slendernessThreshold = 3;
+                foreach (var visibleComp in visibleBuildingComponents)
+                {
+                    Vector3D longSideVec = visibleComp.BBoxLongSideVector != null
+                        ? new Vector3D(visibleComp.BBoxLongSideVector[0], visibleComp.BBoxLongSideVector[1], visibleComp.BBoxLongSideVector[2])
+                        : GlobalX;
+                    Vector3D perpSideVec = Vector3D.CrossProduct(longSideVec, GlobalZneg);
+
+                    var vecLong = visibleComp.LengthX / visibleComp.LengthY >= slendernessThreshold || visibleComp.LengthY / visibleComp.LengthX >= slendernessThreshold ? longSideVec : GlobalX;
+                    var vecShort = visibleComp.LengthX / visibleComp.LengthY >= slendernessThreshold || visibleComp.LengthY / visibleComp.LengthX >= slendernessThreshold ? perpSideVec : GlobalY;
+
+                    output.Add(
+                        CreateTextLabel3D($"{visibleComp.PerformanceGroup}",
+                            tagsColorBrush,
+                            isDoubleSided,
+                            Math.Min(MaxVerticalTextSize, Math.Max(minVerticalTextSize, 0.25 * Math.Min(visibleComp.LengthX, visibleComp.LengthY))),
+                            new Point3D(visibleComp.Xcoord, visibleComp.Ycoord, visibleComp.Zcoord + 0.501 * visibleComp.LengthZ),
+                            false,
+                            vecLong, vecShort, -graphicalOffset.X, -graphicalOffset.Y, -graphicalOffset.Z));
+                }
+
+            }
+            return output;
         }
     }
 }

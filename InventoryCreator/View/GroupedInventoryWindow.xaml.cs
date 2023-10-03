@@ -24,12 +24,12 @@ namespace InventoryCreator.View
     /// </summary>
     public partial class GroupedInventoryWindow : Window
     {
-        public Inventory BuildingInventory { get; set; }
+        public Inventory? BuildingInventory { get; set; }
         public GroupedInventoryWindow(object dataContext)
         {
             InitializeComponent();
             DataContext = dataContext;
-            BuildingInventory = (DataContext as InventoryCreatorVM).BuildingInventory;
+            BuildingInventory = (DataContext as InventoryCreatorVM)?.BuildingInventory;
         }
 
         public void SaveToCsv(object sender, RoutedEventArgs e)
@@ -44,7 +44,7 @@ namespace InventoryCreator.View
             
             if (result == true)
             {
-                Inventory.SaveInventoryToCsv(BuildingInventory.GroupedBuildingComponents, dialog.FileName);
+                Inventory.SaveInventoryToCsv(BuildingInventory!.GroupedBuildingComponents!, dialog.FileName);
             }
         }
 

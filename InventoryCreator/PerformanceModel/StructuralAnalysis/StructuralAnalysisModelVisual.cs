@@ -1,39 +1,33 @@
 ﻿using HelixToolkit.Wpf;
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Media.Media3D;
 using System.Windows.Media;
+using System.Windows.Media.Media3D;
 using Xbim.Common.Geometry;
-using Xbim.Presentation;
-using InventoryCreator.ViewModel;
 using Xbim.Presentation.Overlay;
 
 namespace InventoryCreator.PerformanceModel.StructuralAnalysis
 {
     public class StructuralAnalysisModelVisual
     {
-        public static StructuralAnalysisVisual GetStructuralAnalysisVisual(string nodesFilePath, string elementsFilePath, InventoryCreatorVM VM)
+        public static StructuralAnalysisVisual GetStructuralAnalysisVisual(string nodesFilePath, string elementsFilePath, XbimPoint3D graphicalOffset, double modelOffsetX = 0.0, double modelOffsetY = 0.0, double modelOffsetZ = 0.0, double nodeSide = 0.3, double lineDiam = 0.2, int lineThetaDiv = 18)
         {
             var modelReader = new ModelCsvReader(nodesFilePath, elementsFilePath);
             var structuralAnalysisModel = modelReader.ReadModelFromCsv();
+            
+            return GetStructuralAnalysisVisual(structuralAnalysisModel, graphicalOffset,modelOffsetX, modelOffsetY, modelOffsetZ, nodeSide, lineDiam, lineThetaDiv);
+        }
 
-            //Offset between the IFC models and the analysis _model in S-FRAME
-            double offsetX = -51.9;
-            double offsetY = 0;
-            double offsetZ = -0.6;
-            structuralAnalysisModel.Translate(offsetX, offsetY, offsetZ);
+
+        public static StructuralAnalysisVisual GetStructuralAnalysisVisual(StructuralAnalysisModel structuralAnalysisModel, XbimPoint3D graphicalOffset, double modelOffsetX = 0.0, double modelOffsetY = 0.0, double modelOffsetZ = 0.0, double nodeSide = 0.3, double lineDiam = 0.2, int lineThetaDiv = 18)
+        {
+            structuralAnalysisModel.Translate(modelOffsetX, modelOffsetY, modelOffsetZ);
 
             var points = structuralAnalysisModel.Nodes.ToDictionary(n => n.NodeNumber, n => new Point3D(n.X, n.Y, n.Z));
 
             MeshBuilder nodesMeshBuilder = new();
             MeshBuilder linesMeshBuilder = new();
 
-            double nodeSide = 0.3;
-            double lineDiam = 0.2;
-            int lineThetaDiv = 18;
             foreach (var point in points.Keys)
             {
                 nodesMeshBuilder.AddBox(points[point], nodeSide, nodeSide, nodeSide);
@@ -65,7 +59,7 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
                 Brush = new SolidColorBrush(System.Windows.Media.Colors.Yellow)
             };
 
-            XbimPoint3D graphicalOffset = VM.DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
+
             Transform3D transform = new TranslateTransform3D(-graphicalOffset.X, -graphicalOffset.Y, -graphicalOffset.Z);
 
             GeometryModel3D nodesGeom = new()
@@ -83,8 +77,8 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
             };
 
             nodesMvisual.Content = nodesGeom;
-            linesMvisual.Content = linesGeom;            
-            return new StructuralAnalysisVisual { StructuralAnalysisModel=structuralAnalysisModel, NodesVisual=nodesMvisual, LinesVisual=linesMvisual };
+            linesMvisual.Content = linesGeom;
+            return new StructuralAnalysisVisual { StructuralAnalysisModel = structuralAnalysisModel, NodesVisual = nodesMvisual, LinesVisual = linesMvisual };
         }
 
         public static IEnumerable<TextOverlay> GetStructuralAnalysisNodeTags(StructuralAnalysisModel structuralAnalysisModel)
@@ -137,8 +131,8 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
 
     public class StructuralAnalysisVisual
     {
-        public StructuralAnalysisModel StructuralAnalysisModel { get; set; }
-        public ModelVisual3D NodesVisual { get; set; }
-        public ModelVisual3D LinesVisual { get; set; }
+        public StructuralAnalysisModel? StructuralAnalysisModel { get; set; }
+        public ModelVisual3D? NodesVisual { get; set; }
+        public ModelVisual3D? LinesVisual { get; set; }
     }
 }
