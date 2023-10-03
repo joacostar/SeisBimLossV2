@@ -50,7 +50,7 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        public string InventoryStorageDbFile { get; set; }
+        public string InventoryStorageDbFile { get; set; } = String.Empty;
 
 
         private bool _updatingGUI;
@@ -101,7 +101,7 @@ namespace InventoryCreator.ViewModel
         public bool DoAllFromGeom { get; set; } = true;
         
 
-        private string? _filePath;
+        private string? _filePath = String.Empty;
         public string? FilePath
         {
             get { return _filePath; }
@@ -131,7 +131,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private List<IIfcBuildingStorey> _buildingStoreys;
+        private List<IIfcBuildingStorey> _buildingStoreys = new();
         public List<IIfcBuildingStorey> BuildingStoreys
         {
             get { return _buildingStoreys; }
@@ -142,8 +142,8 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private IIfcBuildingStorey _selectedStorey;
-        public IIfcBuildingStorey SelectedStorey
+        private IIfcBuildingStorey? _selectedStorey;
+        public IIfcBuildingStorey? SelectedStorey
         {
             get { return _selectedStorey; }
             set
@@ -153,8 +153,8 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private List<StoreyAlias> _storeyAliases;
-        public List<StoreyAlias> StoreyAliases
+        private List<StoreyAlias>? _storeyAliases;
+        public List<StoreyAlias>? StoreyAliases
         {
             get { return _storeyAliases; }
             set
@@ -171,8 +171,8 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private StoreyAlias _selectedStoreyAlias;
-        public StoreyAlias SelectedStoreyAlias
+        private StoreyAlias? _selectedStoreyAlias;
+        public StoreyAlias? SelectedStoreyAlias
         {
             get { return _selectedStoreyAlias; }
             set
@@ -198,7 +198,7 @@ namespace InventoryCreator.ViewModel
 
 
 
-        private string _inventoryComputationTime;
+        private string _inventoryComputationTime = String.Empty;
         public string InventoryComputationTime
         {
             get { return _inventoryComputationTime; }
@@ -210,8 +210,8 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        private IPersistEntity _selectedItem;
-        public IPersistEntity SelectedItem
+        private IPersistEntity? _selectedItem;
+        public IPersistEntity? SelectedItem
         {
             get { return _selectedItem; }
             set
@@ -229,8 +229,8 @@ namespace InventoryCreator.ViewModel
 
         
 
-        private EntitySelection _selectedItems;
-        public EntitySelection SelectedItems
+        private EntitySelection? _selectedItems;
+        public EntitySelection? SelectedItems
         {
             get { return _selectedItems; }
             set
@@ -298,8 +298,8 @@ namespace InventoryCreator.ViewModel
 
 
 
-        private InventoryItem _selectedInventoryItem;
-        public InventoryItem SelectedInventoryItem
+        private InventoryItem? _selectedInventoryItem;
+        public InventoryItem? SelectedInventoryItem
         {
             get { return _selectedInventoryItem; }
             set
@@ -310,7 +310,7 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        private ObservableCollection<InventoryItem> _selectedInventoryItems;
+        private ObservableCollection<InventoryItem> _selectedInventoryItems = new();
         public ObservableCollection<InventoryItem> SelectedInventoryItems
         {
             get { return _selectedInventoryItems; }
@@ -354,7 +354,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private ObservableCollection<InventoryItem> _buildingComponents;
+        private ObservableCollection<InventoryItem> _buildingComponents = new();
         public ObservableCollection<InventoryItem> BuildingComponents
         {
             get { return _buildingComponents; }
@@ -367,7 +367,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private ObservableCollection<InventoryItem> _groupedBuildingComponents;
+        private ObservableCollection<InventoryItem> _groupedBuildingComponents = new();
         public ObservableCollection<InventoryItem> GroupedBuildingComponents
         {
             get { return _groupedBuildingComponents; }
@@ -378,8 +378,8 @@ namespace InventoryCreator.ViewModel
         
 
 
-        private IIfcClassification _selectedClassification;
-        public IIfcClassification SelectedClassification
+        private IIfcClassification? _selectedClassification;
+        public IIfcClassification? SelectedClassification
         {
             get => _selectedClassification;
             set
@@ -390,8 +390,8 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        private IPersistEntity _selectedElementClass;
-        public IPersistEntity SelectedElementClass
+        private IPersistEntity? _selectedElementClass;
+        public IPersistEntity? SelectedElementClass
         {
             get => _selectedElementClass;
             set
@@ -402,8 +402,8 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        private IfcGroupOverview _selectedGroup;
-        public IfcGroupOverview SelectedGroup
+        private IfcGroupOverview? _selectedGroup;
+        public IfcGroupOverview? SelectedGroup
         {
             get => _selectedGroup;
             set
@@ -438,8 +438,8 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        private StructuralAnalysisModel _structuralAnalysisModel;
-        public StructuralAnalysisModel StructuralAnalysisModel
+        private StructuralAnalysisModel? _structuralAnalysisModel;
+        public StructuralAnalysisModel? StructuralAnalysisModel
         {
             get { return _structuralAnalysisModel; }
             set
@@ -450,22 +450,22 @@ namespace InventoryCreator.ViewModel
         }
 
         // This is temporary
-        private StructuralAnalysisResults _openSeesResults;
-        public StructuralAnalysisResults OpenSeesResults
+        private StructuralAnalysisResults? _openSeesResults;
+        public StructuralAnalysisResults? OpenSeesResults
         {
             get { return _openSeesResults; }
             set { _openSeesResults = value; OnPropertyChanged(); }
         }
 
         // This is temporary
-        private ObservableCollection<PerformanceGroup> _performanceGroups;
+        private ObservableCollection<PerformanceGroup> _performanceGroups = new();
         public ObservableCollection<PerformanceGroup> PerformanceGroups
         {
             get { return _performanceGroups; }
             set { _performanceGroups = value; }
         }
 
-        private ObservableCollection<EDPArray> _edpArrays;
+        private ObservableCollection<EDPArray> _edpArrays = new();
         public ObservableCollection<EDPArray> EdpArrays
         {
             get { return _edpArrays; }
@@ -473,14 +473,14 @@ namespace InventoryCreator.ViewModel
         }
 
         //public ObservableCollection<PactResultSet> PactResults { get; set; }
-        public Dictionary<int, List<InventoryItem>> PGsInventoryItemsDict { get; set; }
+        public Dictionary<int, List<InventoryItem>>? PGsInventoryItemsDict { get; set; }
 
 
         private DamageState[,] _selectedAnalysisDamageStatesMatrix;
 
 
-        private AnalysisRunResult _selectedAnalysisRun;
-        public AnalysisRunResult SelectedAnalysisRun
+        private AnalysisRunResult? _selectedAnalysisRun;
+        public AnalysisRunResult? SelectedAnalysisRun
         {
             get { return _selectedAnalysisRun; }
             set
@@ -492,24 +492,31 @@ namespace InventoryCreator.ViewModel
                     if (_selectedAnalysisRun.NumberOfRealizations != RealizationNumber.Count)
                     {
                         RealizationNumber.Clear();
+
                         foreach (var real in Enumerable.Range(0, _selectedAnalysisRun.NumberOfRealizations))
                         {
                             RealizationNumber.Add(real);
                         }
                         SelectedRealizationNumber = RealizationNumber.First();
                     }
-                    _selectedAnalysisDamageStatesMatrix = PactResultMatrix.PerformanceGroupResultMatrix.DamageStates[_selectedAnalysisRun];
-                    SelectedAnalysisPerformanceGroupResult = PactResultMatrix
-                                                                .PerformanceGroupResultMatrix
-                                                                .PerformanceGroupIdIndexes
-                                                                .ToDictionary(pgr => pgr.Key,
-                                                                              pgr => _selectedAnalysisDamageStatesMatrix[pgr.Value, SelectedRealizationNumber]);
+
+                    if (PactResultMatrix is not null)
+                    {
+                        _selectedAnalysisDamageStatesMatrix = PactResultMatrix.PerformanceGroupResultMatrix.DamageStates[_selectedAnalysisRun];
+
+                        SelectedAnalysisPerformanceGroupResult = PactResultMatrix
+                                                                    .PerformanceGroupResultMatrix
+                                                                    .PerformanceGroupIdIndexes
+                                                                    .ToDictionary(pgr => pgr.Key,
+                                                                                  pgr => _selectedAnalysisDamageStatesMatrix[pgr.Value, SelectedRealizationNumber]);
+                    }
+                    
 
                 }
             }
         }
 
-        public ObservableCollection<int> RealizationNumber { get; set; }
+        public ObservableCollection<int> RealizationNumber { get; set; } = new();
 
         private int _selectedRealizationNumber;
         public int SelectedRealizationNumber
@@ -519,7 +526,7 @@ namespace InventoryCreator.ViewModel
             {
                 _selectedRealizationNumber = value;
                 OnPropertyChanged();
-                if (_selectedAnalysisDamageStatesMatrix is not null)
+                if (_selectedAnalysisDamageStatesMatrix is not null && PactResultMatrix is not null)
                 {
                     SelectedAnalysisPerformanceGroupResult = PactResultMatrix
                                                                 .PerformanceGroupResultMatrix
@@ -532,9 +539,9 @@ namespace InventoryCreator.ViewModel
         }
 
         //TODO: try te precompute the dictionaries needed for the coloring
-        private Dictionary<AnalysisRunResult, Dictionary<string, DamageState[]>> _analysisPerformanceGroupResults;
+        private readonly Dictionary<AnalysisRunResult, Dictionary<string, DamageState[]>> _analysisPerformanceGroupResults;
 
-        private Dictionary<string, DamageState> _selectedAnalysisPerformanceGroupResult;
+        private Dictionary<string, DamageState> _selectedAnalysisPerformanceGroupResult = new();
         public Dictionary<string, DamageState> SelectedAnalysisPerformanceGroupResult
         {
             get { return _selectedAnalysisPerformanceGroupResult; }
@@ -573,8 +580,8 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        private PactResultMatrix _pactResultMatrix;
-        public PactResultMatrix PactResultMatrix
+        private PactResultMatrix? _pactResultMatrix;
+        public PactResultMatrix? PactResultMatrix
         {
             get { return _pactResultMatrix; }
             set
@@ -584,7 +591,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private bool _tagsShown;
+        private bool _tagsShown = false;
         public bool TagsShown
         {
             get { return _tagsShown; }
@@ -595,7 +602,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private bool _structuralModelShown;
+        private bool _structuralModelShown = false;
         public bool StructuralModelShown
         {
             get { return _structuralModelShown; }
@@ -668,7 +675,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private Dictionary<string, int>? _globalIdPerformanceGroupDict = null;
+        private Dictionary<string, int>? _globalIdPerformanceGroupDict = new();
         public Dictionary<string, int>? GlobalIdPerformanceGroupDict
         {
             get { return _globalIdPerformanceGroupDict; }
@@ -679,8 +686,8 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private Dictionary<IPersistEntity, int> _entitiesPerformanceGroupNumbers;
-        public Dictionary<IPersistEntity, int> EntitiesPerformanceGroupNumbers
+        private Dictionary<IPersistEntity, int>? _entitiesPerformanceGroupNumbers;
+        public Dictionary<IPersistEntity, int>? EntitiesPerformanceGroupNumbers
         {
             get { return _entitiesPerformanceGroupNumbers; }
             set
@@ -690,8 +697,8 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private Dictionary<IIfcElement, InventoryItem> _entitiesInventoryItems;
-        public Dictionary<IIfcElement, InventoryItem> EntitiesInventoryItems
+        private Dictionary<IIfcElement, InventoryItem>? _entitiesInventoryItems;
+        public Dictionary<IIfcElement, InventoryItem>? EntitiesInventoryItems
         {
             get { return _entitiesInventoryItems; }
             set
@@ -705,8 +712,8 @@ namespace InventoryCreator.ViewModel
         private Dictionary<int, System.Windows.Media.Color> _performanceGroupsColorsDict;
 
 
-        private HashSet<PerformanceGroupColor> _performanceGroupsColors;
-        public HashSet<PerformanceGroupColor> PerformanceGroupsColors
+        private HashSet<PerformanceGroupColor>? _performanceGroupsColors;
+        public HashSet<PerformanceGroupColor>? PerformanceGroupsColors
         {
             get { return _performanceGroupsColors; }
             set
@@ -733,20 +740,23 @@ namespace InventoryCreator.ViewModel
             {
                 _selectedItemPGColour = value;
                 OnPropertyChanged();
-                if (EntitiesPerformanceGroupNumbers.TryGetValue(SelectedItem, out int pgNum))
+                if (EntitiesPerformanceGroupNumbers is not null)
                 {
-                    _performanceGroupsColorsDict[pgNum] = _selectedItemPGColour;
-                    var pgNumColors = PerformanceGroupsColors.Where(i => i.PerformanceGroupNumber == pgNum);
-                    if (pgNumColors is not null && pgNumColors.Any())
+                    if (EntitiesPerformanceGroupNumbers.TryGetValue(SelectedItem!, out int pgNum))
                     {
-                        pgNumColors.FirstOrDefault()!.PerformanceGroupVisualColor = _selectedItemPGColour;
-                    }                    
-                }
+                        _performanceGroupsColorsDict[pgNum] = _selectedItemPGColour;
+                        var pgNumColors = PerformanceGroupsColors?.Where(i => i.PerformanceGroupNumber == pgNum);
+                        if (pgNumColors is not null && pgNumColors.Any())
+                        {
+                            pgNumColors.FirstOrDefault()!.PerformanceGroupVisualColor = _selectedItemPGColour;
+                        }
+                    }
 
-                if (ColouredByPerformanceGroupNumber)
-                {
-                    ColourEntitiesByPerformanceGroup();
-                }
+                    if (ColouredByPerformanceGroupNumber)
+                    {
+                        ColourEntitiesByPerformanceGroup();
+                    }
+                }                
             }
         }
 
@@ -960,6 +970,7 @@ namespace InventoryCreator.ViewModel
             //IProgress<int> progress = new Progress<int>(e => PactResultProgress = e);
             UpdatingGUI = false;
             TagsShown = false;
+            
             //ProgressPercentageReport = new Progress<int>(progress => OpeningIfcProgressPercent = progress);
             //ProgressStatusReport = new Progress<string>(progress => OpeningIfcProgressStatus = progress);
             //DrawingControl.ProgressPercentageReport = new Progress<int>(progress => OpeningIfcProgressPercent = progress);
@@ -1019,7 +1030,7 @@ namespace InventoryCreator.ViewModel
 
         private void UpdateSelectedItemPGColour()
         {
-            if (SelectedItem is not null)
+            if (SelectedItem is not null && EntitiesPerformanceGroupNumbers is not null)
             {
                 if (EntitiesPerformanceGroupNumbers.TryGetValue(SelectedItem, out int pgNum))
                 {
@@ -1088,7 +1099,7 @@ namespace InventoryCreator.ViewModel
                 ? Inventory.InventoryGroupCriteria.ByPerformanceGroup
                 : Inventory.InventoryGroupCriteria.ByStoreyAndClassification;
             
-            BuildingInventory.CreateGroupedComponents(criterion);
+            BuildingInventory!.CreateGroupedComponents(criterion);
             UpdateObservableBuildingComponents();
             OnPropertyChanged(nameof(BuildingInventory));
         }
@@ -1102,7 +1113,7 @@ namespace InventoryCreator.ViewModel
                 _ => Inventory.InventoryGroupCriteria.None
             };                
 
-            BuildingInventory.CreateGroupedComponents(criterion);
+            BuildingInventory!.CreateGroupedComponents(criterion);
             UpdateObservableBuildingComponents();
             OnPropertyChanged(nameof(BuildingInventory));
         }
@@ -1154,8 +1165,8 @@ namespace InventoryCreator.ViewModel
             var pgNumbVM = pgNumbWindow.DataContext as AssignCustomPGNumberVM;
             if (pgNumbVM is not null)
             {
-                var numbs = SelectedItems.Select(i => EntitiesPerformanceGroupNumbers[i]);
-                pgNumbVM.MaximumPGNumber = PGsInventoryItemsDict.Keys.OrderByDescending(n => n).FirstOrDefault();
+                var numbs = SelectedItems!.Select(i => EntitiesPerformanceGroupNumbers![i]);
+                pgNumbVM.MaximumPGNumber = PGsInventoryItemsDict!.Keys.OrderByDescending(n => n).FirstOrDefault();
                 pgNumbVM.SetAvailablePGNumbs(numbs);
                 pgNumbWindow.Show();
             }
@@ -1169,9 +1180,9 @@ namespace InventoryCreator.ViewModel
             {
                 _pgNumbToAssign = value;
                 OnPropertyChanged();
-                var selectedItemIds = SelectedItems.Select(i => (i as IIfcElement).GlobalId);
-                var selectedItems = selectedItemIds.Select(guid => BuildingInventory.BuildingComponents.Where(i => i.GlobalId == guid).FirstOrDefault());
-                AssignCustomPerformanceGroupNumber(selectedItems, _pgNumbToAssign);
+                var selectedItemIds = SelectedItems!.Where(i => i is IIfcElement).Select(i => (i as IIfcElement)!.GlobalId);
+                var selectedItems = selectedItemIds.Select(guid => BuildingInventory!.BuildingComponents!.Where(i => i.GlobalId == guid).FirstOrDefault());
+                AssignCustomPerformanceGroupNumber(selectedItems!, _pgNumbToAssign);
                 UpdateObservableBuildingComponents();
             }
         }
@@ -1346,7 +1357,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        public string? LoadFileName(string ext, string filter)
+        public static string? LoadFileName(string ext, string filter)
         {
             var dialog = new Microsoft.Win32.OpenFileDialog
             {
@@ -2283,35 +2294,42 @@ namespace InventoryCreator.ViewModel
 
         private void UpdatePGInventoryItemDict()
         {
-            PGsInventoryItemsDict = BuildingInventory.BuildingComponents.GroupBy(e => e.PerformanceGroup)
+            if (BuildingInventory is not null && BuildingInventory.BuildingComponents is not null)
+            {
+                PGsInventoryItemsDict = BuildingInventory.BuildingComponents.GroupBy(e => e.PerformanceGroup)
                                                                         .ToDictionary(grp => grp.Key,
                                                                                       grp => grp.ToList());
+            }            
         }
 
-        public void CreateEdpArrays()
+        public void CreateEdpArrays() //TODO: hardcoded names in here
         {
-            Dictionary<string, string> analysisNameAlias = new()
+            if (OpenSeesResults is not null)
             {
-                {"Level1", "L1 Tr 43 yr" },
-                {"Level2", "L2 Tr 186 yr" },
-                {"Level3", "L3 Tr 475 yr" },
-                {"Level4", "L4 Tr 1201 yr" },
-                {"Level5", "L5 Tr 2475 yr" },
-                {"Level6", "L6 Tr 3931 yr" },
-                {"Level7", "L7 Tr 6271 yr" },
-                {"Level8", "L8 Tr 10634 yr" }
-            };
-
-            EdpArrays.Clear();
-            foreach (var analysis in analysisNameAlias)
-            {
-                var edpArrays = PactInputGen.OpenSeesResultsToEdpArrays(PerformanceGroups.Where(pg => pg.EDPGroupName != "None"), OpenSeesResults, analysis.Key, analysisNameAlias).OrderBy(e => e.EDPTypeName);
-
-                foreach (var edpArr in edpArrays)
+                Dictionary<string, string> analysisNameAlias = new()
                 {
-                    EdpArrays.Add(edpArr);
+                    {"Level1", "L1 Tr 43 yr" },
+                    {"Level2", "L2 Tr 186 yr" },
+                    {"Level3", "L3 Tr 475 yr" },
+                    {"Level4", "L4 Tr 1201 yr" },
+                    {"Level5", "L5 Tr 2475 yr" },
+                    {"Level6", "L6 Tr 3931 yr" },
+                    {"Level7", "L7 Tr 6271 yr" },
+                    {"Level8", "L8 Tr 10634 yr" }
+                };
+
+                EdpArrays.Clear();
+
+                foreach (var analysis in analysisNameAlias)
+                {
+                    var edpArrays = PactInputGen.OpenSeesResultsToEdpArrays(PerformanceGroups.Where(pg => pg.EDPGroupName != "None"), OpenSeesResults, analysis.Key, analysisNameAlias).OrderBy(e => e.EDPTypeName);
+
+                    foreach (var edpArr in edpArrays)
+                    {
+                        EdpArrays.Add(edpArr);
+                    }
                 }
-            }
+            }            
         }
 
 
@@ -2418,7 +2436,7 @@ namespace InventoryCreator.ViewModel
             //TODO: gather inventories from different models in one place
             //TODO: serialization for PACT
 
-            if (BuildingInventory is not null)
+            if (BuildingInventory is not null && OpenSeesResults is not null)
             {
                 if (BuildingInventory.BuildingComponents is not null)
                 {
@@ -2436,7 +2454,7 @@ namespace InventoryCreator.ViewModel
             }            
         }
 
-        public void ModifyFragilities()
+        public static void ModifyFragilities()
         {
             AdaptFragilityLibrary.Main();
         }
