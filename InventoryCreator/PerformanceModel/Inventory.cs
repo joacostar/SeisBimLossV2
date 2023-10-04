@@ -44,9 +44,9 @@ namespace InventoryCreator.PerformanceModel
             NormalizeQuantities(true);
         }
 
-        public void CreateGroupedComponents(InventoryGroupCriteria criterion)
+        public void CreateGroupedComponents(InventoryGroupCriteria criterion, int excludingPG = 0)
         {
-            IEnumerable<InventoryItem> groupedInventory = GetGroupedComponentsBy(BuildingComponents!, criterion);
+            IEnumerable<InventoryItem> groupedInventory = GetGroupedComponentsBy(BuildingComponents!.Where(i => i.PerformanceGroup != excludingPG), criterion);
             GroupedBuildingComponents = new List<InventoryItem>(groupedInventory);
             NormalizeQuantities(true);
         }

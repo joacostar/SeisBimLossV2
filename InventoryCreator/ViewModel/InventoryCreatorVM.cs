@@ -184,7 +184,7 @@ namespace InventoryCreator.ViewModel
 
 
 
-        private DrawingControl3D _drawingControl;
+        private DrawingControl3D _drawingControl = new();
         public DrawingControl3D DrawingControl
         {
             get { return _drawingControl; }
@@ -220,10 +220,10 @@ namespace InventoryCreator.ViewModel
                 OnPropertyChanged();
                 UpdateCumulativeQuantities();
 
-                if (!ColouredByPerformanceGroupNumber) // TODO: this mostly works without affecting mouse selection, but the colour shown in the context menu is lagging behind
-                {
-                    UpdateSelectedItemPGColour();
-                }
+                //if (ColouredByPerformanceGroupNumber) // TODO: this mostly works without affecting mouse selection, but the colour shown in the context menu is lagging behind
+                //{
+                //    UpdateSelectedItemPGColour();
+                //}
             }
         }
 
@@ -241,28 +241,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private void UpdateCumulativeQuantities()
-        {
-            if (SelectedItems is not null)
-            {
-                var selectedIfcElements = SelectedItems.Where(i => i is IIfcElement).Select(i => i as IIfcElement); //Other entities like relationships can be selected through the Ifc properties control
-                SelectedItemsNumber = selectedIfcElements.Count();
-                var items = selectedIfcElements.Select(i => EntitiesInventoryItems.GetValueOrDefault(i, null)).Where(i => i is not null);
-                double q = items.Select(i => i!.NormalizedQuantity).Sum();
-                SelectedItemsCumulativeQuantityX = items.Select(i => i!.NormalizedQuantityX).Sum();
-                SelectedItemsCumulativeQuantityY = items.Select(i => i!.NormalizedQuantityY).Sum();
-                SelectedItemsCumulativeQuantity = (SelectedItemsCumulativeQuantityX > 0 || SelectedItemsCumulativeQuantityY > 0) ? 0 : q;
-            }
-            else
-            {
-                SelectedItemsNumber = 0;
-                SelectedItemsCumulativeQuantityX = 0.0;
-                SelectedItemsCumulativeQuantityY = 0.0;
-                SelectedItemsCumulativeQuantity = 0.0;
-            }
-            
-        }
-
+        
         private double _selectedItemsCumulativeQuantity;
         public double SelectedItemsCumulativeQuantity
         {
@@ -698,8 +677,8 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private Dictionary<IIfcElement, InventoryItem>? _entitiesInventoryItems;
-        public Dictionary<IIfcElement, InventoryItem>? EntitiesInventoryItems
+        private Dictionary<IIfcElement, InventoryItem?>? _entitiesInventoryItems;
+        public Dictionary<IIfcElement, InventoryItem?>? EntitiesInventoryItems
         {
             get { return _entitiesInventoryItems; }
             set
@@ -740,13 +719,14 @@ namespace InventoryCreator.ViewModel
             set
             {
                 _selectedItemPGColour = value;
-                OnPropertyChanged();
+                
                 if (EntitiesPerformanceGroupNumbers is not null)
                 {
                     if (EntitiesPerformanceGroupNumbers.TryGetValue(SelectedItem!, out int pgNum))
                     {
-                        _performanceGroupsColorsDict[pgNum] = _selectedItemPGColour;
+                        _performanceGroupsColorsDict![pgNum] = _selectedItemPGColour;
                         var pgNumColors = PerformanceGroupsColors?.Where(i => i.PerformanceGroupNumber == pgNum);
+
                         if (pgNumColors is not null && pgNumColors.Any())
                         {
                             pgNumColors.FirstOrDefault()!.PerformanceGroupVisualColor = _selectedItemPGColour;
@@ -757,7 +737,8 @@ namespace InventoryCreator.ViewModel
                     {
                         ColourEntitiesByPerformanceGroup();
                     }
-                }                
+                }
+                OnPropertyChanged();
             }
         }
 
@@ -965,17 +946,10 @@ namespace InventoryCreator.ViewModel
             SelectedInventoryItems = new ObservableCollection<InventoryItem>();
             PerformanceGroups = new ObservableCollection<PerformanceGroup>();
             EdpArrays = new ObservableCollection<EDPArray>();
-            //PactResults = new ObservableCollection<PactResultSet>();
-            //PactResult2 = new ObservableCollection<PactResult>();
             RealizationNumber = new ObservableCollection<int>();
-            //IProgress<int> progress = new Progress<int>(e => PactResultProgress = e);
             UpdatingGUI = false;
             TagsShown = false;
-            
-            //ProgressPercentageReport = new Progress<int>(progress => OpeningIfcProgressPercent = progress);
-            //ProgressStatusReport = new Progress<string>(progress => OpeningIfcProgressStatus = progress);
-            //DrawingControl.ProgressPercentageReport = new Progress<int>(progress => OpeningIfcProgressPercent = progress);
-
+            StructuralModelShown = false;
         }
 
 
@@ -1032,14 +1006,20 @@ namespace InventoryCreator.ViewModel
 
         private void UpdateSelectedItemPGColour()
         {
-            if (SelectedItem is not null && EntitiesPerformanceGroupNumbers is not null)
+            if (ColouredByPerformanceGroupNumber)
             {
-                if (EntitiesPerformanceGroupNumbers.TryGetValue(SelectedItem, out int pgNum))
+                if (SelectedItem is not null && EntitiesPerformanceGroupNumbers is not null)
                 {
-                    var color = _performanceGroupsColorsDict.GetValueOrDefault(pgNum, Colors.White);
-                    SelectedItemPGColour = color;
+                    if (EntitiesPerformanceGroupNumbers.TryGetValue(SelectedItem, out int pgNum))
+                    {
+                        var color = _performanceGroupsColorsDict?.GetValueOrDefault(pgNum, Colors.White);
+                        if (color is Color selectedColor)
+                        {
+                            SelectedItemPGColour = selectedColor;
+                        }
+                    }
                 }
-            }
+            }            
         }
 
         
@@ -1073,7 +1053,6 @@ namespace InventoryCreator.ViewModel
         {
             BuildingInventory!.CreateGroupedComponents(Inventory.InventoryGroupCriteria.ByPerformanceGroup);
             ComputeDistanceFromNodes();
-
         }
 
         public void CreateGroupedInventory(bool groupByPerformanceGroup = true)
@@ -1527,7 +1506,7 @@ namespace InventoryCreator.ViewModel
 
                 foreach (InventoryItemStorage saveItem in saveItems)
                 {
-                    if (itemsInStore.TryGetValue(saveItem.Id, out InventoryItemStorage itemInStore))
+                    if (itemsInStore.TryGetValue(saveItem.Id, out InventoryItemStorage? itemInStore))
                     {
                         if (saveItem != itemInStore) // Value comparison
                         {
@@ -1559,7 +1538,7 @@ namespace InventoryCreator.ViewModel
 
                 foreach (StoreyAliasStorage saveStoreyAlias in saveStoreyAliases)
                 {
-                    if (storeyAliasesInStore.TryGetValue(saveStoreyAlias.GlobalId, out StoreyAliasStorage storeyAliasInStore))
+                    if (storeyAliasesInStore.TryGetValue(saveStoreyAlias.GlobalId, out StoreyAliasStorage? storeyAliasInStore))
                     {
                         if (saveStoreyAlias != storeyAliasInStore) // Value comparison
                         {
@@ -1791,7 +1770,8 @@ namespace InventoryCreator.ViewModel
                         pgIdnum = Int32.Parse(PGId);
                     }
                     DamageState ds = resultEntry.Value;
-                    if (PGsInventoryItemsDict.TryGetValue(pgIdnum, out List<InventoryItem>? items))
+
+                    if (PGsInventoryItemsDict!.TryGetValue(pgIdnum, out List<InventoryItem>? items))
                     {
                         var elements = items.Select(i => Model!.Instances[i.EntityLabel]);
                         foreach (var element in elements)
@@ -1815,23 +1795,52 @@ namespace InventoryCreator.ViewModel
 
         public void ColourEntitiesByPerformanceGroup()
         {
-            var colorDict = PerformanceGroupsColors.ToDictionary(
-                p => p.PerformanceGroupNumber,
-                p => p.PerformanceGroupVisualColor);
+            if (PerformanceGroupsColors is not null)
+            {
+                var colorDict = PerformanceGroupsColors.ToDictionary(
+                    p => p.PerformanceGroupNumber,
+                    p => p.PerformanceGroupVisualColor);
 
-            var visibleItems = GetVisibleItems();
-            
-            var pgNumColors = visibleItems.GroupBy(i => i.PerformanceGroup).ToDictionary(grp => grp.Key, grp => colorDict[grp.Key]);
-            
-            //var entityPgNum = visibleItems.ToDictionary(i => Model.Instances.OfType<IIfcElement>().Where(e => e.GlobalId == i.GlobalId).FirstOrDefault()! as IPersistEntity, i => i.PerformanceGroup);
+                var visibleItems = GetVisibleItems();
 
-            DrawingControl.ColorMesh(colorDict, EntitiesPerformanceGroupNumbers);
-            ColouredByPerformanceGroupNumber = true;
+                var pgNumColors = visibleItems.OfType<InventoryItem>()
+                                              .GroupBy(i => i!.PerformanceGroup)
+                                              .ToDictionary(grp => grp.Key, grp => colorDict[grp.Key]);
+
+                DrawingControl.ColorMesh(colorDict, EntitiesPerformanceGroupNumbers);
+                ColouredByPerformanceGroupNumber = true;
+            }            
         }
+
         #endregion
 
-        
-        public IEnumerable<IIfcElement?>? GetClassifiedElementsBySelectedClassification()
+        private void UpdateCumulativeQuantities()
+        {
+            if (SelectedItems is not null)
+            {
+                var selectedIfcElements = SelectedItems.OfType<IIfcElement>(); //Other entities like relationships can be selected through the Ifc properties control
+                if (selectedIfcElements is not null && selectedIfcElements.Any())
+                {
+                    SelectedItemsNumber = selectedIfcElements.Count();
+                    var items = selectedIfcElements.Select(i => EntitiesInventoryItems!.GetValueOrDefault(i, null))
+                                                   .OfType<InventoryItem>();
+                    double q = items.Select(i => i!.NormalizedQuantity).Sum();
+                    SelectedItemsCumulativeQuantityX = items.Select(i => i!.NormalizedQuantityX).Sum();
+                    SelectedItemsCumulativeQuantityY = items.Select(i => i!.NormalizedQuantityY).Sum();
+                    SelectedItemsCumulativeQuantity = (SelectedItemsCumulativeQuantityX > 0 || SelectedItemsCumulativeQuantityY > 0) ? 0 : q;
+                }                
+            }
+            else
+            {
+                SelectedItemsNumber = 0;
+                SelectedItemsCumulativeQuantityX = 0.0;
+                SelectedItemsCumulativeQuantityY = 0.0;
+                SelectedItemsCumulativeQuantity = 0.0;
+            }
+
+        }
+
+        public IEnumerable<IIfcElement>? GetClassifiedElementsBySelectedClassification()
         {
             var element = SelectedItem as IIfcElement;
             return SelectedClassification is not null
@@ -1839,7 +1848,7 @@ namespace InventoryCreator.ViewModel
                     : null;
         }
 
-        public static IEnumerable<IIfcElement?>? GetClassifiedElements(IfcStore model, IIfcElement element, string classificationTag)
+        public static IEnumerable<IIfcElement>? GetClassifiedElements(IfcStore model, IIfcElement element, string classificationTag)
         {
             string? elementCode = InventoryFunctions.ElementClassificationFacet(element, classificationTag);
 
@@ -1847,7 +1856,7 @@ namespace InventoryCreator.ViewModel
                     ? model.Instances.OfType<IIfcRelAssociatesClassification>()
                                      .Where(r => InventoryFunctions.AssociatesThisClassificationCode(r, classificationTag, elementCode))
                                      .SelectMany(r => r.RelatedObjects)
-                                     .Select(r => r as IIfcElement)
+                                     .OfType<IIfcElement>()
                     : null;
         }
                 
@@ -1937,10 +1946,8 @@ namespace InventoryCreator.ViewModel
         public IEnumerable<IIfcElement> GetUnclassifiedElements()
         {//TODO: this still is very slow!
             string classificationTag = SelectedClassification!.Name.ToString();
-            //return Model.Instances.OfType<IIfcElement>()
-                                  //.Where(e => InventoryFunctions.ElementClassificationFacet(e, classificationTag) == null);
             var relations = Model!.Instances.OfType<IIfcRelAssociatesClassification>()
-                                           .Where(r => ((r.RelatingClassification as IIfcClassificationReference).ReferencedSource as IIfcClassification).Name == classificationTag);
+                                            .Where(r => ((r!.RelatingClassification as IIfcClassificationReference)!.ReferencedSource as IIfcClassification)!.Name == classificationTag);
             var classifiedElements = relations.SelectMany(r => r.RelatedObjects).ToHashSet();
             return Model.Instances.OfType<IIfcElement>().Where(e => !classifiedElements.Contains(e));
         }
@@ -2112,7 +2119,7 @@ namespace InventoryCreator.ViewModel
             AddBuildingStoreysAlias(storeyAliases);
             AddStructuralAnalysisModel();
             LoadOpenSeesResults();
-            BuildingInventory.CreateGroupedComponents(Inventory.InventoryGroupCriteria.ByPerformanceGroup);
+            UpdateGroupedComponents();
             UpdateObservableBuildingComponents();
             OnPropertyChanged(nameof(BuildingInventory));
             ComputeDistanceFromNodes();
@@ -2134,14 +2141,14 @@ namespace InventoryCreator.ViewModel
             List<int> nodesWithResp = OpenSeesResults.NodesOutput.Select(d => d.NodeId).Distinct().ToList();
             foreach (int nodeId in nodesWithDrift)
             {
-                if (StructuralAnalysisModel.GetNodeById(nodeId) is Node node)
+                if (StructuralAnalysisModel?.GetNodeById(nodeId) is Node node)
                 {
                     node.HasDrift = true;
                 }                
             }
             foreach (int nodeId in nodesWithResp)
             {
-                if (StructuralAnalysisModel.GetNodeById(nodeId) is Node node)
+                if (StructuralAnalysisModel?.GetNodeById(nodeId) is Node node)
                 {
                     node.HasResponse = true;
                 }
