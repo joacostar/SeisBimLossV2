@@ -1025,7 +1025,7 @@ namespace InventoryCreator.ViewModel
         
         public void AssignCommonPGNumber()
         {
-            ShowSelectedItemsOnInventory();
+            EntitySelectionToInventoryItems();
             var items = SelectedInventoryItems.ToList();
             var newItems = Inventory.ApplyUniformPG(SelectedInventoryItems);
             foreach (var item in items)
@@ -1104,18 +1104,20 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        public void ShowSelectedItemsOnInventory()
+        public void EntitySelectionToInventoryItems()
         {
             if (BuildingInventory is not null)
             {
                 if (SelectedItems is EntitySelection selectedItems)
                 {
                     SelectedInventoryItems.Clear();
+
                     foreach (var item in selectedItems)
                     {
                         SelectedInventoryItems.Add(BuildingInventory.BuildingComponents!
                                                         .Where(i => i.GlobalId == (item as IIfcElement)!.GlobalId)
                                                         .FirstOrDefault()!);
+                        SelectedInventoryItemsNumber = SelectedInventoryItems.Count;
                     }
                     OnPropertyChanged(nameof(SelectedInventoryItems));
                 }

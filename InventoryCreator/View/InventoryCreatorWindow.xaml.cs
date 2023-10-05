@@ -116,7 +116,7 @@ namespace InventoryCreator.View
             var dataGrid = inventoryTableControl.inventoryDataGrid;            
             dataGrid.SelectedItems.Clear();
 
-            InventoryCreatorVM.ShowSelectedItemsOnInventory();
+            InventoryCreatorVM.EntitySelectionToInventoryItems();
             
             foreach (InventoryItem item in InventoryCreatorVM.SelectedInventoryItems)
             {
