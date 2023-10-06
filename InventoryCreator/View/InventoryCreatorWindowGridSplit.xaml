@@ -11,9 +11,14 @@
         mc:Ignorable="d"        
         WindowStartupLocation="CenterScreen"
         Title="{Binding FilePath, StringFormat=Inventory Creator - {0}}"
-        Height="768" Width="1365"
-        x:Name="cvw2" Icon="/View/Icon/icontest.png">
+        Height="768" Width="1366"
+        x:Name="cvw2"
+        Icon="/View/Icon/icontest.png">
 
+    <!--<Window.Style>
+        <StaticResource ResourceKey="wStyle"/>
+    </Window.Style>-->
+    
     <Window.Resources>
         <ResourceDictionary>
             <vm:NumberOfSelectedItemsConverter x:Key="selectedItemsNumbToText"/>
@@ -208,30 +213,15 @@
                     <RowDefinition Height="2*" />
                 </Grid.RowDefinitions>
 
-                <GroupBox Header="Model Control"
-                          Margin="5"
-                          Padding="5">
+                <GroupBox Header="Model Control">
                     <TabControl>
                         <TabItem Header="Model">
-                            <StackPanel x:Name="modelLoaderStackPanel">
-                                <!--<Button x:Name="loadIfcModelButton"
-    Content="Load Ifc model"
-    Command="{Binding LoadModelCommand}"/>-->
-                                <!--<Label Content="{Binding FilePath}"
-                                       x:Name="ifcModelAddressLabel">
-                                    <Label.Resources>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="TextWrapping" Value="Wrap"/>
-                                        </Style>
-                                    </Label.Resources>
-                                </Label>-->
+                            <StackPanel x:Name="modelLoaderStackPanel">                                
                                 <uc:ClassificationViewControl ClassificationSchemes="{Binding Path=ModelOverview.ClassificationSchemes}"
                                                               SelectedClassification="{Binding SelectedClassification, Mode=TwoWay}"
                                                               SelectClassificationAndRun="{Binding SelectClassificationCommand}"/>                                
                                 <CheckBox Content="Process all from Geometry."
                                           IsChecked="{Binding DoAllFromGeom, Mode=TwoWay}"/>
-                                <!--<TextBlock x:Name="selectedClassificationName"
-                                           Text="{Binding SelectedClassification.Name, StringFormat={}Selected: {0}.}"/>-->
                                 <TextBlock Name="executionTimeLabel">
                                     <Run Text="Inventory computation time: "/>
                                     <Run Text="{Binding InventoryComputationTime, StringFormat={}{0} seconds.}"/>
@@ -287,7 +277,7 @@
                
                 
                 
-                <GridSplitter Grid.Row="1" Height="3" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                <GridSplitter Grid.Row="1" Height="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
                 
                 <GroupBox Grid.Row="2"
                           Header="Building Overview">
@@ -298,7 +288,7 @@
                                                 HideElementsFromSelectedGroup="{Binding HideGroupCommand}"/>
                 </GroupBox>
                 
-                <GridSplitter Grid.Row="3" Height="3" HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                <GridSplitter Grid.Row="3" Height="1" HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
                 
                 <GroupBox Grid.Row="4"
                           Header="Selected Element Properties">
@@ -308,7 +298,7 @@
                 </GroupBox>
             </Grid>
             
-            <GridSplitter Grid.Column="0" Width="3" VerticalAlignment="Stretch" HorizontalAlignment="Right" Foreground="White" ShowsPreview="True"/>
+            <GridSplitter Grid.Column="0" Width="1" VerticalAlignment="Stretch" HorizontalAlignment="Right" ShowsPreview="True"/>
             
             <Grid Grid.Column="1">
                 <Grid.RowDefinitions>
@@ -326,24 +316,33 @@
                                 Click="HideSelected"/>
                         <Button Content="Restore view"
                                 Command="{Binding RestoreViewCommand}" CommandParameter="{Binding DrawingControl}"/>
-                        
-                        
+                        <Separator/>
+
                         <Button Content="GridSelectionToModelSelection"
                                 CommandParameter="{Binding ElementName=inventoryTableControl, Path=ChildGrid.SelectedItems}"
                                 Command="{Binding DataGridSelectionToVMCommand}"/>
+                        <Separator/>
                         <Button Content="Assign PG"
                                 Command="{Binding OpenAssignPGNumberWindowCommand}"/>
                         <Button Content="Uniform PG"
                                 Command="{Binding AssignCommonPGNumberCommand}"
                                 CommandParameter="{Binding SelectedInventoryItems}"/>
+                        <Button Content="Rename PGs"
+                                Command="{Binding RenamePerformanceGroupsCommand}"
+                                CommandParameter="{Binding BuildingInventory}"/>
                         <Button Content="Display PGs"
                                 Command="{Binding DisplayPerformanceGroupTags3DCommand}"/>
                         <Button Content="Display PGs Horizontal"
                                 Command="{Binding DisplayPerformanceGroupTags3DHorizontalCommand}"/>
+                        <Button Content="Colour by PG"
+                                Command="{Binding ColourEntitiesByPerformanceGroupCommand}"
+                                CommandParameter="{Binding PerformanceGroupsColors}"/>
                         <Button Content="Clear overlays"
                                 Command="{Binding ClearOverlaysCommand}"
                                 CommandParameter="{Binding TagsShown}"/>
+                        <Label Content="Tags colour:"/>
                         <xctk:ColorPicker DisplayColorAndName="True" SelectedColor="{Binding SelectedTagColor}"></xctk:ColorPicker>
+                        <Separator/>
                         <Button Content="Cut"
                                 Command="{Binding AddCuttingPlaneCommand}"
                                 CommandParameter="{Binding Model}"/>
@@ -354,18 +353,14 @@
                                 Width="100"
                                 Minimum="{Binding MinModelHeight}"
                                 Maximum="{Binding MaxModelHeight}"/>
-                        <Button Content="Rename PGs"
-                                Command="{Binding RenamePerformanceGroupsCommand}"
-                                CommandParameter="{Binding BuildingInventory}"/>
+                        <Separator/>
                         <Button Content="Reload Model"
                                 Click="ReloadModel"/>
                         <Button Content="Plan view"
                                 Click="SetPlanView"/>
                         <Button Content="3D view"
                                 Click="SetPerspectiveView"/>
-                        <Button Content="Colour by PG"
-                                Command="{Binding ColourEntitiesByPerformanceGroupCommand}"
-                                CommandParameter="{Binding PerformanceGroupsColors}"/>
+                        
 
 
 
@@ -383,8 +378,6 @@
                                        ContextMenuOpening="DrawingControl_ContextMenuOpening">
                     <xbim:DrawingControl3D.ContextMenu>
                         <ContextMenu>
-                            <MenuItem Header="Isolate element" Click="IsolateSelected"/>
-                            <Separator/>
                             <MenuItem Header="Select by Ifc class"
                                       Command="{Binding SelectByIfcEntityCommand}"
                                       CommandParameter="{Binding SelectedItem}"/>
@@ -400,10 +393,13 @@
                                 <xctk:ColorPicker SelectedColor="{Binding SelectedItemPGColour, Mode=TwoWay}"/>                                
                             </MenuItem>
                             <Separator/>
+                            <MenuItem Header="Isolate element" Click="IsolateSelected"/>
                             <MenuItem Header="Isolate by Ifc class" Command="{Binding IsolateByIfcClassCommand}"/>
                             <MenuItem Header="Isolate by Ifc type" Command="{Binding IsolateByIfcTypeCommand}"/>
                             <MenuItem Header="Isolate by IfcGroup" Command="{Binding IsolateByIfcGroupOfElementCommand}"/>
-                            <MenuItem Header="Isolate by classification code" Command="{Binding IsolateByClassificationCodeCommand}" CommandParameter="{Binding SelectedClassification}"/>
+                            <MenuItem Header="Isolate by classification code"
+                                      Command="{Binding IsolateByClassificationCodeCommand}"
+                                      CommandParameter="{Binding SelectedClassification}"/>
                             <MenuItem Header="Isolate by storey" Command="{Binding IsolateByStoreyCommand}"/>
                             <Separator/>
                             <MenuItem Header="Hide by Ifc class" Command="{Binding HideByIfcClassCommand}"/>
@@ -415,7 +411,7 @@
                     </xbim:DrawingControl3D.ContextMenu>
                 </xbim:DrawingControl3D>
                 
-                <GridSplitter Grid.Row="2" Height="3" HorizontalAlignment="Stretch" />
+                <GridSplitter Grid.Row="2" Height="1" HorizontalAlignment="Stretch" />
                 
                 <GroupBox Grid.Row="3"
                           Header="Performance Model">
@@ -464,7 +460,7 @@
                         <TabItem Header="PACT EDPs">
                             <DataGrid ItemsSource="{Binding EdpArrays}"/>
                         </TabItem>
-                        <TabItem x:Name="pactResultsTabItem" Header="Pact Results" Height="18" VerticalAlignment="Top">
+                        <TabItem x:Name="pactResultsTabItem" Header="Pact Results" VerticalAlignment="Top">
                             <Grid HorizontalAlignment="Stretch">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>

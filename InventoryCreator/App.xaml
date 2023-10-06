@@ -9,9 +9,20 @@
         <SolidColorBrush x:Key="dataGridHeaderColor" Color="LightGray"/>
 
         <Style x:Key="wStyle" TargetType="{x:Type Window}">
-            <Setter Property="Background" Value="White"/>
+            <!--<Setter Property="Background" Value="{DynamicResource {x:Static SystemColors.WindowColorKey}}"/>-->
             <Setter Property="FontFamily" Value="Arial"/>
             <Setter Property="FontSize" Value="12"/>
+        </Style>
+
+        <Style TargetType="{x:Type GroupBox}">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Margin" Value="4"/>
+            <Setter Property="Padding" Value="4"/>
+        </Style>
+
+        <Style TargetType="{x:Type TabItem}">
+            <!--<Setter Property="Margin" Value="5"/>-->
+            <Setter Property="Padding" Value="4"/>
         </Style>
 
         <Style TargetType="DataGrid">
@@ -33,10 +44,7 @@
             <Setter Property="BorderBrush" Value="LightGray"/>
         </Style>
 
-        <Style TargetType="GroupBox">
-            <Setter Property="Margin" Value="4"/>
-            <Setter Property="Padding" Value="4"/>
-        </Style>
+        
         <!--<Style TargetType="TextBlock">
             <Setter Property="Margin" Value="4"/>            
         </Style>-->
