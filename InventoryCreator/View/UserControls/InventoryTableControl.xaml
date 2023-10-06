@@ -92,7 +92,7 @@
                 <DataTemplate x:Key="quantityXcellTemplate">
                     <TextBlock>
                         <Run Text="{Binding QuantityX, StringFormat={}{0:F2}}"/>
-                        <Run Text="{Binding QuantityUnit, Converter={StaticResource physicalUnitToString}}"/>
+                        <Run Text="{Binding QuantityUnit, Converter={StaticResource physicalUnitToString}}" Foreground="DarkBlue"/>
                         <Run Text="{Binding NormalizedQuantityX, StringFormat={} ({0:F2})}"/>
                     </TextBlock>
                 </DataTemplate>
@@ -100,7 +100,7 @@
                 <DataTemplate x:Key="quantityYcellTemplate">
                     <TextBlock>
                         <Run Text="{Binding QuantityY, StringFormat={}{0:F2}}"/>
-                        <Run Text="{Binding QuantityUnit, Converter={StaticResource physicalUnitToString}}"/>
+                        <Run Text="{Binding QuantityUnit, Converter={StaticResource physicalUnitToString}}" Foreground="DarkBlue"/>
                         <Run Text="{Binding NormalizedQuantityY, StringFormat={} ({0:F2})}"/>
                     </TextBlock>
                 </DataTemplate>
