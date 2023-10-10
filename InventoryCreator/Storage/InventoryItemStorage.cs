@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace InventoryCreator.Storage
 {
-    public record InventoryItemStorage
+    public record InventoryItemStorage : RecordMarker
     {
         [PrimaryKey]
         public int Id { get; set; }

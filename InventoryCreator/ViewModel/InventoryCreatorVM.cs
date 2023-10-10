@@ -1474,22 +1474,24 @@ namespace InventoryCreator.ViewModel
                     IfcModelName = Model!.FileName,
                 };
 
-                InventoryStorage? inventoryInStore =
-                    DatabaseHelper.Read<InventoryStorage>(InventoryStorageDbFile)
-                                  .Where(i => i.Id == saveInventory.Id)?
-                                  .FirstOrDefault();
+                DatabaseHelper.SaveItem(saveInventory, InventoryStorageDbFile, x => x.Id == saveInventory.Id);
 
-                if (inventoryInStore != null)
-                {
-                    if (saveInventory != inventoryInStore)
-                    {
-                        DatabaseHelper.Update(saveInventory, InventoryStorageDbFile);
-                    }
-                }
-                else
-                {
-                    DatabaseHelper.Insert(saveInventory, InventoryStorageDbFile);
-                }
+                //InventoryStorage? inventoryInStore =
+                //    DatabaseHelper.Read<InventoryStorage>(InventoryStorageDbFile)
+                //                  .Where(i => i.Id == saveInventory.Id)?
+                //                  .FirstOrDefault();
+
+                //if (inventoryInStore != null)
+                //{
+                //    if (saveInventory != inventoryInStore)
+                //    {
+                //        DatabaseHelper.Update(saveInventory, InventoryStorageDbFile);
+                //    }
+                //}
+                //else
+                //{
+                //    DatabaseHelper.Insert(saveInventory, InventoryStorageDbFile);
+                //}
 
                 // Then update or save InventoryItem
                 List<InventoryItemStorage> saveItems = BuildingComponents.Select(item => new InventoryItemStorage
@@ -1501,25 +1503,27 @@ namespace InventoryCreator.ViewModel
                 })
                 .ToList();
 
-                Dictionary<int, InventoryItemStorage> itemsInStore =
-                    DatabaseHelper.Read<InventoryItemStorage>(InventoryStorageDbFile)
-                                  .Where(i => i.InventoryId == saveInventory.Id)
-                                  .ToDictionary(i => i.Id, i => i);
+                DatabaseHelper.SaveItems(saveItems, InventoryStorageDbFile, x => x.InventoryId == saveInventory.Id, x => x.GlobalId);
 
-                foreach (InventoryItemStorage saveItem in saveItems)
-                {
-                    if (itemsInStore.TryGetValue(saveItem.Id, out InventoryItemStorage? itemInStore))
-                    {
-                        if (saveItem != itemInStore) // Value comparison
-                        {
-                            DatabaseHelper.Update(saveItem, InventoryStorageDbFile);
-                        }
-                    }
-                    else
-                    {
-                        DatabaseHelper.Insert(saveItem, InventoryStorageDbFile);
-                    }
-                }
+                //Dictionary<int, InventoryItemStorage> itemsInStore =
+                //    DatabaseHelper.Read<InventoryItemStorage>(InventoryStorageDbFile)
+                //                  .Where(i => i.InventoryId == saveInventory.Id)
+                //                  .ToDictionary(i => i.Id, i => i);
+
+                //foreach (InventoryItemStorage saveItem in saveItems)
+                //{
+                //    if (itemsInStore.TryGetValue(saveItem.Id, out InventoryItemStorage? itemInStore))
+                //    {
+                //        if (saveItem != itemInStore) // Value comparison
+                //        {
+                //            DatabaseHelper.Update(saveItem, InventoryStorageDbFile);
+                //        }
+                //    }
+                //    else
+                //    {
+                //        DatabaseHelper.Insert(saveItem, InventoryStorageDbFile);
+                //    }
+                //}
 
                 // Update or save StoreyAlias
                 List<StoreyAliasStorage> saveStoreyAliases = BuildingInventory!.BuildingStoreyAliases!.Select(s =>
@@ -1533,25 +1537,27 @@ namespace InventoryCreator.ViewModel
                 })
                 .ToList();
 
-                Dictionary<string, StoreyAliasStorage> storeyAliasesInStore =
-                    DatabaseHelper.Read<StoreyAliasStorage>(InventoryStorageDbFile)
-                                  .Where(i => i.InventoryId == saveInventory.Id)
-                                  .ToDictionary(i => i.GlobalId, i => i);
+                DatabaseHelper.SaveItems(saveStoreyAliases, InventoryStorageDbFile, x => x.InventoryId == saveInventory.Id, x => x.GlobalId);
 
-                foreach (StoreyAliasStorage saveStoreyAlias in saveStoreyAliases)
-                {
-                    if (storeyAliasesInStore.TryGetValue(saveStoreyAlias.GlobalId, out StoreyAliasStorage? storeyAliasInStore))
-                    {
-                        if (saveStoreyAlias != storeyAliasInStore) // Value comparison
-                        {
-                            DatabaseHelper.Update(saveStoreyAlias, InventoryStorageDbFile);
-                        }
-                    }
-                    else
-                    {
-                        DatabaseHelper.Insert(saveStoreyAlias, InventoryStorageDbFile);
-                    }
-                }
+                //Dictionary<string, StoreyAliasStorage> storeyAliasesInStore =
+                //    DatabaseHelper.Read<StoreyAliasStorage>(InventoryStorageDbFile)
+                //                  .Where(i => i.InventoryId == saveInventory.Id)
+                //                  .ToDictionary(i => i.GlobalId, i => i);
+
+                //foreach (StoreyAliasStorage saveStoreyAlias in saveStoreyAliases)
+                //{
+                //    if (storeyAliasesInStore.TryGetValue(saveStoreyAlias.GlobalId, out StoreyAliasStorage? storeyAliasInStore))
+                //    {
+                //        if (saveStoreyAlias != storeyAliasInStore) // Value comparison
+                //        {
+                //            DatabaseHelper.Update(saveStoreyAlias, InventoryStorageDbFile);
+                //        }
+                //    }
+                //    else
+                //    {
+                //        DatabaseHelper.Insert(saveStoreyAlias, InventoryStorageDbFile);
+                //    }
+                //}
             }
             else
             {
