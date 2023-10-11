@@ -324,9 +324,12 @@
                         <Separator/>
                         <Button Content="Assign PG"
                                 Command="{Binding OpenAssignPGNumberWindowCommand}"/>
-                        <Button Content="Uniform PG"
+                        <Button ToolTip="Assign common PG to selection"
                                 Command="{Binding AssignCommonPGNumberCommand}"
-                                CommandParameter="{Binding SelectedInventoryItems}"/>
+                                CommandParameter="{Binding SelectedInventoryItems}">
+                            <Image Source="/View/uniformPg.png" Width="30"/>                           
+
+                        </Button>
                         <Button Content="Rename PGs"
                                 Command="{Binding RenamePerformanceGroupsCommand}"
                                 CommandParameter="{Binding BuildingInventory}"/>
@@ -334,9 +337,11 @@
                                 Command="{Binding DisplayPerformanceGroupTags3DCommand}"/>
                         <Button Content="Display PGs Horizontal"
                                 Command="{Binding DisplayPerformanceGroupTags3DHorizontalCommand}"/>
-                        <Button Content="Colour by PG"
+                        <Button ToolTip="Colour by PG number"
                                 Command="{Binding ColourEntitiesByPerformanceGroupCommand}"
-                                CommandParameter="{Binding PerformanceGroupsColors}"/>
+                                CommandParameter="{Binding PerformanceGroupsColors}">
+                            <Image Source="/View/Icon/colourByPg.png" Width="30"/>
+                        </Button>
                         <Button Content="Clear overlays"
                                 Command="{Binding ClearOverlaysCommand}"
                                 CommandParameter="{Binding TagsShown}"/>

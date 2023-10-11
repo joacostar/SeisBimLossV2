@@ -10,7 +10,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="View\Icon\colourByPg.png" />
     <None Remove="View\Icon\icontest.png" />
+    <None Remove="View\Icon\uniformPg.png" />
+    <None Remove="View\uniformPg.png" />
   </ItemGroup>
   
   
@@ -30,7 +33,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="View\Icon\colourByPg.png" />
     <Resource Include="View\Icon\icontest.png" />
+    <Resource Include="View\Icon\uniformPg.png" />
+    <Resource Include="View\uniformPg.png" />
   </ItemGroup>
 
 </Project>

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="250"
+   height="250"
+   viewBox="0 0 66.145832 66.145833"
+   version="1.1"
+   id="svg5"
+   inkscape:version="1.2.1 (9c6d41e410, 2022-07-14)"
+   sodipodi:docname="uniformPg.svg"
+   inkscape:export-filename="uniformPg.png"
+   inkscape:export-xdpi="16"
+   inkscape:export-ydpi="16"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview7"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="true"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="px"
+     showgrid="false"
+     inkscape:zoom="1.8973437"
+     inkscape:cx="140.72306"
+     inkscape:cy="65.354528"
+     inkscape:window-width="1920"
+     inkscape:window-height="1017"
+     inkscape:window-x="1592"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1" />
+  <defs
+     id="defs2" />
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <rect
+       style="fill:#ef8512;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:0.25;stroke-miterlimit:0;stroke-dasharray:none;paint-order:markers fill stroke"
+       id="rect358"
+       width="50.037922"
+       height="8.5792723"
+       x="8.0539551"
+       y="47.467171" />
+    <rect
+       style="fill:#ef8512;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:0.25;stroke-miterlimit:0;stroke-dasharray:none;paint-order:markers fill stroke"
+       id="rect360"
+       width="8.2064075"
+       height="36.277927"
+       x="49.885471"
+       y="11.189243" />
+    <rect
+       style="fill:#ef8512;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:0.25;stroke-miterlimit:0;stroke-dasharray:none;paint-order:markers fill stroke"
+       id="rect362"
+       width="21.775198"
+       height="3.9045806"
+       x="28.110271"
+       y="11.189243" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:19.7556px;font-family:Arial;-inkscape-font-specification:Arial;fill:#13f2ce;fill-opacity:1;fill-rule:evenodd;stroke:#000000;stroke-width:0.25;stroke-miterlimit:0;stroke-dasharray:none;paint-order:markers fill stroke"
+       x="8.138031"
+       y="36.496246"
+       id="text1860"><tspan
+         sodipodi:role="line"
+         id="tspan1858"
+         style="font-size:19.7556px;fill:#1354f2;fill-opacity:1;stroke:none;stroke-width:0.25"
+         x="8.138031"
+         y="36.496246">PG<tspan
+   style="font-size:19.7556px;baseline-shift:sub"
+   id="tspan1964">n</tspan></tspan></text>
+  </g>
+</svg>
