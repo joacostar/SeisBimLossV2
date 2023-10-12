@@ -36,7 +36,6 @@
     <Resource Include="View\Icon\colourByPg.png" />
     <Resource Include="View\Icon\icontest.png" />
     <Resource Include="View\Icon\uniformPg.png" />
-    <Resource Include="View\uniformPg.png" />
   </ItemGroup>
 
 </Project>

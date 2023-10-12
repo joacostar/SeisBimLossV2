@@ -327,8 +327,7 @@
                         <Button ToolTip="Assign common PG to selection"
                                 Command="{Binding AssignCommonPGNumberCommand}"
                                 CommandParameter="{Binding SelectedInventoryItems}">
-                            <Image Source="/View/uniformPg.png" Width="30"/>                           
-
+                            <Image Source="/View/Icon/uniformPg.png" Width="30"/>
                         </Button>
                         <Button Content="Rename PGs"
                                 Command="{Binding RenamePerformanceGroupsCommand}"
