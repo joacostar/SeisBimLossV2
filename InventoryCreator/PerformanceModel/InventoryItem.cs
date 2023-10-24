@@ -50,6 +50,7 @@ namespace InventoryCreator.PerformanceModel
         public double Ycoord { get; set; }
         public double Zcoord { get; set; }
         public double[] BBoxLongSideVector { get; set; }
+        public double Angle { get; set; }
         public int NodeNumber { get; set; }
         public NodeResponse? EDP { get; set; }
         public NodeResponseType EDPType { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
@@ -78,9 +79,31 @@ namespace InventoryCreator.PerformanceModel
             }
         }
 
+        public void ComputeAngle()
+        {
+            if (BBoxLongSideVector[0] != 0)
+            {
+                Angle = Math.Atan2(BBoxLongSideVector[1], BBoxLongSideVector[0]);
+                if (Angle < 0)
+                {
+                    Angle += Math.PI;
+                }
+                if (!(Angle < Math.PI))
+                {
+                    Angle -= Math.PI;
+                }
+                Angle *= 180.0 / Math.PI;
+            }
+            else
+            {
+                Angle = 90.0;
+            }            
+        }
         
         public static bool ItemIsDirectional(InventoryItem item)
             => item.Directionality == FragilityUtils.DemandDirectionality.YES;
+
+        
 
         /// <summary>
         /// Return true if the aspect ratio of one of the vertical faces of an item's bounding box

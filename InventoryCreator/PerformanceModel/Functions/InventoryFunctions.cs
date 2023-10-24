@@ -179,6 +179,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                 item.Xcoord = boundingBox.Xcg;
                 item.Ycoord = boundingBox.Ycg;
                 item.Zcoord = boundingBox.Zcg;
+
                 if (boundingBox.LengthVec is double[] vec)
                 {
                     double norm = Math.Sqrt(vec[0]*vec[0] + vec[1]*vec[1] + vec[2]*vec[2]);
@@ -190,6 +191,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                     item.BBoxLongSideVector = new double[] { 1, 0, 0 }; // Arbitrarily assigned X direction
                 }
                 item.ComputeDirectionalQuantity();
+                item.ComputeAngle();
             }
 
             /*
