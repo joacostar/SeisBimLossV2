@@ -14,7 +14,7 @@ namespace InventoryCreator.PerformanceModel.Functions
     public class InventoryFunctions
     {
         /// <summary>
-        /// Return an Inventory object created from the given Ifc _model and listing
+        /// Return an Inventory object created from the given Ifc model and listing
         /// the classification code for the given classificationTag.
         /// </summary>
         public static Inventory GenerateInventoryFromModel(IfcStore model, string classificationTag,
@@ -141,7 +141,7 @@ namespace InventoryCreator.PerformanceModel.Functions
         }
 
         /// <summary>
-        /// Return an InventoryItem created from the given IIfcElement, classification tag reference, and _model.
+        /// Return an InventoryItem created from the given IIfcElement, classification tag reference, and model.
         /// </summary>
         public static InventoryItem InventoryItemFromElement(IIfcElement element, string classificationTag,
             Dictionary<string, string> defaultUnits, Dictionary<IIfcElement, IIfcBuildingStorey> elementStoreysDict)
