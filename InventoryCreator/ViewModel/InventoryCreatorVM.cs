@@ -1761,7 +1761,7 @@ namespace InventoryCreator.ViewModel
 
         public void ColourEntitiesByState()
         {
-            List<System.Tuple<IPersistEntity, DamageState>> elementStates = new();
+            List<Tuple<IPersistEntity, DamageState>> elementStates = new();
             
             if (PactResultMatrix is not null)
             {
@@ -1769,7 +1769,7 @@ namespace InventoryCreator.ViewModel
                 {
                     string PGId = resultEntry.Key;
                     int pgIdnum;
-                    if (PGId.Contains("X") || PGId.Contains("Y"))
+                    if (PGId.Contains('X') || PGId.Contains('Y'))
                     {
                         pgIdnum = Int32.Parse(PGId.Substring(0, PGId.Length - 1));
                     }
@@ -1793,7 +1793,9 @@ namespace InventoryCreator.ViewModel
                 }
 
                 Dictionary<IPersistEntity, int> elementsStates =
-                    elementStates.OrderBy(x => x.Item2)
+                    elementStates.GroupBy(x => x.Item1)
+                                 .Select(grp => Tuple.Create(grp.Key, grp.FirstOrDefault()!.Item2))
+                                 .OrderBy(x => x.Item2)
                                  .ToDictionary(x => x.Item1,
                                                x => (int)x.Item2);
 
