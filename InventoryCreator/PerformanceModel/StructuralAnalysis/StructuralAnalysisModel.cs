@@ -53,7 +53,7 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
             }
             else
             {
-                throw new ArgumentException("Toplevel must be larger than BottomLevel.");
+                throw new ArgumentException("TopLevel must be larger than BottomLevel.");
             }
         }
 

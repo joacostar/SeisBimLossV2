@@ -209,7 +209,7 @@ namespace InventoryCreator.View
                 if (sender is UserControl userControl)
                 {
                     userControl.ContextMenu.IsOpen = false;
-                }                
+                }
             }
         }
 
@@ -236,9 +236,9 @@ namespace InventoryCreator.View
             DrawingControl.Viewport.Orthographic = true;
             XbimPoint3D origin = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
             Vector3D lookAt = new(0, 0, -1);
-            //var newPosition = DrawingControl.Viewport.Camera.Position;
+            
             var newPosition = new Point3D(origin.X, origin.Y, origin.Z);
-            //DrawingControl.Viewport.CameraController.ChangeDirection(lookAt, new Vector3D(0,1,0));
+            
             DrawingControl.Viewport.SetView(newPosition, lookAt, new Vector3D(0, 1, 0));
         }
 
@@ -246,6 +246,14 @@ namespace InventoryCreator.View
         {
             DrawingControl.Viewport.Orthographic = false;
             DrawingControl.ViewHome();
+        }
+                
+
+        private void Draw_PZ_Click(object sender, RoutedEventArgs e)
+        {
+            
+            DrawingControl.Canvas.MouseDown += DrawingControl.DrawingRectangle.ViewPort_MouseDown;
+
         }
     }
 }

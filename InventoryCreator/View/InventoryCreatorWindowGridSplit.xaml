@@ -322,6 +322,8 @@
                                 CommandParameter="{Binding ElementName=inventoryTableControl, Path=ChildGrid.SelectedItems}"
                                 Command="{Binding DataGridSelectionToVMCommand}"/>
                         <Separator/>
+                        <Button Content="Draw Performance Zone"
+                                Click="Draw_PZ_Click"/>
                         <Button Content="Assign PG"
                                 Command="{Binding OpenAssignPGNumberWindowCommand}"/>
                         <Button ToolTip="Assign common PG to selection"
