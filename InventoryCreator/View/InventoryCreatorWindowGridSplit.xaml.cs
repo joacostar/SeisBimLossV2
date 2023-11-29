@@ -231,15 +231,20 @@ namespace InventoryCreator.View
         }
 
         
-        private void SetPlanView(object sender, RoutedEventArgs e)
+        public void SetPlanView()
         {
             DrawingControl.Viewport.Orthographic = true;
             XbimPoint3D origin = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
             Vector3D lookAt = new(0, 0, -1);
-            
+
             var newPosition = new Point3D(origin.X, origin.Y, origin.Z);
-            
+
             DrawingControl.Viewport.SetView(newPosition, lookAt, new Vector3D(0, 1, 0));
+        }
+
+        private void SetPlanView(object sender, RoutedEventArgs e)
+        {
+            SetPlanView();
         }
 
         private void SetPerspectiveView(object sender, RoutedEventArgs e)
@@ -251,7 +256,7 @@ namespace InventoryCreator.View
 
         private void Draw_PZ_Click(object sender, RoutedEventArgs e)
         {
-            
+            SetPlanView();
             DrawingControl.Canvas.MouseDown += DrawingControl.DrawingRectangle.ViewPort_MouseDown;
 
         }

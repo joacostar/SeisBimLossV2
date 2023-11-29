@@ -12,6 +12,8 @@ namespace InventoryCreator.PerformanceModel
 {
     public class PerformanceZone
     {
+        public int ZoneNumber { get; set; }
+        public string ZoneDescription { get; set; } = String.Empty;
         public double Xcg { get; set; }
         public double Ycg { get; set; }
         public double Zcg { get; set; }

@@ -509,6 +509,9 @@
 
 
                         </TabItem>
+                        <TabItem Header="Performance Zones">
+                            
+                        </TabItem>
                     </TabControl>
                 </GroupBox>
 

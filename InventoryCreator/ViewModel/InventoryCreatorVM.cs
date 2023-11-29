@@ -437,6 +437,8 @@ namespace InventoryCreator.ViewModel
             set { _openSeesResults = value; OnPropertyChanged(); }
         }
 
+        public ObservableCollection<PerformanceZone> PerformanceZones = new();
+
         // This is temporary
         private ObservableCollection<PerformanceGroup> _performanceGroups = new();
         public ObservableCollection<PerformanceGroup> PerformanceGroups
