@@ -1589,6 +1589,22 @@ namespace InventoryCreator.ViewModel
         //    }
         //}
 
+        public void CreatePerformanceZone()
+        {
+            int pzNum = PerformanceZones.Any()
+                ? PerformanceZones.OrderByDescending(pz => pz.ZoneNumber).First().ZoneNumber + 1
+                : 1;
+
+            PerformanceZone zone = new()
+            {
+                ZoneNumber = pzNum
+            };
+
+            //TODO: command to create and add a performance zone whose dimensions are drawn on screen by user
+            //TODO: add all the elements that fall within the performance zone
+            //TODO: performance zones can be edited from gridview control
+        }
+
         public void LoadPactXmlResultsMatrix(IProgress<int> progress)
         {
             string? resultFile = LoadFileName("xml", "Xml files (.xml)|*.xml");
