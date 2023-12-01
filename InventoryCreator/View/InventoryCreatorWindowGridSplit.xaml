@@ -510,7 +510,7 @@
 
                         </TabItem>
                         <TabItem Header="Performance Zones">
-                            
+                            <DataGrid ItemsSource="{Binding PerformanceZones}"/>
                         </TabItem>
                     </TabControl>
                 </GroupBox>

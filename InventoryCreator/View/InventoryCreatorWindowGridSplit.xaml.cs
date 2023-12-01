@@ -247,18 +247,27 @@ namespace InventoryCreator.View
             SetPlanView();
         }
 
-        private void SetPerspectiveView(object sender, RoutedEventArgs e)
+        private void SetPerspectiveView()
         {
             DrawingControl.Viewport.Orthographic = false;
             DrawingControl.ViewHome();
         }
-                
+
+        private void SetPerspectiveView(object sender, RoutedEventArgs e)
+        {
+            SetPerspectiveView();
+        }
+        
 
         private void Draw_PZ_Click(object sender, RoutedEventArgs e)
         {
+            Draw3DRectangle();
+        }
+
+        private void Draw3DRectangle()
+        {
             SetPlanView();
             DrawingControl.Canvas.MouseDown += DrawingControl.DrawingRectangle.ViewPort_MouseDown;
-
         }
     }
 }
