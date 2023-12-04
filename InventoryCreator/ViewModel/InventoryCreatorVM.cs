@@ -434,10 +434,27 @@ namespace InventoryCreator.ViewModel
         public StructuralAnalysisResults? OpenSeesResults
         {
             get { return _openSeesResults; }
-            set { _openSeesResults = value; OnPropertyChanged(); }
+            set 
+            {
+                _openSeesResults = value;
+                OnPropertyChanged();
+            }
+        }
+
+
+        private PerformanceZone _selectedPerformanceZone;
+        public PerformanceZone SelectedPerformanceZone
+        {
+            get { return _selectedPerformanceZone; }
+            set
+            {
+                _selectedPerformanceZone = value;
+                OnPropertyChanged();
+            }
         }
 
         public ObservableCollection<PerformanceZone> PerformanceZones = new();
+
 
         // This is temporary
         private ObservableCollection<PerformanceGroup> _performanceGroups = new();

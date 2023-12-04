@@ -510,7 +510,9 @@
 
                         </TabItem>
                         <TabItem Header="Performance Zones">
-                            <DataGrid ItemsSource="{Binding PerformanceZones}"/>
+                            <uc:PerformanceZoneControl x:Name="performanceZoneControl"
+                                                       PerformanceZones="{Binding Path=PerformanceZones, Mode=TwoWay, NotifyOnSourceUpdated=True}"
+                                                       SelectedPerformanceZone="{Binding Path=SelectedPerformanceZone}"/>
                         </TabItem>
                     </TabControl>
                 </GroupBox>

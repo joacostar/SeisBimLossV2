@@ -13,13 +13,19 @@ namespace InventoryCreator.PerformanceModel
     public class PerformanceZone
     {
         public int ZoneNumber { get; set; }
-        public string ZoneDescription { get; set; } = String.Empty;
+        public string ZoneDescription { get; set; } = String.Empty;        
         public double Xcg { get; set; }
         public double Ycg { get; set; }
         public double Zcg { get; set; }
         public double LengthX { get; set; }
         public double LengthY { get; set; }
         public double LengthZ { get; set; }
+        public double LowerYbound { get; set; }
+        public double UpperYbound { get; set; }
+        public double LeftXbound { get; set; }
+        public double RightXbound { get; set; }
+        public Color ZoneColour { get; set; }
+
         public List<InventoryItem> ContainedInventoryItems { get; set; } = new();
 
         public void AddInventoryItem(InventoryItem item)
@@ -54,6 +60,94 @@ namespace InventoryCreator.PerformanceModel
             }
         }
 
+        public void RecomputeXBounds()
+        {
+            LeftXbound = Xcg - LengthX / 2;
+            RightXbound = Xcg + LengthX / 2;
+        }
+
+        public void RecomputeYBounds()
+        {
+            LowerYbound = Ycg - LengthY / 2;
+            UpperYbound = Ycg + LengthY / 2;
+        }
+
+        public void ModifyLengthX(double lengthX)
+        {
+            LengthX = lengthX;
+            RecomputeXBounds();
+        }
+
+        public void ModifyLengthY(double lengthY)
+        {
+            LengthY = lengthY;
+            RecomputeYBounds();
+        }
+
+        public void ModifyXcg(double xcg)
+        {
+            Xcg = xcg;
+            RecomputeXBounds();
+        }
+
+        public void ModifyYcg(double ycg)
+        {
+            Ycg = ycg;
+            RecomputeYBounds();
+        }
+
+        public void ModifyLeftXBound(double leftXbound)
+        {
+            Xcg = (RightXbound - leftXbound) / 2;
+        }
+
+        public void ModifyRightXBound(double rightXbound)
+        {
+            Xcg = (rightXbound - LeftXbound) / 2;
+        }
+
+        public void ModifyLowerYBound(double lowerYbound)
+        {
+            Ycg = (UpperYbound - lowerYbound) / 2;
+        }
+
+        public void ModifyUpperYBound(double upperYbound)
+        {
+            Ycg = (upperYbound - LowerYbound) / 2;
+        }
+
+        public void ModifyDimensions(PerformanceZoneDimension dim, double newValue)
+        {
+            switch (dim)
+            {
+                case PerformanceZoneDimension.LengthX:
+                    ModifyLengthX(newValue);
+                    break;
+                case PerformanceZoneDimension.LengthY:
+                    ModifyLengthY(newValue);
+                    break;
+                case PerformanceZoneDimension.Xcg:
+                    ModifyXcg(newValue);
+                    break;
+                case PerformanceZoneDimension.Ycg:
+                    ModifyYcg(newValue);
+                    break;
+                case PerformanceZoneDimension.LowerYBound:
+                    ModifyLowerYBound(newValue);
+                    break;
+                case PerformanceZoneDimension.UpperYBound:
+                    ModifyUpperYBound(newValue);
+                    break;
+                case PerformanceZoneDimension.LeftXBound:
+                    ModifyLeftXBound(newValue);
+                    break;
+                case PerformanceZoneDimension.RightXBound:
+                    ModifyRightXBound(newValue);
+                    break;
+                default: return;
+            }
+        }
+
         public static bool IsItemWithinPerformanceZone(InventoryItem item, PerformanceZone zone)
         {
             return ((item.Xcoord <= zone.Xcg + zone.LengthX / 2) && (item.Xcoord >= zone.Xcg - zone.LengthX / 2))
@@ -64,12 +158,25 @@ namespace InventoryCreator.PerformanceModel
 
     }
 
+    public enum PerformanceZoneDimension
+    {
+        Xcg,
+        Ycg,
+        Zcg,
+        LengthX,
+        LengthY,
+        LengthZ,
+        LowerYBound,
+        UpperYBound,
+        LeftXBound,
+        RightXBound,
+    }
+
     public class PerformanceZoneVisual
     {
         public PerformanceZone PerformanceZone { get; set; }
         public Rect3D Rectangle3D { get; set; }
         public ModelVisual3D? Rectangle3DVisual { get; set; }
-
         public PerformanceZoneVisual(PerformanceZone pZ)
         {
             PerformanceZone = pZ;
