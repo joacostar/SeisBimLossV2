@@ -233,13 +233,14 @@ namespace InventoryCreator.View
         
         public void SetPlanView()
         {
-            DrawingControl.Viewport.Orthographic = true;
-            XbimPoint3D origin = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
-            Vector3D lookAt = new(0, 0, -1);
+            //DrawingControl.Viewport.Orthographic = true;
+            //XbimPoint3D origin = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
+            //Vector3D lookAt = new(0, 0, -1);
 
-            var newPosition = new Point3D(origin.X, origin.Y, origin.Z);
+            //var newPosition = new Point3D(origin.X, origin.Y, origin.Z);
 
-            DrawingControl.Viewport.SetView(newPosition, lookAt, new Vector3D(0, 1, 0));
+            //DrawingControl.Viewport.SetView(newPosition, lookAt, new Vector3D(0, 1, 0));
+            DrawingControl.SetPlanView();
         }
 
         private void SetPlanView(object sender, RoutedEventArgs e)
@@ -249,8 +250,9 @@ namespace InventoryCreator.View
 
         private void SetPerspectiveView()
         {
-            DrawingControl.Viewport.Orthographic = false;
-            DrawingControl.ViewHome();
+            //DrawingControl.Viewport.Orthographic = false;
+            //DrawingControl.ViewHome();
+            DrawingControl.SetPerspectiveView();
         }
 
         private void SetPerspectiveView(object sender, RoutedEventArgs e)
@@ -267,6 +269,13 @@ namespace InventoryCreator.View
         private void Draw3DRectangle()
         {
             SetPlanView();
+            DrawingControl.Canvas.MouseDown += DrawingControl.DrawingRectangle.ViewPort_MouseDown;
+        }
+
+        private void Draw3DRectangle(Color colour)
+        {
+            SetPlanView();
+            DrawingControl.DrawingRectangle.InitialColour = colour;
             DrawingControl.Canvas.MouseDown += DrawingControl.DrawingRectangle.ViewPort_MouseDown;
         }
     }

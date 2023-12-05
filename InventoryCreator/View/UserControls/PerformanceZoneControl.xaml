@@ -24,7 +24,7 @@
     
     <Grid>
         <DataGrid x:Name="performanceZonesDataGrid"
-                  ItemsSource="{Binding PerformanceZones, ElementName=uc}"
+                  ItemsSource="{Binding PerformanceZones, ElementName=uc, Mode=TwoWay}"
                   SelectedItem="{Binding SelectedPerformanceZone, ElementName=uc, Mode=TwoWay, NotifyOnSourceUpdated=True}"
                   IsSynchronizedWithCurrentItem="True"
                   AutoGenerateColumns="False"
@@ -62,7 +62,7 @@
 
                 <DataTemplate x:Key="zoneColourCellTemplate">
                     <xctk:ColorPicker ColorMode="ColorPalette"
-                                      SelectedColor="{Binding ZoneColour, Mode=TwoWay}"
+                                      SelectedColor="{Binding ZoneColour, Mode=TwoWay, NotifyOnTargetUpdated=True, NotifyOnSourceUpdated=True}"
                                       Width="50"
                                       Margin="5"></xctk:ColorPicker>
                 </DataTemplate>

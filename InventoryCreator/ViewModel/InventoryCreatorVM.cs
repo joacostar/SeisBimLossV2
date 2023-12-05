@@ -14,6 +14,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Diagnostics.Contracts;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
@@ -453,7 +454,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        public ObservableCollection<PerformanceZone> PerformanceZones = new();
+        public ObservableCollection<PerformanceZone> PerformanceZones { get; set; } = new();
 
 
         // This is temporary
@@ -951,6 +952,18 @@ namespace InventoryCreator.ViewModel
         public ICommand OpenAssignPGNumberWindowCommand
             => new RelayCommand(obj => OpenAssignCustomPGNumberWindow(),
                                 obj => true);
+
+        public ICommand CreatePerformanceZoneCommand
+            => new RelayCommand(obj => CreatePerformanceZone(),
+                                obj => true);
+
+        public ICommand GetPerformanceZoneFromDrawingCommand
+            => new RelayCommand(obj => GetZoneFromDrawing(),
+                                obj => true);
+
+        public ICommand DrawPerformanceZoneCommand
+            => new RelayCommand(obj => Draw3DRectangle(),
+                                obj => obj is PerformanceZone);
 
 
         #endregion
@@ -1617,9 +1630,36 @@ namespace InventoryCreator.ViewModel
                 ZoneNumber = pzNum
             };
 
+            PerformanceZones.Add(zone);
+
             //TODO: command to create and add a performance zone whose dimensions are drawn on screen by user
             //TODO: add all the elements that fall within the performance zone
             //TODO: performance zones can be edited from gridview control
+        }
+
+        public void GetZoneFromDrawing()
+        {
+            if (SelectedPerformanceZone is not null)
+            {
+                PerformanceZone pz = PerformanceZones.Where(pz => pz.ZoneNumber ==  SelectedPerformanceZone.ZoneNumber).FirstOrDefault()!;
+                //PerformanceZones.Remove(pz);
+                pz.ModifyXcg(DrawingControl.DrawingRectangle.Centre.X);
+                pz.ModifyYcg(DrawingControl.DrawingRectangle.Centre.Y);
+                pz.ModifyLengthX(DrawingControl.DrawingRectangle.LengthX);
+                pz.ModifyLengthY(DrawingControl.DrawingRectangle.LengthY);
+                //PerformanceZones.Add(pz);
+                OnPropertyChanged(nameof(PerformanceZones));
+            }
+        }
+
+        public void Draw3DRectangle()
+        {
+            Color colour = SelectedPerformanceZone.ZoneColour;
+            DrawingControl.SetPlanView();
+            DrawingControl.DrawingRectangle.InitialColour = colour;
+            DrawingControl.DrawingRectangle.Zmax = MaxModelHeight;
+            DrawingControl.DrawingRectangle.Zmin = MinModelHeight;
+            DrawingControl.Canvas.MouseDown += DrawingControl.DrawingRectangle.ViewPort_MouseDown;
         }
 
         public void LoadPactXmlResultsMatrix(IProgress<int> progress)
@@ -2217,8 +2257,8 @@ namespace InventoryCreator.ViewModel
             if (BuildingInventory is not null && BuildingInventory.BuildingComponents is not null)
             {
                 PGsInventoryItemsDict = BuildingInventory.BuildingComponents.GroupBy(e => e.PerformanceGroup)
-                                                                        .ToDictionary(grp => grp.Key,
-                                                                                      grp => grp.ToList());
+                                                                            .ToDictionary(grp => grp.Key,
+                                                                                          grp => grp.ToList());
             }            
         }
 
