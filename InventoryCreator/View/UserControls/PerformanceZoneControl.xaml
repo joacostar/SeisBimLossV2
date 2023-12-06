@@ -62,7 +62,7 @@
 
                 <DataTemplate x:Key="zoneColourCellTemplate">
                     <xctk:ColorPicker ColorMode="ColorPalette"
-                                      SelectedColor="{Binding ZoneColour, Mode=TwoWay, NotifyOnTargetUpdated=True, NotifyOnSourceUpdated=True}"
+                                      SelectedColor="{Binding ZoneColour, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                       Width="50"
                                       Margin="5"></xctk:ColorPicker>
                 </DataTemplate>
@@ -75,38 +75,38 @@
                                     CellStyle="{StaticResource integerCell}"/>
 
                 <DataGridTextColumn Header="Description"
-                                    Binding="{Binding ZoneDescription}"
+                                    Binding="{Binding ZoneDescription, Mode=TwoWay}"
                                     CellStyle="{StaticResource propertyCell}"/>
 
                 <DataGridTextColumn Header="Dim X"
-                                    Binding="{Binding LengthX, StringFormat={}{0:F2}}"
+                                    Binding="{Binding LengthX, StringFormat={}{0:F2}, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                     CellStyle="{StaticResource propertyCell}"/>
                 <DataGridTextColumn Header="Dim Y"
-                                    Binding="{Binding LengthY, StringFormat={}{0:F2}}"
+                                    Binding="{Binding LengthY, StringFormat={}{0:F2}, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                     CellStyle="{StaticResource propertyCell}"/>
                 <DataGridTextColumn Header="Dim Z"
-                                    Binding="{Binding LengthZ, StringFormat={}{0:F2}}"
+                                    Binding="{Binding LengthZ, StringFormat={}{0:F2}, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                     CellStyle="{StaticResource propertyCell}"/>
                 <DataGridTextColumn Header="Xcg"
-                                    Binding="{Binding Xcg, StringFormat={}{0:F2}}"
+                                    Binding="{Binding Xcg, StringFormat={}{0:F2}, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                     CellStyle="{StaticResource propertyCell}"/>
                 <DataGridTextColumn Header="Ycg"
-                                    Binding="{Binding Ycg, StringFormat={}{0:F2}}"
+                                    Binding="{Binding Ycg, StringFormat={}{0:F2}, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                     CellStyle="{StaticResource propertyCell}"/>
                 <DataGridTextColumn Header="Zcg"
-                                    Binding="{Binding Zcg, StringFormat={}{0:F2}}"
+                                    Binding="{Binding Zcg, StringFormat={}{0:F2}, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                     CellStyle="{StaticResource propertyCell}"/>
                 <DataGridTextColumn Header="Left X Bound"
-                                    Binding="{Binding LeftXbound, StringFormat={}{0:F2}}"
+                                    Binding="{Binding LeftXbound, StringFormat={}{0:F2}, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                     CellStyle="{StaticResource propertyCell}"/>
                 <DataGridTextColumn Header="Right X Bound"
-                                    Binding="{Binding RightXbound, StringFormat={}{0:F2}}"
+                                    Binding="{Binding RightXbound, StringFormat={}{0:F2}, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                     CellStyle="{StaticResource propertyCell}"/>
                 <DataGridTextColumn Header="Lower Y Bound"
-                                    Binding="{Binding LowerYbound, StringFormat={}{0:F2}}"
+                                    Binding="{Binding LowerYbound, StringFormat={}{0:F2}, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                     CellStyle="{StaticResource propertyCell}"/>
                 <DataGridTextColumn Header="Upper Y Bound"
-                                    Binding="{Binding UpperYbound, StringFormat={}{0:F2}}"
+                                    Binding="{Binding UpperYbound, StringFormat={}{0:F2}, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
                                     CellStyle="{StaticResource propertyCell}"/>
                 <DataGridTemplateColumn Header="Zone colour"
                                         CellTemplate="{StaticResource zoneColourCellTemplate}"/>

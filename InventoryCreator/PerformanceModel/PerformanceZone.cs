@@ -1,7 +1,9 @@
 ﻿using HelixToolkit.Wpf;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Media;
@@ -10,20 +12,198 @@ using Xbim.Common.Geometry;
 
 namespace InventoryCreator.PerformanceModel
 {
-    public class PerformanceZone
+    public class PerformanceZone : INotifyPropertyChanged
     {
+        public event PropertyChangedEventHandler? PropertyChanged;
+        private void OnPropertyChanged([CallerMemberName] string propertyName = "")
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
         public int ZoneNumber { get; set; }
-        public string ZoneDescription { get; set; } = String.Empty;        
-        public double Xcg { get; set; }
-        public double Ycg { get; set; }
-        public double Zcg { get; set; }
-        public double LengthX { get; set; }
-        public double LengthY { get; set; }
-        public double LengthZ { get; set; }
-        public double LowerYbound { get; set; }
-        public double UpperYbound { get; set; }
-        public double LeftXbound { get; set; }
-        public double RightXbound { get; set; }
+        public string ZoneDescription { get; set; } = String.Empty;
+
+        private double _xcg;
+        public double Xcg
+        {
+            get { return _xcg; }
+            set
+            {
+                if (_xcg != value)
+                {
+                    _xcg = value;
+                    RecomputeXBounds();
+                    OnPropertyChanged();
+                }                
+            }
+        }
+
+        private double _ycg;
+        public double Ycg
+        {
+            get { return _ycg; }
+            set
+            {
+                if (_ycg != value)
+                {
+                    _ycg = value;
+                    RecomputeYBounds();
+                    OnPropertyChanged();
+                }                
+            }
+        }
+
+        private double _zcg;
+        public double Zcg
+        {
+            get { return _zcg; }
+            set
+            {
+                if (_zcg != value)
+                {
+                    _zcg = value;
+                    RecomputeZBounds();
+                    OnPropertyChanged();
+                }                
+            }
+        }
+
+        private double _lengthX;
+        public double LengthX
+        {
+            get { return _lengthX; }
+            set
+            {
+                if (_lengthX != value)
+                {
+                    _lengthX = value;
+                    RecomputeXBounds();
+                    OnPropertyChanged();
+                }                
+            }
+        }
+
+        private double _lengthY;
+        public double LengthY
+        {
+            get { return _lengthY; }
+            set
+            {
+                if (_lengthY != value)
+                {
+                    _lengthY = value;
+                    RecomputeYBounds();
+                    OnPropertyChanged();
+                }                
+            }
+        }
+
+        private double _lengthZ;
+        public double LengthZ
+        {
+            get { return _lengthZ; }
+            set
+            {
+                if (_lengthZ != value)
+                {
+                    _lengthZ = value;
+                    RecomputeZBounds();
+                    OnPropertyChanged();
+                }                
+            }
+        }
+
+        private double _lowerYbound;
+        public double LowerYbound
+        {
+            get { return _lowerYbound; }
+            set
+            {
+                if (_lowerYbound != value)
+                {
+                    _lowerYbound = value;
+                    ModifyDimensions(PerformanceZoneDimension.LowerYbound, value);
+                    OnPropertyChanged();
+                }                
+            }
+        }
+
+        private double _upperYbound;
+        public double UpperYbound
+        {
+            get { return _upperYbound; }
+            set
+            {
+                if (_upperYbound != value)
+                {
+                    _upperYbound = value;
+                    ModifyDimensions(PerformanceZoneDimension.UpperYbound, value);
+                    OnPropertyChanged();
+                }                
+            }
+        }
+
+        private double _leftXbound;
+        public double LeftXbound
+        {
+            get { return _leftXbound; }
+            set
+            {
+                if (_leftXbound != value)
+                {
+                    _leftXbound = value;
+                    ModifyDimensions(PerformanceZoneDimension.LeftXbound, value);
+                    OnPropertyChanged();
+                }                
+            }
+        }
+
+        private double _rightXbound;
+        public double RightXbound
+        {
+            get { return _rightXbound; }
+            set
+            {
+                if (_rightXbound != value)
+                {
+                    _rightXbound = value;
+                    ModifyDimensions(PerformanceZoneDimension.RightXbound, value);
+                    OnPropertyChanged();
+                }                
+            }
+        }
+
+        private double _bottomZbound;
+        public double BottomZbound
+        {
+            get { return _bottomZbound; }
+            set
+            {
+                if (_bottomZbound != value)
+                {
+                    _bottomZbound = value;
+                    ModifyDimensions(PerformanceZoneDimension.BottomZbound, value);
+                    OnPropertyChanged();
+                }                
+            }
+        }
+
+        private double _topZbound;
+        public double TopZbound
+        {
+            get { return _topZbound; }
+            set
+            {
+                if (_topZbound != value)
+                {
+                    _topZbound = value;
+                    ModifyDimensions(PerformanceZoneDimension.TopZbound, value);
+                    OnPropertyChanged();
+                }                
+            }
+        }
+
+
+
         public Color ZoneColour { get; set; }
 
         public List<InventoryItem> ContainedInventoryItems { get; set; } = new();
@@ -62,14 +242,26 @@ namespace InventoryCreator.PerformanceModel
 
         public void RecomputeXBounds()
         {
-            LeftXbound = Xcg - LengthX / 2;
-            RightXbound = Xcg + LengthX / 2;
+            _leftXbound = _xcg - _lengthX / 2;
+            _rightXbound = _xcg + _lengthX / 2;
+            OnPropertyChanged(nameof(LeftXbound));
+            OnPropertyChanged(nameof(RightXbound));
         }
 
         public void RecomputeYBounds()
         {
-            LowerYbound = Ycg - LengthY / 2;
-            UpperYbound = Ycg + LengthY / 2;
+            _lowerYbound = _ycg - _lengthY / 2;
+            _upperYbound = _ycg + _lengthY / 2;
+            OnPropertyChanged(nameof(LowerYbound));
+            OnPropertyChanged(nameof(UpperYbound));
+        }
+
+        public void RecomputeZBounds()
+        {
+            _bottomZbound = _zcg - _lengthZ / 2;
+            _topZbound = _zcg + _lengthZ / 2;
+            OnPropertyChanged(nameof(BottomZbound));
+            OnPropertyChanged(nameof(TopZbound));
         }
 
         public void ModifyLengthX(double lengthX)
@@ -84,6 +276,12 @@ namespace InventoryCreator.PerformanceModel
             RecomputeYBounds();
         }
 
+        public void ModifyLengthZ(double lengthZ)
+        {
+            LengthZ = lengthZ;
+            RecomputeZBounds();
+        }
+
         public void ModifyXcg(double xcg)
         {
             Xcg = xcg;
@@ -96,24 +294,58 @@ namespace InventoryCreator.PerformanceModel
             RecomputeYBounds();
         }
 
+        public void ModifyZcg(double zcg)
+        {
+            Zcg = zcg;
+            RecomputeZBounds();
+        }
+
         public void ModifyLeftXBound(double leftXbound)
         {
-            Xcg = (RightXbound - leftXbound) / 2;
+            _lengthX = RightXbound - leftXbound;
+            _xcg = leftXbound + _lengthX / 2;
+            OnPropertyChanged(nameof(Xcg));
+            OnPropertyChanged(nameof(LengthX));
         }
 
         public void ModifyRightXBound(double rightXbound)
         {
-            Xcg = (rightXbound - LeftXbound) / 2;
+            _lengthX = rightXbound - LeftXbound;
+            _xcg = LeftXbound + _lengthX / 2;            
+            OnPropertyChanged(nameof(Xcg));
+            OnPropertyChanged(nameof(LengthX));
         }
 
         public void ModifyLowerYBound(double lowerYbound)
         {
-            Ycg = (UpperYbound - lowerYbound) / 2;
+            _lengthY = UpperYbound - lowerYbound;
+            _ycg = lowerYbound + _lengthY / 2;
+            OnPropertyChanged(nameof(Ycg));
+            OnPropertyChanged(nameof(LengthY));
         }
 
         public void ModifyUpperYBound(double upperYbound)
         {
-            Ycg = (upperYbound - LowerYbound) / 2;
+            _lengthY = upperYbound - LowerYbound;
+            _ycg = LowerYbound + _lengthY / 2;
+            OnPropertyChanged(nameof(Ycg));
+            OnPropertyChanged(nameof(LengthY));
+        }
+
+        public void ModifyBottomZBound(double bottomZbound)
+        {
+            _lengthZ = TopZbound - bottomZbound;
+            _zcg = bottomZbound + _lengthZ / 2;
+            OnPropertyChanged(nameof(Zcg));
+            OnPropertyChanged(nameof(LengthZ));
+        }
+
+        public void ModifyTopZBound(double topZbound)
+        {
+            _lengthZ = topZbound - BottomZbound;
+            _zcg = BottomZbound + _lengthZ / 2;
+            OnPropertyChanged(nameof(Zcg));
+            OnPropertyChanged(nameof(LengthZ));
         }
 
         public void ModifyDimensions(PerformanceZoneDimension dim, double newValue)
@@ -126,23 +358,35 @@ namespace InventoryCreator.PerformanceModel
                 case PerformanceZoneDimension.LengthY:
                     ModifyLengthY(newValue);
                     break;
+                case PerformanceZoneDimension.LengthZ:
+                    ModifyLengthZ(newValue);
+                    break;
                 case PerformanceZoneDimension.Xcg:
                     ModifyXcg(newValue);
                     break;
                 case PerformanceZoneDimension.Ycg:
                     ModifyYcg(newValue);
                     break;
-                case PerformanceZoneDimension.LowerYBound:
+                case PerformanceZoneDimension.Zcg:
+                    ModifyZcg(newValue);
+                    break;
+                case PerformanceZoneDimension.LowerYbound:
                     ModifyLowerYBound(newValue);
                     break;
-                case PerformanceZoneDimension.UpperYBound:
+                case PerformanceZoneDimension.UpperYbound:
                     ModifyUpperYBound(newValue);
                     break;
-                case PerformanceZoneDimension.LeftXBound:
+                case PerformanceZoneDimension.LeftXbound:
                     ModifyLeftXBound(newValue);
                     break;
-                case PerformanceZoneDimension.RightXBound:
+                case PerformanceZoneDimension.RightXbound:
                     ModifyRightXBound(newValue);
+                    break;
+                case PerformanceZoneDimension.BottomZbound:
+                    ModifyBottomZBound(newValue);
+                    break;
+                case PerformanceZoneDimension.TopZbound:
+                    ModifyTopZBound(newValue);
                     break;
                 default: return;
             }
@@ -166,10 +410,12 @@ namespace InventoryCreator.PerformanceModel
         LengthX,
         LengthY,
         LengthZ,
-        LowerYBound,
-        UpperYBound,
-        LeftXBound,
-        RightXBound,
+        LowerYbound,
+        UpperYbound,
+        LeftXbound,
+        RightXbound,
+        BottomZbound,
+        TopZbound
     }
 
     public class PerformanceZoneVisual

@@ -513,7 +513,7 @@
                         </TabItem>
                         <TabItem Header="Performance Zones">
                             <uc:PerformanceZoneControl x:Name="performanceZoneControl"
-                                                       PerformanceZones="{Binding Path=PerformanceZones, Mode=TwoWay, NotifyOnSourceUpdated=True}"
+                                                       PerformanceZones="{Binding Path=PerformanceZones, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                        SelectedPerformanceZone="{Binding Path=SelectedPerformanceZone, Mode=TwoWay}">
                                 <uc:PerformanceZoneControl.ContextMenu>
                                     <ContextMenu>

@@ -1272,9 +1272,9 @@ namespace InventoryCreator.ViewModel
             UpdateObservableBuildingComponents();
 
 
-            XbimPoint3D graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));            
-            MaxModelHeight = BuildingComponents.Select(c => c.Zcoord + c.LengthZ / 2).OrderBy(c => c).Last() - graphicalOffset.Z;
-            MinModelHeight = BuildingComponents.Select(c => c.Zcoord - c.LengthZ / 2).OrderBy(c => c).First() - graphicalOffset.Z;
+            XbimPoint3D graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
+            MaxModelHeight = BuildingComponents.Select(c => c.Zcoord + c.LengthZ / 2).OrderBy(c => c).Last();// - graphicalOffset.Z;
+            MinModelHeight = BuildingComponents.Select(c => c.Zcoord - c.LengthZ / 2).OrderBy(c => c).First();// - graphicalOffset.Z;
         }
         async Task<Inventory> ComputeModelInventoryAsync(string? classificationName = null, Dictionary<string, int>? performanceGroups = null)
         {
@@ -1643,11 +1643,14 @@ namespace InventoryCreator.ViewModel
             {
                 PerformanceZone pz = PerformanceZones.Where(pz => pz.ZoneNumber ==  SelectedPerformanceZone.ZoneNumber).FirstOrDefault()!;
                 //PerformanceZones.Remove(pz);
-                pz.ModifyXcg(DrawingControl.DrawingRectangle.Centre.X);
-                pz.ModifyYcg(DrawingControl.DrawingRectangle.Centre.Y);
-                pz.ModifyLengthX(DrawingControl.DrawingRectangle.LengthX);
-                pz.ModifyLengthY(DrawingControl.DrawingRectangle.LengthY);
+                pz.Xcg = DrawingControl.DrawingRectangle.Centre.X;
+                pz.Ycg = DrawingControl.DrawingRectangle.Centre.Y;
+                pz.Zcg = DrawingControl.DrawingRectangle.Centre.Z;
+                pz.LengthX = DrawingControl.DrawingRectangle.LengthX;
+                pz.LengthY = DrawingControl.DrawingRectangle.LengthY;
+                pz.LengthZ = DrawingControl.DrawingRectangle.LengthZ;
                 //PerformanceZones.Add(pz);
+
                 OnPropertyChanged(nameof(PerformanceZones));
             }
         }
@@ -1655,10 +1658,15 @@ namespace InventoryCreator.ViewModel
         public void Draw3DRectangle()
         {
             Color colour = SelectedPerformanceZone.ZoneColour;
+            int tag = SelectedPerformanceZone.ZoneNumber;
+
             DrawingControl.SetPlanView();
+
             DrawingControl.DrawingRectangle.InitialColour = colour;
+            DrawingControl.DrawingRectangle.Tag = tag;
             DrawingControl.DrawingRectangle.Zmax = MaxModelHeight;
             DrawingControl.DrawingRectangle.Zmin = MinModelHeight;
+
             DrawingControl.Canvas.MouseDown += DrawingControl.DrawingRectangle.ViewPort_MouseDown;
         }
 
