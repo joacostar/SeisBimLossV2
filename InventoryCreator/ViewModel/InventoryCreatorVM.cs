@@ -443,8 +443,8 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        private PerformanceZone _selectedPerformanceZone;
-        public PerformanceZone SelectedPerformanceZone
+        private PerformanceZone? _selectedPerformanceZone;
+        public PerformanceZone? SelectedPerformanceZone
         {
             get { return _selectedPerformanceZone; }
             set
@@ -1642,14 +1642,13 @@ namespace InventoryCreator.ViewModel
             if (SelectedPerformanceZone is not null)
             {
                 PerformanceZone pz = PerformanceZones.Where(pz => pz.ZoneNumber ==  SelectedPerformanceZone.ZoneNumber).FirstOrDefault()!;
-                //PerformanceZones.Remove(pz);
+                
                 pz.Xcg = DrawingControl.DrawingRectangle.Centre.X;
                 pz.Ycg = DrawingControl.DrawingRectangle.Centre.Y;
                 pz.Zcg = DrawingControl.DrawingRectangle.Centre.Z;
                 pz.LengthX = DrawingControl.DrawingRectangle.LengthX;
                 pz.LengthY = DrawingControl.DrawingRectangle.LengthY;
                 pz.LengthZ = DrawingControl.DrawingRectangle.LengthZ;
-                //PerformanceZones.Add(pz);
 
                 OnPropertyChanged(nameof(PerformanceZones));
             }
@@ -1657,17 +1656,36 @@ namespace InventoryCreator.ViewModel
 
         public void Draw3DRectangle()
         {
-            Color colour = SelectedPerformanceZone.ZoneColour;
-            int tag = SelectedPerformanceZone.ZoneNumber;
+            if (SelectedPerformanceZone is not null)
+            {
+                Color colour = SelectedPerformanceZone!.ZoneColour;
+                int tag = SelectedPerformanceZone.ZoneNumber;
 
-            DrawingControl.SetPlanView();
+                DrawingControl.SetPlanView();
 
-            DrawingControl.DrawingRectangle.InitialColour = colour;
-            DrawingControl.DrawingRectangle.Tag = tag;
-            DrawingControl.DrawingRectangle.Zmax = MaxModelHeight;
-            DrawingControl.DrawingRectangle.Zmin = MinModelHeight;
+                DrawingControl.DrawingRectangle.InitialColour = colour;
+                DrawingControl.DrawingRectangle.Tag = tag;
+                DrawingControl.DrawingRectangle.Zmax = MaxModelHeight;
+                DrawingControl.DrawingRectangle.Zmin = MinModelHeight;
 
-            DrawingControl.Canvas.MouseDown += DrawingControl.DrawingRectangle.ViewPort_MouseDown;
+                DrawingControl.Canvas.MouseDown += DrawingControl.DrawingRectangle.ViewPort_MouseDown;
+            }
+        }
+
+        public void AssignPerformanceGroupsFromPerformanceZones()
+        {
+            foreach (var pz in PerformanceZones)
+            {
+                //TODO: for each fragility group, for each story, for each direction (for directional components) assign PG num
+            }
+        }
+
+        public void AssignInventoryItemsToPerformanceZones()
+        {
+            foreach (var pz in PerformanceZones)
+            {
+                pz.AddInventoryItems(BuildingInventory!.BuildingComponents!);
+            }
         }
 
         public void LoadPactXmlResultsMatrix(IProgress<int> progress)
