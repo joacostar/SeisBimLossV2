@@ -18,19 +18,19 @@
     <!--<Window.Style>
         <StaticResource ResourceKey="wStyle"/>
     </Window.Style>-->
-    
+
     <Window.Resources>
         <ResourceDictionary>
             <vm:NumberOfSelectedItemsConverter x:Key="selectedItemsNumbToText"/>
             <vm:NumberOfSelectedInventoryItemsConverter x:Key="selectedInventoryItemsNumbToText"/>
-            <vm:TextDoubleConverter x:Key="textDoubleConverter"/>            
+            <vm:TextDoubleConverter x:Key="textDoubleConverter"/>
         </ResourceDictionary>
     </Window.Resources>
 
     <Window.DataContext>
         <vm:InventoryCreatorVM x:Name="InventoryCreatorViewModel"/>
     </Window.DataContext>
-    
+
 
     <DockPanel>
         <Menu DockPanel.Dock="Top">
@@ -41,7 +41,7 @@
                 <MenuItem Header="_New inventory"
                           Command="{Binding CreateNewInventoryCommand}"/>
                 <MenuItem Header="_Open inventory"
-                          Command="{Binding LoadSavedInventoryCommand}"/>                
+                          Command="{Binding LoadSavedInventoryCommand}"/>
                 <MenuItem Header="_Save inventory"
                           Command="{Binding SaveInventoryChangesCommand}"
                           CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
@@ -190,11 +190,11 @@
                                  Value="{Binding OpeningIfcProgressPercent}"
                                  Minimum="0" Maximum="100"/>
                 </Grid>
-                
-                
+
+
             </StatusBarItem>
         </StatusBar>
-        
+
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
@@ -208,18 +208,25 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="2*" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="2*" />
                 </Grid.RowDefinitions>
 
-                <GroupBox Header="Model Control">
+                <GroupBox Header="Inventories"
+                          Grid.Row="0">
+                    <!--TODO: add listview with inventory name and editable id-->
+                </GroupBox>
+
+                <GroupBox Header="Model Control"
+                          Grid.Row="1">
                     <TabControl>
                         <TabItem Header="Model">
-                            <StackPanel x:Name="modelLoaderStackPanel">                                
+                            <StackPanel x:Name="modelLoaderStackPanel">
                                 <uc:ClassificationViewControl ClassificationSchemes="{Binding Path=ModelOverview.ClassificationSchemes}"
                                                               SelectedClassification="{Binding SelectedClassification, Mode=TwoWay}"
-                                                              SelectClassificationAndRun="{Binding SelectClassificationCommand}"/>                                
+                                                              SelectClassificationAndRun="{Binding SelectClassificationCommand}"/>
                                 <CheckBox Content="Process all from Geometry."
                                           IsChecked="{Binding DoAllFromGeom, Mode=TwoWay}"/>
                                 <TextBlock Name="executionTimeLabel">
@@ -231,7 +238,7 @@
                                           SelectedValue="{Binding SelectedInventoryGroupingCriterion}"/>
                                 <Button Content="Compute group"
                                         Command="{Binding ComputeGroupedInventoryCommand}"
-                                        CommandParameter="{Binding BuildingInventory.BuildingComponents}"/> 
+                                        CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
                             </StackPanel>
                         </TabItem>
                         <TabItem Header="Storeys">
@@ -266,7 +273,7 @@
                                         <TextBlock>
                                             <Run Text="{Binding Path=StoreyNumber, StringFormat={}{0} - }"/>
                                             <Run Text="{Binding Path=IfcStoreyName, StringFormat={}{0} }"/>
-                                            <Run Text="{Binding Path=Elevation, StringFormat={}(Elevation: {0:F2})}"/>                                            
+                                            <Run Text="{Binding Path=Elevation, StringFormat={}(Elevation: {0:F2})}"/>
                                         </TextBlock>
                                     </DataTemplate>
                                 </ListView.ItemTemplate>
@@ -274,12 +281,12 @@
                         </TabItem>
                     </TabControl>
                 </GroupBox>
-               
-                
-                
-                <GridSplitter Grid.Row="1" Height="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
-                
-                <GroupBox Grid.Row="2"
+
+
+
+                <GridSplitter Grid.Row="2" Height="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+
+                <GroupBox Grid.Row="3"
                           Header="Building Overview">
                     <uc:BuildingOverviewControl BuildingModelOverview="{Binding ModelOverview}"
                                                 SelectedGroup="{Binding SelectedGroup, Mode=TwoWay}"
@@ -287,28 +294,32 @@
                                                 IsolateSelectedGroup="{Binding IsolateGroupCommand}"
                                                 HideElementsFromSelectedGroup="{Binding HideGroupCommand}"/>
                 </GroupBox>
-                
-                <GridSplitter Grid.Row="3" Height="1" HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
-                
-                <GroupBox Grid.Row="4"
+
+                <GridSplitter Grid.Row="4" Height="1" HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+
+                <GroupBox Grid.Row="5"
                           Header="Selected Element Properties">
                     <xbim:IfcMetaDataControl x:Name="propertiesControl"
                                              SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay}"
                                              Model="{Binding Path=Model}"/>
                 </GroupBox>
             </Grid>
-            
+
             <GridSplitter Grid.Column="0" Width="1" VerticalAlignment="Stretch" HorizontalAlignment="Right" ShowsPreview="True"/>
-            
+
             <Grid Grid.Column="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="234*"/>
+                    <ColumnDefinition Width="791*"/>
+                </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="3*"/>
+                    <RowDefinition Height="5*"/>
                     <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="3*"/>
                 </Grid.RowDefinitions>
-                
-                <ToolBarTray Grid.Row="0">
+
+                <ToolBarTray Grid.Row="0" Grid.ColumnSpan="2">
                     <ToolBar>
                         <Button Content="Isolate"
                                 Click="IsolateSelected"/>
@@ -322,10 +333,13 @@
                                 CommandParameter="{Binding ElementName=inventoryTableControl, Path=ChildGrid.SelectedItems}"
                                 Command="{Binding DataGridSelectionToVMCommand}"/>
                         <Separator/>
-                        <Button Content="Draw Performance Zone"
-                                Click="Draw_PZ_Click"/>
+                        <!--<Button Content="Draw Performance Zone"
+                                Click="Draw_PZ_Click"/>-->
                         <Button Content="New Performance Zone"
                                 Command="{Binding CreatePerformanceZoneCommand}"/>
+                        <Button Content="PZ2PG"
+                                Command="{Binding AssignPerformanceGroupFromPerformanceZoneCommand}"/>
+                        <Separator/>
                         <Button Content="Assign PG"
                                 Command="{Binding OpenAssignPGNumberWindowCommand}"/>
                         <Button ToolTip="Assign common PG to selection"
@@ -368,7 +382,7 @@
                                 Click="SetPlanView"/>
                         <Button Content="3D view"
                                 Click="SetPerspectiveView"/>
-                        
+
 
 
 
@@ -383,7 +397,7 @@
                                        Background="White"
                                        Width="Auto"
                                        WcsAdjusted="True"
-                                       ContextMenuOpening="DrawingControl_ContextMenuOpening">
+                                       ContextMenuOpening="DrawingControl_ContextMenuOpening" Grid.ColumnSpan="2" Margin="0,0,0,1" Grid.RowSpan="2">
                     <xbim:DrawingControl3D.ContextMenu>
                         <ContextMenu>
                             <MenuItem Header="Select by Ifc class"
@@ -398,7 +412,7 @@
                                       Command="{Binding SelectByPerformanceGroupCommand}"
                                       CommandParameter="{Binding SelectedItem}"/>
                             <MenuItem Header="Change PG colour">
-                                <xctk:ColorPicker SelectedColor="{Binding SelectedItemPGColour, Mode=TwoWay}"/>                                
+                                <xctk:ColorPicker SelectedColor="{Binding SelectedItemPGColour, Mode=TwoWay}"/>
                             </MenuItem>
                             <Separator/>
                             <MenuItem Header="Isolate element" Click="IsolateSelected"/>
@@ -418,11 +432,11 @@
                         </ContextMenu>
                     </xbim:DrawingControl3D.ContextMenu>
                 </xbim:DrawingControl3D>
-                
-                <GridSplitter Grid.Row="2" Height="1" HorizontalAlignment="Stretch" />
-                
+
+                <GridSplitter Grid.Row="2" Height="1" HorizontalAlignment="Stretch" Grid.ColumnSpan="2" Margin="0,0,0,167" Grid.RowSpan="2" />
+
                 <GroupBox Grid.Row="3"
-                          Header="Performance Model">
+                          Header="Performance Model" Grid.ColumnSpan="2" Margin="4,4,4,4">
                     <TabControl x:Name="tabsControl">
                         <TabItem Header="Detailed inventory">
                             <uc:InventoryTableControl x:Name="inventoryTableControl"
@@ -456,10 +470,10 @@
                                                               SelectedColor="{Binding PerformanceGroupVisualColor, Mode=TwoWay}"
                                                               Width="50"
                                                               Margin="5"></xctk:ColorPicker>
-                                        </StackPanel>                                        
+                                        </StackPanel>
                                     </DataTemplate>
                                 </ListView.ItemTemplate>
-                                
+
                             </ListView>
                         </TabItem>
                         <TabItem Header="PACT Performance Groups">
@@ -532,9 +546,9 @@
             </Grid>
         </Grid>
 
-       
+
 
     </DockPanel>
-    
-    
+
+
 </Window>

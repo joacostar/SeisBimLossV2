@@ -12,6 +12,7 @@ namespace InventoryCreator.PerformanceModel
 {
     public class Inventory
     {
+        public int Id { get; set; }
         public string? IfcModelName { get; set; } // This may need more rigour, like time stamp or something. But it's fine for now.
         public List<InventoryItem>? BuildingComponents { get; set; }
         public List<InventoryItem>? GroupedBuildingComponents { get; set; }        

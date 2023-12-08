@@ -183,8 +183,6 @@ namespace InventoryCreator.ViewModel
         }
 
 
-
-
         private DrawingControl3D _drawingControl = new();
         public DrawingControl3D DrawingControl
         {
@@ -195,8 +193,6 @@ namespace InventoryCreator.ViewModel
                 OnPropertyChanged();
             }
         }
-        //public DrawingControl3D DrawingControl { get; set; }
-
 
 
         private string _inventoryComputationTime = String.Empty;
@@ -227,7 +223,6 @@ namespace InventoryCreator.ViewModel
                 //}
             }
         }
-
         
 
         private EntitySelection? _selectedItems;
@@ -275,7 +270,6 @@ namespace InventoryCreator.ViewModel
                 OnPropertyChanged();
             }
         }
-
 
 
         private InventoryItem? _selectedInventoryItem;
@@ -335,6 +329,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+
         private ObservableCollection<InventoryItem> _buildingComponents = new();
         public ObservableCollection<InventoryItem> BuildingComponents
         {
@@ -348,15 +343,13 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+
         private ObservableCollection<InventoryItem> _groupedBuildingComponents = new();
         public ObservableCollection<InventoryItem> GroupedBuildingComponents
         {
             get { return _groupedBuildingComponents; }
             set { _groupedBuildingComponents = value; }
         }
-
-
-        
 
 
         private IIfcClassification? _selectedClassification;
@@ -465,6 +458,7 @@ namespace InventoryCreator.ViewModel
             set { _performanceGroups = value; }
         }
 
+
         private ObservableCollection<EDPArray> _edpArrays = new();
         public ObservableCollection<EDPArray> EdpArrays
         {
@@ -510,13 +504,13 @@ namespace InventoryCreator.ViewModel
                                                                     .ToDictionary(pgr => pgr.Key,
                                                                                   pgr => _selectedAnalysisDamageStatesMatrix[pgr.Value, SelectedRealizationNumber]);
                     }
-                    
-
                 }
             }
         }
 
+
         public ObservableCollection<int> RealizationNumber { get; set; } = new();
+
 
         private int _selectedRealizationNumber;
         public int SelectedRealizationNumber
@@ -534,7 +528,6 @@ namespace InventoryCreator.ViewModel
                                                                 .ToDictionary(pgr => pgr.Key,
                                                                               pgr => _selectedAnalysisDamageStatesMatrix[pgr.Value, _selectedRealizationNumber]);
                 }
-                
             }
         }
 
@@ -591,6 +584,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+
         private bool _tagsShown = false;
         public bool TagsShown
         {
@@ -601,6 +595,7 @@ namespace InventoryCreator.ViewModel
                 OnPropertyChanged();
             }
         }
+
 
         private bool _structuralModelShown = false;
         public bool StructuralModelShown
@@ -629,6 +624,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+
         private Color? _selectedTagColor = Colors.Lime;
         public Color? SelectedTagColor
         {
@@ -640,6 +636,7 @@ namespace InventoryCreator.ViewModel
                 UpdateTagColorFromSelection();
             }
         }
+
 
         private double _verticalCuttingHeight = 0.0;
         public double VerticalCuttingHeight
@@ -653,6 +650,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+
         private double _maxModelHeight;
         public double MaxModelHeight
         {
@@ -663,6 +661,7 @@ namespace InventoryCreator.ViewModel
                 OnPropertyChanged();
             }
         }
+
 
         private double _minModelHeight;
         public double MinModelHeight
@@ -675,6 +674,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+
         private Dictionary<string, int>? _globalIdPerformanceGroupDict = new();
         public Dictionary<string, int>? GlobalIdPerformanceGroupDict
         {
@@ -686,6 +686,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+
         private Dictionary<IPersistEntity, int>? _entitiesPerformanceGroupNumbers;
         public Dictionary<IPersistEntity, int>? EntitiesPerformanceGroupNumbers
         {
@@ -696,6 +697,7 @@ namespace InventoryCreator.ViewModel
                 OnPropertyChanged();
             }
         }
+
 
         private Dictionary<IIfcElement, InventoryItem?>? _entitiesInventoryItems;
         public Dictionary<IIfcElement, InventoryItem?>? EntitiesInventoryItems
@@ -727,7 +729,6 @@ namespace InventoryCreator.ViewModel
                     //{
                     //    ColourEntitiesByPerformanceGroup();
                     //}
-
                 }                
             }
         }
@@ -886,6 +887,10 @@ namespace InventoryCreator.ViewModel
         public ICommand AssignCommonPGNumberCommand
             => new RelayCommand(obj => AssignCommonPGNumber(),
                                 obj => obj is IEnumerable<InventoryItem>);
+
+        public ICommand AssignPerformanceGroupFromPerformanceZoneCommand
+            => new RelayCommand(obj => AssignPerformanceGroupsFromPerformanceZones(),
+                                obj => true);
 
         public ICommand WritePerformanceGroupsToFileCommand
             => new RelayCommand(obj => PactInputGen.WritePerformanceGroupsToPactFile(PerformanceGroups),
@@ -1416,9 +1421,11 @@ namespace InventoryCreator.ViewModel
                                   .Where(i => i.InventoryId == inventoryInStore.Id)
                                   .ToDictionary(i => i.GlobalId, i => i.PerformanceGroup);
 
-                FilePath = inventoryInStore.IfcModelFilePath;
+                FilePath = inventoryInStore.IfcModelFilePath;                
                 await GetModelOverviewAsync();
-                await GetModelInventoryAsync("FEMAP58", itemsInStore); //TODO: classification is hard-coded here
+                string classificationName = inventoryInStore.ClassificationName ?? "FEMAP58";
+                SelectedClassification = ModelOverview!.ClassificationSchemes!.Where(c => c.Name == classificationName).FirstOrDefault();
+                await GetModelInventoryAsync(classificationName, itemsInStore);
 
                 var aliases = DatabaseHelper.Read<StoreyAliasStorage>(InventoryStorageDbFile)
                                             .Where(i => i.InventoryId == inventoryInStore.Id)
@@ -1465,10 +1472,9 @@ namespace InventoryCreator.ViewModel
                     item.PerformanceGroup = 0;
                 }
 
-                var performanceGroupsItems = BuildingInventory!.BuildingComponents!
-                    .Where(c => c.Classification is not null)
-                    .GroupBy(c => c.PerformanceGroup)
-                    .ToDictionary(grp => grp.Key, grp => grp.ToList());
+                var performanceGroupsItems = BuildingInventory!.BuildingComponents!.Where(c => c.Classification is not null)
+                                                                                   .GroupBy(c => c.PerformanceGroup)
+                                                                                   .ToDictionary(grp => grp.Key, grp => grp.ToList());
 
                 int numberOfPGs = performanceGroupsItems.Keys.Count;
                 var PGnumberSwap = performanceGroupsItems.Keys.Select((c, index) => (c, index))
@@ -1489,7 +1495,6 @@ namespace InventoryCreator.ViewModel
                 OnPropertyChanged(nameof(BuildingInventory));
                 ComputeDistanceFromNodes();
             }
-            
         }
                 
 
@@ -1504,6 +1509,7 @@ namespace InventoryCreator.ViewModel
                     Id = 1,
                     IfcModelFilePath = this.FilePath,
                     IfcModelName = Model!.FileName,
+                    ClassificationName = this.SelectedClassification?.Name,
                 };
 
                 DatabaseHelper.SaveItem(saveInventory, InventoryStorageDbFile, x => x.Id == saveInventory.Id);
@@ -1672,14 +1678,69 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        public int GetLastPgNumber()
+        {
+            if (BuildingInventory is not null && BuildingInventory.BuildingComponents is not null)
+            {
+                return BuildingInventory.BuildingComponents.Select(i => i.PerformanceGroup).OrderByDescending(n => n).FirstOrDefault();
+            }
+            else
+            {
+                return 0;
+            }
+            
+        }
+
+        /// <summary>
+        /// Define performance groups based on performance zones, assigning pg numbers. It only acts
+        /// on items inside performance zones.
+        /// </summary>
         public void AssignPerformanceGroupsFromPerformanceZones()
         {
-            foreach (var pz in PerformanceZones)
+            AssignInventoryItemsToPerformanceZones();
+
+            int nextPgNum = GetLastPgNumber() + 1;
+
+            foreach (PerformanceZone pz in PerformanceZones)
             {
-                //TODO: for each fragility group, for each story, for each direction (for directional components) assign PG num
+                var itemsPerStorey = pz.ContainedInventoryItems.GroupBy(i => i.Storey);
+                foreach (var storeyPzItems in itemsPerStorey)
+                {
+                    var directionalItems = storeyPzItems.Where(InventoryItem.ItemIsDirectional)
+                                                        .OfType<InventoryItem>();
+                    var nonDirectionalItems = storeyPzItems.Where(i => !InventoryItem.ItemIsDirectional(i))
+                                                           .OfType<InventoryItem>();
+
+                    if (directionalItems is not null)
+                    {
+                        var fragilityGroups = directionalItems.GroupBy(i => i.FragilityCode);
+                        foreach (var fragilityGroup in fragilityGroups)
+                        {
+                            var itemsWithSameOrient = fragilityGroup.GroupBy(i => i.Angle);
+                            foreach (var items in itemsWithSameOrient)
+                            {
+                                nextPgNum++;
+                                AssignCustomPerformanceGroupNumber(items.ToList(), nextPgNum);
+                            }
+                        }
+                    }
+
+                    if (nonDirectionalItems is not null)
+                    {
+                        var fragilityGroups = nonDirectionalItems.GroupBy(i => i.FragilityCode);
+                        foreach (var fragilityGroup in fragilityGroups)
+                        {
+                            nextPgNum++;
+                            AssignCustomPerformanceGroupNumber(fragilityGroup.ToList(), nextPgNum);
+                        }
+                    }
+                }
             }
         }
 
+        /// <summary>
+        /// Distribute inventory items into performance zones based on cg coordinates.
+        /// </summary>
         public void AssignInventoryItemsToPerformanceZones()
         {
             foreach (var pz in PerformanceZones)

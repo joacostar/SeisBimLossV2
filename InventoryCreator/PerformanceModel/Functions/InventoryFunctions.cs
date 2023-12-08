@@ -17,8 +17,11 @@ namespace InventoryCreator.PerformanceModel.Functions
         /// Return an Inventory object created from the given Ifc model and listing
         /// the classification code for the given classificationTag.
         /// </summary>
-        public static Inventory GenerateInventoryFromModel(IfcStore model, string classificationTag,
-            bool doAllFromGeom = true, List<Type>? excludedTypes = null, Dictionary<string, int>? performanceGroups = null)
+        public static Inventory GenerateInventoryFromModel(IfcStore model, string classificationTag,            
+            bool doAllFromGeom = true,
+            List<Type>? excludedTypes = null,
+            Dictionary<string, int>? performanceGroups = null,
+            int id = 1)
         {
             IEnumerable<IIfcBuildingStorey> storeys = model.Instances.OfType<IIfcBuildingStorey>();
             
@@ -63,6 +66,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                                                 .Select(i => CorrectItemProjections(i, productsAndSolidsDict, defaultUnits));
                 inventory = new Inventory
                 {
+                    Id = id,
                     IfcModelName = model.FileName,
                     BuildingComponents = new List<InventoryItem>(itemsWithCorrectedBounds.OrderBy(i => i.Classification)),
                     BuildingStoreyAliases = new List<StoreyAlias>(Inventory.IfcStoreysToStoreyAlias(storeys)),
