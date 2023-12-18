@@ -21,7 +21,7 @@ namespace InventoryCreator.PerformanceModel.Functions
             bool doAllFromGeom = true,
             List<Type>? excludedTypes = null,
             Dictionary<string, int>? performanceGroups = null,
-            int id = 1)
+            int id = 0)
         {
             IEnumerable<IIfcBuildingStorey> storeys = model.Instances.OfType<IIfcBuildingStorey>();
             

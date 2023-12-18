@@ -50,6 +50,22 @@ namespace InventoryCreator.ViewModel
         }
 
 
+        private MasterInventory? _masterInventory;
+        public MasterInventory? MasterInventory
+        {
+            get { return _masterInventory; }
+            set
+            {
+                _masterInventory = value;
+                OnPropertyChanged();
+                ReplaceObservableMasterInventoryInventories();
+            }
+        }
+
+
+        public ObservableCollection<Inventory> MasterInventoryInventories { get; set; } = new();
+
+
         public string InventoryStorageDbFile { get; set; } = String.Empty;
 
 
@@ -943,13 +959,25 @@ namespace InventoryCreator.ViewModel
             => new RelayCommand(obj => CreateNewInventory(), obj => true);
 
         public ICommand LoadSavedInventoryCommand
-            => new RelayCommand(obj => LoadIndividualStoredInventory(), obj => true);
+            => new RelayCommand(obj => LoadInventoryFromStorage(), obj => true);
+
+        public ICommand LoadSavedInventory2Command
+            => new RelayCommand(obj => LoadInventoryFromStorage(2), obj => true);
 
         public ICommand RenamePerformanceGroupsCommand
             => new RelayCommand(obj => RenamePerformanceGroups(), obj => true);
 
         public ICommand SaveInventoryChangesCommand
             => new RelayCommand(obj => SaveInventoryChanges(), obj => obj is IEnumerable<InventoryItem>);
+
+        public ICommand SaveInventory2ChangesCommand
+            => new RelayCommand(obj => SaveInventoryChanges(2), obj => obj is IEnumerable<InventoryItem>);
+
+        public ICommand SaveInventoryAsCommand
+            => new RelayCommand(obj => SaveInventoryAs(), obj => obj is IEnumerable<InventoryItem>);
+
+        public ICommand SaveInventory2AsCommand
+            => new RelayCommand(obj => SaveInventoryAs(2), obj => obj is IEnumerable<InventoryItem>);
 
         public ICommand RestoreViewCommand
             => new RelayCommand(obj => RestoreDrawingView(),
@@ -969,6 +997,18 @@ namespace InventoryCreator.ViewModel
         public ICommand DrawPerformanceZoneCommand
             => new RelayCommand(obj => Draw3DRectangle(),
                                 obj => obj is PerformanceZone);
+
+        public ICommand CreateNewMasterInventoryCommand
+            => new RelayCommand(obj => CreateMasterInventory(),
+                                obj => true);
+
+        public ICommand AddCurrentInventoryToMasterCommand
+            => new RelayCommand(obj =>  AddCurrentInventoryToMaster(),
+                                obj => true);
+
+        public ICommand SubstituteConsolidatedMasterComponents
+            => new RelayCommand(obj => SubstituteConsolidateMasterComponents(),
+                                obj => obj is MasterInventory);
 
 
         #endregion
@@ -1194,17 +1234,23 @@ namespace InventoryCreator.ViewModel
         public int OpeningIfcProgressPercent
         {
             get { return _openingIfcProgressPercent; }
-            set { _openingIfcProgressPercent = value; OnPropertyChanged(); }
+            set
+            {
+                _openingIfcProgressPercent = value;
+                OnPropertyChanged();
+            }
         }
 
         private string _openingIfcProgressStatus = String.Empty;
         public string OpeningIfcProgressStatus
         {
             get { return _openingIfcProgressStatus; }
-            set { _openingIfcProgressStatus = value; OnPropertyChanged(); }
+            set
+            {
+                _openingIfcProgressStatus = value;
+                OnPropertyChanged();
+            }
         }
-
-
                 
 
         public async void ProgressReporting(int progress, object status)
@@ -1227,6 +1273,8 @@ namespace InventoryCreator.ViewModel
                 //besides taking too long, it caused an error about different threads using the same object
 
                 //IfcStore.ModelProviderFactory.UseHeuristicModelProvider();
+
+
                 await Task.Run(() =>
                 {
                     var model = IfcStore.Open(_filePath, null, null, ProgressReporting);
@@ -1281,6 +1329,7 @@ namespace InventoryCreator.ViewModel
             MaxModelHeight = BuildingComponents.Select(c => c.Zcoord + c.LengthZ / 2).OrderBy(c => c).Last();// - graphicalOffset.Z;
             MinModelHeight = BuildingComponents.Select(c => c.Zcoord - c.LengthZ / 2).OrderBy(c => c).First();// - graphicalOffset.Z;
         }
+
         async Task<Inventory> ComputeModelInventoryAsync(string? classificationName = null, Dictionary<string, int>? performanceGroups = null)
         {
             var globalIdPerformanceGroups = performanceGroups is null ? GlobalIdPerformanceGroupDict : performanceGroups;
@@ -1365,6 +1414,27 @@ namespace InventoryCreator.ViewModel
             return null;
         }
 
+        public static List<string>? LoadFileNames(string ext, string filter)
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                FileName = "", // Default file name
+                DefaultExt = $".{ext}", // Default file extension
+                Filter = filter,
+                Multiselect = true
+            };
+
+            // Show open file dialog box
+            bool? result = dialog.ShowDialog();
+
+            // Process open file dialog box results
+            if (result == true)
+            {
+                return dialog.FileNames.ToList();
+            }
+            return null;
+        }
+
         public static string? SaveFileName(string ext, string filter)
         {
             // Configure save file dialog box
@@ -1399,12 +1469,20 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        public async void LoadIndividualStoredInventory()
+        public async void LoadInventoryFromStorage(int version = 1)
         {
-            ClearModel();
-
             string? fileName = LoadFileName("db3", "(.db3)|*.db3");
 
+            ClearModel();
+
+            if (fileName is not null)
+            {
+                await LoadInventoryFromStorage(fileName, version);
+            }
+        }
+
+        public async Task LoadInventoryFromStorage(string fileName, int version = 1, string defaultClassificationName = "FEMAP58")
+        {
             if (fileName is not null)
             {
                 InventoryStorageDbFile = fileName;
@@ -1412,25 +1490,41 @@ namespace InventoryCreator.ViewModel
 
             InventoryStorage? inventoryInStore =
                     DatabaseHelper.Read<InventoryStorage>(InventoryStorageDbFile)                                  
-                                  .FirstOrDefault();
+                                  .FirstOrDefault(); // Assumes just one inventory per db file
 
             if (inventoryInStore != null)
             {
-                Dictionary<string, int> itemsInStore =
-                    DatabaseHelper.Read<InventoryItemStorage>(InventoryStorageDbFile)
-                                  .Where(i => i.InventoryId == inventoryInStore.Id)
-                                  .ToDictionary(i => i.GlobalId, i => i.PerformanceGroup);
+                Dictionary<string, int> itemsInStore;
+                if (version == 1)
+                {
+                    itemsInStore = DatabaseHelper.Read<InventoryItemStorage>(InventoryStorageDbFile)
+                                                 .Where(i => i.InventoryId == inventoryInStore.Id)
+                                                 .ToDictionary(i => i.GlobalId!, i => i.PerformanceGroup);
+                }
+                else
+                {
+                    itemsInStore = DatabaseHelper.Read<InventoryItemStorage2>(InventoryStorageDbFile)
+                                                 .Where(i => i.InventoryId == inventoryInStore.Id)
+                                                 .ToDictionary(i => i.GlobalId!, i => i.PerformanceGroup);
+                }
+                
 
                 FilePath = inventoryInStore.IfcModelFilePath;                
                 await GetModelOverviewAsync();
-                string classificationName = inventoryInStore.ClassificationName ?? "FEMAP58";
+
+                string classificationName = inventoryInStore.ClassificationName ?? defaultClassificationName;
                 SelectedClassification = ModelOverview!.ClassificationSchemes!.Where(c => c.Name == classificationName).FirstOrDefault();
+
                 await GetModelInventoryAsync(classificationName, itemsInStore);
+
+                BuildingInventory!.Id = inventoryInStore.Id;
+                BuildingInventory!.Description = inventoryInStore.Description;
 
                 var aliases = DatabaseHelper.Read<StoreyAliasStorage>(InventoryStorageDbFile)
                                             .Where(i => i.InventoryId == inventoryInStore.Id)
                                             .Select(s => new StoreyAlias(s.GlobalId, s.IfcStoreyName, s.StoreyNumber, s.Elevation is null ? 0.0 : (double)s.Elevation))
                                             .ToList();
+
                 AddBuildingStoreysAlias(aliases);
                 AddStructuralAnalysisModel();
                 HideStructuralAnalysisModel();
@@ -1467,46 +1561,46 @@ namespace InventoryCreator.ViewModel
         {
             if (BuildingInventory is not null && BuildingInventory.BuildingComponents is not null)
             {
-                foreach (InventoryItem item in BuildingInventory.BuildingComponents.Where(i => i.Classification is null))
-                {
-                    item.PerformanceGroup = 0;
-                }
+                //foreach (InventoryItem item in BuildingInventory.BuildingComponents.Where(i => i.Classification is null))
+                //{
+                //    item.PerformanceGroup = 0;
+                //}
 
-                var performanceGroupsItems = BuildingInventory!.BuildingComponents!.Where(c => c.Classification is not null)
-                                                                                   .GroupBy(c => c.PerformanceGroup)
-                                                                                   .ToDictionary(grp => grp.Key, grp => grp.ToList());
+                //var performanceGroupsItems = BuildingInventory!.BuildingComponents!.Where(c => c.Classification is not null)
+                //                                                                   .GroupBy(c => c.PerformanceGroup)
+                //                                                                   .ToDictionary(grp => grp.Key, grp => grp.ToList());
 
-                int numberOfPGs = performanceGroupsItems.Keys.Count;
-                var PGnumberSwap = performanceGroupsItems.Keys.Select((c, index) => (c, index))
-                                                              .ToDictionary(c => c.c, c => c.index + 1);
-                
-                foreach (var performanceGroup in performanceGroupsItems)
-                {
-                    foreach (var item in performanceGroup.Value)
-                    {
-                        if (item.PerformanceGroup != 0)
-                        {
-                            item.PerformanceGroup = PGnumberSwap[performanceGroup.Key];
-                        }                        
-                    }
-                }
+                //int numberOfPGs = performanceGroupsItems.Keys.Count;
+                //var PGnumberSwap = performanceGroupsItems.Keys.Select((c, index) => (c, index))
+                //                                              .ToDictionary(c => c.c, c => c.index + 1);
 
+                //foreach (var performanceGroup in performanceGroupsItems)
+                //{
+                //    foreach (var item in performanceGroup.Value)
+                //    {
+                //        if (item.PerformanceGroup != 0)
+                //        {
+                //            item.PerformanceGroup = PGnumberSwap[performanceGroup.Key];
+                //        }                        
+                //    }
+                //}
+                InventoryItem.RenamePerformanceGroups(BuildingInventory!.BuildingComponents!);
                 UpdateObservableBuildingComponents();
                 OnPropertyChanged(nameof(BuildingInventory));
                 ComputeDistanceFromNodes();
             }
         }
                 
-
-        //TODO: the inventory Id is not working logically. Where should I create it? -> MasterInventory
-        public void SaveInventoryChanges()
+                
+        public void SaveInventoryChanges(int version=1)
         {
             if (InventoryStorageDbFile is not null)
             {
                 // First update or save Inventory
                 var saveInventory = new InventoryStorage
                 {
-                    Id = 1,
+                    Id = BuildingInventory!.Id,
+                    Description = BuildingInventory!.Description,
                     IfcModelFilePath = this.FilePath,
                     IfcModelName = Model!.FileName,
                     ClassificationName = this.SelectedClassification?.Name,
@@ -1514,58 +1608,37 @@ namespace InventoryCreator.ViewModel
 
                 DatabaseHelper.SaveItem(saveInventory, InventoryStorageDbFile, x => x.Id == saveInventory.Id);
 
-                //InventoryStorage? inventoryInStore =
-                //    DatabaseHelper.Read<InventoryStorage>(InventoryStorageDbFile)
-                //                  .Where(i => i.Id == saveInventory.Id)?
-                //                  .FirstOrDefault();
-
-                //if (inventoryInStore != null)
-                //{
-                //    if (saveInventory != inventoryInStore)
-                //    {
-                //        DatabaseHelper.Update(saveInventory, InventoryStorageDbFile);
-                //    }
-                //}
-                //else
-                //{
-                //    DatabaseHelper.Insert(saveInventory, InventoryStorageDbFile);
-                //}
-
                 // Then update or save InventoryItem
-                List<InventoryItemStorage> saveItems = BuildingComponents.Select(item => new InventoryItemStorage
+                if (version == 1)
                 {
-                    Id = item.EntityLabel,
-                    InventoryId = saveInventory.Id,
-                    GlobalId = item.GlobalId!,
-                    PerformanceGroup = item.PerformanceGroup
-                })
-                .ToList();
+                    List<InventoryItemStorage> saveItems = BuildingComponents.Select(item => new InventoryItemStorage
+                    {
+                        Id = item.EntityLabel,
+                        InventoryId = saveInventory.Id,
+                        GlobalId = item.GlobalId!,
+                        PerformanceGroup = item.PerformanceGroup
+                    })
+                    .ToList();
+                    DatabaseHelper.SaveItems(saveItems, InventoryStorageDbFile, x => x.InventoryId == saveInventory.Id, x => x.GlobalId!);
+                }
+                else
+                {
+                    List<InventoryItemStorage2> saveItems = BuildingComponents.Select(item => new InventoryItemStorage2
+                    {
+                        Id = item.EntityLabel,
+                        InventoryId = saveInventory.Id,
+                        GlobalId = item.GlobalId!,
+                        PerformanceGroup = item.PerformanceGroup
+                    })
+                    .ToList();
+                    DatabaseHelper.SaveItems(saveItems, InventoryStorageDbFile, x => x.InventoryId == saveInventory.Id, x => x.GlobalId!);
+                }
+                
 
-                DatabaseHelper.SaveItems(saveItems, InventoryStorageDbFile, x => x.InventoryId == saveInventory.Id, x => x.GlobalId);
-
-                //Dictionary<int, InventoryItemStorage> itemsInStore =
-                //    DatabaseHelper.Read<InventoryItemStorage>(InventoryStorageDbFile)
-                //                  .Where(i => i.InventoryId == saveInventory.Id)
-                //                  .ToDictionary(i => i.Id, i => i);
-
-                //foreach (InventoryItemStorage saveItem in saveItems)
-                //{
-                //    if (itemsInStore.TryGetValue(saveItem.Id, out InventoryItemStorage? itemInStore))
-                //    {
-                //        if (saveItem != itemInStore) // Value comparison
-                //        {
-                //            DatabaseHelper.Update(saveItem, InventoryStorageDbFile);
-                //        }
-                //    }
-                //    else
-                //    {
-                //        DatabaseHelper.Insert(saveItem, InventoryStorageDbFile);
-                //    }
-                //}
+                
 
                 // Update or save StoreyAlias
-                List<StoreyAliasStorage> saveStoreyAliases = BuildingInventory!.BuildingStoreyAliases!.Select(s =>
-                new StoreyAliasStorage
+                List<StoreyAliasStorage> saveStoreyAliases = BuildingInventory!.BuildingStoreyAliases!.Select(s => new StoreyAliasStorage
                 {                    
                     InventoryId = saveInventory.Id,
                     GlobalId = s.GlobalId,
@@ -1576,32 +1649,18 @@ namespace InventoryCreator.ViewModel
                 .ToList();
 
                 DatabaseHelper.SaveItems(saveStoreyAliases, InventoryStorageDbFile, x => x.InventoryId == saveInventory.Id, x => x.GlobalId);
-
-                //Dictionary<string, StoreyAliasStorage> storeyAliasesInStore =
-                //    DatabaseHelper.Read<StoreyAliasStorage>(InventoryStorageDbFile)
-                //                  .Where(i => i.InventoryId == saveInventory.Id)
-                //                  .ToDictionary(i => i.GlobalId, i => i);
-
-                //foreach (StoreyAliasStorage saveStoreyAlias in saveStoreyAliases)
-                //{
-                //    if (storeyAliasesInStore.TryGetValue(saveStoreyAlias.GlobalId, out StoreyAliasStorage? storeyAliasInStore))
-                //    {
-                //        if (saveStoreyAlias != storeyAliasInStore) // Value comparison
-                //        {
-                //            DatabaseHelper.Update(saveStoreyAlias, InventoryStorageDbFile);
-                //        }
-                //    }
-                //    else
-                //    {
-                //        DatabaseHelper.Insert(saveStoreyAlias, InventoryStorageDbFile);
-                //    }
-                //}
             }
             else
             {
                 CreateNewInventory();
-                SaveInventoryChanges();
+                SaveInventoryChanges(version);
             }
+        }
+
+        public void SaveInventoryAs(int version = 1)
+        {
+            CreateNewInventory();
+            SaveInventoryChanges(version);
         }
 
         //public void LoadPactXmlResults()
@@ -1780,7 +1839,7 @@ namespace InventoryCreator.ViewModel
         {
             CloseModel();
             DrawingControl.ClearGraphics();
-            if (!(DrawingControl.DefaultLayerStyler is SurfaceLayerStyler))
+            if (DrawingControl.DefaultLayerStyler is null)
             {
                 DrawingControl.DefaultLayerStyler = new SurfaceLayerStyler();
                 //ConnectStylerFeedBack();
@@ -2267,6 +2326,50 @@ namespace InventoryCreator.ViewModel
 
 
         #region Experimenting
+        public void CreateMasterInventory()
+        {
+            MasterInventory = new MasterInventory();
+            AddStructuralAnalysisModelToMaster();
+        }
+
+        public void AddCurrentInventoryToMaster()
+        {
+            if (MasterInventory is not null && BuildingInventory is not null)
+            {
+                MasterInventory.AddInventory(BuildingInventory);                
+            }
+            ReplaceObservableMasterInventoryInventories();
+        }
+
+        public void SubstituteConsolidateMasterComponents()
+        {
+            if (MasterInventory is not null && BuildingInventory is not null)
+            {
+                MasterInventory.ConsolidateInventories();
+                BuildingInventory = MasterInventory.ConsolidatedInventory;
+            }
+        }
+
+        public void ReplaceObservableMasterInventoryInventories()
+        {
+            if (MasterInventory is not null && BuildingInventory is not null)
+            {
+                MasterInventoryInventories.Clear();
+                foreach (var inventory in MasterInventory.Inventories)
+                {
+                    MasterInventoryInventories.Add(inventory);
+                }
+            }
+        }
+
+        public void AddStructuralAnalysisModelToMaster()
+        {
+            if (MasterInventory is not null && StructuralAnalysisModel is not null)
+            {
+                MasterInventory.AddStructuralAnalysisModel(StructuralAnalysisModel);
+            }
+        }
+
 
         public void AddCuttingPlane()
         {

@@ -569,6 +569,7 @@ namespace PactHelper.Classes
         }
 
         // This one seems to be slightly faster than the previous one
+        //TODO: this one fails when reading results from consolidated inventory
         public static PerformanceGroupResultMatrix ReadFromXmlFile3(string filePath, IProgress<int> progress)
         {
             progress.Report(0);            

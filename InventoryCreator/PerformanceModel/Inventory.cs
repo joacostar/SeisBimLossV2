@@ -14,6 +14,7 @@ namespace InventoryCreator.PerformanceModel
     {
         public int Id { get; set; }
         public string? IfcModelName { get; set; } // This may need more rigour, like time stamp or something. But it's fine for now.
+        public string? Description { get; set; }
         public List<InventoryItem>? BuildingComponents { get; set; }
         public List<InventoryItem>? GroupedBuildingComponents { get; set; }        
         public List<StoreyAlias>? BuildingStoreyAliases { get; set; }
@@ -23,9 +24,15 @@ namespace InventoryCreator.PerformanceModel
 
         #region Constructor
 
-        //public Inventory(IEnumerable<InventoryItem> inventory)
+        //public Inventory(IEnumerable<Inventory> inventories)
         //{
-        //    BuildingComponents = new List<InventoryItem>(inventory);
+        //    Id = 0;
+        //    IfcModelName = null;
+        //    Description = "Consolidated inventory";
+        //    BuildingComponents = inventories.SelectMany(i => i.BuildingComponents).ToList();
+        //    LengthUnit = inventories.FirstOrDefault()?.LengthUnit;
+        //    AreaUnit = inventories.FirstOrDefault()?.AreaUnit;
+        //    VolumeUnit = inventories.FirstOrDefault()?.VolumeUnit;
         //}
 
 

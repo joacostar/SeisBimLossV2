@@ -42,12 +42,31 @@
                           Command="{Binding CreateNewInventoryCommand}"/>
                 <MenuItem Header="_Open inventory"
                           Command="{Binding LoadSavedInventoryCommand}"/>
+                <MenuItem Header="_Open inventory (version 2)"
+                          Command="{Binding LoadSavedInventory2Command}"/>
                 <MenuItem Header="_Save inventory"
                           Command="{Binding SaveInventoryChangesCommand}"
+                          CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
+                <MenuItem Header="_Save inventory (version 2)"
+                          Command="{Binding SaveInventory2ChangesCommand}"
+                          CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
+                <MenuItem Header="_Save inventory as"
+                          Command="{Binding SaveInventoryAsCommand}"
+                          CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
+                <MenuItem Header="_Save inventory as (version 2)"
+                          Command="{Binding SaveInventory2AsCommand}"
                           CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
                 <MenuItem Header="_Save inventory to CSV"
                           Command="{Binding SaveInventoryToCsvCommand}"
                           CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
+                <Separator />
+                <MenuItem Header="_New master inventory"
+                          Command="{Binding CreateNewMasterInventoryCommand}"/>
+                <MenuItem Header="_Add current inventory to master"
+                          Command="{Binding AddCurrentInventoryToMasterCommand}"/>
+                <MenuItem Header="_Consolidate master and substitute into current"
+                          Command="{Binding SubstituteConsolidatedMasterComponents}"
+                          CommandParameter="{Binding MasterInventory}"/>
                 <Separator />
                 <MenuItem Header="_Exit" />
             </MenuItem>
@@ -204,7 +223,7 @@
 
 
 
-            <Grid Grid.Column="0">
+            <Grid Grid.Column="0">                
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
@@ -214,13 +233,21 @@
                     <RowDefinition Height="2*" />
                 </Grid.RowDefinitions>
 
-                <GroupBox Header="Inventories"
-                          Grid.Row="0">
-                    <!--TODO: add listview with inventory name and editable id-->
+                <GroupBox Header="Inventories" Grid.Row="0">
+                    <ListView ItemsSource="{Binding MasterInventoryInventories}">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock>
+                                    <Run Text="{Binding Id}"/>
+                                    <Run Text=" - "/>
+                                    <Run Text="{Binding Description}"/>
+                                </TextBlock>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
                 </GroupBox>
 
-                <GroupBox Header="Model Control"
-                          Grid.Row="1">
+                <GroupBox Header="Inventory Control" Grid.Row="1">
                     <TabControl>
                         <TabItem Header="Model">
                             <StackPanel x:Name="modelLoaderStackPanel">
@@ -239,6 +266,22 @@
                                 <Button Content="Compute group"
                                         Command="{Binding ComputeGroupedInventoryCommand}"
                                         CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
+                            </StackPanel>
+                        </TabItem>
+                        <TabItem Header="Current Inventory">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Label Content="Id: "/>
+                                    <TextBox Text="{Binding BuildingInventory.Id, Mode=TwoWay}"
+                                             Width="150"
+                                             VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Label Content="Description: "/>
+                                    <TextBox Text="{Binding BuildingInventory.Description, Mode=TwoWay}"
+                                             Width="150"
+                                             VerticalAlignment="Center"/>
+                                </StackPanel>
                             </StackPanel>
                         </TabItem>
                         <TabItem Header="Storeys">
@@ -282,12 +325,9 @@
                     </TabControl>
                 </GroupBox>
 
+                <GridSplitter Grid.Row="2" Height="1" HorizontalAlignment="Stretch"/>
 
-
-                <GridSplitter Grid.Row="2" Height="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
-
-                <GroupBox Grid.Row="3"
-                          Header="Building Overview">
+                <GroupBox Header="Building Overview" Grid.Row="3">
                     <uc:BuildingOverviewControl BuildingModelOverview="{Binding ModelOverview}"
                                                 SelectedGroup="{Binding SelectedGroup, Mode=TwoWay}"
                                                 SelectElementsFromSelectedGroup="{Binding SelectGroupCommand}"
@@ -295,10 +335,9 @@
                                                 HideElementsFromSelectedGroup="{Binding HideGroupCommand}"/>
                 </GroupBox>
 
-                <GridSplitter Grid.Row="4" Height="1" HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                <GridSplitter Grid.Row="4" Height="1" HorizontalAlignment="Stretch"/>
 
-                <GroupBox Grid.Row="5"
-                          Header="Selected Element Properties">
+                <GroupBox Header="Selected Element Properties" Grid.Row="5">
                     <xbim:IfcMetaDataControl x:Name="propertiesControl"
                                              SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay}"
                                              Model="{Binding Path=Model}"/>
@@ -308,10 +347,6 @@
             <GridSplitter Grid.Column="0" Width="1" VerticalAlignment="Stretch" HorizontalAlignment="Right" ShowsPreview="True"/>
 
             <Grid Grid.Column="1">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="234*"/>
-                    <ColumnDefinition Width="791*"/>
-                </Grid.ColumnDefinitions>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="5*"/>
@@ -388,6 +423,7 @@
 
                     </ToolBar>
                 </ToolBarTray>
+                
                 <xbim:DrawingControl3D Grid.Row="1"
                                        x:Name="DrawingControl"
                                        SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay}"
@@ -433,10 +469,9 @@
                     </xbim:DrawingControl3D.ContextMenu>
                 </xbim:DrawingControl3D>
 
-                <GridSplitter Grid.Row="2" Height="1" HorizontalAlignment="Stretch" Grid.ColumnSpan="2" Margin="0,0,0,167" Grid.RowSpan="2" />
+                <GridSplitter Grid.Row="2" Height="1" HorizontalAlignment="Stretch"/>
 
-                <GroupBox Grid.Row="3"
-                          Header="Performance Model" Grid.ColumnSpan="2" Margin="4,4,4,4">
+                <GroupBox Header="Performance Model" Grid.Row="3">
                     <TabControl x:Name="tabsControl">
                         <TabItem Header="Detailed inventory">
                             <uc:InventoryTableControl x:Name="inventoryTableControl"

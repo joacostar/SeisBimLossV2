@@ -2,6 +2,7 @@
 using SQLite;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using Xbim.Ifc4.UtilityResource;
 
@@ -11,6 +12,7 @@ namespace InventoryCreator.PerformanceModel
     public class InventoryItem : IPerformanceGroup, IIfcEntity
     {
         public int EntityLabel { get; set; }
+        //public int InventoryId { get; set; }
         public string? GlobalId { get; set; }
         public string? ExpressType { get; set; }
         public string? Name { get; set; }
@@ -114,6 +116,35 @@ namespace InventoryCreator.PerformanceModel
         /// <returns></returns>
         public static bool ItemIsVertical(InventoryItem item)
             => (item.LengthZ/item.LengthY >= item.LengthX/item.LengthY) || (item.LengthZ/item.LengthX >= item.LengthY/item.LengthX);
+
+
+        public static void RenamePerformanceGroups(IEnumerable<InventoryItem> items, int startPgNum = 0, int unclassifiedItemPgNum = 0)
+        {
+            foreach (InventoryItem item in items.Where(i => i.Classification is null))
+            {
+                item.PerformanceGroup = unclassifiedItemPgNum;
+            }
+
+            var performanceGroupsItems = items.Where(c => c.Classification is not null)
+                                              .GroupBy(c => c.PerformanceGroup)
+                                              .ToDictionary(grp => grp.Key, grp => grp.ToList());
+
+            //int numberOfPGs = performanceGroupsItems.Keys.Count;
+            var PGnumberSwap = performanceGroupsItems.Keys.Select((c, index) => (c, index))
+                                                          .ToDictionary(c => c.c, c => c.index + startPgNum + 1);
+
+            foreach (var performanceGroup in performanceGroupsItems)
+            {
+                foreach (var item in performanceGroup.Value)
+                {
+                    if (item.PerformanceGroup != 0)
+                    {
+                        item.PerformanceGroup = PGnumberSwap[performanceGroup.Key];
+                    }
+                }
+            }
+        }
+
 
         public enum QuantityName : sbyte
         {

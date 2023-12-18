@@ -13,7 +13,17 @@ namespace InventoryCreator.Storage
         public int Id { get; set; }
         [Indexed]
         public int InventoryId { get; set; }
-        public string GlobalId { get; set; }
+        public string? GlobalId { get; set; }
+        public int PerformanceGroup { get; set; }
+    }
+
+    public record InventoryItemStorage2 : RecordMarker
+    {        
+        public int Id { get; set; }
+        [Indexed]
+        public int InventoryId { get; set; }
+        [PrimaryKey]
+        public string? GlobalId { get; set; }
         public int PerformanceGroup { get; set; }
     }
 }
