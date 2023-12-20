@@ -146,10 +146,6 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
 
     public class StructuralAnalysisResults
     {
-        //TODO: hardcoded results in here
-        private const string nodeOutputFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\python\node_output_df.csv";
-        private const string driftOutputFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\python\drift_output_df.csv";
-
         public List<NodeOutput> NodesOutput { get; set; }
         public List<DriftOutput> DriftsOutput { get; set; }
 
@@ -169,26 +165,47 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
                     return csvReader.GetRecords<DriftOutput>().ToList();
                 });
 
-        public static List<NodeOutput> GetNodeOutputFromCsv(string path = nodeOutputFile)
+        public static List<NodeOutput> GetNodeOutputFromCsv(string path)
             => ReadNodeOutputCsv(path);
-        public static List<DriftOutput> GetDriftOutputFromCsv(string path = driftOutputFile)
+        public static List<DriftOutput> GetDriftOutputFromCsv(string path)
             => ReadDriftOutputCsv(path);
 
-        public StructuralAnalysisResults()
+        public StructuralAnalysisResults(string nodeOutputFile, string driftOutputFile)
         {
-            NodesOutput = GetNodeOutputFromCsv();
-            DriftsOutput = GetDriftOutputFromCsv();
+            NodesOutput = GetNodeOutputFromCsv(nodeOutputFile);
+            DriftsOutput = GetDriftOutputFromCsv(driftOutputFile);
+        }
+
+        public int GetNumberOfLoadCases(string? analysisSeriesName = null)
+        {
+            if (NodesOutput != null)
+            {
+                if (!string.IsNullOrWhiteSpace(analysisSeriesName))
+                {
+                    var seriesResults = NodesOutput.Where(no => no.AnalysisSeriesName == analysisSeriesName);
+
+                    if (seriesResults.Any())
+                    {
+                        return seriesResults.Select(no => no.LoadCaseName).Distinct().Count();
+                    }
+                    return 0; //No load cases under the given series name
+                }
+                else // No analysis series name is given, it is assumed all series have same number of load cases
+                {
+                    return NodesOutput.GroupBy(no => no.AnalysisSeriesName)
+                                      .FirstOrDefault()!
+                                      .Select(no => no.LoadCaseName)
+                                      .Distinct()
+                                      .Count();
+                }
+            }
+            return 0; // There were no results.
         }
 
     }
-
-    //public interface IOpenSeesResult
-    //{
-    //    string AnalysisSeriesName { get; set; }
-    //    string LoadCaseName { get; set; }
-    //}
-
-    public class DriftOutput //: IOpenSeesResult
+    
+    
+    public class DriftOutput
     {
         public int BottomNodeId { get; set; }
         public int TopNodeId { get; set; }
@@ -210,7 +227,7 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
         }
     }
 
-    public class NodeOutput //: IOpenSeesResult
+    public class NodeOutput
     {
         public int NodeId { get; set; }
         public double MaxAccX { get; set; }

@@ -126,7 +126,7 @@ namespace InventoryCreator.PerformanceModel
             }
 
             var performanceGroupsItems = items.Where(c => c.Classification is not null)
-                                              .GroupBy(c => c.PerformanceGroup)
+                                              .GroupBy(c => $"{c.PerformanceGroup}_{c.Storey}")
                                               .ToDictionary(grp => grp.Key, grp => grp.ToList());
 
             //int numberOfPGs = performanceGroupsItems.Keys.Count;

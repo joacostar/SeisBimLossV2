@@ -572,7 +572,7 @@ namespace PactHelper.Classes
         //TODO: this one fails when reading results from consolidated inventory
         public static PerformanceGroupResultMatrix ReadFromXmlFile3(string filePath, IProgress<int> progress)
         {
-            progress.Report(0);            
+            progress.Report(0);
             Dictionary<string, int> pgIdIndexes = new();
             Dictionary<AnalysisRunResult, DamageState[,]> damageStates = new();
             List<AnalysisRunResult> analysisResults = new();
@@ -580,8 +580,7 @@ namespace PactHelper.Classes
             int recordCount;
             int recordCountUpdate;
             int pgCount;
-            var settings =
-            new XmlReaderSettings
+            var settings = new XmlReaderSettings
             {
                 ConformanceLevel = ConformanceLevel.Fragment,
                 IgnoreWhitespace = true

@@ -112,16 +112,20 @@ namespace InventoryCreator.PerformanceModel.Functions
         public static IEnumerable<EDPArray> OpenSeesResultsToEdpArrays(IEnumerable<PerformanceGroup> pgs,
             StructuralAnalysisResults openSeesResults, string analysisSeriesName, Dictionary<string, string> analysisNameAlias)
         {
-            var edpTags = pgs.Select(pg => pg.EDPGroupName).Distinct().ToList();
+            var edpTags = pgs.Select(pg => pg.EDPGroupName)
+                             .Distinct()
+                             .ToList();
             List<EdpArrayParameter> edpParams = edpTags.Select(ParseEdpGroupName).ToList();
             List<EDPArray> edpArrays = new();
+            int numberOfEarthquakes = openSeesResults.GetNumberOfLoadCases(analysisSeriesName);
+
             foreach (var e in edpParams)
             {
                 edpArrays.Add( new EDPArray
                 {
                     AnalysisName = analysisNameAlias[analysisSeriesName],
                     Direction = PlanDirection.X,
-                    NumEQs = 11, //TODO: automate this
+                    NumEQs = numberOfEarthquakes,
                     NumEntries = 1, //TODO: automate (number of response entries per node, per direction) 1 or equal to number of storeys?
                     EDPTypeName = GetEdpTypeName(e.EdpType),
                     DispersionValue = 0.0, //TODO: what is this?
@@ -139,7 +143,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                 {
                     AnalysisName = analysisNameAlias[analysisSeriesName],
                     Direction = PlanDirection.Y,
-                    NumEQs = 11, //TODO: automate this
+                    NumEQs = numberOfEarthquakes,
                     NumEntries = 1, //TODO: automate (number of response entries per node, per direction) 1 or equal to number of storeys?
                     EDPTypeName = GetEdpTypeName(e.EdpType),
                     DispersionValue = 0.0, //TODO: what is this?
@@ -439,7 +443,8 @@ namespace InventoryCreator.PerformanceModel.Functions
 
         public static void WritePerformanceGroupsToPactFile(IEnumerable<PerformanceGroup> performanceGroups)
         {
-            XDocument? project = XDocument.Load(_filePath + _fileName);
+            XDocument? project = XDocument.Load(_filePath + _fileName); //TODO: add user input for this
+
             foreach (var pg in performanceGroups)
             {
                 AddPerformanceGroupToPactXml(project, pg);
@@ -449,7 +454,7 @@ namespace InventoryCreator.PerformanceModel.Functions
 
         public static void WriteEdpArraysToPactFile(IEnumerable<EDPArray> edpArrays)
         {
-            XDocument? project = XDocument.Load(_filePath + _fileName);
+            XDocument? project = XDocument.Load(_filePath + _fileName); //TODO: add user input for this
             foreach (var edpArr in edpArrays)
             {
                 AddEdpArrayToPactXml(project, edpArr);
@@ -459,7 +464,7 @@ namespace InventoryCreator.PerformanceModel.Functions
 
         public static void WriteToPactFile(IEnumerable<PerformanceGroup> performanceGroups, IEnumerable<EDPArray> edpArrays)
         {
-            XDocument? project = XDocument.Load(_filePath + _fileName);
+            XDocument? project = XDocument.Load(_filePath + _fileName);  //TODO: add user input for this
             foreach (var pg in performanceGroups)
             {
                 AddPerformanceGroupToPactXml(project, pg);

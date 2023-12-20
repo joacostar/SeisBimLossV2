@@ -1561,29 +1561,6 @@ namespace InventoryCreator.ViewModel
         {
             if (BuildingInventory is not null && BuildingInventory.BuildingComponents is not null)
             {
-                //foreach (InventoryItem item in BuildingInventory.BuildingComponents.Where(i => i.Classification is null))
-                //{
-                //    item.PerformanceGroup = 0;
-                //}
-
-                //var performanceGroupsItems = BuildingInventory!.BuildingComponents!.Where(c => c.Classification is not null)
-                //                                                                   .GroupBy(c => c.PerformanceGroup)
-                //                                                                   .ToDictionary(grp => grp.Key, grp => grp.ToList());
-
-                //int numberOfPGs = performanceGroupsItems.Keys.Count;
-                //var PGnumberSwap = performanceGroupsItems.Keys.Select((c, index) => (c, index))
-                //                                              .ToDictionary(c => c.c, c => c.index + 1);
-
-                //foreach (var performanceGroup in performanceGroupsItems)
-                //{
-                //    foreach (var item in performanceGroup.Value)
-                //    {
-                //        if (item.PerformanceGroup != 0)
-                //        {
-                //            item.PerformanceGroup = PGnumberSwap[performanceGroup.Key];
-                //        }                        
-                //    }
-                //}
                 InventoryItem.RenamePerformanceGroups(BuildingInventory!.BuildingComponents!);
                 UpdateObservableBuildingComponents();
                 OnPropertyChanged(nameof(BuildingInventory));
@@ -1592,7 +1569,7 @@ namespace InventoryCreator.ViewModel
         }
                 
                 
-        public void SaveInventoryChanges(int version=1)
+        public void SaveInventoryChanges(int version = 1)
         {
             if (InventoryStorageDbFile is not null)
             {
@@ -2408,12 +2385,18 @@ namespace InventoryCreator.ViewModel
             //}
 
         }
-        
+
+        //TODO: hardcoded results here; add user input to select files
+        private const string nodeOutputFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\python\node_output_df.csv";
+        private const string driftOutputFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\python\drift_output_df.csv";
+
         public void LoadOpenSeesResults()
         {
-            OpenSeesResults = new StructuralAnalysisResults();
+            OpenSeesResults = new StructuralAnalysisResults(nodeOutputFile, driftOutputFile);
+
             List<int> nodesWithDrift = OpenSeesResults.DriftsOutput.Select(dr => dr.TopNodeId).Distinct().ToList();
             List<int> nodesWithResp = OpenSeesResults.NodesOutput.Select(d => d.NodeId).Distinct().ToList();
+
             foreach (int nodeId in nodesWithDrift)
             {
                 if (StructuralAnalysisModel?.GetNodeById(nodeId) is Node node)
