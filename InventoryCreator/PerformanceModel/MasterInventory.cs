@@ -30,16 +30,24 @@ namespace InventoryCreator.PerformanceModel
         {
             StructuralAnalysisModel = model;
         }
-
+        
+        /// <summary>
+        /// Consolidate the elements within each inventory into a single inventory. PGs are renamed consecutively.
+        /// The rest of the inventory parameters are taken from the first inventory. This is arbitrary and so it needs all inventories have
+        /// the same set of units and storey name aliases.
+        /// </summary>
         public void ConsolidateInventories()
         {
-            if (Inventories.Any()) //TODO: make sure that pg numbers are not repeated though inventories
+            if (Inventories.Any()) //TODO: make sure that pg numbers are not repeated through inventories // I'm overlapping by one number.
             {
                 int modelsPgCount = 0;
                 foreach (Inventory inventory in Inventories)
                 {
                     InventoryItem.RenamePerformanceGroups(inventory.BuildingComponents!, modelsPgCount);
-                    modelsPgCount += inventory.BuildingComponents!.Select(i => i.PerformanceGroup).Distinct().ToList().Count;
+                    modelsPgCount += inventory.BuildingComponents!.Select(i => i.PerformanceGroup)
+                                                                  .Distinct()
+                                                                  .ToList()
+                                                                  .Count;
                 }
 
                 ConsolidatedInventory = new Inventory
@@ -62,13 +70,20 @@ namespace InventoryCreator.PerformanceModel
         public List<InventoryItem> MergedBuildingComponents()
             => Inventories.SelectMany(i => i.BuildingComponents!).ToList();
 
-        public static MasterInventory CreateFromInventories(IEnumerable<Inventory> inventories)
+        public static MasterInventory CreateFromInventories(IEnumerable<Inventory> inventories, bool consolidate = true)
         {
-            MasterInventory masterInventory = new();
+            MasterInventory masterInventory = new ();
+
             foreach (Inventory inventory in inventories)
             {
                 masterInventory.AddInventory(inventory);
             }
+
+            if (consolidate)
+            {
+                masterInventory.ConsolidateInventories();
+            }
+
             return masterInventory;
         }
     }

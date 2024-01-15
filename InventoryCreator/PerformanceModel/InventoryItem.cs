@@ -120,7 +120,7 @@ namespace InventoryCreator.PerformanceModel
 
         public static void RenamePerformanceGroups(IEnumerable<InventoryItem> items, int startPgNum = 0, int unclassifiedItemPgNum = 0)
         {
-            foreach (InventoryItem item in items.Where(i => i.Classification is null))
+            foreach (InventoryItem item in items.Where(i => i.Classification is null || i.PerformanceGroup == unclassifiedItemPgNum))
             {
                 item.PerformanceGroup = unclassifiedItemPgNum;
             }

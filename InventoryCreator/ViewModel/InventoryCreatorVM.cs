@@ -15,6 +15,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Diagnostics.Contracts;
+using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
@@ -64,6 +65,19 @@ namespace InventoryCreator.ViewModel
 
 
         public ObservableCollection<Inventory> MasterInventoryInventories { get; set; } = new();
+
+
+        private Inventory _selectedMasterInventoryInventory;
+        public Inventory SelectedMasterInventoryInventory
+        {
+            get { return _selectedMasterInventoryInventory; }
+            set
+            {
+                _selectedMasterInventoryInventory = value;
+                OnPropertyChanged();
+            }
+        }
+
 
 
         public string InventoryStorageDbFile { get; set; } = String.Empty;
@@ -964,6 +978,12 @@ namespace InventoryCreator.ViewModel
         public ICommand LoadSavedInventory2Command
             => new RelayCommand(obj => LoadInventoryFromStorage(2), obj => true);
 
+        public ICommand LoadThisSavedInventoryCommand
+            => new RelayCommand(async obj => await LoadInventoryFromStorage(SelectedMasterInventoryInventory.StorageDbFile!), obj => true);
+
+        public ICommand LoadThisSavedInventory2Command
+            => new RelayCommand(async obj => await LoadInventoryFromStorage(SelectedMasterInventoryInventory.StorageDbFile!, 2), obj => true);
+
         public ICommand RenamePerformanceGroupsCommand
             => new RelayCommand(obj => RenamePerformanceGroups(), obj => true);
 
@@ -972,6 +992,12 @@ namespace InventoryCreator.ViewModel
 
         public ICommand SaveInventory2ChangesCommand
             => new RelayCommand(obj => SaveInventoryChanges(2), obj => obj is IEnumerable<InventoryItem>);
+
+        public ICommand SaveThisInventoryChangesCommand
+            => new RelayCommand(obj => SaveInventoryChanges(SelectedMasterInventoryInventory), obj => obj is Inventory);
+
+        public ICommand SaveThisInventory2ChangesCommand
+            => new RelayCommand(obj => SaveInventoryChanges(SelectedMasterInventoryInventory, 2), obj => obj is Inventory);
 
         public ICommand SaveInventoryAsCommand
             => new RelayCommand(obj => SaveInventoryAs(), obj => obj is IEnumerable<InventoryItem>);
@@ -1000,6 +1026,14 @@ namespace InventoryCreator.ViewModel
 
         public ICommand CreateNewMasterInventoryCommand
             => new RelayCommand(obj => CreateMasterInventory(),
+                                obj => true);
+
+        public ICommand CreateNewMasterInventoryFromInventoriesCommand
+            => new RelayCommand(async obj => await CreateMasterInventoryFromInventories(),
+                                obj => true);
+
+        public ICommand CreateNewMasterInventoryFromInventories2Command
+            => new RelayCommand(async obj => await CreateMasterInventoryFromInventories(2),
                                 obj => true);
 
         public ICommand AddCurrentInventoryToMasterCommand
@@ -1350,16 +1384,17 @@ namespace InventoryCreator.ViewModel
         /// <param name="classificationName"></param>
         /// <param name="performanceGroups"></param>
         /// <returns></returns>
-        public async Task<Inventory> ComputeModelInventorySilentAsync(string modelFilePath, string classificationName, Dictionary<string, int> performanceGroups)
+        public static async Task<Inventory> ComputeModelInventorySilentAsync(string modelFilePath, string classificationName, Dictionary<string, int> performanceGroups, List<Type> excludedIfcTypes, bool doAllFromGeometry = true)
         {
             IfcStore model = IfcStore.Open(modelFilePath);
 
             //Creating the mesh geometry (in XbimXplorer this is done in a try-catch...)
-            Xbim3DModelContext context = new(model);
+            Xbim3DModelContext context = new (model);
             context.CreateContext();
 
-            return await InventoryFunctions.GenerateInventoryFromModelAsync(model, classificationName, DoAllFromGeom, ExcludedIfcTypes, performanceGroups);
+            return await InventoryFunctions.GenerateInventoryFromModelAsync(model, classificationName, doAllFromGeometry, excludedIfcTypes, performanceGroups);
         }
+
 
         public void AddBuildingStoreysAlias(IEnumerable<StoreyAlias>? storeyAlias)
         {
@@ -1482,11 +1517,16 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        public void CreateNewInventory()
+        public void CreateNewInventory(bool silent = false)
         {
             var fileName = SaveFileName("db3", "(.db3)|*.db3");
-            if (fileName is not null) {
-                InventoryStorageDbFile = fileName;
+            
+            if (!silent)
+            {
+                if (fileName is not null)
+                {
+                    InventoryStorageDbFile = fileName;
+                }
             }
         }
 
@@ -1503,8 +1543,21 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        //TODO: write a static version of the function below that returns an inventory
+        
+
+        
+
+
+        //TODO: Use the static version written below this one
         //TODO: make the function below use the static version written above
+
+        /// <summary>
+        /// Void method to create inventory from saved inventory. It basically loads the PG assignments, loads the IFC model, and computes everything else.
+        /// </summary>
+        /// <param name="fileName"></param>
+        /// <param name="version"></param>
+        /// <param name="defaultClassificationName"></param>
+        /// <returns></returns>
         public async Task LoadInventoryFromStorage(string fileName, int version = 1, string defaultClassificationName = "FEMAP58")
         {
             if (fileName is not null)
@@ -1565,6 +1618,76 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+
+        /// <summary>
+        /// Return an inventory object from stored inventory.
+        /// </summary>
+        /// <param name="fileDbName"></param>
+        /// <param name="excludedIfcTypes"></param>
+        /// <param name="doAllFromGeometry"></param>
+        /// <param name="version"></param>
+        /// <param name="defaultClassificationName"></param>
+        /// <returns></returns>
+        public static async Task<Inventory?> GetInventoryFromStorage(string fileDbName, List<Type> excludedIfcTypes, bool doAllFromGeometry, int version = 1, string defaultClassificationName = "FEMAP58")
+        {
+            if (fileDbName is not null)
+            {
+                InventoryStorage? inventoryInStore = DatabaseHelper.Read<InventoryStorage>(fileDbName)
+                                                                   .FirstOrDefault(); // Assumes just one inventory per db file
+
+                if (inventoryInStore != null)
+                {
+                    Dictionary<string, int> itemsInStoreDict;
+
+                    if (version == 1)
+                    {
+                        itemsInStoreDict = DatabaseHelper.Read<InventoryItemStorage>(fileDbName)
+                                                         .Where(i => i.InventoryId == inventoryInStore.Id)
+                                                         .ToDictionary(i => i.GlobalId!, i => i.PerformanceGroup);
+                    }
+                    else
+                    {
+                        itemsInStoreDict = DatabaseHelper.Read<InventoryItemStorage2>(fileDbName)
+                                                         .Where(i => i.InventoryId == inventoryInStore.Id)
+                                                         .ToDictionary(i => i.GlobalId!, i => i.PerformanceGroup);
+                    }
+
+                    string? ifcFilePath = inventoryInStore.IfcModelFilePath;
+                    string classificationName = inventoryInStore.ClassificationName ?? defaultClassificationName;
+
+                    Inventory? inventory = await ComputeModelInventorySilentAsync(ifcFilePath!, classificationName, itemsInStoreDict, excludedIfcTypes, doAllFromGeometry);
+
+                    inventory!.Id = inventoryInStore.Id;
+                    inventory!.Description = inventoryInStore.Description;
+                    inventory!.StorageDbFile = fileDbName;
+
+                    var aliases = DatabaseHelper.Read<StoreyAliasStorage>(fileDbName)
+                                                .Where(i => i.InventoryId == inventoryInStore.Id)
+                                                .Select(s => new StoreyAlias(s.GlobalId, s.IfcStoreyName, s.StoreyNumber, s.Elevation is null ? 0.0 : (double)s.Elevation))
+                                                .ToList();
+                    
+                    foreach (var item in inventory.BuildingComponents!)
+                    {
+                        string storeyName = item.ContainedIn!;
+                        item.Storey = aliases.Where(s => s.IfcStoreyName == storeyName)
+                                             .Select(s => s.StoreyNumber)
+                                             .FirstOrDefault();
+                    }
+
+                    return inventory;
+                }
+                else
+                {
+                    return null;
+                }
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+
         public void RestoreDrawingView()
         {
             ColouredByPerformanceGroupNumber = false;
@@ -1596,6 +1719,7 @@ namespace InventoryCreator.ViewModel
         }
                 
                 
+        //TODO: use the static version of this function written below
         public void SaveInventoryChanges(int version = 1)
         {
             if (InventoryStorageDbFile is not null)
@@ -1637,9 +1761,6 @@ namespace InventoryCreator.ViewModel
                     .ToList();
                     DatabaseHelper.SaveItems(saveItems, InventoryStorageDbFile, x => x.InventoryId == saveInventory.Id, x => x.GlobalId!);
                 }
-                
-
-                
 
                 // Update or save StoreyAlias
                 List<StoreyAliasStorage> saveStoreyAliases = BuildingInventory!.BuildingStoreyAliases!.Select(s => new StoreyAliasStorage
@@ -1658,6 +1779,71 @@ namespace InventoryCreator.ViewModel
             {
                 CreateNewInventory();
                 SaveInventoryChanges(version);
+            }
+        }
+
+
+        //TODO: test this function. why is there no renaming being saved in the original files?
+        /// <summary>
+        /// Saves changes in an inventory object to a storage file. This function was created for inventory objects
+        /// that are part of a MasterInventory, which were created from individual inventories already stored.
+        /// </summary>
+        /// <param name="inventory"></param>
+        /// <param name="version"></param>
+        public static void SaveInventoryChanges(Inventory inventory, int version = 1)
+        {
+            if (inventory.StorageDbFile is not null)
+            {
+                // First update or save Inventory
+                var saveInventory = new InventoryStorage
+                {
+                    Id = inventory!.Id,
+                    Description = inventory!.Description,
+                    IfcModelFilePath = inventory.IfcModelName,
+                    IfcModelName = Path.GetFileName(inventory.IfcModelName),
+                    ClassificationName = inventory.ClassificationName,
+                };
+
+                DatabaseHelper.SaveItem(saveInventory, inventory.StorageDbFile, x => x.Id == saveInventory.Id);
+
+                // Then update or save InventoryItem
+                if (version == 1)
+                {
+                    List<InventoryItemStorage> saveItems = inventory.BuildingComponents!.Select(item => new InventoryItemStorage
+                    {
+                        Id = item.EntityLabel,
+                        InventoryId = saveInventory.Id,
+                        GlobalId = item.GlobalId!,
+                        PerformanceGroup = item.PerformanceGroup
+                    })
+                    .ToList();
+                    DatabaseHelper.SaveItems(saveItems, inventory.StorageDbFile, x => x.InventoryId == saveInventory.Id, x => x.GlobalId!);
+                }
+                else
+                {
+                    List<InventoryItemStorage2> saveItems = inventory.BuildingComponents!.Select(item => new InventoryItemStorage2
+                    {
+                        Id = item.EntityLabel,
+                        InventoryId = saveInventory.Id,
+                        GlobalId = item.GlobalId!,
+                        PerformanceGroup = item.PerformanceGroup
+                    })
+                    .ToList();
+                    DatabaseHelper.SaveItems(saveItems, inventory.StorageDbFile, x => x.InventoryId == saveInventory.Id, x => x.GlobalId!);
+                }
+
+                // Update or save StoreyAlias
+                List<StoreyAliasStorage> saveStoreyAliases = inventory!.BuildingStoreyAliases!.Select(s => new StoreyAliasStorage
+                {
+                    InventoryId = saveInventory.Id,
+                    GlobalId = s.GlobalId,
+                    IfcStoreyName = s.IfcStoreyName,
+                    StoreyNumber = s.StoreyNumber,
+                    Elevation = s.Elevation,
+                })
+                .ToList();
+
+                DatabaseHelper.SaveItems(saveStoreyAliases, inventory.StorageDbFile, x => x.InventoryId == saveInventory.Id, x => x.GlobalId);
             }
         }
 
@@ -2336,6 +2522,28 @@ namespace InventoryCreator.ViewModel
             AddStructuralAnalysisModelToMaster();
         }
 
+        public async Task CreateMasterInventoryFromInventories(int version = 1, string defaultClassificationName = "FEMAP58")
+        {
+            List<string>? inventoryDbFileNames = LoadFileNames("db3", "(.db3)|*.db3");
+
+            if (inventoryDbFileNames != null)
+            {
+                List<Inventory> inventories = new();
+
+                foreach (string inventoryDbFile in  inventoryDbFileNames)
+                {
+                    Inventory? inventory = await GetInventoryFromStorage(inventoryDbFile, ExcludedIfcTypes, DoAllFromGeom, version, defaultClassificationName);
+                    if (inventory != null)
+                    {
+                        inventories.Add(inventory);
+                    }
+                }
+                MasterInventory = MasterInventory.CreateFromInventories(inventories);
+                AddStructuralAnalysisModelToMaster();
+                ReplaceObservableMasterInventoryInventories();
+            }            
+        }
+
         public void AddCurrentInventoryToMaster()
         {
             if (MasterInventory is not null && BuildingInventory is not null)
@@ -2356,7 +2564,7 @@ namespace InventoryCreator.ViewModel
 
         public void ReplaceObservableMasterInventoryInventories()
         {
-            if (MasterInventory is not null && BuildingInventory is not null)
+            if (MasterInventory is not null)
             {
                 MasterInventoryInventories.Clear();
                 foreach (var inventory in MasterInventory.Inventories)

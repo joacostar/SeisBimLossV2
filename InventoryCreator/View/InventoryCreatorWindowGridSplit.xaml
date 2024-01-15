@@ -62,6 +62,10 @@
                 <Separator />
                 <MenuItem Header="_New master inventory"
                           Command="{Binding CreateNewMasterInventoryCommand}"/>
+                <MenuItem Header="_New master inventory from inventories"
+                          Command="{Binding CreateNewMasterInventoryFromInventoriesCommand}"/>
+                <MenuItem Header="_New master inventory from inventories 2"
+                          Command="{Binding CreateNewMasterInventoryFromInventories2Command}"/>
                 <MenuItem Header="_Add current inventory to master"
                           Command="{Binding AddCurrentInventoryToMasterCommand}"/>
                 <MenuItem Header="_Consolidate master and substitute into current"
@@ -233,14 +237,33 @@
                     <RowDefinition Height="2*" />
                 </Grid.RowDefinitions>
 
-                <GroupBox Header="Inventories" Grid.Row="0">
-                    <ListView ItemsSource="{Binding MasterInventoryInventories}">
+                <GroupBox Header="Master Inventory - Inventories" Grid.Row="0">
+                    <ListView ItemsSource="{Binding MasterInventoryInventories}"
+                              SelectedItem="{Binding SelectedMasterInventoryInventory}">
                         <ListView.ItemTemplate>
                             <DataTemplate>
                                 <TextBlock>
                                     <Run Text="{Binding Id}"/>
                                     <Run Text=" - "/>
                                     <Run Text="{Binding Description}"/>
+                                    <TextBlock.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="Load this inventory"
+                                                      DataContext="{Binding DataContext, Source={x:Reference cvw2}}"
+                                                      Command="{Binding LoadThisSavedInventoryCommand}"/>
+                                            <MenuItem Header="Load this inventory 2"
+                                                      DataContext="{Binding DataContext, Source={x:Reference cvw2}}"
+                                                      Command="{Binding LoadThisSavedInventory2Command}"/>
+                                            <MenuItem Header="Save PG renaming to original storage"
+                                                      DataContext="{Binding DataContext, Source={x:Reference cvw2}}"
+                                                      Command="{Binding SaveThisInventoryChangesCommand}"
+                                                      CommandParameter="{Binding SelectedMasterInventoryInventory}"/>
+                                            <MenuItem Header="Save PG renaming to original storage 2"
+                                                      DataContext="{Binding DataContext, Source={x:Reference cvw2}}"
+                                                      Command="{Binding SaveThisInventory2ChangesCommand}"
+                                                      CommandParameter="{Binding SelectedMasterInventoryInventory}"/>
+                                        </ContextMenu>
+                                    </TextBlock.ContextMenu>
                                 </TextBlock>
                             </DataTemplate>
                         </ListView.ItemTemplate>
