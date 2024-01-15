@@ -1340,6 +1340,27 @@ namespace InventoryCreator.ViewModel
                     Model!, classificationName, DoAllFromGeom, ExcludedIfcTypes, globalIdPerformanceGroups);
         }
 
+
+        //TODO: function to read saved inventory, pass performancegroup assignments to the function below, and return an inventory. Rename inventory and save changes in original saved inventory.
+
+        /// <summary>
+        /// Return an inventory from given IFC model. Model is opened "silently", not displayed on the visual control of the GUI.
+        /// </summary>
+        /// <param name="modelFilePath"></param>
+        /// <param name="classificationName"></param>
+        /// <param name="performanceGroups"></param>
+        /// <returns></returns>
+        public async Task<Inventory> ComputeModelInventorySilentAsync(string modelFilePath, string classificationName, Dictionary<string, int> performanceGroups)
+        {
+            IfcStore model = IfcStore.Open(modelFilePath);
+
+            //Creating the mesh geometry (in XbimXplorer this is done in a try-catch...)
+            Xbim3DModelContext context = new(model);
+            context.CreateContext();
+
+            return await InventoryFunctions.GenerateInventoryFromModelAsync(model, classificationName, DoAllFromGeom, ExcludedIfcTypes, performanceGroups);
+        }
+
         public void AddBuildingStoreysAlias(IEnumerable<StoreyAlias>? storeyAlias)
         {
             var storeys = Model!.Instances.OfType<IIfcBuildingStorey>();
@@ -1481,6 +1502,9 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+
+        //TODO: write a static version of the function below that returns an inventory
+        //TODO: make the function below use the static version written above
         public async Task LoadInventoryFromStorage(string fileName, int version = 1, string defaultClassificationName = "FEMAP58")
         {
             if (fileName is not null)
@@ -1509,11 +1533,14 @@ namespace InventoryCreator.ViewModel
                 }
                 
 
-                FilePath = inventoryInStore.IfcModelFilePath;                
+                FilePath = inventoryInStore.IfcModelFilePath;
                 await GetModelOverviewAsync();
 
                 string classificationName = inventoryInStore.ClassificationName ?? defaultClassificationName;
-                SelectedClassification = ModelOverview!.ClassificationSchemes!.Where(c => c.Name == classificationName).FirstOrDefault();
+
+                SelectedClassification = ModelOverview!.ClassificationSchemes!
+                                        .Where(c => c.Name == classificationName)
+                                        .FirstOrDefault();
 
                 await GetModelInventoryAsync(classificationName, itemsInStore);
 
