@@ -174,7 +174,7 @@ namespace InventoryCreator.PerformanceModel
         /// </summary>
         /// <param name="classificationCode"></param>
         /// <returns></returns>
-        public static double GetFragilityQuantityNormalizationConstantSI(string? classificationCode)
+        public static double GetFragilityQuantityNormalizationConstantSI(string? classificationCode) //TODO: this has mistakes. Put each fragility individually!
             => classificationCode switch
             {
                 string code when code.ToUpper().Contains("B1031.00") => QuantityNormalizationValueInSI.EA1,

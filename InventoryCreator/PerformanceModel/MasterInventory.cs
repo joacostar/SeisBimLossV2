@@ -41,9 +41,11 @@ namespace InventoryCreator.PerformanceModel
             if (Inventories.Any()) //TODO: make sure that pg numbers are not repeated through inventories // I'm overlapping by one number.
             {
                 int modelsPgCount = 0;
+
                 foreach (Inventory inventory in Inventories)
                 {
                     InventoryItem.RenamePerformanceGroups(inventory.BuildingComponents!, modelsPgCount);
+
                     modelsPgCount += inventory.BuildingComponents!.Select(i => i.PerformanceGroup)
                                                                   .Distinct()
                                                                   .ToList()
