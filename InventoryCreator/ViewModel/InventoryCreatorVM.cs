@@ -243,10 +243,12 @@ namespace InventoryCreator.ViewModel
             get { return _selectedItem; }
             set
             {
-                _selectedItem = value;
-                OnPropertyChanged();
-                UpdateCumulativeQuantities();
-
+                if (value is not null)
+                {
+                    _selectedItem = value;
+                    OnPropertyChanged();
+                    UpdateCumulativeQuantities();
+                }
                 //if (ColouredByPerformanceGroupNumber) // TODO: this mostly works without affecting mouse selection, but the colour shown in the context menu is lagging behind
                 //{
                 //    UpdateSelectedItemPGColour();
@@ -1194,7 +1196,7 @@ namespace InventoryCreator.ViewModel
 
         public void ShowSelectedItemOnInventory()
         {
-            if (SelectedItem is IIfcElement selectedElement)
+            if (SelectedItem is IIfcElement selectedElement && BuildingInventory is not null)
             {
                 if (SelectedInventoryItem != null)
                 {
@@ -2237,7 +2239,7 @@ namespace InventoryCreator.ViewModel
 
         private void UpdateCumulativeQuantities()
         {
-            if (SelectedItems is not null)
+            if (SelectedItems is not null && BuildingInventory is not null)
             {
                 var selectedIfcElements = SelectedItems.OfType<IIfcElement>(); //Other entities like relationships can be selected through the Ifc properties control
                 if (selectedIfcElements is not null && selectedIfcElements.Any())

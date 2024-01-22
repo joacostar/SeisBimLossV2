@@ -498,17 +498,17 @@
                     <TabControl x:Name="tabsControl">
                         <TabItem Header="Detailed inventory">
                             <uc:InventoryTableControl x:Name="inventoryTableControl"
-                                  BuildingComponents="{Binding Path=BuildingComponents, Mode=TwoWay, NotifyOnSourceUpdated=True}"
-                                  SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                  SelectedInventoryItem="{Binding Path=SelectedInventoryItem, Mode=TwoWay}"
-                                  Width="Auto"/>
+                                                      BuildingComponents="{Binding Path=BuildingComponents, Mode=TwoWay, NotifyOnSourceUpdated=True}"
+                                                      SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                      SelectedInventoryItem="{Binding Path=SelectedInventoryItem, Mode=TwoWay}"
+                                                      Width="Auto"/>
                         </TabItem>
                         <TabItem Header="Grouped inventory">
                             <uc:InventoryTableControl x:Name="groupedInventoryTableControl"
-                                  BuildingComponents="{Binding Path=GroupedBuildingComponents, Mode=TwoWay, NotifyOnSourceUpdated=True}"
-                                  SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                  SelectedInventoryItem="{Binding Path=SelectedInventoryItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                  Width="Auto"/>
+                                                      BuildingComponents="{Binding Path=GroupedBuildingComponents, Mode=TwoWay, NotifyOnSourceUpdated=True}"
+                                                      SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                      SelectedInventoryItem="{Binding Path=SelectedInventoryItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                      Width="Auto"/>
                         </TabItem>
                         <TabItem Header="Structural Analysis Results - Nodes">
                             <DataGrid ItemsSource="{Binding OpenSeesResults.NodesOutput}"/>
