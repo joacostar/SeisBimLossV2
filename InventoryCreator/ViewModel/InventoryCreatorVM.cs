@@ -67,8 +67,8 @@ namespace InventoryCreator.ViewModel
         public ObservableCollection<Inventory> MasterInventoryInventories { get; set; } = new();
 
 
-        private Inventory _selectedMasterInventoryInventory;
-        public Inventory SelectedMasterInventoryInventory
+        private Inventory? _selectedMasterInventoryInventory;
+        public Inventory? SelectedMasterInventoryInventory
         {
             get { return _selectedMasterInventoryInventory; }
             set
@@ -981,10 +981,10 @@ namespace InventoryCreator.ViewModel
             => new RelayCommand(obj => LoadInventoryFromStorage(2), obj => true);
 
         public ICommand LoadThisSavedInventoryCommand
-            => new RelayCommand(async obj => await LoadInventoryFromStorage(SelectedMasterInventoryInventory.StorageDbFile!), obj => true);
+            => new RelayCommand(async obj => await LoadInventoryFromStorage(SelectedMasterInventoryInventory!.StorageDbFile!), obj => SelectedMasterInventoryInventory is not null);
 
         public ICommand LoadThisSavedInventory2Command
-            => new RelayCommand(async obj => await LoadInventoryFromStorage(SelectedMasterInventoryInventory.StorageDbFile!, 2), obj => true);
+            => new RelayCommand(async obj => await LoadInventoryFromStorage(SelectedMasterInventoryInventory!.StorageDbFile!, 2), obj => SelectedMasterInventoryInventory is not null);
 
         public ICommand RenamePerformanceGroupsCommand
             => new RelayCommand(obj => RenamePerformanceGroups(), obj => true);
@@ -996,10 +996,10 @@ namespace InventoryCreator.ViewModel
             => new RelayCommand(obj => SaveInventoryChanges(2), obj => obj is IEnumerable<InventoryItem>);
 
         public ICommand SaveThisInventoryChangesCommand
-            => new RelayCommand(obj => SaveInventoryChanges(SelectedMasterInventoryInventory), obj => obj is Inventory);
+            => new RelayCommand(obj => SaveInventoryChanges(SelectedMasterInventoryInventory!), obj => SelectedMasterInventoryInventory is not null);
 
         public ICommand SaveThisInventory2ChangesCommand
-            => new RelayCommand(obj => SaveInventoryChanges(SelectedMasterInventoryInventory, 2), obj => obj is Inventory);
+            => new RelayCommand(obj => SaveInventoryChanges(SelectedMasterInventoryInventory!, 2), obj => SelectedMasterInventoryInventory is not null);
 
         public ICommand SaveInventoryAsCommand
             => new RelayCommand(obj => SaveInventoryAs(), obj => obj is IEnumerable<InventoryItem>);
