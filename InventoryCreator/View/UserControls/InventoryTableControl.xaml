@@ -122,6 +122,8 @@
                 <DataGridTextColumn Header="Name"
                                     Binding="{Binding Name}"
                                     Width="200"/>
+                <DataGridTextColumn Header="Container"
+                                    Binding="{Binding ContainedIn}"/>
                 <DataGridTextColumn Header="Storey"
                                     Binding="{Binding Storey}"/>
                 <DataGridTextColumn Header="Classification"
