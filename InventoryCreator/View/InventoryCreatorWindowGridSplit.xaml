@@ -345,6 +345,16 @@
                                 </ListView.ItemTemplate>
                             </ListView>
                         </TabItem>
+                        <TabItem Header="Analysis storeys">
+                            <StackPanel>
+                                <DataGrid ItemsSource="{Binding AnalysisStoreys, Mode=TwoWay}"/>
+                                <Button Content="Assign analysis storeys"
+                                        Command="{Binding AssignStoreyNumberFromItemZcgCommand}"
+                                        CommandParameter="{Binding BuildingInventory}"/>
+                            </StackPanel>
+                            
+                        </TabItem>
+                                 
                     </TabControl>
                 </GroupBox>
 
@@ -482,6 +492,7 @@
                                       Command="{Binding IsolateByClassificationCodeCommand}"
                                       CommandParameter="{Binding SelectedClassification}"/>
                             <MenuItem Header="Isolate by storey" Command="{Binding IsolateByStoreyCommand}"/>
+                            <MenuItem Header="Isolate by analysis storey" Command="{Binding IsolateByAnalysisStoreyCommand}"/>
                             <Separator/>
                             <MenuItem Header="Hide by Ifc class" Command="{Binding HideByIfcClassCommand}"/>
                             <MenuItem Header="Hide by Ifc type" Command="{Binding HideByIfcTypeCommand}"/>

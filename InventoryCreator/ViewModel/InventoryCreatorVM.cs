@@ -212,6 +212,21 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        private Dictionary<StoreyAlias, AnalysisStorey> AnalysisStoreyAliases = new();
+
+
+        private List<AnalysisStorey> _analysisStoreys;
+        public List<AnalysisStorey> AnalysisStoreys
+        {
+            get { return _analysisStoreys; }
+            set
+            {
+                _analysisStoreys = value;
+                OnPropertyChanged();
+            }
+        }
+
+
 
         private DrawingControl3D _drawingControl = new();
         public DrawingControl3D DrawingControl
@@ -844,6 +859,9 @@ namespace InventoryCreator.ViewModel
         public ICommand IsolateByStoreyCommand
             => new RelayCommand(obj => HideEntities(GetElementsInOtherStoreys()),
                                 obj => true);
+        public ICommand IsolateByAnalysisStoreyCommand
+            => new RelayCommand(obj => IsolateEntities(GetElementsOfSelectedElementAnalysisStorey()),
+                                obj => true);
         public ICommand IsolateElementsInSelectedStoreyCommand
             => new RelayCommand(obj => IsolateEntities(GetElementsInSelectedStorey()),
                                 obj => obj is IIfcBuildingStorey);
@@ -1045,6 +1063,10 @@ namespace InventoryCreator.ViewModel
         public ICommand SubstituteConsolidatedMasterComponents
             => new RelayCommand(obj => SubstituteConsolidateMasterComponents(),
                                 obj => obj is MasterInventory);
+
+        public ICommand AssignStoreyNumberFromItemZcgCommand
+            => new RelayCommand(obj => AssignStoreyNumberFromItemZcg(),
+                                obj => obj is Inventory inv && inv.BuildingComponents is not null);
 
 
         #endregion
@@ -1358,6 +1380,10 @@ namespace InventoryCreator.ViewModel
             EntitiesInventoryItems = Model!.Instances!.OfType<IIfcElement>()!.ToDictionary(i => i, i => items.FirstOrDefault(e => e.GlobalId == i.GlobalId));
             
             AddBuildingStoreysAlias(aliases);
+            //Analysis storeys
+            AnalysisStoreyAliases = StoreyAlias.GetStoreyElevationRange(StoreyAliases);
+
+            AnalysisStoreys = AnalysisStoreyAliases.Select(e => e.Value).Distinct().ToList();
             UpdateObservableBuildingComponents();
 
 
@@ -1426,6 +1452,11 @@ namespace InventoryCreator.ViewModel
             BuildingInventory.UpdateComponents(oldInventory!);
             UpdateObservableBuildingComponents();
             OnPropertyChanged(nameof(BuildingInventory));
+
+            //Analysis storeys
+            AnalysisStoreyAliases = StoreyAlias.GetStoreyElevationRange(StoreyAliases);
+
+            AnalysisStoreys = AnalysisStoreyAliases.Select(e => e.Value).Distinct().ToList();
         }
 
         public async void LoadModel()
@@ -1608,6 +1639,7 @@ namespace InventoryCreator.ViewModel
                                             .ToList();
 
                 AddBuildingStoreysAlias(aliases);
+                AssignStoreyNumberFromItemZcg();
                 AddStructuralAnalysisModel();
                 HideStructuralAnalysisModel();
                 LoadOpenSeesResults();
@@ -1758,7 +1790,8 @@ namespace InventoryCreator.ViewModel
                         Id = item.EntityLabel,
                         InventoryId = saveInventory.Id,
                         GlobalId = item.GlobalId!,
-                        PerformanceGroup = item.PerformanceGroup
+                        PerformanceGroup = item.PerformanceGroup,
+                        Storey = (int)item.Storey
                     })
                     .ToList();
                     DatabaseHelper.SaveItems(saveItems, InventoryStorageDbFile, x => x.InventoryId == saveInventory.Id, x => x.GlobalId!);
@@ -1828,7 +1861,8 @@ namespace InventoryCreator.ViewModel
                         Id = item.EntityLabel,
                         InventoryId = saveInventory.Id,
                         GlobalId = item.GlobalId!,
-                        PerformanceGroup = item.PerformanceGroup
+                        PerformanceGroup = item.PerformanceGroup,
+                        Storey = (int)item.Storey
                     })
                     .ToList();
                     DatabaseHelper.SaveItems(saveItems, inventory.StorageDbFile, x => x.InventoryId == saveInventory.Id, x => x.GlobalId!);
@@ -2282,7 +2316,30 @@ namespace InventoryCreator.ViewModel
                                      .OfType<IIfcElement>()
                     : null;
         }
-                
+
+        public IEnumerable<IIfcElement>? GetElementsWithItemAnalysisStorey(IfcStore model, IIfcElement element)
+        {
+            if (EntitiesInventoryItems.TryGetValue(element, out InventoryItem item))
+            {
+                int analysisStorey = (int)item.Storey;
+
+                var itemsWithSameAnalysisStorey = BuildingInventory!.BuildingComponents!
+                                                .Where(i => i.Storey == analysisStorey)
+                                                .Select(i => i.GlobalId)
+                                                .ToList();
+                List<IIfcElement> correspondingElements = new();
+
+                foreach (var guid in itemsWithSameAnalysisStorey)
+                {
+                    if (model.Instances.OfType<IIfcElement>().Where(e => e.GlobalId == guid).FirstOrDefault() is IIfcElement elem)
+                        correspondingElements.Add(elem);
+                }
+
+                return correspondingElements;
+            }
+            return null;            
+        }
+
         //public IEnumerable<IIfcElement> SelectClassifiedElements()
         //{
         //    SelectedItem = DrawingControl.SelectedEntity;
@@ -2343,6 +2400,13 @@ namespace InventoryCreator.ViewModel
             ExpressType type = SelectedItem.ExpressType;
             return Model!.Instances.OfType<IIfcElement>()
                                   .Where(elem => elem.ExpressType == type);
+        }
+
+        public IEnumerable<IIfcElement> GetElementsOfSelectedElementAnalysisStorey()
+        {
+            SelectedItem = DrawingControl.SelectedEntity;
+
+            return GetElementsWithItemAnalysisStorey(Model, SelectedItem as IIfcElement);
         }
 
         public IEnumerable<IIfcElement> GetElementsWithSamePGNumber()
@@ -2417,6 +2481,28 @@ namespace InventoryCreator.ViewModel
                 return null;
             }
         }
+
+        public void AssignStoreyNumberFromItemZcg()
+        {
+            AssignStoreyNumberFromItemZcg(BuildingInventory!.BuildingComponents!, AnalysisStoreys);
+            UpdateObservableBuildingComponents();
+        }
+
+        public static void AssignStoreyNumberFromItemZcg(IEnumerable<InventoryItem> items, IEnumerable<AnalysisStorey> storeys)
+        {
+            foreach (InventoryItem item in items)
+            {
+                foreach (AnalysisStorey storey in storeys)
+                {
+                    if (storey.IsContainedInStorey(item.Zcoord))
+                    {
+                        item.Storey = storey.StoreyNumberUser;
+                        break;
+                    }
+                }
+            }
+        }
+
         #endregion
 
         /// <summary>

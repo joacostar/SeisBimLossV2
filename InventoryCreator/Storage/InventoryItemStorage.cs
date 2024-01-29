@@ -25,5 +25,6 @@ namespace InventoryCreator.Storage
         [PrimaryKey]
         public string? GlobalId { get; set; }
         public int PerformanceGroup { get; set; }
+        public int Storey { get; set; } = 0;
     }
 }
