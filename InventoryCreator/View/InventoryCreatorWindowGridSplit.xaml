@@ -545,6 +545,21 @@
 
                             </ListView>
                         </TabItem>
+                        <TabItem Header="Performance Zones">
+                            <uc:PerformanceZoneControl x:Name="performanceZoneControl"
+                                                       PerformanceZones="{Binding Path=PerformanceZones, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                       SelectedPerformanceZone="{Binding Path=SelectedPerformanceZone, Mode=TwoWay}">
+                                <uc:PerformanceZoneControl.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="Draw zone"
+                                                  Command="{Binding DrawPerformanceZoneCommand}"
+                                                  CommandParameter="{Binding SelectedPerformanceZone}"/>
+                                        <MenuItem Header="Get zone dimensions from drawing"
+                                                  Command="{Binding GetPerformanceZoneFromDrawingCommand}"/>
+                                    </ContextMenu>
+                                </uc:PerformanceZoneControl.ContextMenu>
+                            </uc:PerformanceZoneControl>
+                        </TabItem>
                         <TabItem Header="PACT Performance Groups">
                             <DataGrid ItemsSource="{Binding PerformanceGroups}"/>
                         </TabItem>
@@ -594,21 +609,7 @@
 
 
                         </TabItem>
-                        <TabItem Header="Performance Zones">
-                            <uc:PerformanceZoneControl x:Name="performanceZoneControl"
-                                                       PerformanceZones="{Binding Path=PerformanceZones, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                       SelectedPerformanceZone="{Binding Path=SelectedPerformanceZone, Mode=TwoWay}">
-                                <uc:PerformanceZoneControl.ContextMenu>
-                                    <ContextMenu>
-                                        <MenuItem Header="Draw zone"
-                                                  Command="{Binding DrawPerformanceZoneCommand}"
-                                                  CommandParameter="{Binding SelectedPerformanceZone}"/>
-                                        <MenuItem Header="Get zone dimensions from drawing"
-                                                  Command="{Binding GetPerformanceZoneFromDrawingCommand}"/>
-                                    </ContextMenu>
-                                </uc:PerformanceZoneControl.ContextMenu>
-                            </uc:PerformanceZoneControl>
-                        </TabItem>
+                        
                     </TabControl>
                 </GroupBox>
 

@@ -215,7 +215,7 @@ namespace InventoryCreator.ViewModel
         private Dictionary<StoreyAlias, AnalysisStorey> AnalysisStoreyAliases = new();
 
 
-        private List<AnalysisStorey> _analysisStoreys;
+        private List<AnalysisStorey> _analysisStoreys = new();
         public List<AnalysisStorey> AnalysisStoreys
         {
             get { return _analysisStoreys; }
@@ -1380,10 +1380,14 @@ namespace InventoryCreator.ViewModel
             EntitiesInventoryItems = Model!.Instances!.OfType<IIfcElement>()!.ToDictionary(i => i, i => items.FirstOrDefault(e => e.GlobalId == i.GlobalId));
             
             AddBuildingStoreysAlias(aliases);
+            
             //Analysis storeys
-            AnalysisStoreyAliases = StoreyAlias.GetStoreyElevationRange(StoreyAliases);
-
-            AnalysisStoreys = AnalysisStoreyAliases.Select(e => e.Value).Distinct().ToList();
+            if (StoreyAliases is not null)
+            {
+                AnalysisStoreyAliases = StoreyAlias.GetStoreyElevationRange(StoreyAliases);
+                AnalysisStoreys = AnalysisStoreyAliases.Select(e => e.Value).Distinct().ToList();
+            }
+            
             UpdateObservableBuildingComponents();
 
 
@@ -1791,7 +1795,7 @@ namespace InventoryCreator.ViewModel
                         InventoryId = saveInventory.Id,
                         GlobalId = item.GlobalId!,
                         PerformanceGroup = item.PerformanceGroup,
-                        Storey = (int)item.Storey
+                        Storey = item.Storey is not null ? int.MinValue : (int)item.Storey!
                     })
                     .ToList();
                     DatabaseHelper.SaveItems(saveItems, InventoryStorageDbFile, x => x.InventoryId == saveInventory.Id, x => x.GlobalId!);
@@ -1862,7 +1866,7 @@ namespace InventoryCreator.ViewModel
                         InventoryId = saveInventory.Id,
                         GlobalId = item.GlobalId!,
                         PerformanceGroup = item.PerformanceGroup,
-                        Storey = (int)item.Storey
+                        Storey = item.Storey is not null ? int.MinValue : (int)item.Storey!
                     })
                     .ToList();
                     DatabaseHelper.SaveItems(saveItems, inventory.StorageDbFile, x => x.InventoryId == saveInventory.Id, x => x.GlobalId!);
@@ -2319,23 +2323,25 @@ namespace InventoryCreator.ViewModel
 
         public IEnumerable<IIfcElement>? GetElementsWithItemAnalysisStorey(IfcStore model, IIfcElement element)
         {
-            if (EntitiesInventoryItems.TryGetValue(element, out InventoryItem item))
+            if (EntitiesInventoryItems is not null && EntitiesInventoryItems.TryGetValue(element, out InventoryItem? item))
             {
-                int analysisStorey = (int)item.Storey;
-
-                var itemsWithSameAnalysisStorey = BuildingInventory!.BuildingComponents!
-                                                .Where(i => i.Storey == analysisStorey)
-                                                .Select(i => i.GlobalId)
-                                                .ToList();
-                List<IIfcElement> correspondingElements = new();
-
-                foreach (var guid in itemsWithSameAnalysisStorey)
+                if (item is not null && item.Storey is int analysisStorey)
                 {
-                    if (model.Instances.OfType<IIfcElement>().Where(e => e.GlobalId == guid).FirstOrDefault() is IIfcElement elem)
-                        correspondingElements.Add(elem);
-                }
+                    var itemGUIDsWithSameAnalysisStorey = BuildingInventory!.BuildingComponents!
+                                                                        .Where(i => i.Storey == analysisStorey)
+                                                                        .Select(i => i.GlobalId)
+                                                                        .ToList();
 
-                return correspondingElements;
+                    List<IIfcElement> correspondingElements = new();
+
+                    foreach (var guid in itemGUIDsWithSameAnalysisStorey)
+                    {
+                        if (model.Instances.OfType<IIfcElement>().FirstOrDefault(e => e.GlobalId == guid) is IIfcElement elem)
+                            correspondingElements.Add(elem);
+                    }
+
+                    return correspondingElements;
+                }
             }
             return null;            
         }
@@ -2402,11 +2408,18 @@ namespace InventoryCreator.ViewModel
                                   .Where(elem => elem.ExpressType == type);
         }
 
-        public IEnumerable<IIfcElement> GetElementsOfSelectedElementAnalysisStorey()
+        public IEnumerable<IIfcElement>? GetElementsOfSelectedElementAnalysisStorey()
         {
             SelectedItem = DrawingControl.SelectedEntity;
 
-            return GetElementsWithItemAnalysisStorey(Model, SelectedItem as IIfcElement);
+            if (SelectedItem is IIfcElement element)
+            {
+                return GetElementsWithItemAnalysisStorey(Model!, element);
+            }
+            else
+            {
+                return null;
+            }
         }
 
         public IEnumerable<IIfcElement> GetElementsWithSamePGNumber()
