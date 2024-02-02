@@ -1712,6 +1712,8 @@ namespace InventoryCreator.ViewModel
                                              .FirstOrDefault();
                     }
 
+                    AssignStoreyNumberFromItemZcg(inventory.BuildingComponents!, aliases);
+
                     return inventory;
                 }
                 else
@@ -2514,6 +2516,13 @@ namespace InventoryCreator.ViewModel
                     }
                 }
             }
+        }
+
+        public static void AssignStoreyNumberFromItemZcg(IEnumerable<InventoryItem> items, IEnumerable<StoreyAlias> storeyAliases)
+        {
+            var analysisStoreys = StoreyAlias.GetStoreyElevationRange(storeyAliases).Select(e => e.Value).Distinct();
+
+            AssignStoreyNumberFromItemZcg(items, analysisStoreys);
         }
 
         #endregion

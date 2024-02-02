@@ -74,7 +74,7 @@ namespace InventoryCreator.View.UserControls
         {
             var table = d as InventoryTableControl;
 
-            if (table!.DataContext is InventoryCreatorVM vm && e.NewValue is InventoryItem newItem)
+            if (table!.DataContext is InventoryCreatorVM vm && e.NewValue is InventoryItem newItem && newItem.GlobalId is not null)
             {
                 vm.SelectedItem = vm.Model.Instances.OfType<IIfcElement>()
                                                     .Where(i => i.GlobalId == newItem.GlobalId)
@@ -123,7 +123,7 @@ namespace InventoryCreator.View.UserControls
            if (sender is DataGrid table && e.AddedItems.Count > 0)
            {
                 var tableSelection = table.SelectedItems;
-                if (table.DataContext is InventoryCreatorVM vm && tableSelection != null && !vm.UpdatingGUI)
+                if (table.DataContext is InventoryCreatorVM vm && vm.BuildingComponents.Any() && tableSelection != null && !vm.UpdatingGUI)
                 {
                     var selection = new EntitySelection();
                     if (SelectedInventoryItems != null)
