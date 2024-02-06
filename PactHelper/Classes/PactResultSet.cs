@@ -1,10 +1,4 @@
-﻿using PactHelper.ResultsClasses;
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Data;
 using System.Xml;
 using System.Xml.Linq;
 
@@ -142,7 +136,7 @@ namespace PactHelper.Classes
     //        return results;
     //    }
     //}
-    
+
 
     //public class PactResult
     //{
@@ -238,8 +232,14 @@ namespace PactHelper.Classes
 
     public class PactResultMatrix
     {
-        public List<AnalysisRunResult> AnalysisSeries { get; set; }
-        public PerformanceGroupResultMatrix PerformanceGroupResultMatrix { get; set; }
+        public List<AnalysisRunResult> AnalysisSeries { get; set; } = new();
+        public PerformanceGroupResultMatrix PerformanceGroupResultMatrix { get; set; } = new();
+
+        //public PactResultMatrix(List<AnalysisRunResult> analysisSeries, PerformanceGroupResultMatrix performanceGroupResultMatrix)
+        //{
+        //    AnalysisSeries = analysisSeries;
+        //    PerformanceGroupResultMatrix = performanceGroupResultMatrix;
+        //}
 
         public static PactResultMatrix ReadResultsFromXmlFile(string xmlFilePath, IProgress<int> progress)
         {
@@ -568,8 +568,7 @@ namespace PactHelper.Classes
             };
         }
 
-        // This one seems to be slightly faster than the previous one
-        //TODO: this one fails when reading results from consolidated inventory
+        // This one seems to be slightly faster than the previous one        
         public static PerformanceGroupResultMatrix ReadFromXmlFile3(string filePath, IProgress<int> progress)
         {
             progress.Report(0);

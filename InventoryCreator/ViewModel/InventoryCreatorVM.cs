@@ -258,10 +258,10 @@ namespace InventoryCreator.ViewModel
             get { return _selectedItem; }
             set
             {
+                _selectedItem = value;
+                OnPropertyChanged();
                 if (value is not null)
                 {
-                    _selectedItem = value;
-                    OnPropertyChanged();
                     UpdateCumulativeQuantities();
                 }
                 //if (ColouredByPerformanceGroupNumber) // TODO: this mostly works without affecting mouse selection, but the colour shown in the context menu is lagging behind
