@@ -327,11 +327,68 @@ namespace PactHelper.Classes
     //    }
     //}
     
+
+    //TODO: use this to create a list of observableCollection to show results per realization
+    public class PerformanceGroupRealizationResult
+    {
+        public int RealizationNumber { get; set; }
+        public string Id { get; set; }
+        public DamageState DamageState { get; set; }
+        public double Quantity { get; set; }
+        public double TotalRepairCost { get; set; }
+    }
+
+
     public class PerformanceGroupResultMatrix
     {
-        public Dictionary<string, int> PerformanceGroupIdIndexes { get; set; }
-        public Dictionary<AnalysisRunResult, DamageState[,]> DamageStates { get; set; }
+        public Dictionary<string, int> PerformanceGroupIdIndexes { get; set; } = new();
+        public Dictionary<string, double> PerformanceGroupQuantities { get; set; } = new();
+        public Dictionary<AnalysisRunResult, DamageState[,]> DamageStates { get; set; } = new();
+        public Dictionary<AnalysisRunResult, double[,]> RepairCosts { get; set; } = new();
 
+        //TODO: add property to store "final (unit) cost"
+
+        /*
+         * <PG>
+            <Id>163X</Id>
+            <FragID>C3011.001a</FragID>
+            <Population>Healthcare</Population>
+            <EDPGroupName>Node_64_DriftRatio</EDPGroupName>
+            <QuantityUncertaintyRand>0</QuantityUncertaintyRand>
+            <NumUnits>7.5167239843507483</NumUnits>
+            <EDP>0</EDP>
+            <ItemGroup>
+              <ItemGroupNum>0</ItemGroupNum>
+              <NumUnits>7.5167239843507483</NumUnits>
+              <DSGroup>
+                <DamageState>
+                  <DSNum>1</DSNum>
+                  <SDSRand>0.91869175150929561</SDSRand>
+                  <Consequence>
+                    <GlobalNumUnits>22</GlobalNumUnits>
+                    <DCRand>0.3554801369809919</DCRand>
+                    <MeanCost>2160</MeanCost>
+                    <MedianCost>2134.4721972090474</MedianCost>
+                    <FinalCost>2015.9247307880653</FinalCost>
+                    <DTRand>0.25115813000647264</DTRand>
+                    <MeanTime>2.0197</MeanTime>
+                    <MedianTime>1.9343856171198097</MedianTime>
+                    <FinalTime>1.5883474137144267</FinalTime>
+                    <DeathRateBetaRand>0.40962784337328179</DeathRateBetaRand>
+                    <InjuryRateBetaRand>0.97421503158948153</InjuryRateBetaRand>
+                    <AdjDeathRate>0</AdjDeathRate>
+                    <AdjInjuryRate>0</AdjInjuryRate>
+                    <DeathArea>0</DeathArea>
+                    <InjuryArea>0</InjuryArea>
+                    <FinalEEnergy>16032.274814635375</FinalEEnergy>
+                    <FinalECarbon>673.69238840889022</FinalECarbon>
+                  </Consequence>
+                </DamageState>
+                <DSRand>0.19367394372526275</DSRand>
+              </DSGroup>
+            </ItemGroup>
+          </PG>
+        */
         public static PerformanceGroupResultMatrix ReadFromXmlFile(string filePath, IProgress<int> progress)
         {
             progress.Report(0);
@@ -573,7 +630,9 @@ namespace PactHelper.Classes
         {
             progress.Report(0);
             Dictionary<string, int> pgIdIndexes = new();
+            Dictionary<string, double> pgQuantities = new();
             Dictionary<AnalysisRunResult, DamageState[,]> damageStates = new();
+            Dictionary<AnalysisRunResult, double[,]> repairCosts = new();
             List<AnalysisRunResult> analysisResults = new();
             int totalRecordNum;
             int recordCount;
@@ -641,7 +700,12 @@ namespace PactHelper.Classes
                     int currentRealNum = currentAnalysisResult.NumberOfRealizations;
                     DamageState[,] currentDamageStates = new DamageState[pgCount, currentRealNum];
                     DamageState ds;
-                    
+                    double[,] currentRepairCosts = new double[pgCount, currentRealNum];
+                    double repairCost;
+                    double quantity;
+                    string Id = string.Empty;
+
+
                     while (individualAnalysisReader.Read())
                     {
                         if (individualAnalysisReader.NodeType == XmlNodeType.Element && individualAnalysisReader.Name == "Realization")
@@ -655,7 +719,10 @@ namespace PactHelper.Classes
                             {
                                 pgReader = realizationReader.ReadSubtree();
                                 pgReader.ReadToDescendant("Id");
-                                string Id = pgReader.ReadElementContentAsString();
+                                Id = pgReader.ReadElementContentAsString();
+                                pgReader.ReadToFollowing("NumUnits");
+                                quantity = pgReader.ReadElementContentAsDouble();
+                                pgQuantities.TryAdd(Id, quantity);
 
                                 if (pgReader.ReadToFollowing("DamageState"))
                                 {
@@ -663,6 +730,10 @@ namespace PactHelper.Classes
                                     sbyte DSNum = (sbyte)pgReader.ReadElementContentAsInt();
                                     ds = DSNum == (sbyte)0 ? DamageState.NoDamage : (DamageState)DSNum;
                                     currentDamageStates[pgIdIndexes[Id], realNum] = ds;
+
+                                    pgReader.ReadToFollowing("FinalCost");
+                                    repairCost = pgReader.ReadElementContentAsDouble();
+                                    currentRepairCosts[pgIdIndexes[Id], realNum] = repairCost * quantity;
                                 }
                                 else
                                 {
@@ -671,17 +742,21 @@ namespace PactHelper.Classes
                                 recordCount++;
                                 recordCountUpdate = (int)Math.Floor((double)recordCount / (double)totalRecordNum * 100.0);
                                 progress.Report(recordCountUpdate);
+                                Id = string.Empty;
                             }
                         }
                     }
 
                     damageStates.Add(currentAnalysisResult, currentDamageStates);
+                    repairCosts.Add(currentAnalysisResult, currentRepairCosts);
                 }
             }
             return new PerformanceGroupResultMatrix
             {
                 PerformanceGroupIdIndexes = pgIdIndexes,
+                PerformanceGroupQuantities = pgQuantities,
                 DamageStates = damageStates,
+                RepairCosts = repairCosts
             };
         }
     }
