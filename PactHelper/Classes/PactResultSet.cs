@@ -234,12 +234,7 @@ namespace PactHelper.Classes
     {
         public List<AnalysisRunResult> AnalysisSeries { get; set; } = new();
         public PerformanceGroupResultMatrix PerformanceGroupResultMatrix { get; set; } = new();
-
-        //public PactResultMatrix(List<AnalysisRunResult> analysisSeries, PerformanceGroupResultMatrix performanceGroupResultMatrix)
-        //{
-        //    AnalysisSeries = analysisSeries;
-        //    PerformanceGroupResultMatrix = performanceGroupResultMatrix;
-        //}
+        
 
         public static PactResultMatrix ReadResultsFromXmlFile(string xmlFilePath, IProgress<int> progress)
         {
@@ -263,90 +258,33 @@ namespace PactHelper.Classes
         }
     }
 
-    //public class PerformanceGroupResult
-    //{
-    //    public string PerformanceGroupId { get; set; }
-    //    public byte FloorNumber { get; set; }
-    //    public byte Direction { get; set; }
-    //    private Dictionary<AnalysisRunResult, DamageState[]> _damageStates { get; set; }
-
-    //    public PerformanceGroupResult(string id, byte floor, byte dir)
-    //    {
-    //        PerformanceGroupId = id;
-    //        FloorNumber = floor;
-    //        Direction = dir;
-    //        _damageStates = new Dictionary<AnalysisRunResult, DamageState[]>();
-    //    }
-
-    //    public void AddDamageState(AnalysisRunResult analysis, int realizationNum, DamageState ds)
-    //    {
-    //        if (_damageStates.TryGetValue(analysis, out DamageState[] existingDSs))
-    //        {
-    //            if (existingDSs.Length >= realizationNum) //Only add sequentially
-    //            {
-    //                existingDSs[realizationNum] = ds;
-    //            }
-    //        }
-    //        else
-    //        {
-    //            _damageStates.Add(analysis, new DamageState[analysis.NumberOfRealizations]);
-    //            _damageStates[analysis][0] = ds; // realizationNum must be zero if there was not any entry for the analysis
-    //        }
-    //    }
-
-    //    public void SetDamageStates(AnalysisRunResult analysis, DamageState[] damageStates)
-    //    {
-    //        if (damageStates.Length != analysis.NumberOfRealizations)
-    //        {
-    //            throw new ArgumentException("Number of damage states must be equal to number of realizations");
-    //        }
-    //        else
-    //        {
-    //            if (_damageStates.ContainsKey(analysis))
-    //            {
-    //                _damageStates[analysis] = damageStates;
-    //            }
-    //            else
-    //            {
-    //                _damageStates.TryAdd(analysis, damageStates);
-    //            }
-    //        }
-    //    }
-
-    //    public DamageState GetDamageState(AnalysisRunResult analysis, int realizationNum)
-    //    {
-    //        DamageState[] damageStates;
-    //        if (_damageStates.TryGetValue(analysis, out damageStates))
-    //        {
-    //            return damageStates[realizationNum];
-    //        }
-    //        else
-    //        {
-    //            return DamageState.Unknown;
-    //        }
-    //    }
-    //}
     
-
-    //TODO: use this to create a list of observableCollection to show results per realization
+    
     public class PerformanceGroupRealizationResult
     {
         public int RealizationNumber { get; set; }
         public string Id { get; set; } = String.Empty;
+        public string FragilityId { get; set; } = String.Empty;
+        public int AnalysisStorey { get; set; }
+        public int Direction { get; set; }
         public DamageState DamageState { get; set; }
         public float UnitRepairCost { get; set; }
-        public float TotalRepairCost { get; set; }
+        public float RepairCost { get; set; }
+        public float TotalRepairCostContribution { get; set; }
+        public float RCpercent { get; set; }
     }
 
 
     public class PerformanceGroupResultMatrix
     {
+        public double ReplacementCost { get; set; }
         public Dictionary<string, int> PerformanceGroupIdIndexes { get; set; } = new();
+        public Dictionary<string, string> PerformanceGroupFragilityIds { get; set; } = new();
+        public Dictionary<string, (int, int)> PerformanceGroupStoreyDirection { get; set; } = new();
         public Dictionary<string, float> PerformanceGroupQuantities { get; set; } = new();
         public Dictionary<AnalysisRunResult, DamageState[,]> DamageStates { get; set; } = new();
         public Dictionary<AnalysisRunResult, float[,]> RepairCosts { get; set; } = new();
-
-        //TODO: add property to store "final (unit) cost"
+        
 
         /*
          * <PG>
@@ -629,7 +567,10 @@ namespace PactHelper.Classes
         public static PerformanceGroupResultMatrix ReadFromXmlFile3(string filePath, IProgress<int> progress)
         {
             progress.Report(0);
+            double replacementCost;
             Dictionary<string, int> pgIdIndexes = new();
+            Dictionary<string, string> pgFragilities = new();
+            Dictionary<string, (int,int)> pgStoreyDirection = new();
             Dictionary<string, float> pgQuantities = new();
             Dictionary<AnalysisRunResult, DamageState[,]> damageStates = new();
             Dictionary<AnalysisRunResult, float[,]> repairCosts = new();
@@ -650,15 +591,39 @@ namespace PactHelper.Classes
                 projectReader.ReadToFollowing("Building");
                 XmlReader buildingReader = projectReader.ReadSubtree();
 
+                buildingReader.ReadToFollowing("ReplacementCost");
+                replacementCost = buildingReader.ReadElementContentAsDouble();
+
                 // Inside <Building/> identify performance groups and assign integer id to each
                 pgCount = 0;
-                while (buildingReader.ReadToFollowing("PerformanceGroup"))
+                
+                while (buildingReader.ReadToFollowing("Floor"))
                 {
-                    buildingReader.ReadToDescendant("Id");
-                    var pgId = buildingReader.ReadElementContentAsString();
-                    pgIdIndexes.Add(pgId, pgCount);
-                    pgCount++;
+                    XmlReader floorReader = reader.ReadSubtree();
+                    int directionCount = 0;
+                    floorReader.ReadToDescendant("FloorNum");
+                    int analysisStorey = floorReader.ReadElementContentAsInt();
+                    while (floorReader.ReadToFollowing("Direction"))
+                    {
+                        XmlReader dirReader = reader.ReadSubtree();
+                        while (dirReader.ReadToFollowing("PerformanceGroup"))
+                        {                           
+                            dirReader.ReadToDescendant("Id");
+                            var pgId = dirReader.ReadElementContentAsString();
+                            pgIdIndexes.Add(pgId, pgCount);
+
+                            dirReader.ReadToFollowing("FragilityType");
+                            var fragId = buildingReader.ReadElementContentAsString();
+                            pgFragilities.Add(pgId, fragId);
+
+                            pgStoreyDirection.Add(pgId, (analysisStorey, directionCount));
+
+                            pgCount++;
+                        }
+                        directionCount++;
+                    }
                 }
+                    
 
                 // Still inside <Building/> read analysis series names
                 projectReader.ReadToFollowing("AnalysisCases");
@@ -703,8 +668,7 @@ namespace PactHelper.Classes
                     float[,] currentRepairCosts = new float[pgCount, currentRealNum];
                     float repairCost;
                     float quantity;
-                    string Id = string.Empty;
-
+                    string Id = string.Empty;                    
 
                     while (individualAnalysisReader.Read())
                     {
@@ -719,20 +683,23 @@ namespace PactHelper.Classes
                             {
                                 pgReader = realizationReader.ReadSubtree();
                                 pgReader.ReadToDescendant("Id");
-                                Id = pgReader.ReadElementContentAsString();
+                                Id = pgReader.ReadElementContentAsString();                                
                                 pgReader.ReadToFollowing("NumUnits");
                                 quantity = pgReader.ReadElementContentAsFloat();
                                 pgQuantities.TryAdd(Id, quantity);
 
                                 if (pgReader.ReadToFollowing("DamageState"))
                                 {
-                                    pgReader.ReadToDescendant("DSNum");
+                                    pgReader.ReadToDescendant("DSNum"); //Considering just the first. It ignores following simultaneous damage states
                                     sbyte DSNum = (sbyte)pgReader.ReadElementContentAsInt();
                                     ds = DSNum == (sbyte)0 ? DamageState.NoDamage : (DamageState)DSNum;
                                     currentDamageStates[pgIdIndexes[Id], realNum] = ds;
-
-                                    pgReader.ReadToFollowing("FinalCost");
-                                    repairCost = pgReader.ReadElementContentAsFloat();
+                                    
+                                    repairCost = 0;
+                                    while (pgReader.ReadToFollowing("FinalCost")) //Accounting for simultaneous damage state
+                                    {
+                                        repairCost += pgReader.ReadElementContentAsFloat();
+                                    }
                                     currentRepairCosts[pgIdIndexes[Id], realNum] = repairCost * quantity;
                                 }
                                 else
@@ -742,7 +709,7 @@ namespace PactHelper.Classes
                                 recordCount++;
                                 recordCountUpdate = (int)Math.Floor((double)recordCount / (double)totalRecordNum * 100.0);
                                 progress.Report(recordCountUpdate);
-                                Id = string.Empty;
+                                Id = string.Empty;                                
                             }
                         }
                     }
@@ -753,7 +720,10 @@ namespace PactHelper.Classes
             }
             return new PerformanceGroupResultMatrix
             {
+                ReplacementCost = replacementCost,
                 PerformanceGroupIdIndexes = pgIdIndexes,
+                PerformanceGroupFragilityIds = pgFragilities,
+                PerformanceGroupStoreyDirection = pgStoreyDirection,
                 PerformanceGroupQuantities = pgQuantities,
                 DamageStates = damageStates,
                 RepairCosts = repairCosts

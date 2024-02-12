@@ -571,6 +571,7 @@
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="*"/>
                                 </Grid.RowDefinitions>
                                 <Grid.ColumnDefinitions>
@@ -587,17 +588,33 @@
                                              Maximum="100"
                                              Width="120"/>
                                 <ComboBox Grid.Row="1" Grid.Column="0"
-                      x:Name="analysisResultComboBox"
-                      Width="200"
-                      ItemsSource="{Binding PactResultMatrix.AnalysisSeries}"
-                      SelectedValue="{Binding SelectedAnalysisRun}"/>
+                                          x:Name="analysisResultComboBox"
+                                          Width="200"
+                                          ItemsSource="{Binding PactResultMatrix.AnalysisSeries}"
+                                          SelectedValue="{Binding SelectedAnalysisRun}"/>
                                 <ComboBox Grid.Row="1" Grid.Column="1"
-                      x:Name="realizationNumberComboBox"
-                      Width="100"
-                      ItemsSource="{Binding RealizationNumber}"
-                      SelectedValue="{Binding SelectedRealizationNumber}"/>
-                                <DataGrid Grid.Row="2" Grid.ColumnSpan="2"
-                      ItemsSource="{Binding SelectedAnalysisPerformanceGroupResult}"/>
+                                          x:Name="realizationNumberComboBox"
+                                          Width="100"
+                                          ItemsSource="{Binding RealizationNumber}"
+                                          SelectedValue="{Binding SelectedRealizationNumber}"/>
+                                <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal">
+                                    <Label Content="Time-Regional factor = "
+                                           VerticalAlignment="Center"/>
+                                    <TextBox Text="{Binding TimeRegionalCostFactor, StringFormat={}{0:F2}, NotifyOnTargetUpdated=True}"
+                                             VerticalAlignment="Center"/>
+                                    <Label Content="Repair cost = "
+                                           VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding RealizationRepairCost, StringFormat={}{0:C}}"
+                                               VerticalAlignment="Center"/>
+                                    <Label Content=" Adjusted = "
+                                           VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding RealizationRepairCostAdjusted, StringFormat={}{0:C}}"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <!--<DataGrid Grid.Row="2" Grid.ColumnSpan="2"
+                                          ItemsSource="{Binding SelectedAnalysisPerformanceGroupResult}"/>-->
+                                <DataGrid Grid.Row="3" Grid.ColumnSpan="2"
+                                          ItemsSource="{Binding SelectedAnalysisPgResults}"/>
                             </Grid>
 
 
