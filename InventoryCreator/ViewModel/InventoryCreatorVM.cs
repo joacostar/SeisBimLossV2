@@ -628,8 +628,56 @@ namespace InventoryCreator.ViewModel
             {
                 _pactResultMatrix = value;
                 OnPropertyChanged();
+                if (value is not null)
+                {
+                    ReplacePactResults();
+                }
             }
         }
+
+        private void ReplacePactResults()
+        {
+            PactPerformanceGroupsResults.Clear();
+
+            foreach(AnalysisRunResult analysis in PactResultMatrix!.AnalysisSeries)
+            {
+                List<PerformanceGroupRealizationResult> pgResults = new();
+
+                PactResultMatrix.PerformanceGroupResultMatrix.DamageStates.TryGetValue(analysis, out DamageState[,]? damageStates);
+
+                PactResultMatrix.PerformanceGroupResultMatrix.RepairCosts.TryGetValue(analysis, out float[,]? repairCosts);
+
+                if (damageStates is not null && repairCosts is not null)
+                {
+                    //TODO: finish this function, test it
+                    //TODO: is this what I need? I wanted to look at things per realization, but I'm including all realizations
+                    int pgNum = damageStates.GetLength(0);
+                    int realizationsNum = damageStates.GetLength(1);
+                    List<string> pgIds = PactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupIdIndexes.Select(id => id.Key).ToList();
+                    foreach (string pgId in pgIds)
+                    {
+                        for (int j=0; j < realizationsNum; j++)
+                        {
+                            int pgIndex = PactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupIdIndexes[pgId];
+                            pgResults.Add(new PerformanceGroupRealizationResult
+                            {
+                                RealizationNumber = j,
+                                Id = pgId,
+                                DamageState = damageStates[pgIndex, j],
+                                UnitRepairCost = 0,
+                                TotalRepairCost = repairCosts[pgIndex, j]
+                            });
+                        }
+
+                    }
+                }
+                PactPerformanceGroupsResults.TryAdd(analysis, pgResults);
+            }
+        }
+
+        private Dictionary<AnalysisRunResult, List<PerformanceGroupRealizationResult>> PactPerformanceGroupsResults { get; set; }
+
+        public ObservableCollection<PerformanceGroupRealizationResult> SelectedAnalysisPgResults { get; set; } = new();
 
 
         private bool _tagsShown = false;

@@ -332,19 +332,19 @@ namespace PactHelper.Classes
     public class PerformanceGroupRealizationResult
     {
         public int RealizationNumber { get; set; }
-        public string Id { get; set; }
+        public string Id { get; set; } = String.Empty;
         public DamageState DamageState { get; set; }
-        public double Quantity { get; set; }
-        public double TotalRepairCost { get; set; }
+        public float UnitRepairCost { get; set; }
+        public float TotalRepairCost { get; set; }
     }
 
 
     public class PerformanceGroupResultMatrix
     {
         public Dictionary<string, int> PerformanceGroupIdIndexes { get; set; } = new();
-        public Dictionary<string, double> PerformanceGroupQuantities { get; set; } = new();
+        public Dictionary<string, float> PerformanceGroupQuantities { get; set; } = new();
         public Dictionary<AnalysisRunResult, DamageState[,]> DamageStates { get; set; } = new();
-        public Dictionary<AnalysisRunResult, double[,]> RepairCosts { get; set; } = new();
+        public Dictionary<AnalysisRunResult, float[,]> RepairCosts { get; set; } = new();
 
         //TODO: add property to store "final (unit) cost"
 
@@ -630,9 +630,9 @@ namespace PactHelper.Classes
         {
             progress.Report(0);
             Dictionary<string, int> pgIdIndexes = new();
-            Dictionary<string, double> pgQuantities = new();
+            Dictionary<string, float> pgQuantities = new();
             Dictionary<AnalysisRunResult, DamageState[,]> damageStates = new();
-            Dictionary<AnalysisRunResult, double[,]> repairCosts = new();
+            Dictionary<AnalysisRunResult, float[,]> repairCosts = new();
             List<AnalysisRunResult> analysisResults = new();
             int totalRecordNum;
             int recordCount;
@@ -700,9 +700,9 @@ namespace PactHelper.Classes
                     int currentRealNum = currentAnalysisResult.NumberOfRealizations;
                     DamageState[,] currentDamageStates = new DamageState[pgCount, currentRealNum];
                     DamageState ds;
-                    double[,] currentRepairCosts = new double[pgCount, currentRealNum];
-                    double repairCost;
-                    double quantity;
+                    float[,] currentRepairCosts = new float[pgCount, currentRealNum];
+                    float repairCost;
+                    float quantity;
                     string Id = string.Empty;
 
 
@@ -721,7 +721,7 @@ namespace PactHelper.Classes
                                 pgReader.ReadToDescendant("Id");
                                 Id = pgReader.ReadElementContentAsString();
                                 pgReader.ReadToFollowing("NumUnits");
-                                quantity = pgReader.ReadElementContentAsDouble();
+                                quantity = pgReader.ReadElementContentAsFloat();
                                 pgQuantities.TryAdd(Id, quantity);
 
                                 if (pgReader.ReadToFollowing("DamageState"))
@@ -732,7 +732,7 @@ namespace PactHelper.Classes
                                     currentDamageStates[pgIdIndexes[Id], realNum] = ds;
 
                                     pgReader.ReadToFollowing("FinalCost");
-                                    repairCost = pgReader.ReadElementContentAsDouble();
+                                    repairCost = pgReader.ReadElementContentAsFloat();
                                     currentRepairCosts[pgIdIndexes[Id], realNum] = repairCost * quantity;
                                 }
                                 else
