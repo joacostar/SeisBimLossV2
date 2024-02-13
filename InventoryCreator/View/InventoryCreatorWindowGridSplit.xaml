@@ -600,7 +600,7 @@
                                 <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal">
                                     <Label Content="Time-Regional factor = "
                                            VerticalAlignment="Center"/>
-                                    <TextBox Text="{Binding TimeRegionalCostFactor, StringFormat={}{0:F2}, NotifyOnTargetUpdated=True}"
+                                    <TextBox Text="{Binding TimeRegionCostFactor, StringFormat={}{0:F2}, NotifyOnTargetUpdated=True}"
                                              VerticalAlignment="Center"/>
                                     <Label Content="Repair cost = "
                                            VerticalAlignment="Center"/>

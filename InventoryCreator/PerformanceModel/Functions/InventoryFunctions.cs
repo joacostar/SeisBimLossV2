@@ -70,6 +70,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                     IfcModelName = model.FileName,
                     BuildingComponents = new List<InventoryItem>(itemsWithCorrectedBounds.OrderBy(i => i.Classification)),
                     BuildingStoreyAliases = new List<StoreyAlias>(Inventory.IfcStoreysToStoreyAlias(storeys)),
+                    ClassificationName = classificationTag,
                     LengthUnit = lengthUnit,
                     AreaUnit = areaUnit,
                     VolumeUnit = volumeUnit

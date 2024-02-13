@@ -1,4 +1,5 @@
-﻿using System.Data;
+﻿using System.Collections.Generic;
+using System.Data;
 using System.Xml;
 using System.Xml.Linq;
 
@@ -266,7 +267,7 @@ namespace PactHelper.Classes
         public string Id { get; set; } = String.Empty;
         public string FragilityId { get; set; } = String.Empty;
         public int AnalysisStorey { get; set; }
-        public int Direction { get; set; }
+        public Direction Direction { get; set; }
         public DamageState DamageState { get; set; }
         public float UnitRepairCost { get; set; }
         public float RepairCost { get; set; }
@@ -277,6 +278,8 @@ namespace PactHelper.Classes
 
     public class PerformanceGroupResultMatrix
     {
+        public double DateMultiplier { get; set; } = 1.0;
+        public double RegionMultiplier { get; set; } = 1.0;
         public double ReplacementCost { get; set; }
         public Dictionary<string, int> PerformanceGroupIdIndexes { get; set; } = new();
         public Dictionary<string, string> PerformanceGroupFragilityIds { get; set; } = new();
@@ -567,6 +570,8 @@ namespace PactHelper.Classes
         public static PerformanceGroupResultMatrix ReadFromXmlFile3(string filePath, IProgress<int> progress)
         {
             progress.Report(0);
+            double dateMultiplier = 1.0;
+            double regionMultiplier = 1.0;
             double replacementCost;
             Dictionary<string, int> pgIdIndexes = new();
             Dictionary<string, string> pgFragilities = new();
@@ -588,6 +593,13 @@ namespace PactHelper.Classes
             {
                 reader.ReadToFollowing("Project");
                 XmlReader projectReader = reader.ReadSubtree();
+
+                projectReader.ReadToFollowing("DateMultiplier");
+                dateMultiplier = projectReader.ReadElementContentAsDouble();
+
+                //projectReader.ReadToFollowing("RegionMultiplier"); // After reading date multiplier, the reader is positioned immediately at region multiplier
+                regionMultiplier = projectReader.ReadElementContentAsDouble();
+
                 projectReader.ReadToFollowing("Building");
                 XmlReader buildingReader = projectReader.ReadSubtree();
 
@@ -720,6 +732,8 @@ namespace PactHelper.Classes
             }
             return new PerformanceGroupResultMatrix
             {
+                DateMultiplier = dateMultiplier,
+                RegionMultiplier = regionMultiplier,
                 ReplacementCost = replacementCost,
                 PerformanceGroupIdIndexes = pgIdIndexes,
                 PerformanceGroupFragilityIds = pgFragilities,
@@ -727,6 +741,74 @@ namespace PactHelper.Classes
                 PerformanceGroupQuantities = pgQuantities,
                 DamageStates = damageStates,
                 RepairCosts = repairCosts
+            };
+        }
+
+
+        public static Dictionary<AnalysisRunResult, Dictionary<int, List<PerformanceGroupRealizationResult>>> GetPactResultObjects(PactResultMatrix pactResultMatrix)
+        {
+            Dictionary<AnalysisRunResult, Dictionary<int, List<PerformanceGroupRealizationResult>>> pactPerformanceGroupsResults = new();
+
+            foreach (AnalysisRunResult analysis in pactResultMatrix.AnalysisSeries)
+            {
+                pactPerformanceGroupsResults.TryAdd(analysis, new Dictionary<int, List<PerformanceGroupRealizationResult>>());
+
+                pactResultMatrix.PerformanceGroupResultMatrix.DamageStates.TryGetValue(analysis, out DamageState[,]? damageStates);
+
+                pactResultMatrix.PerformanceGroupResultMatrix.RepairCosts.TryGetValue(analysis, out float[,]? repairCosts);
+
+                if (damageStates is not null && repairCosts is not null)
+                {
+                    //TODO: write function to compute expected contribution of PGs (mean value of loss)
+                    int pgCount = damageStates.GetLength(0);
+                    int realizationsCount = damageStates.GetLength(1);
+                    int[] realizationNumber = Enumerable.Range(1, realizationsCount).ToArray();
+                    List<string> pgIds = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupIdIndexes.Select(id => id.Key).ToList();
+                    double replacementCost = pactResultMatrix.PerformanceGroupResultMatrix.ReplacementCost;
+
+                    for (int j = 0; j < realizationsCount; j++)
+                    {
+                        float totalRepairCost = Enumerable.Range(0, pgCount).Select(i => repairCosts[i, j]).Sum();
+                        float repairCostRatio = (totalRepairCost == 0.0f) ? 0.0f : 1 / totalRepairCost;
+
+                        List<PerformanceGroupRealizationResult> pgResults = new();
+                        foreach (string pgId in pgIds)
+                        {
+                            int pgIndex = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupIdIndexes[pgId];
+                            string pgFragility = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupFragilityIds[pgId];
+                            (int, int) analysisStoreyDir = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupStoreyDirection[pgId];
+                            float quantity = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupQuantities[pgId];
+
+                            pgResults.Add(new PerformanceGroupRealizationResult
+                            {
+                                RealizationNumber = realizationNumber[j],
+                                Id = pgId,
+                                FragilityId = pgFragility,
+                                AnalysisStorey = analysisStoreyDir.Item1,
+                                Direction = NumberToDirection(analysisStoreyDir.Item2),
+                                DamageState = damageStates[pgIndex, j],
+                                UnitRepairCost = repairCosts[pgIndex, j] / quantity,
+                                RepairCost = repairCosts[pgIndex, j],
+                                TotalRepairCostContribution = repairCosts[pgIndex, j] * repairCostRatio,
+                                RCpercent = (float)(repairCosts[pgIndex, j] / replacementCost)
+                            });
+                        }
+                        pactPerformanceGroupsResults[analysis].TryAdd(realizationNumber[j], pgResults);
+                    }
+                }
+            }
+            return pactPerformanceGroupsResults;
+        }
+
+
+        public static Direction NumberToDirection(int direction)
+        {
+            return direction switch
+            {
+                0 => Direction.Dir1,
+                1 => Direction.Dir2,
+                2 => Direction.NonDir,
+                _ => Direction.Unknown
             };
         }
     }
@@ -742,5 +824,12 @@ namespace PactHelper.Classes
         DS5 = 5,
         DS6 = 6 //I think the highest is DS4. TODO: Validate
     }
-    
+
+    public enum Direction
+    {
+        Dir1 = 1,
+        Dir2 = 2,
+        NonDir = 3,
+        Unknown = 4
+    }
 }

@@ -544,34 +544,8 @@ namespace InventoryCreator.ViewModel
                     if (PactResultMatrix is not null)
                     {
                         _selectedAnalysisDamageStatesMatrix = PactResultMatrix.PerformanceGroupResultMatrix.DamageStates[_selectedAnalysisRun];
-
-                        //SelectedAnalysisPerformanceGroupResult = PactResultMatrix
-                        //                                            .PerformanceGroupResultMatrix
-                        //                                            .PerformanceGroupIdIndexes
-                        //                                            .ToDictionary(pgr => pgr.Key,
-                        //                                                          pgr => _selectedAnalysisDamageStatesMatrix[pgr.Value, SelectedRealizationNumber]);
-
+                        UpdateSelectedPGResults();
                         UpdateRealizationResults();
-                        //Dictionary<int, List<PerformanceGroupRealizationResult>>? realizationResults;
-                        //if (SelectedAnalysisRun is not null)
-                        //{
-                        //    PactPerformanceGroupsResults.TryGetValue(SelectedAnalysisRun, out realizationResults);
-                        //    if (realizationResults is not null)
-                        //    {
-                        //        if (SelectedRealizationNumber is > 0)
-                        //        {
-                        //            realizationResults.TryGetValue(SelectedRealizationNumber, out List<PerformanceGroupRealizationResult>? results);
-                        //            if (results is not null)
-                        //            {
-                        //                SelectedAnalysisPgResults.Clear();
-                        //                foreach (PerformanceGroupRealizationResult real in results)
-                        //                {
-                        //                    SelectedAnalysisPgResults.Add(real);
-                        //                }
-                        //            }
-                        //        }
-                        //    }
-                        //}
                     }
                 }
             }
@@ -589,16 +563,23 @@ namespace InventoryCreator.ViewModel
             {
                 _selectedRealizationNumber = value;
                 OnPropertyChanged();
-                if (PactResultMatrix is not null)
+                if (PactResultMatrix is not null && _selectedAnalysisDamageStatesMatrix is not null)
                 {
-                    //SelectedAnalysisPerformanceGroupResult = PactResultMatrix
-                    //                                            .PerformanceGroupResultMatrix
-                    //                                            .PerformanceGroupIdIndexes
-                    //                                            .ToDictionary(pgr => pgr.Key,
-                    //                                                          pgr => _selectedAnalysisDamageStatesMatrix[pgr.Value, _selectedRealizationNumber]);
+                    UpdateSelectedPGResults();
                     UpdateRealizationResults();
-
                 }
+            }
+        }
+
+        public void UpdateSelectedPGResults()
+        {
+            if (PactResultMatrix is not null && _selectedAnalysisDamageStatesMatrix is not null)
+            {
+                SelectedAnalysisPerformanceGroupResult = PactResultMatrix
+                                                            .PerformanceGroupResultMatrix
+                                                            .PerformanceGroupIdIndexes
+                                                            .ToDictionary(pgr => pgr.Key,
+                                                                          pgr => _selectedAnalysisDamageStatesMatrix[pgr.Value, _selectedRealizationNumber]);
             }
         }
 
@@ -620,14 +601,14 @@ namespace InventoryCreator.ViewModel
                             SelectedAnalysisPgResults.Add(real);
                         }
                         RealizationRepairCost = SelectedAnalysisPgResults.Select(r => r.RepairCost).Sum();
-                        RealizationRepairCostAdjusted = RealizationRepairCost * TimeRegionalCostFactor;
+                        RealizationRepairCostAdjusted = RealizationRepairCost * TimeRegionCostFactor;
                     }
                 }
             }
         }
 
-        private double _timeRegionalCostFactor = 1.65;
-        public double TimeRegionalCostFactor
+        private double _timeRegionalCostFactor = 1.0;
+        public double TimeRegionCostFactor
         {
             get { return _timeRegionalCostFactor; }
             set
@@ -710,8 +691,9 @@ namespace InventoryCreator.ViewModel
             {
                 _pactResultMatrix = value;
                 OnPropertyChanged();
-                if (value is not null)
+                if (_pactResultMatrix is not null)
                 {
+                    TimeRegionCostFactor = _pactResultMatrix.PerformanceGroupResultMatrix.DateMultiplier * _pactResultMatrix.PerformanceGroupResultMatrix.RegionMultiplier;
                     ReplacePactResults();
                 }
             }
@@ -721,55 +703,60 @@ namespace InventoryCreator.ViewModel
         {
             PactPerformanceGroupsResults.Clear();
 
-            foreach (AnalysisRunResult analysis in PactResultMatrix!.AnalysisSeries)
+            if (PactResultMatrix is not null)
             {
-                PactPerformanceGroupsResults.TryAdd(analysis, new Dictionary<int, List<PerformanceGroupRealizationResult>>());
-
-                PactResultMatrix.PerformanceGroupResultMatrix.DamageStates.TryGetValue(analysis, out DamageState[,]? damageStates);
-
-                PactResultMatrix.PerformanceGroupResultMatrix.RepairCosts.TryGetValue(analysis, out float[,]? repairCosts);
-
-                if (damageStates is not null && repairCosts is not null)
-                {
-                    //TODO: write this as a static function in a class
-                    //TODO: write function to compute expected contribution of PGs (mean value of loss)
-                    int pgCount = damageStates.GetLength(0);
-                    int realizationsCount = damageStates.GetLength(1);
-                    int[] realizationNumber = Enumerable.Range(1, realizationsCount).ToArray();
-                    List<string> pgIds = PactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupIdIndexes.Select(id => id.Key).ToList();
-                    double replacementCost = PactResultMatrix.PerformanceGroupResultMatrix.ReplacementCost;
-
-                    for (int j = 0; j < realizationsCount; j++) 
-                    {
-                        float totalRepairCost = Enumerable.Range(0, pgCount).Select(i => repairCosts[i, j]).Sum();
-                        float repairCostRatio = (totalRepairCost == 0.0f) ? 0.0f : 1 / totalRepairCost;
-                        
-                        List<PerformanceGroupRealizationResult> pgResults = new();
-                        foreach (string pgId in pgIds)
-                        {
-                            int pgIndex = PactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupIdIndexes[pgId];
-                            string pgFragility = PactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupFragilityIds[pgId];
-                            (int, int) analysisStoreyDir = PactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupStoreyDirection[pgId];
-                            float quantity = PactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupQuantities[pgId];
-
-                            pgResults.Add(new PerformanceGroupRealizationResult
-                            {
-                                RealizationNumber = realizationNumber[j],
-                                Id = pgId,
-                                FragilityId = pgFragility,
-                                AnalysisStorey = analysisStoreyDir.Item1,
-                                Direction = analysisStoreyDir.Item2,
-                                DamageState = damageStates[pgIndex, j],
-                                UnitRepairCost = repairCosts[pgIndex, j] / quantity,
-                                RepairCost = repairCosts[pgIndex, j],
-                                TotalRepairCostContribution = repairCosts[pgIndex, j] * repairCostRatio,
-                                RCpercent = (float)(repairCosts[pgIndex, j] / replacementCost)
-                            });
-                        }
-                        PactPerformanceGroupsResults[analysis].TryAdd(realizationNumber[j], pgResults);
-                    }
-                }
+                PactPerformanceGroupsResults = PerformanceGroupResultMatrix.GetPactResultObjects(PactResultMatrix);
             }
+
+            //foreach (AnalysisRunResult analysis in PactResultMatrix!.AnalysisSeries)
+            //{
+            //    PactPerformanceGroupsResults.TryAdd(analysis, new Dictionary<int, List<PerformanceGroupRealizationResult>>());
+
+            //    PactResultMatrix.PerformanceGroupResultMatrix.DamageStates.TryGetValue(analysis, out DamageState[,]? damageStates);
+
+            //    PactResultMatrix.PerformanceGroupResultMatrix.RepairCosts.TryGetValue(analysis, out float[,]? repairCosts);
+
+            //    if (damageStates is not null && repairCosts is not null)
+            //    {
+            //        //TODO: write this as a static function in a class
+            //        //TODO: write function to compute expected contribution of PGs (mean value of loss)
+            //        int pgCount = damageStates.GetLength(0);
+            //        int realizationsCount = damageStates.GetLength(1);
+            //        int[] realizationNumber = Enumerable.Range(1, realizationsCount).ToArray();
+            //        List<string> pgIds = PactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupIdIndexes.Select(id => id.Key).ToList();
+            //        double replacementCost = PactResultMatrix.PerformanceGroupResultMatrix.ReplacementCost;
+
+            //        for (int j = 0; j < realizationsCount; j++) 
+            //        {
+            //            float totalRepairCost = Enumerable.Range(0, pgCount).Select(i => repairCosts[i, j]).Sum();
+            //            float repairCostRatio = (totalRepairCost == 0.0f) ? 0.0f : 1 / totalRepairCost;
+                        
+            //            List<PerformanceGroupRealizationResult> pgResults = new();
+            //            foreach (string pgId in pgIds)
+            //            {
+            //                int pgIndex = PactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupIdIndexes[pgId];
+            //                string pgFragility = PactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupFragilityIds[pgId];
+            //                (int, int) analysisStoreyDir = PactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupStoreyDirection[pgId];
+            //                float quantity = PactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupQuantities[pgId];
+
+            //                pgResults.Add(new PerformanceGroupRealizationResult
+            //                {
+            //                    RealizationNumber = realizationNumber[j],
+            //                    Id = pgId,
+            //                    FragilityId = pgFragility,
+            //                    AnalysisStorey = analysisStoreyDir.Item1,
+            //                    Direction = analysisStoreyDir.Item2,
+            //                    DamageState = damageStates[pgIndex, j],
+            //                    UnitRepairCost = repairCosts[pgIndex, j] / quantity,
+            //                    RepairCost = repairCosts[pgIndex, j],
+            //                    TotalRepairCostContribution = repairCosts[pgIndex, j] * repairCostRatio,
+            //                    RCpercent = (float)(repairCosts[pgIndex, j] / replacementCost)
+            //                });
+            //            }
+            //            PactPerformanceGroupsResults[analysis].TryAdd(realizationNumber[j], pgResults);
+            //        }
+            //    }
+            //}
         }
 
         //TODO: finish this and store it in PactMeanPerformanceGroupResults
@@ -1752,13 +1739,6 @@ namespace InventoryCreator.ViewModel
 
 
         
-
-        
-
-
-        //TODO: Use the static version written below this one
-        //TODO: make the function below use the static version written above
-
         /// <summary>
         /// Void method to create inventory from saved inventory. It basically loads the PG assignments, loads the IFC model, and computes everything else.
         /// </summary>
@@ -1771,59 +1751,35 @@ namespace InventoryCreator.ViewModel
             if (fileName is not null)
             {
                 InventoryStorageDbFile = fileName;
-            }
 
-            InventoryStorage? inventoryInStore =
-                    DatabaseHelper.Read<InventoryStorage>(InventoryStorageDbFile)                                  
-                                  .FirstOrDefault(); // Assumes just one inventory per db file
+                Inventory? inventory = await GetInventoryFromStorage(fileName, ExcludedIfcTypes, DoAllFromGeom, version, defaultClassificationName);
 
-            if (inventoryInStore != null)
-            {
-                Dictionary<string, int> itemsInStore;
-                if (version == 1)
+                if (inventory is not null)
                 {
-                    itemsInStore = DatabaseHelper.Read<InventoryItemStorage>(InventoryStorageDbFile)
-                                                 .Where(i => i.InventoryId == inventoryInStore.Id)
-                                                 .ToDictionary(i => i.GlobalId!, i => i.PerformanceGroup);
+                    FilePath = inventory.IfcModelName;
+
+                    await GetModelOverviewAsync();
+
+                    BuildingInventory = inventory;
+
+                    string classificationName = inventory.ClassificationName ?? defaultClassificationName;
+
+                    SelectedClassification = ModelOverview!.ClassificationSchemes!
+                                            .Where(c => c.Name == classificationName)
+                                            .FirstOrDefault();
+
+                    AddBuildingStoreysAlias(inventory.BuildingStoreyAliases);
+                    //AssignStoreyNumberFromItemZcg();
+                    AddStructuralAnalysisModel();
+                    HideStructuralAnalysisModel();
+                    LoadOpenSeesResults();
+                    UpdateGroupedComponents();
+                    UpdateObservableBuildingComponents();
+                    OnPropertyChanged(nameof(BuildingInventory));
+                    ComputeDistanceFromNodes();
+                    CreatePerformanceGroups();
+                    CreateEdpArrays();
                 }
-                else
-                {
-                    itemsInStore = DatabaseHelper.Read<InventoryItemStorage2>(InventoryStorageDbFile)
-                                                 .Where(i => i.InventoryId == inventoryInStore.Id)
-                                                 .ToDictionary(i => i.GlobalId!, i => i.PerformanceGroup);
-                }
-                
-
-                FilePath = inventoryInStore.IfcModelFilePath;
-                await GetModelOverviewAsync();
-
-                string classificationName = inventoryInStore.ClassificationName ?? defaultClassificationName;
-
-                SelectedClassification = ModelOverview!.ClassificationSchemes!
-                                        .Where(c => c.Name == classificationName)
-                                        .FirstOrDefault();
-
-                await GetModelInventoryAsync(classificationName, itemsInStore);
-
-                BuildingInventory!.Id = inventoryInStore.Id;
-                BuildingInventory!.Description = inventoryInStore.Description;
-
-                var aliases = DatabaseHelper.Read<StoreyAliasStorage>(InventoryStorageDbFile)
-                                            .Where(i => i.InventoryId == inventoryInStore.Id)
-                                            .Select(s => new StoreyAlias(s.GlobalId, s.IfcStoreyName, s.StoreyNumber, s.Elevation is null ? 0.0 : (double)s.Elevation))
-                                            .ToList();
-
-                AddBuildingStoreysAlias(aliases);
-                AssignStoreyNumberFromItemZcg();
-                AddStructuralAnalysisModel();
-                HideStructuralAnalysisModel();
-                LoadOpenSeesResults();
-                UpdateGroupedComponents();
-                UpdateObservableBuildingComponents();
-                OnPropertyChanged(nameof(BuildingInventory));
-                ComputeDistanceFromNodes();
-                CreatePerformanceGroups();
-                CreateEdpArrays();
             }
         }
 
@@ -1874,6 +1830,8 @@ namespace InventoryCreator.ViewModel
                                                 .Where(i => i.InventoryId == inventoryInStore.Id)
                                                 .Select(s => new StoreyAlias(s.GlobalId, s.IfcStoreyName, s.StoreyNumber, s.Elevation is null ? 0.0 : (double)s.Elevation))
                                                 .ToList();
+
+                    inventory.BuildingStoreyAliases = aliases;
                     
                     foreach (var item in inventory.BuildingComponents!)
                     {
@@ -1995,7 +1953,7 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        //TODO: test this function. why is there no renaming being saved in the original files?
+        //TODO: test this function.
         /// <summary>
         /// Saves changes in an inventory object to a storage file. This function was created for inventory objects
         /// that are part of a MasterInventory, which were created from individual inventories already stored.
@@ -2039,7 +1997,7 @@ namespace InventoryCreator.ViewModel
                         InventoryId = saveInventory.Id,
                         GlobalId = item.GlobalId!,
                         PerformanceGroup = item.PerformanceGroup,
-                        Storey = item.Storey is not null ? int.MinValue : (int)item.Storey!
+                        Storey = item.Storey is null ? int.MinValue : (int)item.Storey!
                     })
                     .ToList();
                     DatabaseHelper.SaveItems(saveItems, inventory.StorageDbFile, x => x.InventoryId == saveInventory.Id, x => x.GlobalId!);
@@ -2261,7 +2219,7 @@ namespace InventoryCreator.ViewModel
             OpenSeesResults = null;
             PerformanceGroups.Clear();
             EdpArrays.Clear();
-            PactResultMatrix = null;
+            //PactResultMatrix = null; It may be the case of changing an IFC model but keeping the same Pact results
             //PactResult = null;
         }
 
