@@ -2345,7 +2345,7 @@ namespace InventoryCreator.ViewModel
         {
             List<Tuple<IPersistEntity, DamageState>> elementStates = new();
             
-            if (PactResultMatrix is not null)
+            if (PactResultMatrix is not null && PGsInventoryItemsDict is not null)
             {
                 foreach (var resultEntry in SelectedAnalysisPerformanceGroupResult)
                 {
