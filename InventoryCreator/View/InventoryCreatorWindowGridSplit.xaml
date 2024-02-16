@@ -480,6 +480,9 @@
                             <MenuItem Header="Select by PG number"
                                       Command="{Binding SelectByPerformanceGroupCommand}"
                                       CommandParameter="{Binding SelectedItem}"/>
+                            <MenuItem Header="Select curtain wall"
+                                      Command="{Binding SelectCurtainWallCommand}"
+                                      CommandParameter="{Binding SelectedItem}"/>
                             <MenuItem Header="Change PG colour">
                                 <xctk:ColorPicker SelectedColor="{Binding SelectedItemPGColour, Mode=TwoWay}"/>
                             </MenuItem>

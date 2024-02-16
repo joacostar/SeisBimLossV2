@@ -526,32 +526,16 @@ namespace InventoryCreator.ViewModel
             get { return _selectedAnalysisRun; }
             set
             {
+                _selectedAnalysisRun = value;
+                OnPropertyChanged();
                 if (value != null)
                 {
-                    _selectedAnalysisRun = value;
-                    OnPropertyChanged();
-                    if (_selectedAnalysisRun.NumberOfRealizations != RealizationNumber.Count)
-                    {
-                        RealizationNumber.Clear();
-
-                        foreach (var real in Enumerable.Range(1, _selectedAnalysisRun.NumberOfRealizations))
-                        {
-                            RealizationNumber.Add(real);
-                        }
-                        RealizationNumber.Add(0);
-                        SelectedRealizationNumber = RealizationNumber.First();
-                    }
-
-                    if (PactResultMatrix is not null)
-                    {
-                        _selectedAnalysisDamageStatesMatrix = PactResultMatrix.PerformanceGroupResultMatrix.DamageStates[_selectedAnalysisRun];
-                        UpdateSelectedPGResults();
-                        UpdateRealizationResults();
-                    }
+                    OnSelectedAnalysisRunResultChanged();
                 }
             }
         }
 
+        
 
         public ObservableCollection<int> RealizationNumber { get; set; } = new();
 
@@ -572,45 +556,9 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        public void UpdateSelectedPGResults()
-        {
-            if (PactResultMatrix is not null && _selectedAnalysisDamageStatesMatrix is not null)
-            {
-                if (SelectedRealizationNumber != 0)
-                {
-                    int realIndex = RealizationNumber.ToList().FindIndex(n => n == _selectedRealizationNumber);
-                    SelectedAnalysisPerformanceGroupResult = PactResultMatrix
-                                                                .PerformanceGroupResultMatrix
-                                                                .PerformanceGroupIdIndexes
-                                                                .ToDictionary(pgr => pgr.Key,
-                                                                              pgr => _selectedAnalysisDamageStatesMatrix[pgr.Value, realIndex]);
-                }
-            }
-        }
+        
 
-        private void UpdateRealizationResults()
-        {
-
-            if (SelectedAnalysisRun is not null)
-            {
-                Dictionary<int, List<PerformanceGroupRealizationResult>>? pgsAndRealizationResults;
-                PactPerformanceGroupsResults.TryGetValue(SelectedAnalysisRun, out pgsAndRealizationResults);
-                if (pgsAndRealizationResults is not null)
-                {
-                    pgsAndRealizationResults.TryGetValue(SelectedRealizationNumber, out List<PerformanceGroupRealizationResult>? pgResults);
-                    if (pgResults is not null)
-                    {
-                        SelectedAnalysisPgResults.Clear();
-                        foreach (PerformanceGroupRealizationResult real in pgResults)
-                        {
-                            SelectedAnalysisPgResults.Add(real);
-                        }
-                        RealizationRepairCost = SelectedAnalysisPgResults.Select(r => r.RepairCost).Sum();
-                        RealizationRepairCostAdjusted = RealizationRepairCost * TimeRegionCostFactor;
-                    }
-                }
-            }
-        }
+        
 
         private double _timeRegionalCostFactor = 1.0;
         public double TimeRegionCostFactor
@@ -623,6 +571,9 @@ namespace InventoryCreator.ViewModel
                 RealizationRepairCostAdjusted = RealizationRepairCost * _timeRegionalCostFactor;
             }
         }
+
+        
+
 
         private double _realizationRepairCost;
         public double RealizationRepairCost
@@ -1044,7 +995,11 @@ namespace InventoryCreator.ViewModel
                                 obj => obj is IIfcElement);
 
         public ICommand SelectByPerformanceGroupCommand
-            => new RelayCommand(obj => SelectGeometry3DFromElements(GetElementsWithSamePGNumber()),
+            => new RelayCommand(obj => SelectGeometry3DFromElements(GetElementsWithSamePGNumber(DrawingControl.SelectedEntity)),
+                                obj => true);
+
+        public ICommand SelectCurtainWallCommand
+            => new RelayCommand(obj => SelectGeometry3DFromElements(GetCurtainWallFromPlate(DrawingControl.SelectedEntity)),
                                 obj => true);
 
         public ICommand SelectElementsInSelectedStoreyCommand
@@ -1272,6 +1227,9 @@ namespace InventoryCreator.ViewModel
                 EntitiesPerformanceGroupNumbers = Model!.Instances.OfType<IIfcElement>()
                     .ToDictionary(e => e as IPersistEntity,
                                   e => GlobalIdPerformanceGroupDict.GetValueOrDefault(e.GlobalId, 0));
+
+                //TODO: change the PG number of IfcPlates that are contained in curtain walls
+
                 UpdatePerformanceGroupColours();
             }
         }
@@ -1401,9 +1359,21 @@ namespace InventoryCreator.ViewModel
 
                     foreach (var item in selectedItems)
                     {
-                        SelectedInventoryItems.Add(BuildingInventory.BuildingComponents!
-                                                        .Where(i => i.GlobalId == (item as IIfcElement)!.GlobalId)
-                                                        .FirstOrDefault()!);
+                        if (item is IIfcPlate plate)
+                        {
+                            var curtainWall = ElementGeometry.GetIfcCurtainWallFromIfcPlate(plate);
+                            SelectedInventoryItems.Add(
+                                BuildingInventory.BuildingComponents!
+                                                 .Where(i => i.GlobalId == (curtainWall as IIfcElement)!.GlobalId)
+                                                 .FirstOrDefault()!);
+                        }
+                        else
+                        {
+                            SelectedInventoryItems.Add(
+                                BuildingInventory.BuildingComponents!
+                                                 .Where(i => i.GlobalId == (item as IIfcElement)!.GlobalId)
+                                                 .FirstOrDefault()!);
+                        }
                         SelectedInventoryItemsNumber = SelectedInventoryItems.Count;
                     }
                     OnPropertyChanged(nameof(SelectedInventoryItems));
@@ -1423,6 +1393,75 @@ namespace InventoryCreator.ViewModel
                 pgNumbWindow.Show();
             }
         }
+
+        private void OnSelectedAnalysisRunResultChanged()
+        {
+            if (SelectedAnalysisRun is not null)
+            {
+                if (SelectedAnalysisRun.NumberOfRealizations + 1 != RealizationNumber.Count)
+                {
+                    RealizationNumber.Clear();
+
+                    foreach (var real in Enumerable.Range(1, SelectedAnalysisRun.NumberOfRealizations))
+                    {
+                        RealizationNumber.Add(real);
+                    }
+                    RealizationNumber.Add(0);
+                }
+
+                if (PactResultMatrix is not null)
+                {
+                    _selectedAnalysisDamageStatesMatrix = PactResultMatrix.PerformanceGroupResultMatrix.DamageStates[SelectedAnalysisRun];
+                    UpdateSelectedPGResults();
+                    UpdateRealizationResults();
+                }
+            }
+        }
+
+        public void OnRepairCostChangedChanged()
+        {
+            RealizationRepairCost = SelectedAnalysisPgResults.Select(r => r.RepairCost).Sum();
+            RealizationRepairCostAdjusted = RealizationRepairCost * TimeRegionCostFactor;
+        }
+
+        public void UpdateSelectedPGResults()
+        {
+            if (PactResultMatrix is not null && _selectedAnalysisDamageStatesMatrix is not null)
+            {
+                if (SelectedRealizationNumber != 0)
+                {
+                    int realIndex = RealizationNumber.ToList().FindIndex(n => n == SelectedRealizationNumber);
+                    SelectedAnalysisPerformanceGroupResult = PactResultMatrix
+                                                                .PerformanceGroupResultMatrix
+                                                                .PerformanceGroupIdIndexes
+                                                                .ToDictionary(pgr => pgr.Key,
+                                                                              pgr => _selectedAnalysisDamageStatesMatrix[pgr.Value, realIndex]);
+                }
+            }
+        }
+
+        private void UpdateRealizationResults()
+        {
+            if (SelectedAnalysisRun is not null)
+            {
+                Dictionary<int, List<PerformanceGroupRealizationResult>>? pgsAndRealizationResults;
+                PactPerformanceGroupsResults.TryGetValue(SelectedAnalysisRun, out pgsAndRealizationResults);
+                if (pgsAndRealizationResults is not null)
+                {
+                    pgsAndRealizationResults.TryGetValue(SelectedRealizationNumber, out List<PerformanceGroupRealizationResult>? pgResults);
+                    if (pgResults is not null)
+                    {
+                        SelectedAnalysisPgResults.Clear();
+                        foreach (PerformanceGroupRealizationResult real in pgResults)
+                        {
+                            SelectedAnalysisPgResults.Add(real);
+                        }
+                        OnRepairCostChangedChanged();
+                    }
+                }
+            }
+        }
+
 
         private int _pgNumbToAssign;
         public int PgNumbToAssign
@@ -2383,7 +2422,8 @@ namespace InventoryCreator.ViewModel
         public void ColourEntitiesByState()
         {
             List<Tuple<IPersistEntity, DamageState>> elementStates = new();
-            
+            List<IPersistEntity> elements = new();
+
             if (PactResultMatrix is not null && PGsInventoryItemsDict is not null)
             {
                 foreach (var resultEntry in SelectedAnalysisPerformanceGroupResult)
@@ -2398,19 +2438,51 @@ namespace InventoryCreator.ViewModel
                     {
                         pgIdnum = Int32.Parse(PGId);
                     }
+                    
                     DamageState ds = resultEntry.Value;
 
                     if (PGsInventoryItemsDict!.TryGetValue(pgIdnum, out List<InventoryItem>? items))
                     {
-                        var elements = items.Select(i => Model!.Instances[i.EntityLabel]);
-                        foreach (var element in elements)
+                        if (items is not null && items.Any())
                         {
-                            if (element is IPersistEntity entity)
+                            if (items.FirstOrDefault()!.ExpressType == "IfcCurtainWall")
                             {
-                                elementStates.Add(Tuple.Create(entity, ds));
+                                foreach(var item in items)
+                                {
+                                    var curtainWall = Model!.Instances[item.EntityLabel] as IIfcCurtainWall;//TODO: there seems to be a problem because of using EntityLabel, which is not unique among different models!
+                                    if (curtainWall is not null)
+                                    {
+                                        var plates = ElementGeometry.GetIfcCurtainWallPlates(curtainWall);
+                                        if (plates is not null)
+                                        {
+                                            foreach (var plate in plates)
+                                            {
+                                                elements.Add(plate as IPersistEntity);
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                //elements = items.Select(i => Model!.Instances[i.EntityLabel]).ToList();
+                                elements = items.Select(i => Model!.Instances.OfType<IIfcElement>().Where(e => e.GlobalId == i.GlobalId).FirstOrDefault() as IPersistEntity).ToList(); //This seems to fix the problem, but is a bit slow
+                            }
+
+                            foreach (var element in elements)
+                            {
+                                if (element is IPersistEntity entity)
+                                {
+                                    if (element.EntityLabel == 134790)
+                                    {
+                                        var x = 1;
+                                    }
+                                    elementStates.Add(Tuple.Create(entity, ds));
+                                }
                             }
                         }
                     }
+                    elements.Clear();
                 }
 
                 Dictionary<IPersistEntity, int> elementsStates =
@@ -2419,13 +2491,15 @@ namespace InventoryCreator.ViewModel
                                  .OrderBy(x => x.Item2)
                                  .ToDictionary(x => x.Item1,
                                                x => (int)x.Item2);
-
+                var mullion = Model.Instances.OfType<IIfcElement>().Where(i => i.EntityLabel == 134790).FirstOrDefault();
+                elementsStates.TryGetValue(mullion, out int oo);
                 DrawingControl.ColorMesh(elementsStates);
             }
         }
 
         public void ColourEntitiesByPerformanceGroup()
         {
+            //TODO: curtain walls are not coloured
             if (PerformanceGroupsColors is not null)
             {
                 var colorDict = PerformanceGroupsColors.ToDictionary(
@@ -2468,7 +2542,6 @@ namespace InventoryCreator.ViewModel
                 SelectedItemsCumulativeQuantityY = 0.0;
                 SelectedItemsCumulativeQuantity = 0.0;
             }
-
         }
 
         public IEnumerable<IIfcElement>? GetClassifiedElementsBySelectedClassification()
@@ -2592,24 +2665,58 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        public IEnumerable<IIfcElement>? GetElementsWithSamePGNumber()
+        public IEnumerable<IIfcElement>? GetCurtainWallFromPlate(IPersistEntity? entity)
         {
-            SelectedItem = DrawingControl.SelectedEntity;
-            if (SelectedItem is not null)
+            if (entity is IIfcPlate plate)
             {
-                var matchingItem = BuildingInventory!.BuildingComponents!.FirstOrDefault(item => item.GlobalId! == ((IIfcElement)SelectedItem)!.GlobalId);
-                if ( matchingItem is not null)
+                return new List<IIfcElement> { ElementGeometry.GetIfcCurtainWallFromIfcPlate(plate) };
+            }
+            return null;
+        }
+
+
+        public IEnumerable<IIfcElement>? GetElementsWithSamePGNumber(IPersistEntity? entity)
+        {
+            //SelectedItem = DrawingControl.SelectedEntity;
+            if (entity is not null)
+            {
+                var matchingItem = BuildingInventory!.BuildingComponents!.FirstOrDefault(item => item.GlobalId! == ((IIfcElement)entity)!.GlobalId);
+                if (matchingItem is not null)
                 {
                     int pg = matchingItem.PerformanceGroup;
                     var itemsWithSamePg = BuildingInventory.BuildingComponents!.Where(item => item.PerformanceGroup == pg);
                     List<IIfcElement> elementsWithSamePg = new();
                     foreach (var item in itemsWithSamePg)
                     {
-                        elementsWithSamePg.Add(Model!.Instances.OfType<IIfcElement>().FirstOrDefault(e => e.GlobalId == item.GlobalId)!);
+                        if (item.ExpressType == "IfcCurtainWall")
+                        {
+                            var curtainWall = Model!.Instances.OfType<IIfcElement>().FirstOrDefault(e => e.GlobalId == item.GlobalId)! as IIfcCurtainWall;
+                            var plates = ElementGeometry.GetIfcCurtainWallPlates(curtainWall);
+                            foreach (var plate in plates)
+                            {
+                                elementsWithSamePg.Add(plate as IIfcElement);
+                            }
+                        }
+                        else
+                        {
+                            elementsWithSamePg.Add(Model!.Instances.OfType<IIfcElement>().FirstOrDefault(e => e.GlobalId == item.GlobalId)!);
+                        }
                     }
                     return elementsWithSamePg;
                 }
+                else
+                {
+                    if (SelectedItem is IIfcPlate plate)
+                    {
+                        var curtainWall = ElementGeometry.GetIfcCurtainWallFromIfcPlate(plate);
+                        if (curtainWall is not null)
+                        {
+                            return GetElementsWithSamePGNumber(curtainWall as IPersistEntity);
+                        }
+                    }
+                }
             }
+            
             return null;
         }
 
