@@ -836,6 +836,18 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        private Dictionary<string, IIfcElement> _globalIdIfcElements;
+        public Dictionary<string, IIfcElement> GlobalIdIfcElements
+        {
+            get { return _globalIdIfcElements; }
+            set
+            {
+                _globalIdIfcElements = value;
+                OnPropertyChanged();
+            }
+        }
+
+
 
         private Dictionary<IPersistEntity, int>? _entitiesPerformanceGroupNumbers;
         public Dictionary<IPersistEntity, int>? EntitiesPerformanceGroupNumbers
@@ -1533,6 +1545,9 @@ namespace InventoryCreator.ViewModel
                     context.CreateContext(ProgressReporting);
                     DrawingControl.ProgressReport = ProgressReporting;
                     Model = model;
+                    GlobalIdIfcElements = Model.Instances
+                                               .OfType<IIfcElement>()
+                                               .ToDictionary(e => e.GlobalId.ToString(), e => e);
                     //OpeningIfcProgressPercent = 0;
                     //OpeningIfcProgressStatus = "Creating Visuals";
                     //var progressReport = new Progress<int>(i => OpeningIfcProgressPercent = i);
@@ -1634,7 +1649,7 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        //TODO: function to read saved inventory, pass performancegroup assignments to the function below, and return an inventory. Rename inventory and save changes in original saved inventory.
+        
 
         /// <summary>
         /// Return an inventory from given IFC model. Model is opened "silently", not displayed on the visual control of the GUI.
@@ -2449,7 +2464,7 @@ namespace InventoryCreator.ViewModel
                             {
                                 foreach(var item in items)
                                 {
-                                    var curtainWall = Model!.Instances[item.EntityLabel] as IIfcCurtainWall;//TODO: there seems to be a problem because of using EntityLabel, which is not unique among different models!
+                                    var curtainWall = GlobalIdIfcElements[item.GlobalId!] as IIfcCurtainWall;
                                     if (curtainWall is not null)
                                     {
                                         var plates = ElementGeometry.GetIfcCurtainWallPlates(curtainWall);
@@ -2465,18 +2480,13 @@ namespace InventoryCreator.ViewModel
                             }
                             else
                             {
-                                //elements = items.Select(i => Model!.Instances[i.EntityLabel]).ToList();
-                                elements = items.Select(i => Model!.Instances.OfType<IIfcElement>().Where(e => e.GlobalId == i.GlobalId).FirstOrDefault() as IPersistEntity).ToList(); //This seems to fix the problem, but is a bit slow
+                                elements = items.Select(i => GlobalIdIfcElements[i.GlobalId!] as IPersistEntity).ToList();
                             }
 
                             foreach (var element in elements)
                             {
                                 if (element is IPersistEntity entity)
                                 {
-                                    if (element.EntityLabel == 134790)
-                                    {
-                                        var x = 1;
-                                    }
                                     elementStates.Add(Tuple.Create(entity, ds));
                                 }
                             }
@@ -2491,8 +2501,7 @@ namespace InventoryCreator.ViewModel
                                  .OrderBy(x => x.Item2)
                                  .ToDictionary(x => x.Item1,
                                                x => (int)x.Item2);
-                var mullion = Model.Instances.OfType<IIfcElement>().Where(i => i.EntityLabel == 134790).FirstOrDefault();
-                elementsStates.TryGetValue(mullion, out int oo);
+                
                 DrawingControl.ColorMesh(elementsStates);
             }
         }
@@ -3203,8 +3212,7 @@ namespace InventoryCreator.ViewModel
         public void ComputeDistanceFromNodes()
         {
             //TODO: check my calculations agains what's obtained from unions of bounding boxes.
-            //TODO: gather inventories from different models in one place
-            //TODO: serialization for PACT
+
 
             if (BuildingInventory is not null && OpenSeesResults is not null)
             {
