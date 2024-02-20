@@ -17,6 +17,7 @@ using System.Diagnostics;
 using System.Diagnostics.Contracts;
 using System.IO;
 using System.Linq;
+using System.Reflection.Metadata.Ecma335;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using System.Windows;
@@ -471,13 +472,13 @@ namespace InventoryCreator.ViewModel
         }
 
         // This is temporary
-        private StructuralAnalysisResults? _openSeesResults;
-        public StructuralAnalysisResults? OpenSeesResults
+        private StructuralAnalysisResults? _StructuralAnalysisResults;
+        public StructuralAnalysisResults? StructuralAnalysisResults
         {
-            get { return _openSeesResults; }
+            get { return _StructuralAnalysisResults; }
             set 
             {
-                _openSeesResults = value;
+                _StructuralAnalysisResults = value;
                 OnPropertyChanged();
             }
         }
@@ -540,6 +541,8 @@ namespace InventoryCreator.ViewModel
         public ObservableCollection<int> RealizationNumber { get; set; } = new();
 
 
+        private int _selectedRealizationNumberIndex;
+
         private int _selectedRealizationNumber;
         public int SelectedRealizationNumber
         {
@@ -547,6 +550,7 @@ namespace InventoryCreator.ViewModel
             set
             {
                 _selectedRealizationNumber = value;
+                _selectedRealizationNumberIndex = value > 0 ? RealizationNumber.ToList().FindIndex(n => n == SelectedRealizationNumber) : RealizationNumber.ToList().Last();
                 OnPropertyChanged();
                 if (PactResultMatrix is not null && _selectedAnalysisDamageStatesMatrix is not null)
                 {
@@ -596,6 +600,42 @@ namespace InventoryCreator.ViewModel
                 OnPropertyChanged();
             }
         }
+
+        private double _realizationRepairCostIncludingCollapseOrResDrift;
+        public double RealizationRepairCostIncludingCollapseOrResDrift
+        {
+            get { return _realizationRepairCostIncludingCollapseOrResDrift; }
+            set
+            {
+                _realizationRepairCostIncludingCollapseOrResDrift = value;
+                OnPropertyChanged();
+            }
+        }
+
+
+        private bool _selectedRealizationCollapsed;
+        public bool SelectedRealizationCollapsed
+        {
+            get { return _selectedRealizationCollapsed; }
+            set
+            {
+                _selectedRealizationCollapsed = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private bool _selectedRealizationResDriftFailed;
+        public bool SelectedRealizationResDriftFailed
+        {
+            get { return _selectedRealizationResDriftFailed; }
+            set
+            {
+                _selectedRealizationResDriftFailed = value;
+                OnPropertyChanged();
+            }
+        }
+
+
 
         //TODO: try te precompute the dictionaries needed for the coloring
         //private readonly Dictionary<AnalysisRunResult, Dictionary<string, DamageState[]>> _analysisPerformanceGroupResults;
@@ -1062,26 +1102,26 @@ namespace InventoryCreator.ViewModel
                                 obj => true);
 
         public ICommand WritePerformanceGroupsToFileCommand
-            => new RelayCommand(obj => PactInputGen.WritePerformanceGroupsToPactFile(PerformanceGroups),
+            => new RelayCommand(obj => PactInputGen.WritePerformanceGroupsToPactFile(PerformanceGroups, PactBaseInputFile),
                                 obj => obj is not null && PerformanceGroups.Count > 0);
 
         public ICommand WriteEdpArraysToFileCommand
-            => new RelayCommand(obj => PactInputGen.WriteEdpArraysToPactFile(EdpArrays),
+            => new RelayCommand(obj => PactInputGen.WriteEdpArraysToPactFile(EdpArrays, PactBaseInputFile),
                                 obj => obj is not null && EdpArrays.Count > 0);
 
         public ICommand WriteToPactInputFileCommand
-            => new RelayCommand(obj => PactInputGen.WriteToPactFile(PerformanceGroups.Where(pg => pg.EDPGroupName != "None"), EdpArrays),
+            => new RelayCommand(obj => PactInputGen.WriteToPactFile(PerformanceGroups.Where(pg => pg.EDPGroupName != "None"), EdpArrays, PactBaseInputFile),
                                 obj => obj is not null && EdpArrays.Count > 0);
 
-        //public LoadModelCommand LoadModelCommand => new(this);
+        
         public ICommand LoadModelCommand
             => new RelayCommand(obj => LoadModel(), obj => true);
 
         public InventoryGridSelectionToVMSelectionCommand DataGridSelectionToVMCommand => new(this);
         public SaveInventoryToCsvCommand SaveInventoryToCsvCommand => new(this);
-        //public RectangleSelectionCommand RectangleSelectionCommand { get; set; }
-        public ICommand LoadOpenSeesResultsCommand
-            => new RelayCommand(obj => LoadOpenSeesResults(), obj => obj is StructuralAnalysisModel);
+        
+        public ICommand LoadStructuralAnalysisResultsCommand
+            => new RelayCommand(obj => LoadStructuralAnalysisResults(), obj => obj is StructuralAnalysisModel);
 
         public ICommand CreatePerformanceGroupsCommand
             => new RelayCommand(obj => CreatePerformanceGroups(), obj => GroupedBuildingComponents.Count > 0);
@@ -1419,6 +1459,7 @@ namespace InventoryCreator.ViewModel
                         RealizationNumber.Add(real);
                     }
                     RealizationNumber.Add(0);
+                    SelectedRealizationNumber = RealizationNumber.First();
                 }
 
                 if (PactResultMatrix is not null)
@@ -1430,10 +1471,13 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        public void OnRepairCostChangedChanged()
+        public void OnRepairCostChanged()
         {
             RealizationRepairCost = SelectedAnalysisPgResults.Select(r => r.RepairCost).Sum();
             RealizationRepairCostAdjusted = RealizationRepairCost * TimeRegionCostFactor;
+            //int realIndex = RealizationNumber.ToList().FindIndex(n => n == SelectedRealizationNumber);
+            double collapsedRepairCost = SelectedAnalysisRun.TotalRepairCost[_selectedRealizationNumberIndex];
+            RealizationRepairCostIncludingCollapseOrResDrift = collapsedRepairCost > 0.0 ? collapsedRepairCost : RealizationRepairCostAdjusted;
         }
 
         public void UpdateSelectedPGResults()
@@ -1443,14 +1487,20 @@ namespace InventoryCreator.ViewModel
                 if (SelectedRealizationNumber != 0)
                 {
                     int realIndex = RealizationNumber.ToList().FindIndex(n => n == SelectedRealizationNumber);
-                    SelectedAnalysisPerformanceGroupResult = PactResultMatrix
-                                                                .PerformanceGroupResultMatrix
-                                                                .PerformanceGroupIdIndexes
-                                                                .ToDictionary(pgr => pgr.Key,
-                                                                              pgr => _selectedAnalysisDamageStatesMatrix[pgr.Value, realIndex]);
+                    SelectedAnalysisPerformanceGroupResult = GuidToDamageState(PactResultMatrix, _selectedAnalysisDamageStatesMatrix, realIndex);
                 }
             }
         }
+
+
+        public static Dictionary<string, DamageState> GuidToDamageState(PactResultMatrix pactResults, DamageState[,] damageStates, int realizationIndex)
+        {
+            return pactResults.PerformanceGroupResultMatrix
+                              .PerformanceGroupIdIndexes
+                              .ToDictionary(pgr => pgr.Key,
+                                            pgr => damageStates[pgr.Value, realizationIndex]);
+        }
+
 
         private void UpdateRealizationResults()
         {
@@ -1468,7 +1518,9 @@ namespace InventoryCreator.ViewModel
                         {
                             SelectedAnalysisPgResults.Add(real);
                         }
-                        OnRepairCostChangedChanged();
+                        SelectedRealizationCollapsed = SelectedAnalysisRun.CollapseFailed[_selectedRealizationNumberIndex];
+                        SelectedRealizationResDriftFailed = SelectedAnalysisRun.ResidualDriftFailed[_selectedRealizationNumberIndex];
+                        OnRepairCostChanged();
                     }
                 }
             }
@@ -1858,7 +1910,7 @@ namespace InventoryCreator.ViewModel
                     AssignStoreyNumberFromItemZcg(); //Doing this again because the AddBuildingStoreyAlias undoes the effect
                     AddStructuralAnalysisModel();
                     HideStructuralAnalysisModel();
-                    LoadOpenSeesResults();
+                    LoadStructuralAnalysisResults();
                     UpdateGroupedComponents();
                     UpdateObservableBuildingComponents();
                     OnPropertyChanged(nameof(BuildingInventory));
@@ -2309,7 +2361,7 @@ namespace InventoryCreator.ViewModel
             InventoryComputationTime = string.Empty;
             StoreyAliases = null;
             ColouredByPerformanceGroupNumber = false;
-            OpenSeesResults = null;
+            StructuralAnalysisResults = null;
             PerformanceGroups.Clear();
             EdpArrays.Clear();
             //PactResultMatrix = null; It may be the case of changing an IFC model but keeping the same Pact results
@@ -3009,7 +3061,7 @@ namespace InventoryCreator.ViewModel
             };
             AddBuildingStoreysAlias(storeyAliases);
             AddStructuralAnalysisModel();
-            LoadOpenSeesResults();
+            LoadStructuralAnalysisResults();
             UpdateGroupedComponents();
             UpdateObservableBuildingComponents();
             OnPropertyChanged(nameof(BuildingInventory));
@@ -3026,15 +3078,35 @@ namespace InventoryCreator.ViewModel
         }
 
         //TODO: hardcoded results here; add user input to select files
-        private const string nodeOutputFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\python\node_output_df.csv";
-        private const string driftOutputFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\python\drift_output_df.csv";
-
-        public void LoadOpenSeesResults()
+        private string _nodeOutputFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\python\node_output_df.csv";
+        public string NodeOutputFile
         {
-            OpenSeesResults = new StructuralAnalysisResults(nodeOutputFile, driftOutputFile);
+            get { return _nodeOutputFile; }
+            set
+            {
+                _nodeOutputFile = value;
+                OnPropertyChanged();
+            }
+        }
 
-            List<int> nodesWithDrift = OpenSeesResults.DriftsOutput.Select(dr => dr.TopNodeId).Distinct().ToList();
-            List<int> nodesWithResp = OpenSeesResults.NodesOutput.Select(d => d.NodeId).Distinct().ToList();
+        private string _driftOutputFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\python\drift_output_df.csv";
+        public string DriftOutputFile
+        {
+            get { return _driftOutputFile; }
+            set
+            {
+                _driftOutputFile = value;
+                OnPropertyChanged();
+            }
+        }
+
+
+        public void LoadStructuralAnalysisResults()
+        {
+            StructuralAnalysisResults = new StructuralAnalysisResults(NodeOutputFile, DriftOutputFile);
+
+            List<int> nodesWithDrift = StructuralAnalysisResults.DriftsOutput.Select(dr => dr.TopNodeId).Distinct().ToList();
+            List<int> nodesWithResp = StructuralAnalysisResults.NodesOutput.Select(d => d.NodeId).Distinct().ToList();
 
             foreach (int nodeId in nodesWithDrift)
             {
@@ -3055,7 +3127,7 @@ namespace InventoryCreator.ViewModel
         public void CreatePerformanceGroups()
         {
             PerformanceGroups.Clear();            
-            var pgs = PactInputGen.InventoryToPG(GroupedBuildingComponents, POPULATIONNAME);            
+            var pgs = PactInputGen.InventoryToPG(GroupedBuildingComponents, PopultationName);            
             foreach ( var pg in pgs )
             {
                 PerformanceGroups.Add(pg);
@@ -3074,9 +3146,9 @@ namespace InventoryCreator.ViewModel
             }            
         }
 
-        public void CreateEdpArrays() //TODO: hardcoded names in here
+        public void CreateEdpArrays() //TODO: Get these from Pact base input file
         {
-            if (OpenSeesResults is not null)
+            if (StructuralAnalysisResults is not null)
             {
                 Dictionary<string, string> analysisNameAlias = new()
                 {
@@ -3094,7 +3166,7 @@ namespace InventoryCreator.ViewModel
 
                 foreach (var analysis in analysisNameAlias)
                 {
-                    var edpArrays = PactInputGen.OpenSeesResultsToEdpArrays(PerformanceGroups.Where(pg => pg.EDPGroupName != "None"), OpenSeesResults, analysis.Key, analysisNameAlias).OrderBy(e => e.EDPTypeName);
+                    var edpArrays = PactInputGen.StructuralAnalysisResultsToEdpArrays(PerformanceGroups.Where(pg => pg.EDPGroupName != "None"), StructuralAnalysisResults, analysis.Key, analysisNameAlias).OrderBy(e => e.EDPTypeName);
 
                     foreach (var edpArr in edpArrays)
                     {
@@ -3176,13 +3248,96 @@ namespace InventoryCreator.ViewModel
         }
 
         //TODO: these hardcoded values need proper handling
-        private readonly string StructuralAnalysisNodesFile = @"C:\\Users\\Joaquin\\Dropbox\\BuildingProjects\\FEMAP58_Test_2\\Nodes.csv";
-        private readonly string StructuralAnalysisElementsFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\\Elements.csv";
-        private readonly string POPULATIONNAME = "Healthcare";
+
+        //private readonly static string _filePath = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\Pact_BIMinventory_1\";
+        //private readonly static string _fileName = "BaseInput.xml";
+
+        private string _pactBaseInputFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\Pact_BIMinventory_1\BaseInput.xml";
+        public string PactBaseInputFile
+        {
+            get { return _pactBaseInputFile; }
+            set
+            {
+                _pactBaseInputFile = value;
+                OnPropertyChanged();
+            }
+        }
+
+
+        private string _structuralAnalysisNodesFile = @"C:\\Users\\Joaquin\\Dropbox\\BuildingProjects\\FEMAP58_Test_2\\Nodes.csv";
+        public string StructuralAnalysisNodesFile
+        {
+            get { return _structuralAnalysisNodesFile; }
+            set
+            {
+                _structuralAnalysisNodesFile = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private string _structuralAnalysisElementsFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\\Elements.csv";
+        public string StructuralAnalysisElementsFile
+        {
+            get { return _structuralAnalysisElementsFile; }
+            set
+            {
+                _structuralAnalysisElementsFile = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private double _modelOffsetX = -51.9;
+        public double ModelOffsetX
+        {
+            get { return _modelOffsetX; }
+            set
+            {
+                _modelOffsetX = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private double _modelOffsetY = 0;
+        public double ModelOffsetY
+        {
+            get { return _modelOffsetY; }
+            set
+            {
+                _modelOffsetY = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private double _modelOffsetZ = -0.6;
+        public double ModelOffsetZ
+        {
+            get { return _modelOffsetZ; }
+            set
+            {
+                _modelOffsetZ = value;
+                OnPropertyChanged();
+            }
+        }
+
+        //TODO: get this from Pact base input file
+        private string _populationName = "Healthcare";
+        public string PopultationName
+        {
+            get { return _populationName; }
+            set
+            {
+                _populationName = value;
+                OnPropertyChanged();
+            }
+        }
+
+        //private readonly string StructuralAnalysisNodesFile = @"C:\\Users\\Joaquin\\Dropbox\\BuildingProjects\\FEMAP58_Test_2\\Nodes.csv";
+        //private readonly string StructuralAnalysisElementsFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\\Elements.csv";
+        //private readonly string POPULATIONNAME = "Healthcare";
         //Offset between the IFC models and the analysis model in S-FRAME for the 2-storey clinic building
-        private readonly double ModelOffsetX = -51.9;
-        private readonly double ModelOffsetY = 0;
-        private readonly double ModelOffsetZ = -0.6;
+        //private readonly double ModelOffsetX = -51.9;
+        //private readonly double ModelOffsetY = 0;
+        //private readonly double ModelOffsetZ = -0.6;
 
         public void DisplayStructuralAnalysisNodeTags()
         {
@@ -3214,18 +3369,18 @@ namespace InventoryCreator.ViewModel
             //TODO: check my calculations agains what's obtained from unions of bounding boxes.
 
 
-            if (BuildingInventory is not null && OpenSeesResults is not null)
+            if (BuildingInventory is not null && StructuralAnalysisResults is not null)
             {
                 if (BuildingInventory.BuildingComponents is not null)
                 {
                     BuildingInventory.BuildingComponents = new List<InventoryItem>(
-                        Utils.AddClosestNodeNumber(BuildingInventory.BuildingComponents!, StructuralAnalysisModel!, OpenSeesResults));
+                        Utils.AddClosestNodeNumber(BuildingInventory.BuildingComponents!, StructuralAnalysisModel!, StructuralAnalysisResults));
                 }
                 
                 if (BuildingInventory.GroupedBuildingComponents is not null)
                 {
                     BuildingInventory.GroupedBuildingComponents = new List<InventoryItem>(
-                        Utils.AddClosestNodeNumber(BuildingInventory.GroupedBuildingComponents!, StructuralAnalysisModel!, OpenSeesResults));
+                        Utils.AddClosestNodeNumber(BuildingInventory.GroupedBuildingComponents!, StructuralAnalysisModel!, StructuralAnalysisResults));
                 }
                 
                 UpdateObservableBuildingComponents();

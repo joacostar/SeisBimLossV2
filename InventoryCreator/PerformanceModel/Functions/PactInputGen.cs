@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Xml.Linq;
 using System.Xml.Serialization;
 using InventoryCreator.PerformanceModel.StructuralAnalysis;
 using PactHelper.Classes;
+//using PactHelper.ResultsClasses;
 using static InventoryCreator.PerformanceModel.FragilityUtils;
 
 namespace InventoryCreator.PerformanceModel.Functions
@@ -19,8 +21,8 @@ namespace InventoryCreator.PerformanceModel.Functions
 
     public static class PactInputGen
     {
-        private readonly static string _filePath = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\Pact_BIMinventory_1\";
-        private readonly static string _fileName = "BaseInput.xml";
+        //private readonly static string _filePath = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\Pact_BIMinventory_1\";
+        //private readonly static string _fileName = "BaseInput.xml";
 
         public static IEnumerable<PerformanceGroup> InventoryToPG(IEnumerable<InventoryItem> items, string populationName,
             double quantityUncertainty = 0.0, double correlationCoeff = 1.0)
@@ -109,15 +111,16 @@ namespace InventoryCreator.PerformanceModel.Functions
             return performanceGroups;
         }
 
-        public static IEnumerable<EDPArray> OpenSeesResultsToEdpArrays(IEnumerable<PerformanceGroup> pgs,
-            StructuralAnalysisResults openSeesResults, string analysisSeriesName, Dictionary<string, string> analysisNameAlias)
+        
+        public static IEnumerable<EDPArray> StructuralAnalysisResultsToEdpArrays(IEnumerable<PerformanceGroup> pgs,
+            StructuralAnalysisResults results, string analysisSeriesName, Dictionary<string, string> analysisNameAlias)
         {
             var edpTags = pgs.Select(pg => pg.EDPGroupName)
                              .Distinct()
                              .ToList();
             List<EdpArrayParameter> edpParams = edpTags.Select(ParseEdpGroupName).ToList();
             List<EDPArray> edpArrays = new();
-            int numberOfEarthquakes = openSeesResults.GetNumberOfLoadCases(analysisSeriesName);
+            int numberOfEarthquakes = results.GetNumberOfLoadCases(analysisSeriesName);
 
             foreach (var e in edpParams)
             {
@@ -132,9 +135,9 @@ namespace InventoryCreator.PerformanceModel.Functions
                     EDPGroupName = CreateEdpGroupName(e.EdpType, e.NodeNumber), //TODO: I should not be recreating these!
                     Array = e.EdpType switch
                     {
-                        NodeResponseType.RelativeDisplacementRatio => GetDriftResponseArray(openSeesResults, e, analysisSeriesName, PlanDirection.X),
-                        NodeResponseType.Acceleration => GetNodeResponseArray(openSeesResults, e, analysisSeriesName, PlanDirection.X),
-                        NodeResponseType.Velocity => GetNodeResponseArray(openSeesResults, e, analysisSeriesName, PlanDirection.X),
+                        NodeResponseType.RelativeDisplacementRatio => GetDriftResponseArray(results, e, analysisSeriesName, PlanDirection.X),
+                        NodeResponseType.Acceleration => GetNodeResponseArray(results, e, analysisSeriesName, PlanDirection.X),
+                        NodeResponseType.Velocity => GetNodeResponseArray(results, e, analysisSeriesName, PlanDirection.X),
                         _ => throw new ArgumentException("Only drift, acceleration, or velocity considered."),
                     },
                 });
@@ -150,9 +153,9 @@ namespace InventoryCreator.PerformanceModel.Functions
                     EDPGroupName = CreateEdpGroupName(e.EdpType, e.NodeNumber), //TODO: I should not be recreating these!
                     Array = e.EdpType switch
                     {
-                        NodeResponseType.RelativeDisplacementRatio => GetDriftResponseArray(openSeesResults, e, analysisSeriesName, PlanDirection.Y),
-                        NodeResponseType.Acceleration => GetNodeResponseArray(openSeesResults, e, analysisSeriesName, PlanDirection.Y),
-                        NodeResponseType.Velocity => GetNodeResponseArray(openSeesResults, e, analysisSeriesName, PlanDirection.Y),
+                        NodeResponseType.RelativeDisplacementRatio => GetDriftResponseArray(results, e, analysisSeriesName, PlanDirection.Y),
+                        NodeResponseType.Acceleration => GetNodeResponseArray(results, e, analysisSeriesName, PlanDirection.Y),
+                        NodeResponseType.Velocity => GetNodeResponseArray(results, e, analysisSeriesName, PlanDirection.Y),
                         _ => throw new ArgumentException("Only drift, acceleration, or velocity considered."),
                     },
                 });
@@ -339,7 +342,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                 {
                     "X" => PlanDirection.X,
                     "Y" => PlanDirection.Y,
-                    "NONDIRECTIONAL" => PlanDirection.X, //TODO: this is just a test, go back to Nondirectional
+                    "NONDIRECTIONAL" => PlanDirection.Nondirectional, //TODO: this is just a test, go back to Nondirectional //Done?
                     _ => throw new ArgumentException("Only X, Y, or nondirectional recognized.")
                 };
                 nodeResType = terms[3].ToUpper() switch
@@ -400,6 +403,8 @@ namespace InventoryCreator.PerformanceModel.Functions
             dir?.Add(PrepareXmlSerializer<PerformanceGroup>(pg));
         }
 
+        
+
         public static void AddEdpArrayToPactXml(XDocument project, EDPArray edpArr)
         {
             string analysisName = edpArr.AnalysisName;
@@ -441,30 +446,55 @@ namespace InventoryCreator.PerformanceModel.Functions
             }
         }
 
-        public static void WritePerformanceGroupsToPactFile(IEnumerable<PerformanceGroup> performanceGroups)
+        //WRITE FUNCTIONS
+        public static void SaveXDocumentWithBaseFileName(XDocument? project, string baseInputFile)
         {
-            XDocument? project = XDocument.Load(_filePath + _fileName); //TODO: add user input for this
+            if (project is not null)
+            {
+                string? directory = Path.GetDirectoryName(baseInputFile);
+                string? fileNameNoExt = Path.GetFileNameWithoutExtension(baseInputFile);
+
+                if (directory is not null && fileNameNoExt is not null)
+                {
+                    string fileName = $"{fileNameNoExt}_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.xml";
+                    project.Save(Path.Combine(directory, fileName));
+                }
+            }
+            else
+            {
+                throw new Exception("XDocument was null");
+            }
+        }
+
+
+        public static void WritePerformanceGroupsToPactFile(IEnumerable<PerformanceGroup> performanceGroups, string baseInputFile)
+        {
+            XDocument? project = XDocument.Load(baseInputFile);
 
             foreach (var pg in performanceGroups)
             {
                 AddPerformanceGroupToPactXml(project, pg);
             }
-            project.Save(_filePath + $"XdocumentText_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.xml");
+
+            SaveXDocumentWithBaseFileName(project, baseInputFile);
         }
 
-        public static void WriteEdpArraysToPactFile(IEnumerable<EDPArray> edpArrays)
+        public static void WriteEdpArraysToPactFile(IEnumerable<EDPArray> edpArrays, string baseInputFile)
         {
-            XDocument? project = XDocument.Load(_filePath + _fileName); //TODO: add user input for this
+            XDocument? project = XDocument.Load(baseInputFile);
+
             foreach (var edpArr in edpArrays)
             {
                 AddEdpArrayToPactXml(project, edpArr);
             }
-            project.Save(_filePath + $"XdocumentText_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.xml");
+
+            SaveXDocumentWithBaseFileName(project, baseInputFile);
         }
 
-        public static void WriteToPactFile(IEnumerable<PerformanceGroup> performanceGroups, IEnumerable<EDPArray> edpArrays)
+        public static void WriteToPactFile(IEnumerable<PerformanceGroup> performanceGroups, IEnumerable<EDPArray> edpArrays, string baseInputFile)
         {
-            XDocument? project = XDocument.Load(_filePath + _fileName);  //TODO: add user input for this
+            XDocument? project = XDocument.Load(baseInputFile);
+
             foreach (var pg in performanceGroups)
             {
                 AddPerformanceGroupToPactXml(project, pg);
@@ -473,7 +503,8 @@ namespace InventoryCreator.PerformanceModel.Functions
             {
                 AddEdpArrayToPactXml(project, edpArr);
             }
-            project.Save(_filePath + $"XdocumentText_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.xml");
+
+            SaveXDocumentWithBaseFileName(project, baseInputFile);
         }
 
 

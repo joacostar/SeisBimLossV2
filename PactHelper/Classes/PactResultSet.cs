@@ -253,10 +253,33 @@ namespace PactHelper.Classes
         public byte AnalysisNumber;
         public string? AnalysisName { get; set; }
         public int NumberOfRealizations { get; set; }
+        public bool[] CollapseFailed { get; set; }
+        public bool[] ResidualDriftFailed { get; set; }
+        public double[] TotalRepairCost { get; set; }
 
         public override string ToString()
         {
             return $"{AnalysisNumber} - {AnalysisName}";
+        }
+
+        public AnalysisRunResult(byte analysisNumber, string? analysisName, int numberOfRealizations, bool[] collapseFailed, bool[] residualDriftFailed, double[] totalRepairCost)
+        {
+            AnalysisNumber = analysisNumber;
+            AnalysisName = analysisName;
+            NumberOfRealizations = numberOfRealizations;
+            CollapseFailed = collapseFailed;
+            ResidualDriftFailed = residualDriftFailed;
+            TotalRepairCost = totalRepairCost;
+        }
+
+        public AnalysisRunResult(byte analysisNumber, string? analysisName, int numberOfRealizations)
+        {
+            AnalysisNumber = analysisNumber;
+            AnalysisName = analysisName;
+            NumberOfRealizations = numberOfRealizations;
+            CollapseFailed = new bool [numberOfRealizations];
+            ResidualDriftFailed = new bool[numberOfRealizations];
+            TotalRepairCost = new double [numberOfRealizations];
         }
     }
 
@@ -331,241 +354,241 @@ namespace PactHelper.Classes
             </ItemGroup>
           </PG>
         */
-        public static PerformanceGroupResultMatrix ReadFromXmlFile(string filePath, IProgress<int> progress)
-        {
-            progress.Report(0);
-            XElement tempPGelement;
-            Dictionary<string, int> pgIdIndexes = new();
-            Dictionary<AnalysisRunResult, DamageState[,]> damageStates = new();
-            List<AnalysisRunResult> analysisResults = new();
-            int totalRecordNum;
-            int recordCount;
-            int recordCountUpdate;
-            int pgCount;
-            var settings =
-            new XmlReaderSettings
-            {
-                ConformanceLevel = ConformanceLevel.Fragment,
-                IgnoreWhitespace = true
-            };
-            using (XmlReader reader = XmlReader.Create(filePath, settings))
-            {
-                reader.ReadToFollowing("Project");
-                XmlReader projectReader = reader.ReadSubtree();
-                projectReader.ReadToFollowing("Building");
-                XmlReader buildingReader = projectReader.ReadSubtree();
+        //public static PerformanceGroupResultMatrix ReadFromXmlFile(string filePath, IProgress<int> progress)
+        //{
+        //    progress.Report(0);
+        //    XElement tempPGelement;
+        //    Dictionary<string, int> pgIdIndexes = new();
+        //    Dictionary<AnalysisRunResult, DamageState[,]> damageStates = new();
+        //    List<AnalysisRunResult> analysisResults = new();
+        //    int totalRecordNum;
+        //    int recordCount;
+        //    int recordCountUpdate;
+        //    int pgCount;
+        //    var settings =
+        //    new XmlReaderSettings
+        //    {
+        //        ConformanceLevel = ConformanceLevel.Fragment,
+        //        IgnoreWhitespace = true
+        //    };
+        //    using (XmlReader reader = XmlReader.Create(filePath, settings))
+        //    {
+        //        reader.ReadToFollowing("Project");
+        //        XmlReader projectReader = reader.ReadSubtree();
+        //        projectReader.ReadToFollowing("Building");
+        //        XmlReader buildingReader = projectReader.ReadSubtree();
 
-                // Inside <Building/> identify performance groups and assign integer id to each
-                pgCount = 0;
-                while (buildingReader.ReadToFollowing("PerformanceGroup"))
-                {
-                    buildingReader.ReadToDescendant("Id");
-                    var pgId = buildingReader.ReadElementContentAsString();
-                    pgIdIndexes.Add(pgId, pgCount);
-                    pgCount++;                    
-                }
+        //        // Inside <Building/> identify performance groups and assign integer id to each
+        //        pgCount = 0;
+        //        while (buildingReader.ReadToFollowing("PerformanceGroup"))
+        //        {
+        //            buildingReader.ReadToDescendant("Id");
+        //            var pgId = buildingReader.ReadElementContentAsString();
+        //            pgIdIndexes.Add(pgId, pgCount);
+        //            pgCount++;                    
+        //        }
                 
-                // Still inside <Building/> read analysis series names
-                projectReader.ReadToFollowing("AnalysisCases");
-                XmlReader analysisCasesReader = projectReader.ReadSubtree();
-                byte aCount = 0;
-                int numReal = 0;
-                while (analysisCasesReader.Read())
-                {
-                    if (analysisCasesReader.NodeType == XmlNodeType.Element && analysisCasesReader.Name == "Analysis")
-                    {
-                        analysisCasesReader.ReadToDescendant("AnalysisName");
-                        string analysisName = analysisCasesReader.ReadElementContentAsString();
-                        analysisCasesReader.ReadToNextSibling("NumRealizations");
-                        numReal = analysisCasesReader.ReadElementContentAsInt();
-                        analysisResults.Add(new AnalysisRunResult
-                        {
-                            AnalysisName = analysisName,
-                            AnalysisNumber = aCount,
-                            NumberOfRealizations = numReal
-                        });
-                        aCount++;
-                    }
-                }
-                totalRecordNum = aCount * numReal * pgCount; // All analyses have same number of realizations
-                recordCount = 0;
-                recordCountUpdate = 0;
-                // Get damage states for each performance group per analysis
-                while (reader.ReadToFollowing("Analysis"))
-                {
-                    XmlReader individualAnalysisReader = reader.ReadSubtree();
-                    individualAnalysisReader.ReadToDescendant("AnalysisNum");
+        //        // Still inside <Building/> read analysis series names
+        //        projectReader.ReadToFollowing("AnalysisCases");
+        //        XmlReader analysisCasesReader = projectReader.ReadSubtree();
+        //        byte aCount = 0;
+        //        int numReal = 0;
+        //        while (analysisCasesReader.Read())
+        //        {
+        //            if (analysisCasesReader.NodeType == XmlNodeType.Element && analysisCasesReader.Name == "Analysis")
+        //            {
+        //                analysisCasesReader.ReadToDescendant("AnalysisName");
+        //                string analysisName = analysisCasesReader.ReadElementContentAsString();
+        //                analysisCasesReader.ReadToNextSibling("NumRealizations");
+        //                numReal = analysisCasesReader.ReadElementContentAsInt();
+        //                analysisResults.Add(new AnalysisRunResult
+        //                {
+        //                    AnalysisName = analysisName,
+        //                    AnalysisNumber = aCount,
+        //                    NumberOfRealizations = numReal
+        //                });
+        //                aCount++;
+        //            }
+        //        }
+        //        totalRecordNum = aCount * numReal * pgCount; // All analyses have same number of realizations
+        //        recordCount = 0;
+        //        recordCountUpdate = 0;
+        //        // Get damage states for each performance group per analysis
+        //        while (reader.ReadToFollowing("Analysis"))
+        //        {
+        //            XmlReader individualAnalysisReader = reader.ReadSubtree();
+        //            individualAnalysisReader.ReadToDescendant("AnalysisNum");
                     
-                    byte currentAnalysisNum = (byte)individualAnalysisReader.ReadElementContentAsInt();
-                    AnalysisRunResult currentAnalysisResult = analysisResults.Where(a => a.AnalysisNumber == currentAnalysisNum).FirstOrDefault();
-                    int currentRealNum = currentAnalysisResult.NumberOfRealizations;
-                    DamageState[,] currentDamageStates = new DamageState[pgCount, currentRealNum];
-                    while (individualAnalysisReader.ReadToFollowing("Realization"))
-                    //while (individualAnalysisReader.Read())
-                    {
-                        //if (individualAnalysisReader.NodeType == XmlNodeType.Element && individualAnalysisReader.Name == "Realization")
-                        //{
-                        var realizationReader = individualAnalysisReader.ReadSubtree();
-                            realizationReader.ReadToDescendant("AnalysisNum");
-                            byte analysisNum = (byte)realizationReader.ReadElementContentAsInt();
-                            int realNum = realizationReader.ReadElementContentAsInt();
+        //            byte currentAnalysisNum = (byte)individualAnalysisReader.ReadElementContentAsInt();
+        //            AnalysisRunResult currentAnalysisResult = analysisResults.Where(a => a.AnalysisNumber == currentAnalysisNum).FirstOrDefault();
+        //            int currentRealNum = currentAnalysisResult.NumberOfRealizations;
+        //            DamageState[,] currentDamageStates = new DamageState[pgCount, currentRealNum];
+        //            while (individualAnalysisReader.ReadToFollowing("Realization"))
+        //            //while (individualAnalysisReader.Read())
+        //            {
+        //                //if (individualAnalysisReader.NodeType == XmlNodeType.Element && individualAnalysisReader.Name == "Realization")
+        //                //{
+        //                var realizationReader = individualAnalysisReader.ReadSubtree();
+        //                    realizationReader.ReadToDescendant("AnalysisNum");
+        //                    byte analysisNum = (byte)realizationReader.ReadElementContentAsInt();
+        //                    int realNum = realizationReader.ReadElementContentAsInt();
 
-                            while (realizationReader.ReadToFollowing("PG"))
-                            {
-                                tempPGelement = XElement.Load(realizationReader.ReadSubtree());
-                                string Id = tempPGelement.Element("Id").Value;
-                                //realizationReader.ReadToDescendant("Id");
-                                //string Id = realizationReader.ReadElementContentAsString();
+        //                    while (realizationReader.ReadToFollowing("PG"))
+        //                    {
+        //                        tempPGelement = XElement.Load(realizationReader.ReadSubtree());
+        //                        string Id = tempPGelement.Element("Id").Value;
+        //                        //realizationReader.ReadToDescendant("Id");
+        //                        //string Id = realizationReader.ReadElementContentAsString();
                             
-                                XElement damageState = tempPGelement.Descendants("DamageState").FirstOrDefault();
-                                if (damageState != null)
-                                //if (realizationReader.ReadToFollowing("DamageState"))
-                                {
-                                    sbyte DSNum = (sbyte)Int32.Parse(damageState.Element("DSNum").Value);
-                                    //realizationReader.ReadToDescendant("DSNum");
-                                    //sbyte DSNum = (sbyte)realizationReader.ReadElementContentAsInt();
-                                    //DSNum = DSNum == (sbyte)0 ? (sbyte)-2 : DSNum;
-                                    currentDamageStates[pgIdIndexes[Id], realNum] = (DamageState)(DSNum == (sbyte)0 ? (sbyte)-2 : DSNum);
-                                }
-                                else
-                                {
-                                    currentDamageStates[pgIdIndexes[Id], realNum] = DamageState.NoDamage;
-                                }
-                                recordCount++;
-                                recordCountUpdate = (int)Math.Floor((double)recordCount / (double)totalRecordNum * 100.0);
-                                progress.Report(recordCountUpdate);
-                            }
-                        //}
-                    }
+        //                        XElement damageState = tempPGelement.Descendants("DamageState").FirstOrDefault();
+        //                        if (damageState != null)
+        //                        //if (realizationReader.ReadToFollowing("DamageState"))
+        //                        {
+        //                            sbyte DSNum = (sbyte)Int32.Parse(damageState.Element("DSNum").Value);
+        //                            //realizationReader.ReadToDescendant("DSNum");
+        //                            //sbyte DSNum = (sbyte)realizationReader.ReadElementContentAsInt();
+        //                            //DSNum = DSNum == (sbyte)0 ? (sbyte)-2 : DSNum;
+        //                            currentDamageStates[pgIdIndexes[Id], realNum] = (DamageState)(DSNum == (sbyte)0 ? (sbyte)-2 : DSNum);
+        //                        }
+        //                        else
+        //                        {
+        //                            currentDamageStates[pgIdIndexes[Id], realNum] = DamageState.NoDamage;
+        //                        }
+        //                        recordCount++;
+        //                        recordCountUpdate = (int)Math.Floor((double)recordCount / (double)totalRecordNum * 100.0);
+        //                        progress.Report(recordCountUpdate);
+        //                    }
+        //                //}
+        //            }
 
-                    damageStates.Add(currentAnalysisResult, currentDamageStates);
-                }
-            }
-            return new PerformanceGroupResultMatrix
-            {
-                PerformanceGroupIdIndexes = pgIdIndexes,
-                DamageStates = damageStates,
-            };
-        }
+        //            damageStates.Add(currentAnalysisResult, currentDamageStates);
+        //        }
+        //    }
+        //    return new PerformanceGroupResultMatrix
+        //    {
+        //        PerformanceGroupIdIndexes = pgIdIndexes,
+        //        DamageStates = damageStates,
+        //    };
+        //}
 
         // About twice as fast as the previous one
-        public static PerformanceGroupResultMatrix ReadFromXmlFile2(string filePath, IProgress<int> progress)
-        {
-            progress.Report(0);
-            XElement tempPGelement;
-            Dictionary<string, int> pgIdIndexes = new();
-            Dictionary<AnalysisRunResult, DamageState[,]> damageStates = new();
-            List<AnalysisRunResult> analysisResults = new();
-            int totalRecordNum;
-            int recordCount;
-            int recordCountUpdate;
-            int pgCount;
-            var settings =
-            new XmlReaderSettings
-            {
-                ConformanceLevel = ConformanceLevel.Fragment,
-                IgnoreWhitespace = true
-            };
-            using (XmlReader reader = XmlReader.Create(filePath, settings))
-            {
-                reader.ReadToFollowing("Project");
-                XmlReader projectReader = reader.ReadSubtree();
-                projectReader.ReadToFollowing("Building");
-                XmlReader buildingReader = projectReader.ReadSubtree();
+        //public static PerformanceGroupResultMatrix ReadFromXmlFile2(string filePath, IProgress<int> progress)
+        //{
+        //    progress.Report(0);
+        //    XElement tempPGelement;
+        //    Dictionary<string, int> pgIdIndexes = new();
+        //    Dictionary<AnalysisRunResult, DamageState[,]> damageStates = new();
+        //    List<AnalysisRunResult> analysisResults = new();
+        //    int totalRecordNum;
+        //    int recordCount;
+        //    int recordCountUpdate;
+        //    int pgCount;
+        //    var settings =
+        //    new XmlReaderSettings
+        //    {
+        //        ConformanceLevel = ConformanceLevel.Fragment,
+        //        IgnoreWhitespace = true
+        //    };
+        //    using (XmlReader reader = XmlReader.Create(filePath, settings))
+        //    {
+        //        reader.ReadToFollowing("Project");
+        //        XmlReader projectReader = reader.ReadSubtree();
+        //        projectReader.ReadToFollowing("Building");
+        //        XmlReader buildingReader = projectReader.ReadSubtree();
 
-                // Inside <Building/> identify performance groups and assign integer id to each
-                pgCount = 0;
-                while (buildingReader.ReadToFollowing("PerformanceGroup"))
-                {
-                    buildingReader.ReadToDescendant("Id");
-                    var pgId = buildingReader.ReadElementContentAsString();
-                    pgIdIndexes.Add(pgId, pgCount);
-                    pgCount++;
-                }
+        //        // Inside <Building/> identify performance groups and assign integer id to each
+        //        pgCount = 0;
+        //        while (buildingReader.ReadToFollowing("PerformanceGroup"))
+        //        {
+        //            buildingReader.ReadToDescendant("Id");
+        //            var pgId = buildingReader.ReadElementContentAsString();
+        //            pgIdIndexes.Add(pgId, pgCount);
+        //            pgCount++;
+        //        }
 
-                // Still inside <Building/> read analysis series names
-                projectReader.ReadToFollowing("AnalysisCases");
-                XmlReader analysisCasesReader = projectReader.ReadSubtree();
-                byte aCount = 0;
-                int numReal = 0;
-                while (analysisCasesReader.Read())
-                {
-                    if (analysisCasesReader.NodeType == XmlNodeType.Element && analysisCasesReader.Name == "Analysis")
-                    {
-                        analysisCasesReader.ReadToDescendant("AnalysisName");
-                        string analysisName = analysisCasesReader.ReadElementContentAsString();
-                        analysisCasesReader.ReadToNextSibling("NumRealizations");
-                        numReal = analysisCasesReader.ReadElementContentAsInt();
-                        analysisResults.Add(new AnalysisRunResult
-                        {
-                            AnalysisName = analysisName,
-                            AnalysisNumber = aCount,
-                            NumberOfRealizations = numReal
-                        });
-                        aCount++;
-                    }
-                }
+        //        // Still inside <Building/> read analysis series names
+        //        projectReader.ReadToFollowing("AnalysisCases");
+        //        XmlReader analysisCasesReader = projectReader.ReadSubtree();
+        //        byte aCount = 0;
+        //        int numReal = 0;
+        //        while (analysisCasesReader.Read())
+        //        {
+        //            if (analysisCasesReader.NodeType == XmlNodeType.Element && analysisCasesReader.Name == "Analysis")
+        //            {
+        //                analysisCasesReader.ReadToDescendant("AnalysisName");
+        //                string analysisName = analysisCasesReader.ReadElementContentAsString();
+        //                analysisCasesReader.ReadToNextSibling("NumRealizations");
+        //                numReal = analysisCasesReader.ReadElementContentAsInt();
+        //                analysisResults.Add(new AnalysisRunResult
+        //                {
+        //                    AnalysisName = analysisName,
+        //                    AnalysisNumber = aCount,
+        //                    NumberOfRealizations = numReal
+        //                });
+        //                aCount++;
+        //            }
+        //        }
 
-                totalRecordNum = aCount * numReal * pgCount; // All analyses have same number of realizations
-                recordCount = 0;
-                recordCountUpdate = 0;
-                // Get damage states for each performance group per analysis
-                XmlReader individualAnalysisReader;
-                XmlReader realizationReader;
-                XmlReader pgReader;
-                while (reader.ReadToFollowing("Analysis"))
-                {
-                    individualAnalysisReader = reader.ReadSubtree();
-                    individualAnalysisReader.ReadToDescendant("AnalysisNum");
+        //        totalRecordNum = aCount * numReal * pgCount; // All analyses have same number of realizations
+        //        recordCount = 0;
+        //        recordCountUpdate = 0;
+        //        // Get damage states for each performance group per analysis
+        //        XmlReader individualAnalysisReader;
+        //        XmlReader realizationReader;
+        //        XmlReader pgReader;
+        //        while (reader.ReadToFollowing("Analysis"))
+        //        {
+        //            individualAnalysisReader = reader.ReadSubtree();
+        //            individualAnalysisReader.ReadToDescendant("AnalysisNum");
 
-                    byte currentAnalysisNum = (byte)individualAnalysisReader.ReadElementContentAsInt();
-                    AnalysisRunResult currentAnalysisResult = analysisResults.Where(a => a.AnalysisNumber == currentAnalysisNum).FirstOrDefault();
-                    int currentRealNum = currentAnalysisResult.NumberOfRealizations;
-                    DamageState[,] currentDamageStates = new DamageState[pgCount, currentRealNum];
-                    sbyte ds;
-                    while (individualAnalysisReader.ReadToFollowing("Realization"))
-                    //while (individualAnalysisReader.Read())
-                    {
-                        //if (individualAnalysisReader.NodeType == XmlNodeType.Element && individualAnalysisReader.Name == "Realization")
-                        //{
-                        realizationReader = individualAnalysisReader.ReadSubtree();
-                        realizationReader.ReadToDescendant("AnalysisNum");
-                        byte analysisNum = (byte)realizationReader.ReadElementContentAsInt();
-                        int realNum = realizationReader.ReadElementContentAsInt();
+        //            byte currentAnalysisNum = (byte)individualAnalysisReader.ReadElementContentAsInt();
+        //            AnalysisRunResult currentAnalysisResult = analysisResults.Where(a => a.AnalysisNumber == currentAnalysisNum).FirstOrDefault();
+        //            int currentRealNum = currentAnalysisResult.NumberOfRealizations;
+        //            DamageState[,] currentDamageStates = new DamageState[pgCount, currentRealNum];
+        //            sbyte ds;
+        //            while (individualAnalysisReader.ReadToFollowing("Realization"))
+        //            //while (individualAnalysisReader.Read())
+        //            {
+        //                //if (individualAnalysisReader.NodeType == XmlNodeType.Element && individualAnalysisReader.Name == "Realization")
+        //                //{
+        //                realizationReader = individualAnalysisReader.ReadSubtree();
+        //                realizationReader.ReadToDescendant("AnalysisNum");
+        //                byte analysisNum = (byte)realizationReader.ReadElementContentAsInt();
+        //                int realNum = realizationReader.ReadElementContentAsInt();
 
-                        while (realizationReader.ReadToFollowing("PG"))
-                        {
-                            pgReader = realizationReader.ReadSubtree();
-                            pgReader.ReadToDescendant("Id");
-                            string Id = pgReader.ReadElementContentAsString();
+        //                while (realizationReader.ReadToFollowing("PG"))
+        //                {
+        //                    pgReader = realizationReader.ReadSubtree();
+        //                    pgReader.ReadToDescendant("Id");
+        //                    string Id = pgReader.ReadElementContentAsString();
                             
-                            if (pgReader.ReadToFollowing("DamageState"))
-                            {
-                                pgReader.ReadToDescendant("DSNum");
-                                sbyte DSNum = (sbyte)pgReader.ReadElementContentAsInt();
-                                ds = DSNum == (sbyte)0 ? (sbyte)-2 : DSNum;
-                                currentDamageStates[pgIdIndexes[Id], realNum] = (DamageState)(ds);
-                            }
-                            else
-                            {
-                                currentDamageStates[pgIdIndexes[Id], realNum] = DamageState.NoDamage;
-                            }
-                            recordCount++;
-                            recordCountUpdate = (int)Math.Floor((double)recordCount / (double)totalRecordNum * 100.0);
-                            progress.Report(recordCountUpdate);
-                        }
-                        //}
-                    }
+        //                    if (pgReader.ReadToFollowing("DamageState"))
+        //                    {
+        //                        pgReader.ReadToDescendant("DSNum");
+        //                        sbyte DSNum = (sbyte)pgReader.ReadElementContentAsInt();
+        //                        ds = DSNum == (sbyte)0 ? (sbyte)-2 : DSNum;
+        //                        currentDamageStates[pgIdIndexes[Id], realNum] = (DamageState)(ds);
+        //                    }
+        //                    else
+        //                    {
+        //                        currentDamageStates[pgIdIndexes[Id], realNum] = DamageState.NoDamage;
+        //                    }
+        //                    recordCount++;
+        //                    recordCountUpdate = (int)Math.Floor((double)recordCount / (double)totalRecordNum * 100.0);
+        //                    progress.Report(recordCountUpdate);
+        //                }
+        //                //}
+        //            }
 
-                    damageStates.Add(currentAnalysisResult, currentDamageStates);
-                }
-            }
-            return new PerformanceGroupResultMatrix
-            {
-                PerformanceGroupIdIndexes = pgIdIndexes,
-                DamageStates = damageStates,
-            };
-        }
+        //            damageStates.Add(currentAnalysisResult, currentDamageStates);
+        //        }
+        //    }
+        //    return new PerformanceGroupResultMatrix
+        //    {
+        //        PerformanceGroupIdIndexes = pgIdIndexes,
+        //        DamageStates = damageStates,
+        //    };
+        //}
 
         // This one seems to be slightly faster than the previous one        
         public static PerformanceGroupResultMatrix ReadFromXmlFile3(string filePath, IProgress<int> progress)
@@ -651,12 +674,7 @@ namespace PactHelper.Classes
                         string analysisName = analysisCasesReader.ReadElementContentAsString();
                         analysisCasesReader.ReadToNextSibling("NumRealizations");
                         numReal = analysisCasesReader.ReadElementContentAsInt();
-                        analysisResults.Add(new AnalysisRunResult
-                        {
-                            AnalysisName = analysisName,
-                            AnalysisNumber = aCount,
-                            NumberOfRealizations = numReal
-                        });
+                        analysisResults.Add(new AnalysisRunResult(aCount, analysisName, numReal));
                         aCount++;
                     }
                 }
@@ -687,10 +705,11 @@ namespace PactHelper.Classes
                     {
                         if (individualAnalysisReader.NodeType == XmlNodeType.Element && individualAnalysisReader.Name == "Realization")
                         {
-                            realizationReader = individualAnalysisReader.ReadSubtree();
+                            realizationReader = individualAnalysisReader.ReadSubtree();                            
                             realizationReader.ReadToDescendant("AnalysisNum");
-                            byte analysisNum = (byte)realizationReader.ReadElementContentAsInt();
+                            //byte analysisNum = (byte)realizationReader.ReadElementContentAsInt();
                             int realNum = realizationReader.ReadElementContentAsInt();
+                            int thisRealizationPgCount = 0;
 
                             while (realizationReader.ReadToFollowing("PG"))
                             {
@@ -719,11 +738,40 @@ namespace PactHelper.Classes
                                 {
                                     currentDamageStates[pgIdIndexes[Id], realNum] = DamageState.NoDamage;
                                 }
+                                Id = string.Empty;
                                 recordCount++;
                                 recordCountUpdate = (int)Math.Floor((double)recordCount / (double)totalRecordNum * 100.0);
                                 progress.Report(recordCountUpdate);
-                                Id = string.Empty;                                
+                                
+                                thisRealizationPgCount++;
+                                if (thisRealizationPgCount == pgCount)
+                                {
+                                    break;
+                                }
                             }
+
+                            //Overall realization results
+                            realizationReader.ReadToFollowing("CollapseCost");
+                            double collapsedRepairCost = realizationReader.ReadElementContentAsDouble();
+                            realizationReader.ReadToFollowing("IsCollapsed");                            
+                            bool isCollapsed = realizationReader.ReadElementContentAsString()
+                                                                .Trim()
+                                                                .ToLower() == "true";
+                            realizationReader.ReadToFollowing("ResidualDriftFail");
+                            bool residualDriftFailed = realizationReader.ReadElementContentAsString()
+                                                                        .Trim()
+                                                                        .ToLower() == "true";
+                            if (isCollapsed || collapsedRepairCost > 0.0)
+                            {
+                                currentAnalysisResult.CollapseFailed[realNum] = isCollapsed;
+                                currentAnalysisResult.TotalRepairCost[realNum] = collapsedRepairCost;
+                            }
+                            if (residualDriftFailed)
+                            {
+                                currentAnalysisResult.ResidualDriftFailed[realNum] = isCollapsed;
+                                currentAnalysisResult.TotalRepairCost[realNum] = replacementCost;
+                            }
+
                         }
                     }
 

@@ -116,7 +116,7 @@
                 <MenuItem Header="View grouped inventory"
                           Click="DisplayGroupedInventoryWindow"/>
                 <MenuItem Header="Load OpenSees Results"
-                          Command="{Binding LoadOpenSeesResultsCommand}"
+                          Command="{Binding LoadStructuralAnalysisResultsCommand}"
                           CommandParameter="{Binding StructuralAnalysisModel}"/>
                 <MenuItem Header="Create PGs"
                           Command="{Binding CreatePerformanceGroupsCommand}"/>
@@ -161,7 +161,7 @@
                           CommandParameter="{Binding StructuralAnalysisModel}"/>
                 <MenuItem Header="Compute node distance"
                           Command="{Binding ComputeDistanceFromAnalysisNodesCommand}"
-                          CommandParameter="{Binding OpenSeesResults}"/>
+                          CommandParameter="{Binding StructuralAnalysisResults}"/>
                 <MenuItem Header="Modify fragility EDP type"
                           Command="{Binding ModifyFragilitiesCommand}"/>
             </MenuItem>
@@ -379,7 +379,7 @@
 
             <GridSplitter Grid.Column="0" Width="1" VerticalAlignment="Stretch" HorizontalAlignment="Right" ShowsPreview="True"/>
 
-            <Grid Grid.Column="1">
+            <!--<Grid Grid.Column="1">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="5*"/>
@@ -401,8 +401,8 @@
                                 CommandParameter="{Binding ElementName=inventoryTableControl, Path=ChildGrid.SelectedItems}"
                                 Command="{Binding DataGridSelectionToVMCommand}"/>
                         <Separator/>
-                        <!--<Button Content="Draw Performance Zone"
-                                Click="Draw_PZ_Click"/>-->
+                        --><!--<Button Content="Draw Performance Zone"
+                                Click="Draw_PZ_Click"/>--><!--
                         <Button Content="New Performance Zone"
                                 Command="{Binding CreatePerformanceZoneCommand}"/>
                         <Button Content="PZ2PG"
@@ -614,8 +614,8 @@
                                     <TextBlock Text="{Binding RealizationRepairCostAdjusted, StringFormat={}{0:C}}"
                                                VerticalAlignment="Center"/>
                                 </StackPanel>
-                                <!--<DataGrid Grid.Row="2" Grid.ColumnSpan="2"
-                                          ItemsSource="{Binding SelectedAnalysisPerformanceGroupResult}"/>-->
+                                --><!--<DataGrid Grid.Row="2" Grid.ColumnSpan="2"
+                                          ItemsSource="{Binding SelectedAnalysisPerformanceGroupResult}"/>--><!--
                                 <DataGrid Grid.Row="3" Grid.ColumnSpan="2"
                                           ItemsSource="{Binding SelectedAnalysisPgResults}"/>
                             </Grid>
@@ -633,7 +633,336 @@
                     </TabControl>
                 </GroupBox>
 
-            </Grid>
+            </Grid>-->
+
+            <TabControl Grid.Column="1">
+                <TabItem Header="3D View">
+                    <Grid Grid.Column="0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="5*"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="3*"/>
+                        </Grid.RowDefinitions>
+
+                        <ToolBarTray Grid.Row="0" Grid.ColumnSpan="2" x:Name="thridimensionalViewToolBar">
+                            <ToolBar>
+                                <Button Content="Isolate" Click="IsolateSelected"/>
+                                <Button Content="Hide" Click="HideSelected"/>
+                                <Button Content="Restore view" Command="{Binding RestoreViewCommand}" CommandParameter="{Binding DrawingControl}"/>
+                                <Separator/>
+
+                                <Button Content="GridSelectionToModelSelection"
+                                        CommandParameter="{Binding ElementName=inventoryTableControl, Path=ChildGrid.SelectedItems}"
+                                        Command="{Binding DataGridSelectionToVMCommand}"/>
+                                <Separator/>
+                                <!--<Button Content="Draw Performance Zone"
+                    Click="Draw_PZ_Click"/>-->
+                                <Button Content="New Performance Zone"
+                                        Command="{Binding CreatePerformanceZoneCommand}"/>
+                                <Button Content="PZ2PG"
+                                        Command="{Binding AssignPerformanceGroupFromPerformanceZoneCommand}"/>
+                                <Separator/>
+                                <Button Content="Assign PG"
+                                        Command="{Binding OpenAssignPGNumberWindowCommand}"/>
+                                <Button ToolTip="Assign common PG to selection"
+                                        Command="{Binding AssignCommonPGNumberCommand}"
+                                        CommandParameter="{Binding SelectedInventoryItems}">
+                                    <Image Source="/View/Icon/uniformPg.png" Width="30"/>
+                                </Button>
+                                <Button Content="Rename PGs"
+                                        Command="{Binding RenamePerformanceGroupsCommand}"
+                                        CommandParameter="{Binding BuildingInventory}"/>
+                                <Button Content="Display PGs"
+                                        Command="{Binding DisplayPerformanceGroupTags3DCommand}"/>
+                                <Button Content="Display PGs Horizontal"
+                                        Command="{Binding DisplayPerformanceGroupTags3DHorizontalCommand}"/>
+                                <Button ToolTip="Colour by PG number"
+                                        Command="{Binding ColourEntitiesByPerformanceGroupCommand}"
+                                        CommandParameter="{Binding PerformanceGroupsColors}">
+                                    <Image Source="/View/Icon/colourByPg.png" Width="30"/>
+                                </Button>
+                                <Button Content="Clear overlays"
+                                        Command="{Binding ClearOverlaysCommand}"
+                                        CommandParameter="{Binding TagsShown}"/>
+                                <Label Content="Tags colour:"/>
+                                <xctk:ColorPicker DisplayColorAndName="True" SelectedColor="{Binding SelectedTagColor}"></xctk:ColorPicker>
+                                <Separator/>
+                                <Button Content="Cut"
+                                        Command="{Binding AddCuttingPlaneCommand}"
+                                        CommandParameter="{Binding Model}"/>
+                                <TextBox Text="{Binding VerticalCuttingHeight, Mode=TwoWay, StringFormat={}{0:N2}, Converter={StaticResource textDoubleConverter}}"
+                                         Width="50"/>
+                                <Slider Value="{Binding VerticalCuttingHeight, Mode=TwoWay}"                                
+                                        TickFrequency="0.1"
+                                        Width="100"
+                                        Minimum="{Binding MinModelHeight}"
+                                        Maximum="{Binding MaxModelHeight}"/>
+                                <Separator/>
+                                <Button Content="Reload Model" Click="ReloadModel"/>
+                                <Button Content="Plan view" Click="SetPlanView"/>
+                                <Button Content="3D view" Click="SetPerspectiveView"/>
+                            </ToolBar>
+                        </ToolBarTray>
+
+                        <xbim:DrawingControl3D Grid.Row="1"
+                                               x:Name="DrawingControl"
+                                               SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay}"
+                                               Selection="{Binding Path=SelectedItems, Mode=TwoWay}"
+                                               Model="{Binding Path=Model}"
+                                               Focusable="True"
+                                               Background="White"
+                                               Width="Auto"
+                                               WcsAdjusted="True"
+                                               ContextMenuOpening="DrawingControl_ContextMenuOpening" Grid.ColumnSpan="2" Margin="0,0,0,1" Grid.RowSpan="2">
+                            <xbim:DrawingControl3D.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Select by Ifc class"
+                                              Command="{Binding SelectByIfcEntityCommand}"
+                                              CommandParameter="{Binding SelectedItem}"/>
+                                    <MenuItem Header="Select by Ifc type"
+                                              Command="{Binding SelectByIfcTypeCommand}"
+                                              CommandParameter="{Binding SelectedItem}"/>
+                                    <MenuItem Header="Select by IfcGroup." Click="SelectByIfcGroup"/>
+                                    <MenuItem Header="Select by classification code." Click="SelectByClassificationCode"/>
+                                    <MenuItem Header="Select by PG number"
+                                              Command="{Binding SelectByPerformanceGroupCommand}"
+                                              CommandParameter="{Binding SelectedItem}"/>
+                                    <MenuItem Header="Select curtain wall"
+                                              Command="{Binding SelectCurtainWallCommand}"
+                                              CommandParameter="{Binding SelectedItem}"/>
+                                    <MenuItem Header="Change PG colour">
+                                        <xctk:ColorPicker SelectedColor="{Binding SelectedItemPGColour, Mode=TwoWay}"/>
+                                    </MenuItem>
+                                    <Separator/>
+                                    <MenuItem Header="Isolate element" Click="IsolateSelected"/>
+                                    <MenuItem Header="Isolate by Ifc class" Command="{Binding IsolateByIfcClassCommand}"/>
+                                    <MenuItem Header="Isolate by Ifc type" Command="{Binding IsolateByIfcTypeCommand}"/>
+                                    <MenuItem Header="Isolate by IfcGroup" Command="{Binding IsolateByIfcGroupOfElementCommand}"/>
+                                    <MenuItem Header="Isolate by classification code"
+                                              Command="{Binding IsolateByClassificationCodeCommand}"
+                                              CommandParameter="{Binding SelectedClassification}"/>
+                                    <MenuItem Header="Isolate by storey" Command="{Binding IsolateByStoreyCommand}"/>
+                                    <MenuItem Header="Isolate by analysis storey" Command="{Binding IsolateByAnalysisStoreyCommand}"/>
+                                    <Separator/>
+                                    <MenuItem Header="Hide by Ifc class" Command="{Binding HideByIfcClassCommand}"/>
+                                    <MenuItem Header="Hide by Ifc type" Command="{Binding HideByIfcTypeCommand}"/>
+                                    <Separator/>
+                                    <MenuItem Header="Show on inventory grid" Click="ShowSelectedItemsOnInventoryGrid"/>
+                                    <MenuItem Header="Show on grouped inventory grid" Click="ShowSelectedItemsOnGroupedInventoryGrid"/>
+                                </ContextMenu>
+                            </xbim:DrawingControl3D.ContextMenu>
+                        </xbim:DrawingControl3D>
+
+                        <GridSplitter Grid.Row="2" Height="1" HorizontalAlignment="Stretch"/>
+
+                        <GroupBox Header="Performance Model" Grid.Row="3">
+                            <TabControl x:Name="tabsControl">
+                                <TabItem Header="Detailed inventory">
+                                    <uc:InventoryTableControl x:Name="inventoryTableControl"
+                                                              BuildingComponents="{Binding Path=BuildingComponents, Mode=TwoWay, NotifyOnSourceUpdated=True}"
+                                                              SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                              SelectedInventoryItem="{Binding Path=SelectedInventoryItem, Mode=TwoWay}"
+                                                              Width="Auto"/>
+                                </TabItem>
+                                <TabItem Header="Grouped inventory">
+                                    <uc:InventoryTableControl x:Name="groupedInventoryTableControl"
+                                                              BuildingComponents="{Binding Path=GroupedBuildingComponents, Mode=TwoWay, NotifyOnSourceUpdated=True}"
+                                                              SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                              SelectedInventoryItem="{Binding Path=SelectedInventoryItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                              Width="Auto"/>
+                                </TabItem>
+                                <TabItem Header="Structural Analysis Results - Nodes">
+                                    <DataGrid ItemsSource="{Binding StructuralAnalysisResults.NodesOutput}"/>
+                                </TabItem>
+                                <TabItem Header="Structural Analysis Results - Drift">
+                                    <DataGrid ItemsSource="{Binding StructuralAnalysisResults.DriftsOutput}"/>
+                                </TabItem>
+                                <TabItem Header="Performance Groups">
+                                    <ListView ItemsSource="{Binding PerformanceGroupsColors}">
+                                        <ListView.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding PerformanceGroupNumber}"
+                                                               Margin="5"
+                                                               VerticalAlignment="Center"/>
+                                                    <xctk:ColorPicker ColorMode="ColorPalette"
+                                                                      SelectedColor="{Binding PerformanceGroupVisualColor, Mode=TwoWay}"
+                                                                      Width="50"
+                                                                      Margin="5"></xctk:ColorPicker>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ListView.ItemTemplate>
+
+                                    </ListView>
+                                </TabItem>
+                                <TabItem Header="Performance Zones">
+                                    <uc:PerformanceZoneControl x:Name="performanceZoneControl"
+                                                               PerformanceZones="{Binding Path=PerformanceZones, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                               SelectedPerformanceZone="{Binding Path=SelectedPerformanceZone, Mode=TwoWay}">
+                                        <uc:PerformanceZoneControl.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem Header="Draw zone"
+                                                          Command="{Binding DrawPerformanceZoneCommand}"
+                                                          CommandParameter="{Binding SelectedPerformanceZone}"/>
+                                                <MenuItem Header="Get zone dimensions from drawing"
+                                                          Command="{Binding GetPerformanceZoneFromDrawingCommand}"/>
+                                            </ContextMenu>
+                                        </uc:PerformanceZoneControl.ContextMenu>
+                                    </uc:PerformanceZoneControl>
+                                </TabItem>
+                                <TabItem Header="PACT Performance Groups">
+                                    <DataGrid ItemsSource="{Binding PerformanceGroups}"/>
+                                </TabItem>
+                                <TabItem Header="PACT EDPs">
+                                    <DataGrid ItemsSource="{Binding EdpArrays}"/>
+                                </TabItem>
+                                <TabItem x:Name="pactResultsTabItem" Header="Pact Results">
+                                    <Grid HorizontalAlignment="Stretch">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Button Grid.Row="0" Grid.Column="0"
+                                                Content="Load Xml to Matrix"
+                                                Command="{Binding GetPactXmlResultsMatrixCommand}"/>
+                                        <ProgressBar Grid.Row="0" Grid.Column="1"
+                                                     Value="{Binding PactResultProgress, Mode=OneWay}"
+                                                     MaxHeight="10"
+                                                     Minimum="0"
+                                                     Maximum="100"
+                                                     Width="120"/>
+                                        <ComboBox Grid.Row="1" Grid.Column="0"
+                                                  x:Name="analysisResultComboBox"
+                                                  Width="200"
+                                                  ItemsSource="{Binding PactResultMatrix.AnalysisSeries}"
+                                                  SelectedValue="{Binding SelectedAnalysisRun}"/>
+                                        <ComboBox Grid.Row="1" Grid.Column="1"
+                                                  x:Name="realizationNumberComboBox"
+                                                  Width="100"
+                                                  ItemsSource="{Binding RealizationNumber}"
+                                                  SelectedValue="{Binding SelectedRealizationNumber}"/>
+                                        <StackPanel Grid.Row="2" Grid.Column="1">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Label Content="Time-Regional factor = "
+                                                       VerticalAlignment="Center"/>
+                                                <TextBox Text="{Binding TimeRegionCostFactor, StringFormat={}{0:F2}, NotifyOnTargetUpdated=True}"
+                                                         VerticalAlignment="Center"/>
+                                                <Label Content="Summed Repair cost = "
+                                                       VerticalAlignment="Center"/>
+                                                <TextBlock Text="{Binding RealizationRepairCost, StringFormat={}{0:C}}"
+                                                           VerticalAlignment="Center"/>
+                                                <Label Content=" Adjusted = "
+                                                       VerticalAlignment="Center"/>
+                                                <TextBlock Text="{Binding RealizationRepairCostAdjusted, StringFormat={}{0:C}}"
+                                                           VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Label Content="Realization Repair cost = "
+                                                       VerticalAlignment="Center"/>
+                                                <TextBlock Text="{Binding RealizationRepairCostIncludingCollapseOrResDrift, StringFormat={}{0:C}}"
+                                                           VerticalAlignment="Center"/>
+                                                
+
+                                            </StackPanel>
+                                            
+                                        </StackPanel>
+                                        <!--<DataGrid Grid.Row="2" Grid.ColumnSpan="2"
+                              ItemsSource="{Binding SelectedAnalysisPerformanceGroupResult}"/>-->
+                                        <DataGrid Grid.Row="3" Grid.ColumnSpan="2"
+                                                  ItemsSource="{Binding SelectedAnalysisPgResults}"/>
+                                    </Grid>
+
+
+
+
+
+
+
+
+
+                                </TabItem>
+
+                            </TabControl>
+                        </GroupBox>
+
+                    </Grid>
+                </TabItem>
+                <TabItem Header="External Data">
+                    <StackPanel>
+                        <Label Content="Note: the functionality to modify these input files has not been created yet."
+                               FontSize="16" FontWeight="Bold" Foreground="Red"/>
+                        <GroupBox Header="PACT Base XML File"
+                                  BorderThickness="1">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Label Content="Base input XML: " Width="120" VerticalAlignment="Center"/>
+                                    <TextBox Text="{Binding PactBaseInputFile}" Width="600" VerticalAlignment="Center"/>
+                                    <Button Content="Load"/>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal">
+                                    <Label Content="FEMA P-58 Population (1): " Width="150" VerticalAlignment="Center"/>
+                                    <TextBox Text="{Binding PopultationName}" Width="600" VerticalAlignment="Center"/>
+                                    <Button Content="Load"/>
+                                </StackPanel>
+                            </StackPanel>
+                            
+
+                        </GroupBox>
+                        <GroupBox Header="Structural Analysis Model"
+                                  BorderThickness="1">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Label Content="Nodes (CSV): " Width="120" VerticalAlignment="Center"/>
+                                    <TextBox Text="{Binding StructuralAnalysisNodesFile}" Width="600" VerticalAlignment="Center"/>
+                                    <Button Content="Load"/>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal">
+                                    <Label Content="Elements (CSV): " Width="120" VerticalAlignment="Center"/>
+                                    <TextBox Text="{Binding StructuralAnalysisElementsFile}" Width="600" VerticalAlignment="Center"/>
+                                    <Button Content="Load"/>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal">
+                                    <Label Content="Model Offset "/>
+                                    <Label Content="X: "/>
+                                    <TextBox Text="{Binding ModelOffsetX}" Width="50" VerticalAlignment="Center"/>
+                                    <Label Content="Y: "/>
+                                    <TextBox Text="{Binding ModelOffsetY}" Width="50" VerticalAlignment="Center"/>
+                                    <Label Content="Z: "/>
+                                    <TextBox Text="{Binding ModelOffsetZ}" Width="50" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </GroupBox>
+                        <GroupBox Header="Structural Analysis Results"
+                                  BorderThickness="1">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Label Content="Node output (CSV): " Width="120" VerticalAlignment="Center"/>
+                                    <TextBox Text="{Binding NodeOutputFile}" Width="600" VerticalAlignment="Center"/>
+                                    <Button Content="Load"/>
+                                </StackPanel>
+                                
+                                <StackPanel Orientation="Horizontal">
+                                    <Label Content="Drift output (CSV): " Width="120" VerticalAlignment="Center"/>
+                                    <TextBox Text="{Binding DriftOutputFile}" Width="600" VerticalAlignment="Center"/>
+                                    <Button Content="Load"/>
+                                </StackPanel>
+                            </StackPanel>
+                            
+
+                        </GroupBox>
+                    </StackPanel>
+                </TabItem>
+            </TabControl>
         </Grid>
 
 
