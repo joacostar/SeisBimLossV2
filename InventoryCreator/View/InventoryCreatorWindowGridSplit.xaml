@@ -863,12 +863,22 @@
                                                 <TextBlock Text="{Binding RealizationRepairCostAdjusted, StringFormat={}{0:C}}"
                                                            VerticalAlignment="Center"/>
                                             </StackPanel>
-                                            <StackPanel Orientation="Horizontal">
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Stretch">
                                                 <Label Content="Realization Repair cost = "
                                                        VerticalAlignment="Center"/>
                                                 <TextBlock Text="{Binding RealizationRepairCostIncludingCollapseOrResDrift, StringFormat={}{0:C}}"
                                                            VerticalAlignment="Center"/>
                                                 
+                                                <CheckBox IsChecked="{Binding SelectedRealizationCollapsed}"
+                                                          IsEnabled="False"
+                                                          VerticalAlignment="Center"
+                                                          Content="Collapsed?" Margin="5"/>
+                                                
+                                                <CheckBox IsChecked="{Binding SelectedRealizationResDriftFailed}"
+                                                          IsEnabled="False"
+                                                          VerticalAlignment="Center"
+                                                          Content="Residual Drift Failed?" Margin="5"/>
+
 
                                             </StackPanel>
                                             

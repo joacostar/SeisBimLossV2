@@ -707,7 +707,7 @@ namespace PactHelper.Classes
                         {
                             realizationReader = individualAnalysisReader.ReadSubtree();                            
                             realizationReader.ReadToDescendant("AnalysisNum");
-                            //byte analysisNum = (byte)realizationReader.ReadElementContentAsInt();
+                            byte analysisNum = (byte)realizationReader.ReadElementContentAsInt();
                             int realNum = realizationReader.ReadElementContentAsInt();
                             int thisRealizationPgCount = 0;
 
@@ -753,7 +753,7 @@ namespace PactHelper.Classes
                             //Overall realization results
                             realizationReader.ReadToFollowing("CollapseCost");
                             double collapsedRepairCost = realizationReader.ReadElementContentAsDouble();
-                            realizationReader.ReadToFollowing("IsCollapsed");                            
+                            realizationReader.ReadToFollowing("IsCollapsed");
                             bool isCollapsed = realizationReader.ReadElementContentAsString()
                                                                 .Trim()
                                                                 .ToLower() == "true";
@@ -768,10 +768,9 @@ namespace PactHelper.Classes
                             }
                             if (residualDriftFailed)
                             {
-                                currentAnalysisResult.ResidualDriftFailed[realNum] = isCollapsed;
+                                currentAnalysisResult.ResidualDriftFailed[realNum] = residualDriftFailed;
                                 currentAnalysisResult.TotalRepairCost[realNum] = replacementCost;
                             }
-
                         }
                     }
 

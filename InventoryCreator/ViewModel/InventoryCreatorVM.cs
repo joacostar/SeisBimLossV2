@@ -197,8 +197,8 @@ namespace InventoryCreator.ViewModel
                     if (BuildingInventory is not null)
                     {
                         BuildingInventory.BuildingStoreyAliases = new List<StoreyAlias>(_storeyAliases);
-                    }                        
-                }                
+                    }
+                }
             }
         }
 
