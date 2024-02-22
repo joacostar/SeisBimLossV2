@@ -848,6 +848,19 @@
                                                   Width="100"
                                                   ItemsSource="{Binding RealizationNumber}"
                                                   SelectedValue="{Binding SelectedRealizationNumber}"/>
+                                        <StackPanel Grid.Row="2" Grid.Column="0">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Label Content="Mean repair cost = "/>
+                                                <TextBlock Text="{Binding MeanRepairCost, StringFormat={}{0:C}}"
+                                                           VerticalAlignment="Center"/>
+                                            </StackPanel>
+
+                                            <StackPanel Orientation="Horizontal">
+                                                <Label Content="Median repair cost = "/>
+                                                <TextBlock Text="{Binding MedianRepairCost, StringFormat={}{0:C}}"
+                                                           VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </StackPanel>
                                         <StackPanel Grid.Row="2" Grid.Column="1">
                                             <StackPanel Orientation="Horizontal">
                                                 <Label Content="Time-Regional factor = "

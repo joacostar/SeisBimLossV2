@@ -7,25 +7,20 @@ using InventoryCreator.View;
 using InventoryCreator.ViewModel.Commands;
 using MyIfcMethodsLibrary;
 using PactHelper.Classes;
-
 //using PactHelper.ResultsClasses;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Diagnostics.Contracts;
 using System.IO;
 using System.Linq;
-using System.Reflection.Metadata.Ecma335;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
-using System.Windows.Threading;
 using Xbim.Common;
 using Xbim.Common.Geometry;
 using Xbim.Common.Metadata;
@@ -576,7 +571,29 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        
+
+        private double _medianRepairCost;
+        public double MedianRepairCost
+        {
+            get { return _medianRepairCost; }
+            set
+            {
+                _medianRepairCost = value;
+                OnPropertyChanged();
+            }
+        }
+
+
+        private double _meanRepairCost;
+        public double MeanRepairCost
+        {
+            get { return _meanRepairCost; }
+            set
+            {
+                _meanRepairCost = value;
+                OnPropertyChanged();
+            }
+        }
 
 
         private double _realizationRepairCost;
@@ -687,15 +704,20 @@ namespace InventoryCreator.ViewModel
             {
                 _pactResultMatrix = value;
                 OnPropertyChanged();
-                if (_pactResultMatrix is not null)
-                {
-                    TimeRegionCostFactor = _pactResultMatrix.PerformanceGroupResultMatrix.DateMultiplier * _pactResultMatrix.PerformanceGroupResultMatrix.RegionMultiplier;
-                    ReplacePactResults();
-                }
+                OnPactResultMatrixChanged();
             }
         }
 
-        private void ReplacePactResults()
+        private void OnPactResultMatrixChanged()
+        {
+            if (_pactResultMatrix is not null)
+            {
+                TimeRegionCostFactor = _pactResultMatrix.PerformanceGroupResultMatrix.DateMultiplier * _pactResultMatrix.PerformanceGroupResultMatrix.RegionMultiplier;
+                ReplacePactResultObjects();
+            }
+        }
+
+        private void ReplacePactResultObjects()
         {
             PactPerformanceGroupsResults.Clear();
 
@@ -703,56 +725,6 @@ namespace InventoryCreator.ViewModel
             {
                 PactPerformanceGroupsResults = PerformanceGroupResultMatrix.GetPactResultObjects(PactResultMatrix);
             }
-
-            //foreach (AnalysisRunResult analysis in PactResultMatrix!.AnalysisSeries)
-            //{
-            //    PactPerformanceGroupsResults.TryAdd(analysis, new Dictionary<int, List<PerformanceGroupRealizationResult>>());
-
-            //    PactResultMatrix.PerformanceGroupResultMatrix.DamageStates.TryGetValue(analysis, out DamageState[,]? damageStates);
-
-            //    PactResultMatrix.PerformanceGroupResultMatrix.RepairCosts.TryGetValue(analysis, out float[,]? repairCosts);
-
-            //    if (damageStates is not null && repairCosts is not null)
-            //    {
-            //        //TODO: write this as a static function in a class
-            //        //TODO: write function to compute expected contribution of PGs (mean value of loss)
-            //        int pgCount = damageStates.GetLength(0);
-            //        int realizationsCount = damageStates.GetLength(1);
-            //        int[] realizationNumber = Enumerable.Range(1, realizationsCount).ToArray();
-            //        List<string> pgIds = PactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupIdIndexes.Select(id => id.Key).ToList();
-            //        double replacementCost = PactResultMatrix.PerformanceGroupResultMatrix.ReplacementCost;
-
-            //        for (int j = 0; j < realizationsCount; j++) 
-            //        {
-            //            float totalRepairCost = Enumerable.Range(0, pgCount).Select(i => repairCosts[i, j]).Sum();
-            //            float repairCostRatio = (totalRepairCost == 0.0f) ? 0.0f : 1 / totalRepairCost;
-                        
-            //            List<PerformanceGroupRealizationResult> pgResults = new();
-            //            foreach (string pgId in pgIds)
-            //            {
-            //                int pgIndex = PactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupIdIndexes[pgId];
-            //                string pgFragility = PactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupFragilityIds[pgId];
-            //                (int, int) analysisStoreyDir = PactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupStoreyDirection[pgId];
-            //                float quantity = PactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupQuantities[pgId];
-
-            //                pgResults.Add(new PerformanceGroupRealizationResult
-            //                {
-            //                    RealizationNumber = realizationNumber[j],
-            //                    Id = pgId,
-            //                    FragilityId = pgFragility,
-            //                    AnalysisStorey = analysisStoreyDir.Item1,
-            //                    Direction = analysisStoreyDir.Item2,
-            //                    DamageState = damageStates[pgIndex, j],
-            //                    UnitRepairCost = repairCosts[pgIndex, j] / quantity,
-            //                    RepairCost = repairCosts[pgIndex, j],
-            //                    TotalRepairCostContribution = repairCosts[pgIndex, j] * repairCostRatio,
-            //                    RCpercent = (float)(repairCosts[pgIndex, j] / replacementCost)
-            //                });
-            //            }
-            //            PactPerformanceGroupsResults[analysis].TryAdd(realizationNumber[j], pgResults);
-            //        }
-            //    }
-            //}
         }
 
         //TODO: ADD BUTTONS TO SUM REPAIR COST OVER STOREYS, FRAGILITIES, AND SO ON, on SelectedAnalysisPgResults
@@ -769,7 +741,7 @@ namespace InventoryCreator.ViewModel
         private Dictionary<AnalysisRunResult, Dictionary<int, List<PerformanceGroupRealizationResult>>> PactPerformanceGroupsResults { get; set; } = new();
 
 
-        private Dictionary<AnalysisRunResult, List<PerformanceGroupRealizationResult>> PactMeanPerformanceGroupsResults { get; set; } = new();
+        private Dictionary<int, List<PerformanceGroupRealizationResult>> PactSelectedAnalysisRunAllRealizationsResults { get; set; } = new();
 
 
         public ObservableCollection<PerformanceGroupRealizationResult> SelectedAnalysisPgResults { get; set; } = new();
@@ -1465,6 +1437,36 @@ namespace InventoryCreator.ViewModel
                 if (PactResultMatrix is not null)
                 {
                     _selectedAnalysisDamageStatesMatrix = PactResultMatrix.PerformanceGroupResultMatrix.DamageStates[SelectedAnalysisRun];
+                    
+                    Dictionary<int, List<PerformanceGroupRealizationResult>>? pgsAndRealizationResults;
+                    PactPerformanceGroupsResults.TryGetValue(SelectedAnalysisRun, out pgsAndRealizationResults);
+
+                    if (pgsAndRealizationResults is not null)
+                    {
+                        PactSelectedAnalysisRunAllRealizationsResults = pgsAndRealizationResults;
+
+                        int N = RealizationNumber.Count - 1;
+                        float[] realizationRepairCosts = PactSelectedAnalysisRunAllRealizationsResults.Select(e => (float)(e.Value.Select(pg => pg.RepairCost).Sum()*TimeRegionCostFactor)).Take(N).ToArray();
+                        for (int i = 0; i < N; i++)
+                        {
+                            if (SelectedAnalysisRun.TotalRepairCost[i] > 0)
+                            {
+                                realizationRepairCosts[i] = (float)SelectedAnalysisRun.TotalRepairCost[i];
+                            }
+                        }
+                        
+                        double meanRepairCost = realizationRepairCosts.Sum()/N;
+                        float[] sortedRepairCosts = realizationRepairCosts.OrderBy(n => n).ToArray();
+                        double medianRepairCost = Median(sortedRepairCosts);
+
+                        MeanRepairCost = meanRepairCost;
+                        MedianRepairCost = medianRepairCost;
+
+                        var cdf = ComputeCDF(sortedRepairCosts, 1000);
+                        //TODO: install OxyPlot, include scatter plot of cdf on the GUI
+                        //Compute EAL using cdf from each analysis run, and the seismic hazard read from XML results file
+                    }
+                    
                     UpdateSelectedPerformanceGroupsDamageStates();
                     UpdateRealizationResults();
                 }//TODO: compute mean and median repair cost of analysis run, and the same of each PG
@@ -1472,12 +1474,58 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        public static double Median(float[] points)
+        {
+            int N = points.Length;
+            return (N % 2 == 0) ? (points[N / 2 - 1] + points[N / 2]) / 2 : points[(int)Math.Floor((double)(N / 2)) - 1];
+        }
+
+        public static (double[], double[]) ComputeCDF(double[] points, int numBins)
+        {//TODO: compare with tabular output from Pact (consider returning a matrix instead of a tuple of 1D arrays)
+            double[] sortedPoints = points.OrderBy(p => p).ToArray();
+            int N = sortedPoints.Length;
+            double minPoint = sortedPoints[0];
+            double maxPoint = sortedPoints[N - 1];
+            double dP = (maxPoint - minPoint) / (numBins);
+            double[] ranges = new double[numBins + 1];
+            ranges[0] = minPoint;
+            for (int i = 1; i < numBins + 1; i++)
+            {
+                ranges[i] = ranges[i - 1] + dP;
+            }
+            double[] relFrequencies = new double[numBins + 1];
+            for (int i = 0; i < numBins + 1; i++)
+            {
+                int counter = 0;
+                foreach(var p in sortedPoints)
+                {
+                    if (p <= ranges[i])
+                    {
+                        counter++;
+                    }
+                    if (p > ranges[i])
+                    {
+                        break;
+                    }
+                    
+                }
+                relFrequencies[i] = counter / ((double)N);
+            }
+            return (ranges, relFrequencies);
+        }
+
+        public static (double[], double[]) ComputeCDF(float[] points, int numBins)
+        {
+            return ComputeCDF(points.Select(p => (double)p).ToArray(), numBins);
+        }
+
+
         public void OnRepairCostChanged()
         {
             RealizationRepairCost = SelectedAnalysisPgResults.Select(r => r.RepairCost).Sum();
             RealizationRepairCostAdjusted = RealizationRepairCost * TimeRegionCostFactor;
             //int realIndex = RealizationNumber.ToList().FindIndex(n => n == SelectedRealizationNumber);
-            double collapsedRepairCost = SelectedAnalysisRun.TotalRepairCost[_selectedRealizationNumberIndex];
+            double collapsedRepairCost = SelectedAnalysisRun!.TotalRepairCost[_selectedRealizationNumberIndex];
             RealizationRepairCostIncludingCollapseOrResDrift = collapsedRepairCost > 0.0 ? collapsedRepairCost : RealizationRepairCostAdjusted;
         }
 
@@ -1507,11 +1555,11 @@ namespace InventoryCreator.ViewModel
         {
             if (SelectedAnalysisRun is not null)
             {
-                Dictionary<int, List<PerformanceGroupRealizationResult>>? pgsAndRealizationResults;
-                PactPerformanceGroupsResults.TryGetValue(SelectedAnalysisRun, out pgsAndRealizationResults);
-                if (pgsAndRealizationResults is not null)
+                //Dictionary<int, List<PerformanceGroupRealizationResult>>? pgsAndRealizationResults;
+                //PactPerformanceGroupsResults.TryGetValue(SelectedAnalysisRun, out pgsAndRealizationResults);
+                if (PactSelectedAnalysisRunAllRealizationsResults is not null)
                 {
-                    pgsAndRealizationResults.TryGetValue(SelectedRealizationNumber, out List<PerformanceGroupRealizationResult>? pgResults);
+                    PactSelectedAnalysisRunAllRealizationsResults.TryGetValue(SelectedRealizationNumber, out List<PerformanceGroupRealizationResult>? pgResults);
                     if (pgResults is not null)
                     {
                         SelectedAnalysisPgResults.Clear();
