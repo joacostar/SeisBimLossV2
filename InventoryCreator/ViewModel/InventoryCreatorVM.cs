@@ -554,7 +554,7 @@ namespace InventoryCreator.ViewModel
                 OnPropertyChanged();
                 if (PactResultMatrix is not null && _selectedAnalysisDamageStatesMatrix is not null)
                 {
-                    UpdateSelectedPGResults();
+                    UpdateSelectedPerformanceGroupsDamageStates();
                     UpdateRealizationResults();
                 }
             }
@@ -1465,9 +1465,10 @@ namespace InventoryCreator.ViewModel
                 if (PactResultMatrix is not null)
                 {
                     _selectedAnalysisDamageStatesMatrix = PactResultMatrix.PerformanceGroupResultMatrix.DamageStates[SelectedAnalysisRun];
-                    UpdateSelectedPGResults();
+                    UpdateSelectedPerformanceGroupsDamageStates();
                     UpdateRealizationResults();
-                }
+                }//TODO: compute mean and median repair cost of analysis run, and the same of each PG
+                //TODO: compute EAL for each PG and for the whole building
             }
         }
 
@@ -1480,7 +1481,7 @@ namespace InventoryCreator.ViewModel
             RealizationRepairCostIncludingCollapseOrResDrift = collapsedRepairCost > 0.0 ? collapsedRepairCost : RealizationRepairCostAdjusted;
         }
 
-        public void UpdateSelectedPGResults()
+        public void UpdateSelectedPerformanceGroupsDamageStates()
         {
             if (PactResultMatrix is not null && _selectedAnalysisDamageStatesMatrix is not null)
             {
