@@ -7,6 +7,7 @@ using InventoryCreator.View;
 using InventoryCreator.ViewModel.Commands;
 using MyIfcMethodsLibrary;
 using OxyPlot;
+using OxyPlot.Axes;
 using OxyPlot.Series;
 using PactHelper.Classes;
 //using PactHelper.ResultsClasses;
@@ -1448,7 +1449,11 @@ namespace InventoryCreator.ViewModel
                         PactSelectedAnalysisRunAllRealizationsResults = pgsAndRealizationResults;
 
                         int N = RealizationNumber.Count - 1;
-                        float[] realizationRepairCosts = PactSelectedAnalysisRunAllRealizationsResults.Select(e => (float)(e.Value.Select(pg => pg.RepairCost).Sum()*TimeRegionCostFactor)).Take(N).ToArray();
+                        float[] realizationRepairCosts = PactSelectedAnalysisRunAllRealizationsResults
+                            .Select(e => (float)(e.Value.Select(pg => pg.RepairCost).Sum()*TimeRegionCostFactor))
+                            .Take(N)
+                            .ToArray();
+
                         for (int i = 0; i < N; i++)
                         {
                             if (SelectedAnalysisRun.TotalRepairCost[i] > 0)
@@ -1459,34 +1464,18 @@ namespace InventoryCreator.ViewModel
                         
                         double meanRepairCost = realizationRepairCosts.Sum()/N;
                         float[] sortedRepairCosts = realizationRepairCosts.OrderBy(n => n).ToArray();
-                        double medianRepairCost = Median(sortedRepairCosts);
+                        double medianRepairCost = MathFunctions.Median(sortedRepairCosts);
 
                         MeanRepairCost = meanRepairCost;
                         MedianRepairCost = medianRepairCost;
 
                         double[] x; double[] Fx;
-                        (x,Fx) = ComputeCDF(sortedRepairCosts, 250);
-                        
+                        double normalizingConstant = PactResultMatrix.PerformanceGroupResultMatrix.ReplacementCost;
+                        (x,Fx) = MathFunctions.ComputeCDF(sortedRepairCosts, 250, normalizingConstant);
+                        OnLossCdfChanged(x, Fx);
+
                         //TODO: Compute EAL using cdf from each analysis run, and the seismic hazard read from XML results file
                         //Note: we need Delta Lambda's
-
-                        LossCdfPlotModel = new PlotModel { Title = "Loss CDF" };
-                        var scatterSeries = new ScatterSeries
-                        {
-                            MarkerType = MarkerType.Circle,
-                            MarkerFill = OxyColors.DodgerBlue,
-                            MarkerStroke = OxyColors.Black,
-                            MarkerSize = 4
-                        };
-
-                        for (int i = 0; i < x.Length; i++)
-                        {
-                            scatterSeries.Points.Add(new ScatterPoint(x[i], Fx[i]));
-                        }
-
-                        LossCdfPlotModel.Series.Add(scatterSeries);
-                        OnPropertyChanged(nameof(LossCdfPlotModel));
-                        
                     }
                     
                     UpdateSelectedPerformanceGroupsDamageStates();
@@ -1498,50 +1487,40 @@ namespace InventoryCreator.ViewModel
 
         public PlotModel LossCdfPlotModel { get; private set; }
 
-        public static double Median(float[] points)
+        public void OnLossCdfChanged(double[] x, double[] Fx)
         {
-            int N = points.Length;
-            return (N % 2 == 0) ? (points[N / 2 - 1] + points[N / 2]) / 2 : points[(int)Math.Floor((double)(N / 2)) - 1];
-        }
-
-        public static (double[], double[]) ComputeCDF(double[] points, int numBins)
-        {//TODO: compare with tabular output from Pact (consider returning a matrix instead of a tuple of 1D arrays)
-            double[] sortedPoints = points.OrderBy(p => p).ToArray();
-            int N = sortedPoints.Length;
-            double minPoint = sortedPoints[0];
-            double maxPoint = sortedPoints[N - 1];
-            double dP = (maxPoint - minPoint) / (numBins);
-            double[] ranges = new double[numBins + 1];
-            ranges[0] = minPoint;
-            for (int i = 1; i < numBins; i++)
+            //TODO: learn how to clear the plot, instead of creating a new one each time
+            LossCdfPlotModel = new PlotModel { Title = "Loss CDF" };
+            var scatterSeries = new ScatterSeries
             {
-                ranges[i] = ranges[i - 1] + dP;
-            }
-            ranges[numBins] = maxPoint;
-            double[] relFrequencies = new double[numBins + 1];
-            for (int i = 0; i < numBins + 1; i++)
-            {
-                int counter = 0;
-                foreach(var p in sortedPoints)
-                {
-                    if (p <= ranges[i])
-                    {
-                        counter++;
-                    }
-                    if (p > ranges[i])
-                    {
-                        break;
-                    }
-                    
-                }
-                relFrequencies[i] = counter / ((double)N);
-            }
-            return (ranges, relFrequencies);
-        }
+                MarkerType = MarkerType.Circle,
+                MarkerFill = OxyColors.DodgerBlue,
+                MarkerStroke = OxyColors.Black,
+                MarkerSize = 4
+            };
 
-        public static (double[], double[]) ComputeCDF(float[] points, int numBins)
-        {
-            return ComputeCDF(points.Select(p => (double)p).ToArray(), numBins);
+            for (int i = 0; i < x.Length; i++)
+            {
+                scatterSeries.Points.Add(new ScatterPoint(x[i], Fx[i]));
+            }
+
+            LossCdfPlotModel.Series.Add(scatterSeries);
+            LossCdfPlotModel.Axes.Add(new LinearAxis
+            {
+                Position = AxisPosition.Bottom,
+                Minimum = 0,
+                Maximum = x.Last(),
+                Title = "C [$] / RC"
+            });
+            LossCdfPlotModel.Axes.Add(new LinearAxis
+            {
+                Position = AxisPosition.Left,
+                Minimum = 0,
+                Maximum = 1,
+                Title = "P(Loss <= C)"
+            });
+
+            OnPropertyChanged(nameof(LossCdfPlotModel));
         }
 
 
@@ -1549,7 +1528,6 @@ namespace InventoryCreator.ViewModel
         {
             RealizationRepairCost = SelectedAnalysisPgResults.Select(r => r.RepairCost).Sum();
             RealizationRepairCostAdjusted = RealizationRepairCost * TimeRegionCostFactor;
-            //int realIndex = RealizationNumber.ToList().FindIndex(n => n == SelectedRealizationNumber);
             double collapsedRepairCost = SelectedAnalysisRun!.TotalRepairCost[_selectedRealizationNumberIndex];
             RealizationRepairCostIncludingCollapseOrResDrift = collapsedRepairCost > 0.0 ? collapsedRepairCost : RealizationRepairCostAdjusted;
         }
@@ -1580,8 +1558,6 @@ namespace InventoryCreator.ViewModel
         {
             if (SelectedAnalysisRun is not null)
             {
-                //Dictionary<int, List<PerformanceGroupRealizationResult>>? pgsAndRealizationResults;
-                //PactPerformanceGroupsResults.TryGetValue(SelectedAnalysisRun, out pgsAndRealizationResults);
                 if (PactSelectedAnalysisRunAllRealizationsResults is not null)
                 {
                     PactSelectedAnalysisRunAllRealizationsResults.TryGetValue(SelectedRealizationNumber, out List<PerformanceGroupRealizationResult>? pgResults);
