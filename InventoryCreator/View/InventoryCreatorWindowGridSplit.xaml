@@ -8,6 +8,7 @@
         xmlns:uc="clr-namespace:InventoryCreator.View.UserControls"
         xmlns:xbim="http://schemas.Xbim.com/Presentation"
         xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
+        xmlns:oxy="http://oxyplot.org/wpf"
         mc:Ignorable="d"        
         WindowStartupLocation="CenterScreen"
         Title="{Binding FilePath, StringFormat=Inventory Creator - {0}}"
@@ -817,9 +818,10 @@
                                 <TabItem Header="PACT EDPs">
                                     <DataGrid ItemsSource="{Binding EdpArrays}"/>
                                 </TabItem>
-                                <TabItem x:Name="pactResultsTabItem" Header="Pact Results">
+                                <TabItem x:Name="pactResultsTabItem" Header="Pact Results" Height="24" VerticalAlignment="Top">
                                     <Grid HorizontalAlignment="Stretch">
                                         <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="Auto"/>
@@ -853,6 +855,7 @@
                                                 <Label Content="Mean repair cost = "/>
                                                 <TextBlock Text="{Binding MeanRepairCost, StringFormat={}{0:C}}"
                                                            VerticalAlignment="Center"/>
+                                                
                                             </StackPanel>
 
                                             <StackPanel Orientation="Horizontal">
@@ -861,6 +864,9 @@
                                                            VerticalAlignment="Center"/>
                                             </StackPanel>
                                         </StackPanel>
+
+                                        <oxy:PlotView Grid.Row="3" Grid.Column="0" Model="{Binding LossCdfPlotModel}" Height="350"/>
+                                        
                                         <StackPanel Grid.Row="2" Grid.Column="1">
                                             <StackPanel Orientation="Horizontal">
                                                 <Label Content="Time-Regional factor = "
@@ -898,7 +904,7 @@
                                         </StackPanel>
                                         <!--<DataGrid Grid.Row="2" Grid.ColumnSpan="2"
                               ItemsSource="{Binding SelectedAnalysisPerformanceGroupResult}"/>-->
-                                        <DataGrid Grid.Row="3" Grid.ColumnSpan="2"
+                                        <DataGrid Grid.Row="4" Grid.ColumnSpan="2"
                                                   ItemsSource="{Binding SelectedAnalysisPgResults}"/>
                                     </Grid>
 

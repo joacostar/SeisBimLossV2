@@ -6,6 +6,8 @@ using InventoryCreator.Storage;
 using InventoryCreator.View;
 using InventoryCreator.ViewModel.Commands;
 using MyIfcMethodsLibrary;
+using OxyPlot;
+using OxyPlot.Series;
 using PactHelper.Classes;
 //using PactHelper.ResultsClasses;
 using System;
@@ -1462,17 +1464,39 @@ namespace InventoryCreator.ViewModel
                         MeanRepairCost = meanRepairCost;
                         MedianRepairCost = medianRepairCost;
 
-                        var cdf = ComputeCDF(sortedRepairCosts, 1000);
-                        //TODO: install OxyPlot, include scatter plot of cdf on the GUI
-                        //Compute EAL using cdf from each analysis run, and the seismic hazard read from XML results file
+                        double[] x; double[] Fx;
+                        (x,Fx) = ComputeCDF(sortedRepairCosts, 250);
+                        
+                        //TODO: Compute EAL using cdf from each analysis run, and the seismic hazard read from XML results file
+                        //Note: we need Delta Lambda's
+
+                        LossCdfPlotModel = new PlotModel { Title = "Loss CDF" };
+                        var scatterSeries = new ScatterSeries
+                        {
+                            MarkerType = MarkerType.Circle,
+                            MarkerFill = OxyColors.DodgerBlue,
+                            MarkerStroke = OxyColors.Black,
+                            MarkerSize = 4
+                        };
+
+                        for (int i = 0; i < x.Length; i++)
+                        {
+                            scatterSeries.Points.Add(new ScatterPoint(x[i], Fx[i]));
+                        }
+
+                        LossCdfPlotModel.Series.Add(scatterSeries);
+                        OnPropertyChanged(nameof(LossCdfPlotModel));
+                        
                     }
                     
                     UpdateSelectedPerformanceGroupsDamageStates();
                     UpdateRealizationResults();
-                }//TODO: compute mean and median repair cost of analysis run, and the same of each PG
-                //TODO: compute EAL for each PG and for the whole building
+                }//TODO: compute mean and median repair cost of each PG
+                //TODO: compute EAL for each PG
             }
         }
+
+        public PlotModel LossCdfPlotModel { get; private set; }
 
         public static double Median(float[] points)
         {
@@ -1489,10 +1513,11 @@ namespace InventoryCreator.ViewModel
             double dP = (maxPoint - minPoint) / (numBins);
             double[] ranges = new double[numBins + 1];
             ranges[0] = minPoint;
-            for (int i = 1; i < numBins + 1; i++)
+            for (int i = 1; i < numBins; i++)
             {
                 ranges[i] = ranges[i - 1] + dP;
             }
+            ranges[numBins] = maxPoint;
             double[] relFrequencies = new double[numBins + 1];
             for (int i = 0; i < numBins + 1; i++)
             {
