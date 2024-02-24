@@ -1517,7 +1517,7 @@ namespace InventoryCreator.ViewModel
                 Position = AxisPosition.Left,
                 Minimum = 0,
                 Maximum = 1,
-                Title = "P(Loss <= C)"
+                Title = "P(Loss \u2264 C)"
             });
 
             OnPropertyChanged(nameof(LossCdfPlotModel));
