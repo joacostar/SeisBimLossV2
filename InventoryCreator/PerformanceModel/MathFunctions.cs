@@ -10,6 +10,11 @@ namespace InventoryCreator.PerformanceModel
     {
         public static double Median(float[] points)
         {
+            return Median(points.Select(p => (double)p).ToArray());
+        }
+
+        public static double Median(double[] points)
+        {
             int N = points.Length;
             return (N % 2 == 0) ? (points[N / 2 - 1] + points[N / 2]) / 2 : points[(int)Math.Floor((double)(N / 2)) - 1];
         }

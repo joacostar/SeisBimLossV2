@@ -10,6 +10,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="PerformanceModel\MathFunctions.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Remove="View\Icon\colourByPg.png" />
     <None Remove="View\Icon\icontest.png" />
     <None Remove="View\Icon\uniformPg.png" />

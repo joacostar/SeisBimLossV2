@@ -527,7 +527,7 @@ namespace InventoryCreator.ViewModel
             {
                 _selectedAnalysisRun = value;
                 OnPropertyChanged();
-                if (value != null)
+                if (value is not null)
                 {
                     OnSelectedAnalysisRunResultChanged();
                 }
@@ -717,6 +717,33 @@ namespace InventoryCreator.ViewModel
             {
                 TimeRegionCostFactor = _pactResultMatrix.PerformanceGroupResultMatrix.DateMultiplier * _pactResultMatrix.PerformanceGroupResultMatrix.RegionMultiplier;
                 ReplacePactResultObjects();
+                ComputeMafeIntervals();
+            }
+        }
+
+        private void ComputeMafeIntervals()
+        {
+            double startMAFE = PactResultMatrix!.PerformanceGroupResultMatrix.StartMAFE;
+            double endMAFE = PactResultMatrix!.PerformanceGroupResultMatrix.EndMAFE;
+            List<double> analysisMAFE = PactResultMatrix.AnalysisSeries.Select(a => a.MAFE).ToList();
+            List<double> mafeIntervals = new();
+            double lastMidPoint = startMAFE;
+            double nextMidPoint;
+            double interval;
+            for (int i = 0; i < analysisMAFE.Count - 1; i++)
+            {
+                nextMidPoint = (analysisMAFE[i] + analysisMAFE[i + 1]) / 2;
+                interval = Math.Abs(nextMidPoint - lastMidPoint);
+                mafeIntervals.Add(interval);
+                lastMidPoint = nextMidPoint;
+            }
+            interval = Math.Abs(endMAFE - lastMidPoint);
+            mafeIntervals.Add(interval);
+
+            MafeIntervals.Clear();
+            foreach (double deltaLambda in mafeIntervals)
+            {
+                MafeIntervals.Add(deltaLambda);
             }
         }
 
@@ -748,6 +775,8 @@ namespace InventoryCreator.ViewModel
 
 
         public ObservableCollection<PerformanceGroupRealizationResult> SelectedAnalysisPgResults { get; set; } = new();
+
+        public ObservableCollection<double> MafeIntervals { get; set; } = new();
 
 
         private bool _tagsShown = false;
@@ -1449,30 +1478,16 @@ namespace InventoryCreator.ViewModel
                         PactSelectedAnalysisRunAllRealizationsResults = pgsAndRealizationResults;
 
                         int N = RealizationNumber.Count - 1;
-                        float[] realizationRepairCosts = PactSelectedAnalysisRunAllRealizationsResults
-                            .Select(e => (float)(e.Value.Select(pg => pg.RepairCost).Sum()*TimeRegionCostFactor))
-                            .Take(N)
-                            .ToArray();
-
-                        for (int i = 0; i < N; i++)
-                        {
-                            if (SelectedAnalysisRun.TotalRepairCost[i] > 0)
-                            {
-                                realizationRepairCosts[i] = (float)SelectedAnalysisRun.TotalRepairCost[i];
-                            }
-                        }
-                        
-                        double meanRepairCost = realizationRepairCosts.Sum()/N;
-                        float[] sortedRepairCosts = realizationRepairCosts.OrderBy(n => n).ToArray();
-                        double medianRepairCost = MathFunctions.Median(sortedRepairCosts);
-
-                        MeanRepairCost = meanRepairCost;
-                        MedianRepairCost = medianRepairCost;
-
-                        double[] x; double[] Fx;
+                        double[] x;
+                        double[] Fx;
+                        double meanRepairCost;
+                        double medianRepairCost;
                         double normalizingConstant = PactResultMatrix.PerformanceGroupResultMatrix.ReplacementCost;
-                        (x,Fx) = MathFunctions.ComputeCDF(sortedRepairCosts, 250, normalizingConstant);
+                        int numBins = 250;
+                        (x, Fx, medianRepairCost, meanRepairCost) = AnalysisRunResult.ComputeRepairCostCdf(SelectedAnalysisRun, N, PactSelectedAnalysisRunAllRealizationsResults, TimeRegionCostFactor, normalizingConstant, numBins);
                         OnLossCdfChanged(x, Fx);
+                        MedianRepairCost = medianRepairCost;
+                        MeanRepairCost = meanRepairCost;
 
                         //TODO: Compute EAL using cdf from each analysis run, and the seismic hazard read from XML results file
                         //Note: we need Delta Lambda's
@@ -2364,24 +2379,26 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        public void LoadPactXmlResultsMatrix(IProgress<int> progress)
+        public async void LoadPactXmlResultsMatrix(IProgress<int> progress)
         {
             string? resultFile = LoadFileName("xml", "Xml files (.xml)|*.xml");
             if (resultFile is not null)
             {
                 //PerformanceGroupResultMatrix = PerformanceGroupResultMatrix.ReadFromXmlFile2(resultFile, progress);
-                PactResultMatrix = PactResultMatrix.ReadResultsFromXmlFile(resultFile, progress);
+                //PactResultMatrix = PactResultMatrix.ReadResultsFromXmlFile(resultFile, progress);
+                PactResultMatrix = await LoadPactXmlResultsMatrix(resultFile, progress);
             }
+        }
+
+        public static async Task<PactResultMatrix> LoadPactXmlResultsMatrix(string resultFile, IProgress<int> progress)
+        {
+            return await Task.Run(() => PactResultMatrix.ReadResultsFromXmlFile(resultFile, progress));
         }
 
 
         public async Task LoadPactXmlResultsMatrixAsync(IProgress<int> progress)
         {
-            Stopwatch timer = new();
-            timer.Start();
             await Task.Run(() => LoadPactXmlResultsMatrix(progress));
-            timer.Stop();
-            InventoryComputationTime = (timer.ElapsedMilliseconds / 1000).ToString();
         }
 
         public void CloseModel()

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using PactHelper.Helpers;
+using System.Collections.Generic;
 using System.Data;
 using System.Net.Http.Headers;
 using System.Xml;
@@ -252,6 +253,7 @@ namespace PactHelper.Classes
     {
         public byte AnalysisNumber;
         public string? AnalysisName { get; set; }
+        public double MAFE { get; set; }
         public int NumberOfRealizations { get; set; }
         public bool[] CollapseFailed { get; set; }
         public bool[] ResidualDriftFailed { get; set; }
@@ -262,24 +264,75 @@ namespace PactHelper.Classes
             return $"{AnalysisNumber} - {AnalysisName}";
         }
 
-        public AnalysisRunResult(byte analysisNumber, string? analysisName, int numberOfRealizations, bool[] collapseFailed, bool[] residualDriftFailed, double[] totalRepairCost)
+        public AnalysisRunResult(byte analysisNumber, string? analysisName, double mafe, int numberOfRealizations, bool[] collapseFailed, bool[] residualDriftFailed, double[] totalRepairCost)
         {
             AnalysisNumber = analysisNumber;
             AnalysisName = analysisName;
+            MAFE = mafe;
             NumberOfRealizations = numberOfRealizations;
             CollapseFailed = collapseFailed;
             ResidualDriftFailed = residualDriftFailed;
             TotalRepairCost = totalRepairCost;
         }
 
-        public AnalysisRunResult(byte analysisNumber, string? analysisName, int numberOfRealizations)
+        public AnalysisRunResult(byte analysisNumber, string? analysisName, double mafe, int numberOfRealizations)
         {
             AnalysisNumber = analysisNumber;
             AnalysisName = analysisName;
+            MAFE = mafe;
             NumberOfRealizations = numberOfRealizations;
             CollapseFailed = new bool [numberOfRealizations];
             ResidualDriftFailed = new bool[numberOfRealizations];
             TotalRepairCost = new double [numberOfRealizations];
+        }
+
+        public static double[] ComputeRealizationsTotalRepairCost(AnalysisRunResult analysisRunResult, int numberOfRealizations, Dictionary<int, List<PerformanceGroupRealizationResult>> realDict, double adjustmentFactor)
+        {
+            double[] realizationRepairCosts = realDict.Select(e => (e.Value.Select(pg => pg.RepairCost).Sum() * adjustmentFactor))
+                                                      .Take(numberOfRealizations)
+                                                      .ToArray();
+
+            for (int i = 0; i < numberOfRealizations; i++)
+            {
+                if (analysisRunResult.TotalRepairCost[i] > 0)
+                {
+                    realizationRepairCosts[i] = analysisRunResult.TotalRepairCost[i];
+                }
+            }
+            return realizationRepairCosts;
+        }
+
+        public static (double[], double[], double, double) ComputeRepairCostCdf(AnalysisRunResult analysisRunResult, int numberOfRealizations, Dictionary<int, List<PerformanceGroupRealizationResult>> realDict, double adjustmentFactor, double normalizingConstant, int numBins)
+        {
+            double[] realizationRepairCosts = ComputeRealizationsTotalRepairCost(analysisRunResult, numberOfRealizations, realDict, adjustmentFactor);
+            double meanRepairCost = realizationRepairCosts.Sum() / numberOfRealizations;
+            double medianRepairCost = MathFunctions.Median(realizationRepairCosts);
+            double[] x; double[] Fx;
+            (x, Fx) = MathFunctions.ComputeCDF(realizationRepairCosts, numBins, normalizingConstant);            
+            return (x, Fx, medianRepairCost, meanRepairCost);
+        }
+
+        public static double[] ComputeLossMafe(double[] lossCdf, double deltaMafe)
+        {
+            return lossCdf.Select(p => (1 - p) * deltaMafe).ToArray();
+        }
+
+        public static (double[], List<double[]>) ComputeLossMafe(Dictionary<AnalysisRunResult, Dictionary<int, List<PerformanceGroupRealizationResult>>> analysisRuns, int numberOfRealizations, double adjustmentFactor)
+        {
+            double[] realizationRepairCosts;
+            double[] Fx;
+            double maxRepairCost = analysisRuns.Keys.Select(a => a.TotalRepairCost.Max()).Max(); //Assumes replacement cost is the largest repair cost number
+            
+            double[] ranges = MathFunctions.GeomSpace(0.0, maxRepairCost, 250);
+            List<double[]> curves = new ();
+
+            foreach (var analysisRunResult in analysisRuns)
+            {
+                realizationRepairCosts = ComputeRealizationsTotalRepairCost(analysisRunResult.Key, numberOfRealizations, analysisRunResult.Value, adjustmentFactor).OrderBy(c => c).ToArray();
+                Fx = MathFunctions.ComputeCdf(ranges, realizationRepairCosts);
+                curves.Add(Fx);
+            }
+            return (ranges, curves); //TODO: actually compute MAFE for each Fx, this output is not correct
         }
     }
 
@@ -305,6 +358,8 @@ namespace PactHelper.Classes
         public double DateMultiplier { get; set; } = 1.0;
         public double RegionMultiplier { get; set; } = 1.0;
         public double ReplacementCost { get; set; }
+        public double StartMAFE { get; set; }
+        public double EndMAFE { get; set; }
         public Dictionary<string, int> PerformanceGroupIdIndexes { get; set; } = new();
         public Dictionary<string, string> PerformanceGroupFragilityIds { get; set; } = new();
         public Dictionary<string, (int, int)> PerformanceGroupStoreyDirection { get; set; } = new();
@@ -597,6 +652,8 @@ namespace PactHelper.Classes
             double dateMultiplier = 1.0;
             double regionMultiplier = 1.0;
             double replacementCost;
+            double startMAFE;
+            double endMAFE;
             Dictionary<string, int> pgIdIndexes = new();
             Dictionary<string, string> pgFragilities = new();
             Dictionary<string, (int,int)> pgStoreyDirection = new();
@@ -661,9 +718,13 @@ namespace PactHelper.Classes
                 }
                     
 
-                // Still inside <Building/> read analysis series names
+                // Still inside <Project/> read analysis series names
                 projectReader.ReadToFollowing("AnalysisCases");
                 XmlReader analysisCasesReader = projectReader.ReadSubtree();
+                analysisCasesReader.ReadToFollowing("MinPointMAFE");
+                startMAFE = analysisCasesReader.ReadElementContentAsDouble();
+                //analysisCasesReader.ReadToFollowing("MaxPointMAFE"); // Max MAFE is right after
+                endMAFE = analysisCasesReader.ReadElementContentAsDouble();
                 byte aCount = 0;
                 int numReal = 0;
                 while (analysisCasesReader.Read())
@@ -672,9 +733,11 @@ namespace PactHelper.Classes
                     {
                         analysisCasesReader.ReadToDescendant("AnalysisName");
                         string analysisName = analysisCasesReader.ReadElementContentAsString();
+                        analysisCasesReader.ReadToNextSibling("MAFE");
+                        double analysisMAFE = analysisCasesReader.ReadElementContentAsDouble();
                         analysisCasesReader.ReadToNextSibling("NumRealizations");
                         numReal = analysisCasesReader.ReadElementContentAsInt();
-                        analysisResults.Add(new AnalysisRunResult(aCount, analysisName, numReal));
+                        analysisResults.Add(new AnalysisRunResult(aCount, analysisName, analysisMAFE, numReal));
                         aCount++;
                     }
                 }
@@ -783,6 +846,8 @@ namespace PactHelper.Classes
                 DateMultiplier = dateMultiplier,
                 RegionMultiplier = regionMultiplier,
                 ReplacementCost = replacementCost,
+                StartMAFE = startMAFE,
+                EndMAFE = endMAFE,
                 PerformanceGroupIdIndexes = pgIdIndexes,
                 PerformanceGroupFragilityIds = pgFragilities,
                 PerformanceGroupStoreyDirection = pgStoreyDirection,
