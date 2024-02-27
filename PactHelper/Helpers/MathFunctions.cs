@@ -28,7 +28,7 @@ namespace PactHelper.Helpers
             return Enumerable.Range(0, numPoints).Select(i => start * Math.Pow(p, i / d)).ToArray();
         }
 
-        public static double[] GeomSpace(double start, double end, int numPoints, double r = 1.1)
+        public static double[] GeomSpace(double start, double end, int numPoints, double r = 1.02)
         {
             double segment = (end - start) / ((1 - Math.Pow(r, numPoints - 1)) / (1 - r));
             double[] intervals = Enumerable.Range(0, numPoints).Select(i => segment * Math.Pow(r, i)).ToArray();
@@ -86,7 +86,7 @@ namespace PactHelper.Helpers
             double minPoint = sortedPoints[0];
             double maxPoint = sortedPoints[N - 1];
             
-            double[] ranges1 = GeomSpace2(minPoint, maxPoint, numBins);
+            double[] ranges1 = GeomSpace(minPoint, maxPoint, numBins);
             double[] ranges0 = new double[] { 0.0, minPoint / 4, 2 * minPoint / 4, 3 * minPoint / 4 };
             double[] ranges = new double[ranges0.Length + ranges1.Length];
             ranges0.CopyTo(ranges, 0);
