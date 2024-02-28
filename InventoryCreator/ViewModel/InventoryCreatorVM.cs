@@ -1139,9 +1139,13 @@ namespace InventoryCreator.ViewModel
         //public ICommand GetPactXmlResultsCommand
         //    => new RelayCommand(obj => LoadPactXmlResults(), obj => true);
 
+
         public ICommand GetPactXmlResultsMatrixCommand
             => new RelayCommand(async obj => await LoadPactXmlResultsMatrixAsync(new Progress<int>(e => PactResultProgress = e)),
                                 obj => true);
+        //public ICommand GetPactXmlResultsMatrixCommand
+        //    => new RelayCommand(async obj => await LoadPactXmlResultsMatrixAsync(new Progress<int>(i => Application.Current.Dispatcher.Invoke(() => PactResultProgress = i))),
+        //                        obj => true);
 
         public ICommand ColourEntitiesCommand
             => new RelayCommand(obj => ColourEntitiesByState(), obj => true);
@@ -1637,6 +1641,15 @@ namespace InventoryCreator.ViewModel
             {
                 OpeningIfcProgressPercent = progress;
                 OpeningIfcProgressStatus = (string)status;
+            });
+
+        }
+
+        public async void ProgressReporting(int progress)
+        {
+            await Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                PactResultProgress = progress;
             });
 
         }
@@ -2379,27 +2392,29 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        public async void LoadPactXmlResultsMatrix(IProgress<int> progress)
+        public async Task LoadPactXmlResultsMatrixAsync(IProgress<int> progress)
         {
             string? resultFile = LoadFileName("xml", "Xml files (.xml)|*.xml");
             if (resultFile is not null)
             {
                 //PerformanceGroupResultMatrix = PerformanceGroupResultMatrix.ReadFromXmlFile2(resultFile, progress);
                 //PactResultMatrix = PactResultMatrix.ReadResultsFromXmlFile(resultFile, progress);
-                PactResultMatrix = await LoadPactXmlResultsMatrix(resultFile, progress);
+                await Task.Yield();//It seems to help with the progress bar
+                PactResultMatrix = await GetPactXmlResultsMatrixAsync(resultFile, progress);
+                //PactResultMatrix = pactResultMatrix;
             }
         }
 
-        public static async Task<PactResultMatrix> LoadPactXmlResultsMatrix(string resultFile, IProgress<int> progress)
+        public static async Task<PactResultMatrix> GetPactXmlResultsMatrixAsync(string resultFile, IProgress<int> progress)
         {
             return await Task.Run(() => PactResultMatrix.ReadResultsFromXmlFile(resultFile, progress));
         }
 
 
-        public async Task LoadPactXmlResultsMatrixAsync(IProgress<int> progress)
-        {
-            await Task.Run(() => LoadPactXmlResultsMatrix(progress));
-        }
+        //public async Task LoadPactXmlResultsMatrixAsync(IProgress<int> progress)
+        //{
+        //    await Task.Run(() => GetPactXmlResultsMatrixAsync(progress));
+        //}
 
         public void CloseModel()
         {

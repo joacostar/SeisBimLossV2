@@ -673,7 +673,7 @@ namespace PactHelper.Classes
             using (XmlReader reader = XmlReader.Create(filePath, settings))
             {
                 reader.ReadToFollowing("Project");
-                XmlReader projectReader = reader.ReadSubtree();
+                using XmlReader projectReader = reader.ReadSubtree();
 
                 projectReader.ReadToFollowing("DateMultiplier");
                 dateMultiplier = projectReader.ReadElementContentAsDouble();
@@ -682,31 +682,34 @@ namespace PactHelper.Classes
                 regionMultiplier = projectReader.ReadElementContentAsDouble();
 
                 projectReader.ReadToFollowing("Building");
-                XmlReader buildingReader = projectReader.ReadSubtree();
+                using XmlReader buildingReader = projectReader.ReadSubtree();
 
                 buildingReader.ReadToFollowing("ReplacementCost");
                 replacementCost = buildingReader.ReadElementContentAsDouble();
 
                 // Inside <Building/> identify performance groups and assign integer id to each
                 pgCount = 0;
-                
+                XmlReader floorReader;
+                XmlReader dirReader;
+                string pgId;
+                string fragId;
                 while (buildingReader.ReadToFollowing("Floor"))
                 {
-                    XmlReader floorReader = reader.ReadSubtree();
+                    floorReader = reader.ReadSubtree();
                     int directionCount = 0;
                     floorReader.ReadToDescendant("FloorNum");
                     int analysisStorey = floorReader.ReadElementContentAsInt();
                     while (floorReader.ReadToFollowing("Direction"))
                     {
-                        XmlReader dirReader = reader.ReadSubtree();
+                        dirReader = reader.ReadSubtree();
                         while (dirReader.ReadToFollowing("PerformanceGroup"))
                         {                           
                             dirReader.ReadToDescendant("Id");
-                            var pgId = dirReader.ReadElementContentAsString();
+                            pgId = dirReader.ReadElementContentAsString();
                             pgIdIndexes.Add(pgId, pgCount);
 
                             dirReader.ReadToFollowing("FragilityType");
-                            var fragId = buildingReader.ReadElementContentAsString();
+                            fragId = buildingReader.ReadElementContentAsString();
                             pgFragilities.Add(pgId, fragId);
 
                             pgStoreyDirection.Add(pgId, (analysisStorey, directionCount));
@@ -720,21 +723,23 @@ namespace PactHelper.Classes
 
                 // Still inside <Project/> read analysis series names
                 projectReader.ReadToFollowing("AnalysisCases");
-                XmlReader analysisCasesReader = projectReader.ReadSubtree();
+                using XmlReader analysisCasesReader = projectReader.ReadSubtree();
                 analysisCasesReader.ReadToFollowing("MinPointMAFE");
                 startMAFE = analysisCasesReader.ReadElementContentAsDouble();
                 //analysisCasesReader.ReadToFollowing("MaxPointMAFE"); // Max MAFE is right after
                 endMAFE = analysisCasesReader.ReadElementContentAsDouble();
                 byte aCount = 0;
                 int numReal = 0;
+                string analysisName;
+                double analysisMAFE;
                 while (analysisCasesReader.Read())
                 {
                     if (analysisCasesReader.NodeType == XmlNodeType.Element && analysisCasesReader.Name == "Analysis")
                     {
                         analysisCasesReader.ReadToDescendant("AnalysisName");
-                        string analysisName = analysisCasesReader.ReadElementContentAsString();
+                        analysisName = analysisCasesReader.ReadElementContentAsString();
                         analysisCasesReader.ReadToNextSibling("MAFE");
-                        double analysisMAFE = analysisCasesReader.ReadElementContentAsDouble();
+                        analysisMAFE = analysisCasesReader.ReadElementContentAsDouble();
                         analysisCasesReader.ReadToNextSibling("NumRealizations");
                         numReal = analysisCasesReader.ReadElementContentAsInt();
                         analysisResults.Add(new AnalysisRunResult(aCount, analysisName, analysisMAFE, numReal));
@@ -749,6 +754,14 @@ namespace PactHelper.Classes
                 XmlReader individualAnalysisReader;
                 XmlReader realizationReader;
                 XmlReader pgReader;
+                float repairCost;
+                float quantity;
+                string Id = string.Empty;
+                byte analysisNum;
+                int realNum;
+                int thisRealizationPgCount;
+                DamageState ds;
+                int currentRealNum;
                 while (reader.ReadToFollowing("Analysis"))
                 {
                     individualAnalysisReader = reader.ReadSubtree();
@@ -756,23 +769,19 @@ namespace PactHelper.Classes
 
                     byte currentAnalysisNum = (byte)individualAnalysisReader.ReadElementContentAsInt();
                     AnalysisRunResult currentAnalysisResult = analysisResults.Where(a => a.AnalysisNumber == currentAnalysisNum).FirstOrDefault();
-                    int currentRealNum = currentAnalysisResult.NumberOfRealizations;
-                    DamageState[,] currentDamageStates = new DamageState[pgCount, currentRealNum];
-                    DamageState ds;
+                    currentRealNum = currentAnalysisResult.NumberOfRealizations;
+                    DamageState[,] currentDamageStates = new DamageState[pgCount, currentRealNum];                    
                     float[,] currentRepairCosts = new float[pgCount, currentRealNum];
-                    float repairCost;
-                    float quantity;
-                    string Id = string.Empty;                    
-
+                    
                     while (individualAnalysisReader.Read())
                     {
                         if (individualAnalysisReader.NodeType == XmlNodeType.Element && individualAnalysisReader.Name == "Realization")
                         {
                             realizationReader = individualAnalysisReader.ReadSubtree();                            
                             realizationReader.ReadToDescendant("AnalysisNum");
-                            byte analysisNum = (byte)realizationReader.ReadElementContentAsInt();
-                            int realNum = realizationReader.ReadElementContentAsInt();
-                            int thisRealizationPgCount = 0;
+                            analysisNum = (byte)realizationReader.ReadElementContentAsInt();
+                            realNum = realizationReader.ReadElementContentAsInt();
+                            thisRealizationPgCount = 0;
 
                             while (realizationReader.ReadToFollowing("PG"))
                             {
