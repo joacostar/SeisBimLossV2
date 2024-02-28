@@ -302,37 +302,48 @@ namespace PactHelper.Classes
             return realizationRepairCosts;
         }
 
-        public static (double[], double[], double, double) ComputeRepairCostCdf(AnalysisRunResult analysisRunResult, int numberOfRealizations, Dictionary<int, List<PerformanceGroupRealizationResult>> realDict, double adjustmentFactor, double normalizingConstant, int numBins)
+        public static (double[] LossRange, double[] LossCdf, double MedianRepairCost, double MeanRepairCost) ComputeRepairCostCdf(AnalysisRunResult analysisRunResult, int numberOfRealizations, Dictionary<int, List<PerformanceGroupRealizationResult>> realDict, double adjustmentFactor, double normalizingConstant, int numBins)
         {
             double[] realizationRepairCosts = ComputeRealizationsTotalRepairCost(analysisRunResult, numberOfRealizations, realDict, adjustmentFactor);
             double meanRepairCost = realizationRepairCosts.Sum() / numberOfRealizations;
             double medianRepairCost = MathFunctions.Median(realizationRepairCosts);
-            double[] x; double[] Fx;
-            (x, Fx) = MathFunctions.ComputeCDF(realizationRepairCosts, numBins, normalizingConstant);            
-            return (x, Fx, medianRepairCost, meanRepairCost);
+            (double[] x, double[] Fx) = MathFunctions.ComputeCDF(realizationRepairCosts, numBins, normalizingConstant);
+            (double[] LossRange, double[] LossCdf, double MedianRepairCost, double MeanRepairCost) result = (x, Fx, medianRepairCost, meanRepairCost);
+            return result;
         }
 
+        /// <summary>
+        /// Return the Mean Annual Rate of Exceedance of loss L (or loss MAFE). It does not need the range of losses, but only the ordinates of loss cumulative distribution function, CDF.
+        /// </summary>
+        /// <param name="lossCdf">Array with the ordinates of the loss CDF, for a given seismic intensity.</param>
+        /// <param name="deltaMafe">Absoulute value of interval of seismic intensity MAFE around the seismic intensity for which the loss CDF was computed.</param>
+        /// <returns>An array with the values of loss MAFE.</returns>
         public static double[] ComputeLossMafe(double[] lossCdf, double deltaMafe)
         {
-            return lossCdf.Select(p => (1 - p) * deltaMafe).ToArray();
+            double LossCCdf(double Fx) => (1 - Fx); //Complementary Cumulative Distribution Function, or CCDF
+            double LossMafe(double Fx) => LossCCdf(Fx) * deltaMafe;
+            return lossCdf.Select(LossMafe).ToArray();
         }
 
-        public static (double[], List<double[]>) ComputeLossMafe(Dictionary<AnalysisRunResult, Dictionary<int, List<PerformanceGroupRealizationResult>>> analysisRuns, int numberOfRealizations, double adjustmentFactor)
+        public static (double[] LossRange, List<double[]> LossMafes) ComputeLossMafe(Dictionary<AnalysisRunResult, Dictionary<int, List<PerformanceGroupRealizationResult>>> analysisRuns, int numberOfRealizations, double adjustmentFactor, Dictionary<AnalysisRunResult, double> mafeIntervals)
         {
             double[] realizationRepairCosts;
-            double[] Fx;
+            double[] lossCdf;
+            double[] lossMafe;
             double maxRepairCost = analysisRuns.Keys.Select(a => a.TotalRepairCost.Max()).Max(); //Assumes replacement cost is the largest repair cost number
             
             double[] ranges = MathFunctions.GeomSpace(0.0, maxRepairCost, 250);
-            List<double[]> curves = new ();
+            List<double[]> lossMafes = new ();
 
             foreach (var analysisRunResult in analysisRuns)
             {
                 realizationRepairCosts = ComputeRealizationsTotalRepairCost(analysisRunResult.Key, numberOfRealizations, analysisRunResult.Value, adjustmentFactor).OrderBy(c => c).ToArray();
-                Fx = MathFunctions.ComputeCdf(ranges, realizationRepairCosts);
-                curves.Add(Fx);
+                lossCdf = MathFunctions.ComputeCdf(ranges, realizationRepairCosts);
+                mafeIntervals.TryGetValue(analysisRunResult.Key, out double deltaMafe);
+                lossMafe = ComputeLossMafe(lossCdf, deltaMafe);
+                lossMafes.Add(lossCdf);
             }
-            return (ranges, curves); //TODO: actually compute MAFE for each Fx, this output is not correct
+            return (ranges, lossMafes); //TODO: test
         }
     }
 
@@ -966,6 +977,27 @@ namespace PactHelper.Classes
             return pactPerformanceGroupsResults;
         }
 
+
+        public static List<double> ComputeMafeIntervals(PactResultMatrix pactResultMatrix) //TODO: return a dictionary<analysis, deltaMafe>
+        {
+            double startMAFE = pactResultMatrix!.PerformanceGroupResultMatrix.StartMAFE;
+            double endMAFE = pactResultMatrix!.PerformanceGroupResultMatrix.EndMAFE;
+            List<double> analysisMAFE = pactResultMatrix.AnalysisSeries.Select(a => a.MAFE).ToList();
+            List<double> mafeIntervals = new();
+            double lastMidPoint = startMAFE;
+            double nextMidPoint;
+            double interval;
+            for (int i = 0; i < analysisMAFE.Count - 1; i++)
+            {
+                nextMidPoint = (analysisMAFE[i] + analysisMAFE[i + 1]) * 0.5;
+                interval = Math.Abs(nextMidPoint - lastMidPoint);
+                mafeIntervals.Add(interval);
+                lastMidPoint = nextMidPoint;
+            }
+            interval = Math.Abs(endMAFE - lastMidPoint);
+            mafeIntervals.Add(interval);
+            return mafeIntervals;
+        }
 
         public static Direction NumberToDirection(int direction)
         {

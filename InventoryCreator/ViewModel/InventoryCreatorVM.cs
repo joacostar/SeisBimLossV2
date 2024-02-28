@@ -717,33 +717,33 @@ namespace InventoryCreator.ViewModel
             {
                 TimeRegionCostFactor = _pactResultMatrix.PerformanceGroupResultMatrix.DateMultiplier * _pactResultMatrix.PerformanceGroupResultMatrix.RegionMultiplier;
                 ReplacePactResultObjects();
+                ComputeLossMafes();
                 ComputeMafeIntervals();
             }
         }
 
-        private void ComputeMafeIntervals()
+        private void ComputeLossMafes()
         {
-            double startMAFE = PactResultMatrix!.PerformanceGroupResultMatrix.StartMAFE;
-            double endMAFE = PactResultMatrix!.PerformanceGroupResultMatrix.EndMAFE;
-            List<double> analysisMAFE = PactResultMatrix.AnalysisSeries.Select(a => a.MAFE).ToList();
-            List<double> mafeIntervals = new();
-            double lastMidPoint = startMAFE;
-            double nextMidPoint;
-            double interval;
-            for (int i = 0; i < analysisMAFE.Count - 1; i++)
+            if (PactResultMatrix is not null)
             {
-                nextMidPoint = (analysisMAFE[i] + analysisMAFE[i + 1]) / 2;
-                interval = Math.Abs(nextMidPoint - lastMidPoint);
-                mafeIntervals.Add(interval);
-                lastMidPoint = nextMidPoint;
+                var lossMafes = AnalysisRunResult.ComputeLossMafe(PactPerformanceGroupsResults, RealizationNumber.Max(), TimeRegionCostFactor, MafeIntervals);
             }
-            interval = Math.Abs(endMAFE - lastMidPoint);
-            mafeIntervals.Add(interval);
+        }
 
-            MafeIntervals.Clear();
-            foreach (double deltaLambda in mafeIntervals)
+        private void ComputeMafeIntervals() //TODO: finish this -> plot loss mafes
+        {
+            if (PactResultMatrix is not null)
             {
-                MafeIntervals.Add(deltaLambda);
+                List<double> mafeIntervals = PerformanceGroupResultMatrix.ComputeMafeIntervals(PactResultMatrix);
+
+                MafeIntervals.Clear();
+                int analysisNum = 0;
+                foreach (double deltaLambda in mafeIntervals)
+                {
+                    var analysis = PactResultMatrix.AnalysisSeries[analysisNum];
+                    MafeIntervals.Add(analysis, deltaLambda);
+                    analysisNum++;
+                }
             }
         }
 
@@ -776,7 +776,7 @@ namespace InventoryCreator.ViewModel
 
         public ObservableCollection<PerformanceGroupRealizationResult> SelectedAnalysisPgResults { get; set; } = new();
 
-        public ObservableCollection<double> MafeIntervals { get; set; } = new();
+        public Dictionary<AnalysisRunResult, double> MafeIntervals { get; set; } = new();
 
 
         private bool _tagsShown = false;
@@ -1482,16 +1482,12 @@ namespace InventoryCreator.ViewModel
                         PactSelectedAnalysisRunAllRealizationsResults = pgsAndRealizationResults;
 
                         int N = RealizationNumber.Count - 1;
-                        double[] x;
-                        double[] Fx;
-                        double meanRepairCost;
-                        double medianRepairCost;
                         double normalizingConstant = PactResultMatrix.PerformanceGroupResultMatrix.ReplacementCost;
                         int numBins = 250;
-                        (x, Fx, medianRepairCost, meanRepairCost) = AnalysisRunResult.ComputeRepairCostCdf(SelectedAnalysisRun, N, PactSelectedAnalysisRunAllRealizationsResults, TimeRegionCostFactor, normalizingConstant, numBins);
-                        OnLossCdfChanged(x, Fx);
-                        MedianRepairCost = medianRepairCost;
-                        MeanRepairCost = meanRepairCost;
+                        var lossCdf = AnalysisRunResult.ComputeRepairCostCdf(SelectedAnalysisRun, N, PactSelectedAnalysisRunAllRealizationsResults, TimeRegionCostFactor, normalizingConstant, numBins);
+                        OnLossCdfChanged(lossCdf.LossRange, lossCdf.LossCdf);
+                        MedianRepairCost = lossCdf.MedianRepairCost;
+                        MeanRepairCost = lossCdf.MeanRepairCost;
 
                         //TODO: Compute EAL using cdf from each analysis run, and the seismic hazard read from XML results file
                         //Note: we need Delta Lambda's
