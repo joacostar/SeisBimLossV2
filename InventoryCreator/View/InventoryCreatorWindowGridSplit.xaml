@@ -865,7 +865,14 @@
                                             </StackPanel>
                                         </StackPanel>
 
-                                        <oxy:PlotView Grid.Row="3" Grid.Column="0" Model="{Binding LossCdfPlotModel}" Height="350"/>
+                                        <oxy:PlotView Grid.Row="3" Grid.Column="0"
+                                                      x:Name="lossCdfPlotView"
+                                                      Model="{Binding LossCdfPlotModel}"
+                                                      Height="350"/>
+                                        <oxy:PlotView Grid.Row="3" Grid.Column="1"
+                                                      x:Name="lossMafePlotView"
+                                                      Model="{Binding LossMafePlotModel}"
+                                                      Height="350"/>
                                         
                                         <StackPanel Grid.Row="2" Grid.Column="1">
                                             <StackPanel Orientation="Horizontal">

@@ -341,7 +341,7 @@ namespace PactHelper.Classes
                 lossCdf = MathFunctions.ComputeCdf(ranges, realizationRepairCosts);
                 mafeIntervals.TryGetValue(analysisRunResult.Key, out double deltaMafe);
                 lossMafe = ComputeLossMafe(lossCdf, deltaMafe);
-                lossMafes.Add(lossCdf);
+                lossMafes.Add(lossMafe);
             }
             return (ranges, lossMafes); //TODO: test
         }

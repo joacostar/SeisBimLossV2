@@ -717,8 +717,9 @@ namespace InventoryCreator.ViewModel
             {
                 TimeRegionCostFactor = _pactResultMatrix.PerformanceGroupResultMatrix.DateMultiplier * _pactResultMatrix.PerformanceGroupResultMatrix.RegionMultiplier;
                 ReplacePactResultObjects();
-                ComputeLossMafes();
                 ComputeMafeIntervals();
+                ComputeLossMafes();
+                OnLossMafeChanged(LossMafes.First().LossRange, LossMafes.Select(l => l.LossMafe).ToList()); //TODO: add up each loss mafe to its predecessor for plotting purposes, and compute area to get EAL
             }
         }
 
@@ -726,7 +727,14 @@ namespace InventoryCreator.ViewModel
         {
             if (PactResultMatrix is not null)
             {
-                var lossMafes = AnalysisRunResult.ComputeLossMafe(PactPerformanceGroupsResults, RealizationNumber.Max(), TimeRegionCostFactor, MafeIntervals);
+                int numReal = PactResultMatrix.AnalysisSeries.First().NumberOfRealizations;
+                var lossMafes = AnalysisRunResult.ComputeLossMafe(PactPerformanceGroupsResults, numReal, TimeRegionCostFactor, MafeIntervals);
+                var lossRange = lossMafes.LossRange;
+                LossMafes.Clear();
+                foreach (var lossMafe in lossMafes.LossMafes)
+                {
+                    LossMafes.Add((lossRange, lossMafe));
+                }
             }
         }
 
@@ -777,6 +785,8 @@ namespace InventoryCreator.ViewModel
         public ObservableCollection<PerformanceGroupRealizationResult> SelectedAnalysisPgResults { get; set; } = new();
 
         public Dictionary<AnalysisRunResult, double> MafeIntervals { get; set; } = new();
+
+        public ObservableCollection<(double[] LossRange, double[] LossMafe)> LossMafes { get; set; } = new();
 
 
         private bool _tagsShown = false;
@@ -1502,6 +1512,8 @@ namespace InventoryCreator.ViewModel
 
         public PlotModel LossCdfPlotModel { get; private set; }
 
+        public PlotModel LossMafePlotModel { get; private set; }
+
         public void OnLossCdfChanged(double[] x, double[] Fx)
         {
             //TODO: learn how to clear the plot, instead of creating a new one each time
@@ -1536,6 +1548,44 @@ namespace InventoryCreator.ViewModel
             });
 
             OnPropertyChanged(nameof(LossCdfPlotModel));
+        }
+
+
+        public void OnLossMafeChanged(double[] lossRange, List<double[]> mafes)
+        {
+            //TODO: learn how to clear the plot, instead of creating a new one each time
+            LossMafePlotModel = new PlotModel { Title = "Loss MAFE" };
+
+            foreach (double[] mafe in mafes)
+            {
+                var lineSeries = new LineSeries
+                {
+                    LineStyle = LineStyle.Solid,
+                    Color = OxyColors.DodgerBlue,
+                };
+
+                for (int i = 0; i < lossRange.Length; i++)
+                {
+                    lineSeries.Points.Add(new DataPoint(lossRange[i], mafe[i]));
+                }
+                LossMafePlotModel.Series.Add(lineSeries);
+            }
+            
+            LossMafePlotModel.Axes.Add(new LinearAxis
+            {
+                Position = AxisPosition.Bottom,
+                Minimum = 0,
+                Maximum = lossRange.Last(),
+                Title = "C [$] / RC"
+            });
+            LossMafePlotModel.Axes.Add(new LinearAxis
+            {
+                Position = AxisPosition.Left,
+                Minimum = 0,
+                Title = "\u03BB (Loss > C)"
+            });
+
+            OnPropertyChanged(nameof(LossMafePlotModel));
         }
 
 
