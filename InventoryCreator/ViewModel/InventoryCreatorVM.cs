@@ -717,8 +717,8 @@ namespace InventoryCreator.ViewModel
             {
                 TimeRegionCostFactor = _pactResultMatrix.PerformanceGroupResultMatrix.DateMultiplier * _pactResultMatrix.PerformanceGroupResultMatrix.RegionMultiplier;
                 ReplacePactResultObjects();
-                ComputeLossMafes();
                 ComputeMafeIntervals();
+                ComputeLossMafes();
             }
         }
 
@@ -726,7 +726,8 @@ namespace InventoryCreator.ViewModel
         {
             if (PactResultMatrix is not null)
             {
-                var lossMafes = AnalysisRunResult.ComputeLossMafe(PactPerformanceGroupsResults, RealizationNumber.Max(), TimeRegionCostFactor, MafeIntervals);
+                int numRealizations = PactResultMatrix.AnalysisSeries!.FirstOrDefault()!.NumberOfRealizations;
+                var lossMafes = AnalysisRunResult.ComputeLossMafe(PactPerformanceGroupsResults, numRealizations, TimeRegionCostFactor, MafeIntervals);
             }
         }
 
