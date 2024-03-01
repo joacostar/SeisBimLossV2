@@ -843,8 +843,8 @@
                                         <ComboBox Grid.Row="1" Grid.Column="0"
                                                   x:Name="analysisResultComboBox"
                                                   Width="200"
-                                                  ItemsSource="{Binding PactResultMatrix.AnalysisSeries}"
-                                                  SelectedValue="{Binding SelectedAnalysisRun}"/>
+                                                  ItemsSource="{Binding AnalysisSeries}"
+                                                  SelectedItem="{Binding SelectedAnalysisRun}"/>
                                         <ComboBox Grid.Row="1" Grid.Column="1"
                                                   x:Name="realizationNumberComboBox"
                                                   Width="100"
@@ -855,7 +855,9 @@
                                                 <Label Content="Mean repair cost = "/>
                                                 <TextBlock Text="{Binding MeanRepairCost, StringFormat={}{0:C}}"
                                                            VerticalAlignment="Center"/>
-                                                
+                                                <Label Content="Replacement Cost (RC) = "/>
+                                                <TextBlock Text="{Binding RepairCostNormalizationConstant, StringFormat={}{0:C}}"
+                                                           VerticalAlignment="Center"/>
                                             </StackPanel>
 
                                             <StackPanel Orientation="Horizontal">

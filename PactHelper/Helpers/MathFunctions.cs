@@ -20,25 +20,44 @@ namespace PactHelper.Helpers
             return (N % 2 == 0) ? (sortedPoints[N / 2 - 1] + sortedPoints[N / 2]) / 2 : sortedPoints[(int)Math.Floor((double)(N / 2)) - 1];
         }
 
-        public static double[] GeomSpace2(double start, double end, int numPoints)
-        {
-            // Based on https://stackoverflow.com/questions/16490594/logarithmic-space
-            double d = (double)(numPoints - 1);
-            double p = end / start;
-            return Enumerable.Range(0, numPoints).Select(i => start * Math.Pow(p, i / d)).ToArray();
-        }
+        //public static double[] GeomSpace2(double start, double end, int numPoints)
+        //{
+        //    // Based on https://stackoverflow.com/questions/16490594/logarithmic-space
+        //    double d = (double)(numPoints - 1);
+        //    double p = end / start;
+        //    return Enumerable.Range(0, numPoints).Select(i => start * Math.Pow(p, i / d)).ToArray();
+        //}
 
-        public static double[] GeomSpace(double start, double end, int numPoints, double r = 1.02)
+        public static double[] GeomSpace(double startX, double endX, int numPoints, double r = 1.02)
         {
-            double segment = (end - start) / ((1 - Math.Pow(r, numPoints - 1)) / (1 - r));
-            double[] intervals = Enumerable.Range(0, numPoints).Select(i => segment * Math.Pow(r, i)).ToArray();
+            int numSpaces = numPoints - 1;
+            double deltaXbase;
+            double[] deltaXgeom;
+            if (r == 1.0)
+            { //Just linspace
+                deltaXbase = (endX - startX) / numSpaces;
+                deltaXgeom = Enumerable.Range(0, numPoints)
+                                       .Select(i => deltaXbase)
+                                       .ToArray();
+            }
+            else
+            {
+                double rToNumSpaces = Math.Pow(r, numSpaces);
+                deltaXbase = (endX - startX) / ((1 - rToNumSpaces) / (1 - r));
+                deltaXgeom = Enumerable.Range(0, numPoints)
+                                       .Select(i => deltaXbase * Math.Pow(r, i))
+                                       .ToArray();
+            }
+            
             double[] partition = new double[numPoints];
-            partition[0] = start;
+            partition[0] = startX;
+
             for (int i = 1; i < numPoints - 1; i++)
             {
-                partition[i] = partition[i - 1] + intervals[i - 1];
+                partition[i] = partition[i - 1] + deltaXgeom[i - 1];
             }
-            partition[numPoints - 1] = end;
+            partition[numPoints - 1] = endX;
+
             return partition;
         }
 
@@ -64,6 +83,18 @@ namespace PactHelper.Helpers
                 relFrequencies[i] = counter / ((double)(sortedPoints.Length));
             }
             return relFrequencies;
+        }
+
+        public static double[] ComputeCdf(double[] ranges, double[] sortedPoints, double normalizer = 0.0)
+        {
+            if (normalizer != 0.0)
+            {
+                double[] normalizedRanges = ranges.Select(r => r / normalizer).ToArray();
+                double[] normalizedSortedPoints = sortedPoints.Select(p => p / normalizer).ToArray();
+                return ComputeCdf(normalizedRanges, normalizedSortedPoints);
+            }
+
+            return ComputeCdf(ranges, sortedPoints);
         }
 
         public static double[] SortAndNormalizeArray(double[] points, double normalizer = 0.0)
@@ -102,18 +133,48 @@ namespace PactHelper.Helpers
             return ComputeCDF(points.Select(p => (double)p).ToArray(), numBins, normalizer);
         }
 
-        public static double ComputeCurveArea(double[] x, double[] y)
+        public static double[] ComputeCurveCumulativeArea(double[] x, double[] y)
         {
             if (x.Length != y.Length)
             {
                 throw new ArgumentException("Range and ordinates must have the same length.");
             }
             double area = 0.0;
+            double deltaArea;
+            double[] cumulativeArea = new double[x.Length - 1];
             for (int i = 0; i < x.Length - 1; i++)
             {
-                area += (y[i] + y[i + 1]) * 0.5 * (x[i + 1] - x[i]);
+                deltaArea = (y[i] + y[i + 1]) * 0.5 * (x[i + 1] - x[i]);
+                area += deltaArea;
+                cumulativeArea[i] = area;
             }
-            return area;
+            return cumulativeArea;
+        }
+
+        public static double ComputeCurveArea(double[] x, double[] y)
+        {
+            return ComputeCurveCumulativeArea(x, y).Last();
+        }
+
+        public static (double Area, double XAtFraction) ComputeCurveAreaAndFraction(double[] x, double[] y, double fraction)
+        {
+            if (x.Length != y.Length)
+            {
+                throw new ArgumentException("Range and ordinates must have the same length.");
+            }
+
+            double[] cumulativeArea = ComputeCurveCumulativeArea(x, y);
+            double area = cumulativeArea.Last();
+            double xAtFraction = x.Last();
+            for (int j = 0; j < cumulativeArea.Length; j++)
+            {
+                if (cumulativeArea[j] / area >= fraction)
+                {
+                    xAtFraction = x[j + 1];
+                    break;
+                }
+            }
+            return (area, xAtFraction);
         }
     }
 }
