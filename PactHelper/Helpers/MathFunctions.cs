@@ -101,5 +101,19 @@ namespace PactHelper.Helpers
         {
             return ComputeCDF(points.Select(p => (double)p).ToArray(), numBins, normalizer);
         }
+
+        public static double ComputeCurveArea(double[] x, double[] y)
+        {
+            if (x.Length != y.Length)
+            {
+                throw new ArgumentException("Range and ordinates must have the same length.");
+            }
+            double area = 0.0;
+            for (int i = 0; i < x.Length - 1; i++)
+            {
+                area += (y[i] + y[i + 1]) * 0.5 * (x[i + 1] - x[i]);
+            }
+            return area;
+        }
     }
 }

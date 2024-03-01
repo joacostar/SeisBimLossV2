@@ -10,6 +10,8 @@ using OxyPlot;
 using OxyPlot.Axes;
 using OxyPlot.Series;
 using PactHelper.Classes;
+using PactHelper.Helpers;
+
 //using PactHelper.ResultsClasses;
 using System;
 using System.Collections.Generic;
@@ -719,7 +721,7 @@ namespace InventoryCreator.ViewModel
                 ReplacePactResultObjects();
                 ComputeMafeIntervals();
                 ComputeLossMafes();
-                OnLossMafeChanged(LossMafes.First().LossRange, LossMafes.Select(l => l.LossMafe).ToList()); //TODO: add up each loss mafe to its predecessor for plotting purposes, and compute area to get EAL
+                OnLossMafeChanged(LossMafes.First().LossRange, LossMafesStacked.Select(l => l.LossMafeStacked).ToList()); //TODO: add up each loss mafe to its predecessor for plotting purposes, and compute area to get EAL
             }
         }
 
@@ -734,6 +736,21 @@ namespace InventoryCreator.ViewModel
                 foreach (var lossMafe in lossMafes.LossMafes)
                 {
                     LossMafes.Add((lossRange, lossMafe));
+                }
+                lossMafes.LossMafes.Reverse();
+                double[] previousMafe = LossMafes.First().LossMafe.Select(l => 0.0).ToArray();
+                List<(double[] LossRange, double[] LossMafeStacked)> lossMafesStacked = new();
+                foreach (double[] lossMafe in lossMafes.LossMafes)
+                {
+                    double[] lossMafeStacked = lossMafe.Zip(previousMafe, (x, y) => x + y).ToArray();
+                    lossMafesStacked.Add((lossRange, lossMafeStacked));
+                    previousMafe = lossMafeStacked;
+                }
+                lossMafesStacked.Reverse();
+                LossMafesStacked.Clear();
+                foreach(var lossRangeLossMafe in lossMafesStacked)
+                {
+                    LossMafesStacked.Add(lossRangeLossMafe);
                 }
             }
         }
@@ -787,6 +804,8 @@ namespace InventoryCreator.ViewModel
         public Dictionary<AnalysisRunResult, double> MafeIntervals { get; set; } = new();
 
         public ObservableCollection<(double[] LossRange, double[] LossMafe)> LossMafes { get; set; } = new();
+
+        public ObservableCollection<(double[] LossRange, double[] LossMafeStacked)> LossMafesStacked { get; set; } = new();
 
 
         private bool _tagsShown = false;
@@ -1514,6 +1533,19 @@ namespace InventoryCreator.ViewModel
 
         public PlotModel LossMafePlotModel { get; private set; }
 
+
+        private double _expectedAnnualLoss;
+        public double ExpectedAnnualLoss
+        {
+            get { return _expectedAnnualLoss; }
+            set
+            {
+                _expectedAnnualLoss = value;
+                OnPropertyChanged();
+            }
+        }
+
+
         public void OnLossCdfChanged(double[] x, double[] Fx)
         {
             //TODO: learn how to clear the plot, instead of creating a new one each time
@@ -1550,25 +1582,64 @@ namespace InventoryCreator.ViewModel
             OnPropertyChanged(nameof(LossCdfPlotModel));
         }
 
+        public List<OxyColor> PlotColors { get; set; } = new()
+        {
+            OxyColors.Red,
+            OxyColors.Orange,
+            OxyColors.Yellow,
+            OxyColors.LimeGreen,
+            OxyColors.Cyan,
+            OxyColors.DodgerBlue,
+            OxyColors.Fuchsia,
+            OxyColors.Blue,
+            OxyColors.Wheat,
+            OxyColors.Cornsilk
+        };
 
         public void OnLossMafeChanged(double[] lossRange, List<double[]> mafes)
         {
+            ExpectedAnnualLoss = MathFunctions.ComputeCurveArea(lossRange, mafes.First());
             //TODO: learn how to clear the plot, instead of creating a new one each time
-            LossMafePlotModel = new PlotModel { Title = "Loss MAFE" };
-
-            foreach (double[] mafe in mafes)
+            LossMafePlotModel = new PlotModel { Title = $"Loss MAFE - EAL = {ExpectedAnnualLoss, 0:C}" };
+            double[][] mafesArray = mafes.ToArray();
+            double[] previousMafeStacked = mafesArray[0].Select(l => 0.0).ToArray();
+            //foreach (double[] mafe in mafes)
+            var rnd = new Random();
+            byte r;
+            byte g;
+            byte b;
+            
+            for (int j = 0; j < mafesArray.Length; j++)
             {
-                var lineSeries = new LineSeries
-                {
-                    LineStyle = LineStyle.Solid,
-                    Color = OxyColors.DodgerBlue,
-                };
+                //var lineSeries = new LineSeries
+                //{
+                //    LineStyle = LineStyle.Solid,
+                //    Color = OxyColors.DodgerBlue,
+                //};
 
+                //for (int i = 0; i < lossRange.Length; i++)
+                //{
+                //    lineSeries.Points.Add(new DataPoint(lossRange[i], mafe[i]));
+                //}
+                //LossMafePlotModel.Series.Add(lineSeries);
+                r = (byte)rnd.Next(0, 255);
+                g = (byte)rnd.Next(0, 255);
+                b = (byte)rnd.Next(0, 255);
+                var areaSeries = new AreaSeries
+                {
+                    Color = OxyColors.Black,
+                    StrokeThickness = 1,
+                    //Fill = OxyColor.FromRgb(r, g, b),
+                    Fill = PlotColors[j]
+                };
+                int ind = mafesArray.Length - 1 - j;
                 for (int i = 0; i < lossRange.Length; i++)
                 {
-                    lineSeries.Points.Add(new DataPoint(lossRange[i], mafe[i]));
+                    areaSeries.Points.Add(new DataPoint(lossRange[i], previousMafeStacked[i]));
+                    areaSeries.Points2.Add(new DataPoint(lossRange[i], mafesArray[ind][i]));
                 }
-                LossMafePlotModel.Series.Add(lineSeries);
+                LossMafePlotModel.Series.Add(areaSeries);
+                previousMafeStacked = mafesArray[ind];
             }
             
             LossMafePlotModel.Axes.Add(new LinearAxis
