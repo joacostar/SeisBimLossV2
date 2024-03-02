@@ -286,13 +286,16 @@ namespace PactHelper.Classes
             TotalRepairCost = new double [numberOfRealizations];
         }
 
-        public static double[] ComputeRealizationsTotalRepairCost(AnalysisRunResult analysisRunResult, int numberOfRealizations, Dictionary<int, List<PerformanceGroupRealizationResult>> realDict, double adjustmentFactor)
+        public static double[] ComputeRealizationsTotalRepairCost(
+            AnalysisRunResult analysisRunResult,
+            Dictionary<int, List<PerformanceGroupRealizationResult>> realDict,
+            double adjustmentFactor)
         {
             double[] realizationRepairCosts = realDict.Select(e => (e.Value.Select(pg => pg.RepairCost).Sum() * adjustmentFactor))
-                                                      .Take(numberOfRealizations)
+                                                      .Take(analysisRunResult.NumberOfRealizations)
                                                       .ToArray();
 
-            for (int i = 0; i < numberOfRealizations; i++)
+            for (int i = 0; i < analysisRunResult.NumberOfRealizations; i++)
             {
                 if (analysisRunResult.TotalRepairCost[i] > 0)
                 {
@@ -302,15 +305,35 @@ namespace PactHelper.Classes
             return realizationRepairCosts;
         }
 
-        public static (double[] LossRange, double[] LossCdf, double MedianRepairCost, double MeanRepairCost) ComputeRepairCostCdf(AnalysisRunResult analysisRunResult, int numberOfRealizations, Dictionary<int, List<PerformanceGroupRealizationResult>> realDict, double adjustmentFactor, double normalizingConstant, int numBins)
+        public static (double[] LossRange, double[] LossCdf, double MedianRepairCost, double MeanRepairCost) ComputeRepairCostCdf(
+            AnalysisRunResult analysisRunResult,
+            Dictionary<int, List<PerformanceGroupRealizationResult>> realDict,
+            double adjustmentFactor,
+            double normalizingConstant,
+            int numBins)
         {
-            double[] realizationRepairCosts = ComputeRealizationsTotalRepairCost(analysisRunResult, numberOfRealizations, realDict, adjustmentFactor);
-            double meanRepairCost = realizationRepairCosts.Sum() / numberOfRealizations;
+            double[] realizationRepairCosts = ComputeRealizationsTotalRepairCost(analysisRunResult, realDict, adjustmentFactor);
+            //double meanRepairCost = realizationRepairCosts.Sum() / realizationRepairCosts.Length;
+            //double medianRepairCost = MathFunctions.Median(realizationRepairCosts);
+            //(double[] x, double[] Fx) = MathFunctions.ComputeCDF(realizationRepairCosts, numBins, normalizingConstant);
+            //(double[] LossRange, double[] LossCdf, double MedianRepairCost, double MeanRepairCost) result = (x, Fx, medianRepairCost, meanRepairCost);
+            //return result;
+            return ComputeRepairCostCdf(realizationRepairCosts, normalizingConstant, numBins);
+        }
+
+
+        public static (double[] LossRange, double[] LossCdf, double MedianRepairCost, double MeanRepairCost) ComputeRepairCostCdf(
+            double[] realizationRepairCosts,
+            double normalizingConstant,
+            int numBins)
+        {
+            double meanRepairCost = realizationRepairCosts.Sum() / realizationRepairCosts.Length;
             double medianRepairCost = MathFunctions.Median(realizationRepairCosts);
             (double[] x, double[] Fx) = MathFunctions.ComputeCDF(realizationRepairCosts, numBins, normalizingConstant);
             (double[] LossRange, double[] LossCdf, double MedianRepairCost, double MeanRepairCost) result = (x, Fx, medianRepairCost, meanRepairCost);
             return result;
         }
+
 
         /// <summary>
         /// Return the Mean Annual Rate of Exceedance of loss L (or loss MAFE). It does not need the range of losses, but only the ordinates of loss cumulative distribution function, CDF.
@@ -337,7 +360,6 @@ namespace PactHelper.Classes
         /// <returns></returns>
         public static (double[] LossRange, List<double[]> LossMafes) ComputeLossMafe(
             Dictionary<AnalysisRunResult, Dictionary<int, List<PerformanceGroupRealizationResult>>> analysisRuns,
-            int numberOfRealizations,
             double adjustmentFactor,
             Dictionary<AnalysisRunResult, double> mafeIntervals,
             int numBins = 250,
@@ -361,7 +383,7 @@ namespace PactHelper.Classes
 
             foreach (var analysisRunResult in analysisRuns)
             {
-                realizationRepairCosts = ComputeRealizationsTotalRepairCost(analysisRunResult.Key, numberOfRealizations, analysisRunResult.Value, adjustmentFactor).OrderBy(c => c).ToArray();
+                realizationRepairCosts = ComputeRealizationsTotalRepairCost(analysisRunResult.Key, analysisRunResult.Value, adjustmentFactor).OrderBy(c => c).ToArray();
                 if (normalizingConstant != 0)
                 {
                     realizationRepairCosts = realizationRepairCosts.Select(c => c / normalizingConstant).ToArray();

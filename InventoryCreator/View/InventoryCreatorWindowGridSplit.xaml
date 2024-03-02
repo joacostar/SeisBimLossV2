@@ -818,7 +818,9 @@
                                 <TabItem Header="PACT EDPs">
                                     <DataGrid ItemsSource="{Binding EdpArrays}"/>
                                 </TabItem>
-                                <TabItem x:Name="pactResultsTabItem" Header="Pact Results" Height="24" VerticalAlignment="Top">
+                                <TabItem x:Name="pactResultsTabItem"
+                                         Header="Pact Results"
+                                         VerticalAlignment="Top">
                                     <Grid HorizontalAlignment="Stretch">
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto"/>
@@ -867,14 +869,14 @@
                                             </StackPanel>
                                         </StackPanel>
 
-                                        <oxy:PlotView Grid.Row="3" Grid.Column="0"
+                                        <!--<oxy:PlotView Grid.Row="3" Grid.Column="0"
                                                       x:Name="lossCdfPlotView"
                                                       Model="{Binding LossCdfPlotModel}"
-                                                      Height="350"/>
-                                        <oxy:PlotView Grid.Row="3" Grid.Column="1"
+                                                      Height="350"/>-->
+                                        <!--<oxy:PlotView Grid.Row="3" Grid.Column="1"
                                                       x:Name="lossMafePlotView"
                                                       Model="{Binding LossMafePlotModel}"
-                                                      Height="350"/>
+                                                      Height="350"/>-->
                                         
                                         <StackPanel Grid.Row="2" Grid.Column="1">
                                             <StackPanel Orientation="Horizontal">
@@ -932,7 +934,7 @@
 
                     </Grid>
                 </TabItem>
-                <TabItem Header="External Data">
+                <TabItem Header="External Input Data">
                     <StackPanel>
                         <Label Content="Note: the functionality to modify these input files has not been created yet."
                                FontSize="16" FontWeight="Bold" Foreground="Red"/>
@@ -999,6 +1001,83 @@
 
                         </GroupBox>
                     </StackPanel>
+                </TabItem>
+                <TabItem Header="PACT Results">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <GroupBox Grid.Row="0"
+                                  Grid.ColumnSpan="2"
+                                  Header="Building Results"
+                                  BorderThickness="1">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Load PACT XML results file"
+                                            Command="{Binding GetPactXmlResultsMatrixCommand}"/>
+                                    <ProgressBar Value="{Binding PactResultProgress, Mode=OneWay}"
+                                                 MaxHeight="10"
+                                                 Minimum="0"
+                                                 Maximum="100"
+                                                 Width="120"/>
+                                    <TextBlock Text="{Binding PactResultsFilePath}"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Label Content="Building Replacement Cost (RC) = "/>
+                                    <TextBlock Text="{Binding RepairCostNormalizationConstant, StringFormat={}{0:C0}}"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Label Content="Time-Regional factor = "
+                                           VerticalAlignment="Center"/>
+                                    <TextBox Text="{Binding TimeRegionCostFactor, StringFormat={}{0:F2}}"
+                                             VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </GroupBox>
+                        <GroupBox Grid.Row="1" Grid.Column="0"
+                                  Header="Time-Based Assessment"
+                                  BorderThickness="1">
+                            <oxy:PlotView x:Name="lossMafePlotView2"
+                                          Model="{Binding LossMafePlotModel}"
+                                          Height="400"/>
+                        </GroupBox>
+                        <GroupBox Grid.Row="1" Grid.Column="1"
+                                  Header="Intensity-Based Assessment"
+                                  BorderThickness="1">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Label Content="Select Intensity: "/>
+                                    <ComboBox x:Name="analysisResultComboBox2"
+                                              Width="200"
+                                              ItemsSource="{Binding AnalysisSeries}"
+                                              SelectedItem="{Binding SelectedAnalysisRun}"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Label Content="Mean repair cost = "/>
+                                    <TextBlock Text="{Binding MeanRepairCost, StringFormat={}{0:C0}}"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Label Content="Median repair cost = "/>
+                                    <TextBlock Text="{Binding MedianRepairCost, StringFormat={}{0:C0}}"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <oxy:PlotView x:Name="lossCdfPlotView2"
+                                              Model="{Binding LossCdfPlotModel}"
+                                              Height="400"/>
+                            </StackPanel>
+                            
+                        </GroupBox>
+                    </Grid>
                 </TabItem>
             </TabControl>
         </Grid>

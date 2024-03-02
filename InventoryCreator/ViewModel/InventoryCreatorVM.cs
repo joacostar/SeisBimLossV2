@@ -714,6 +714,18 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        private string _pactResultsFilePath = String.Empty;
+        public string PactResultsFilePath
+        {
+            get { return _pactResultsFilePath; }
+            set
+            {
+                _pactResultsFilePath = value;
+                OnPropertyChanged();
+            }
+        }
+
+
         private double _repairCostNormalizationConstant;
         public double RepairCostNormalizationConstant
         {
@@ -750,9 +762,8 @@ namespace InventoryCreator.ViewModel
         {
             if (PactResultMatrix is not null)
             {
-                int numReal = PactResultMatrix.AnalysisSeries.First().NumberOfRealizations;
                 int numBins = 250;
-                var lossMafes = AnalysisRunResult.ComputeLossMafe(PactPerformanceGroupsResults, numReal, TimeRegionCostFactor, MafeIntervals, numBins, normalizationConstant);
+                var lossMafes = AnalysisRunResult.ComputeLossMafe(PactPerformanceGroupsResults, TimeRegionCostFactor, MafeIntervals, numBins, normalizationConstant);
                 var lossRange = lossMafes.LossRange;
 
                 LossMafes.Clear();
@@ -819,6 +830,8 @@ namespace InventoryCreator.ViewModel
         public ObservableCollection<PerformanceGroupRealizationResult> SelectedAnalysisPgResults { get; set; } = new();
 
         public Dictionary<AnalysisRunResult, double> MafeIntervals { get; set; } = new();
+
+        public (double[] LossRange, double[] LossCdf) SelectedAnalysisLossCdfs { get; set; } = new();
 
         public ObservableCollection<(double[] LossRange, double[] LossMafe)> LossMafes { get; set; } = new();
 
@@ -1510,7 +1523,7 @@ namespace InventoryCreator.ViewModel
                 {
                     RealizationNumber.Clear();
 
-                    foreach (var real in Enumerable.Range(1, SelectedAnalysisRun.NumberOfRealizations))
+                    foreach (int real in Enumerable.Range(1, SelectedAnalysisRun.NumberOfRealizations))
                     {
                         RealizationNumber.Add(real);
                     }
@@ -1518,18 +1531,22 @@ namespace InventoryCreator.ViewModel
                     SelectedRealizationNumber = RealizationNumber.First();
                 }
 
-                Dictionary<int, List<PerformanceGroupRealizationResult>>? pgsAndRealizationResults;
-                PactPerformanceGroupsResults.TryGetValue(SelectedAnalysisRun, out pgsAndRealizationResults);
+                PactPerformanceGroupsResults.TryGetValue(
+                    SelectedAnalysisRun,
+                    out Dictionary<int, List<PerformanceGroupRealizationResult>>? pgsAndRealizationResults);
 
                 if (pgsAndRealizationResults is not null)
                 {
                     PactSelectedAnalysisRunAllRealizationsResults = pgsAndRealizationResults;
-
-                    int numRealizations = PactResultMatrix.AnalysisSeries.First().NumberOfRealizations;
-                    double normalizingConstant = PactResultMatrix.PerformanceGroupResultMatrix.ReplacementCost;
                     int numBins = 250;
-                    var lossCdf = AnalysisRunResult.ComputeRepairCostCdf(SelectedAnalysisRun, numRealizations, PactSelectedAnalysisRunAllRealizationsResults, TimeRegionCostFactor, normalizingConstant, numBins);
-                    OnLossCdfChanged(lossCdf.LossRange, lossCdf.LossCdf);
+                    var lossCdf = AnalysisRunResult.ComputeRepairCostCdf(
+                        SelectedAnalysisRun,
+                        PactSelectedAnalysisRunAllRealizationsResults,
+                        TimeRegionCostFactor,
+                        RepairCostNormalizationConstant,
+                        numBins);
+                    SelectedAnalysisLossCdfs = (lossCdf.LossRange, lossCdf.LossCdf);
+                    OnLossCdfChanged();
                     MedianRepairCost = lossCdf.MedianRepairCost;
                     MeanRepairCost = lossCdf.MeanRepairCost;
                 }
@@ -1558,7 +1575,7 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        public void OnLossCdfChanged(double[] x, double[] Fx)
+        public void OnLossCdfChanged()
         {
             //TODO: learn how to clear the plot, instead of creating a new one each time
             LossCdfPlotModel = new PlotModel { Title = "Loss CDF" };
@@ -1568,20 +1585,20 @@ namespace InventoryCreator.ViewModel
                 MarkerType = MarkerType.Circle,
                 MarkerFill = OxyColors.DodgerBlue,
                 MarkerStroke = OxyColors.Black,
-                MarkerSize = 4
+                MarkerSize = 3
             };
-
-            for (int i = 0; i < x.Length; i++)
+            
+            for (int i = 0; i < SelectedAnalysisLossCdfs.LossRange.Length; i++)
             {
-                scatterSeries.Points.Add(new ScatterPoint(x[i], Fx[i]));
+                scatterSeries.Points.Add(new ScatterPoint(SelectedAnalysisLossCdfs.LossRange[i], SelectedAnalysisLossCdfs.LossCdf[i]));
             }
-
             LossCdfPlotModel.Series.Add(scatterSeries);
+
             LossCdfPlotModel.Axes.Add(new LinearAxis
             {
                 Position = AxisPosition.Bottom,
                 Minimum = 0,
-                Maximum = x.Last(),
+                Maximum = SelectedAnalysisLossCdfs.LossRange.Last(),
                 Title = "C [$] / RC"
             });
             LossCdfPlotModel.Axes.Add(new LinearAxis
@@ -1609,17 +1626,17 @@ namespace InventoryCreator.ViewModel
             OxyColors.Cornsilk
         };
 
-        public void OnLossMafeChanged(double[] lossRange, List<double[]> mafes, double normalizationConstant)
+        public void OnLossMafeChanged(double[] lossRange, List<double[]> mafesStacked, double normalizationConstant)
         {
             //TODO: learn how to clear the plot, instead of creating a new one each time
-            (double area, double xAtFraction) = MathFunctions.ComputeCurveAreaAndFraction(lossRange, mafes.First(), 0.85);
+            (double area, double xAtFraction) = MathFunctions.ComputeCurveAreaAndFraction(lossRange, mafesStacked.First(), 0.85);
             double[] intensityAreas = LossMafes.Select(ll => MathFunctions.ComputeCurveArea(ll.LossRange, ll.LossMafe)).ToArray();
             ExpectedAnnualLoss = area;
 
             LossMafePlotModel = new PlotModel
             {
                 Title = "Loss MAFE",
-                Subtitle = $"Expected Annual Loss = {ExpectedAnnualLoss * normalizationConstant:C} ({ExpectedAnnualLoss:P2} RC)",
+                Subtitle = $"Expected Annual Loss, EAL = {ExpectedAnnualLoss * normalizationConstant:C0} ({ExpectedAnnualLoss:P2} RC)",
                 IsLegendVisible = true,
             };
 
@@ -1628,16 +1645,16 @@ namespace InventoryCreator.ViewModel
                 LegendPosition = LegendPosition.TopRight
             });
             
-            double[][] mafesArray = mafes.ToArray();
-            double[] previousMafeStacked = mafesArray[0].Select(l => 0.0).ToArray();
+            double[][] mafesStackedArray = mafesStacked.ToArray();
+            double[] previousMafeStacked = mafesStackedArray[0].Select(l => 0.0).ToArray();
             
-            for (int j = 0; j < mafesArray.Length; j++)
+            for (int j = 0; j < mafesStackedArray.Length; j++)
             {
-                int ind = mafesArray.Length - 1 - j;
+                int ind = mafesStackedArray.Length - 1 - j;
                 double areaFraction = intensityAreas[ind] / area;
                 var areaSeries = new AreaSeries
                 {
-                    Title = $"Intensity {ind + 1} ({areaFraction:P1})",
+                    Title = $"{PactResultMatrix!.AnalysisSeries[ind].AnalysisName} ({areaFraction:P1})",
                     Color = OxyColors.Black,
                     StrokeThickness = 1,
                     Fill = PlotColors[j],
@@ -1649,12 +1666,12 @@ namespace InventoryCreator.ViewModel
                 for (int i = 0; i < lossRange.Length; i++)
                 {
                     areaSeries.Points.Add(new DataPoint(lossRange[i], previousMafeStacked[i]));
-                    areaSeries.Points2.Add(new DataPoint(lossRange[i], mafesArray[ind][i]));
+                    areaSeries.Points2.Add(new DataPoint(lossRange[i], mafesStackedArray[ind][i]));
                 }
                 
                 LossMafePlotModel.Series.Add(areaSeries);
                 LossMafePlotModel.Series.Add(lineSeries);
-                previousMafeStacked = mafesArray[ind];
+                previousMafeStacked = mafesStackedArray[ind];
             }
 
             LossMafePlotModel.Axes.Add(new LinearAxis
@@ -2529,11 +2546,9 @@ namespace InventoryCreator.ViewModel
             string? resultFile = LoadFileName("xml", "Xml files (.xml)|*.xml");
             if (resultFile is not null)
             {
-                //PerformanceGroupResultMatrix = PerformanceGroupResultMatrix.ReadFromXmlFile2(resultFile, progress);
-                //PactResultMatrix = PactResultMatrix.ReadResultsFromXmlFile(resultFile, progress);
+                PactResultsFilePath = resultFile;
                 await Task.Yield();//It seems to help with the progress bar
                 PactResultMatrix = await GetPactXmlResultsMatrixAsync(resultFile, progress);
-                //PactResultMatrix = pactResultMatrix;
             }
         }
 
