@@ -11,8 +11,6 @@ using OxyPlot.Axes;
 using OxyPlot.Legends;
 using OxyPlot.Series;
 using PactHelper.Classes;
-using PactHelper.Helpers;
-
 //using PactHelper.ResultsClasses;
 using System;
 using System.Collections.Generic;
@@ -50,6 +48,110 @@ namespace InventoryCreator.ViewModel
         private void OnPropertyChanged([CallerMemberName] string propertyName = "")
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+
+
+        //TODO: hardcoded results here; add user input to select files
+        private string _nodeOutputFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\python\node_output_df.csv";
+        public string NodeOutputFile
+        {
+            get { return _nodeOutputFile; }
+            set
+            {
+                _nodeOutputFile = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private string _driftOutputFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\python\drift_output_df.csv";
+        public string DriftOutputFile
+        {
+            get { return _driftOutputFile; }
+            set
+            {
+                _driftOutputFile = value;
+                OnPropertyChanged();
+            }
+        }
+
+
+        private string _pactBaseInputFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\Pact_BIMinventory_1\BaseInput.xml";
+        public string PactBaseInputFile
+        {
+            get { return _pactBaseInputFile; }
+            set
+            {
+                _pactBaseInputFile = value;
+                OnPropertyChanged();
+            }
+        }
+
+
+        private string _structuralAnalysisNodesFile = @"C:\\Users\\Joaquin\\Dropbox\\BuildingProjects\\FEMAP58_Test_2\\Nodes.csv";
+        public string StructuralAnalysisNodesFile
+        {
+            get { return _structuralAnalysisNodesFile; }
+            set
+            {
+                _structuralAnalysisNodesFile = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private string _structuralAnalysisElementsFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\\Elements.csv";
+        public string StructuralAnalysisElementsFile
+        {
+            get { return _structuralAnalysisElementsFile; }
+            set
+            {
+                _structuralAnalysisElementsFile = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private double _modelOffsetX = -51.9;
+        public double ModelOffsetX
+        {
+            get { return _modelOffsetX; }
+            set
+            {
+                _modelOffsetX = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private double _modelOffsetY = 0;
+        public double ModelOffsetY
+        {
+            get { return _modelOffsetY; }
+            set
+            {
+                _modelOffsetY = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private double _modelOffsetZ = -0.6;
+        public double ModelOffsetZ
+        {
+            get { return _modelOffsetZ; }
+            set
+            {
+                _modelOffsetZ = value;
+                OnPropertyChanged();
+            }
+        }
+
+        //TODO: get this from Pact base input file
+        private string _populationName = "Healthcare";
+        public string PopultationName
+        {
+            get { return _populationName; }
+            set
+            {
+                _populationName = value;
+                OnPropertyChanged();
+            }
         }
 
 
@@ -560,9 +662,6 @@ namespace InventoryCreator.ViewModel
                 }
             }
         }
-
-        
-
         
 
         private double _timeRegionalCostFactor = 1.0;
@@ -659,6 +758,21 @@ namespace InventoryCreator.ViewModel
         }
 
 
+        private int _numberOfBins = 400;
+        public int NumberOfBins
+        {
+            get { return _numberOfBins; }
+            set
+            {
+                _numberOfBins = value;
+                OnPropertyChanged();
+                if (value > 0 && PactSelectedAnalysisRunAllRealizationsResults is not null)
+                {
+                    UpdateAnalysisLossStatistics(PactSelectedAnalysisRunAllRealizationsResults);
+                    ComputeLossMafes(RepairCostNormalizationConstant);
+                }
+            }
+        }
 
         //TODO: try te precompute the dictionaries needed for the coloring
         //private readonly Dictionary<AnalysisRunResult, Dictionary<string, DamageState[]>> _analysisPerformanceGroupResults;
@@ -739,103 +853,19 @@ namespace InventoryCreator.ViewModel
 
         public ObservableCollection<AnalysisRunResult> AnalysisSeries { get; set; } = new();
 
-        private void OnPactResultMatrixChanged()
-        {
-            if (_pactResultMatrix is not null)
-            {
-                AnalysisSeries.Clear();
-                foreach (var analysis in _pactResultMatrix.AnalysisSeries)
-                {
-                    AnalysisSeries.Add(analysis);
-                }
-                
-                TimeRegionCostFactor = _pactResultMatrix.PerformanceGroupResultMatrix.DateMultiplier * _pactResultMatrix.PerformanceGroupResultMatrix.RegionMultiplier;
-                ReplacePactResultObjects();
-                ComputeMafeIntervals();
-                RepairCostNormalizationConstant = _pactResultMatrix.PerformanceGroupResultMatrix.ReplacementCost;
-                ComputeLossMafes(RepairCostNormalizationConstant);
-                OnLossMafeChanged(LossMafes.First().LossRange, LossMafesStacked.Select(l => l.LossMafeStacked).ToList(), RepairCostNormalizationConstant);
-            }
-        }
-
-        private void ComputeLossMafes(double normalizationConstant)
-        {
-            if (PactResultMatrix is not null)
-            {
-                int numBins = 250;
-                var lossMafes = AnalysisRunResult.ComputeLossMafe(PactPerformanceGroupsResults, TimeRegionCostFactor, MafeIntervals, numBins, normalizationConstant);
-                var lossRange = lossMafes.LossRange;
-
-                LossMafes.Clear();
-                foreach (var lossMafe in lossMafes.LossMafes)
-                {
-                    LossMafes.Add((lossRange, lossMafe));
-                }
-                
-                var lossMafesStacked = AnalysisRunResult.StackLossMafes(lossRange, lossMafes.LossMafes);
-
-                LossMafesStacked.Clear();
-                foreach(var lossRangeLossMafe in lossMafesStacked)
-                {
-                    LossMafesStacked.Add(lossRangeLossMafe);
-                }
-            }
-        }
-        
-
-        private void ComputeMafeIntervals()
-        {
-            if (PactResultMatrix is not null)
-            {
-                List<double> mafeIntervals = PerformanceGroupResultMatrix.ComputeMafeIntervals(PactResultMatrix);
-
-                MafeIntervals.Clear();
-                int analysisNum = 0;
-                foreach (double deltaLambda in mafeIntervals)
-                {
-                    var analysis = PactResultMatrix.AnalysisSeries[analysisNum];
-                    MafeIntervals.Add(analysis, deltaLambda);
-                    analysisNum++;
-                }
-            }
-        }
-
-        private void ReplacePactResultObjects()
-        {
-            PactPerformanceGroupsResults.Clear();
-
-            if (PactResultMatrix is not null)
-            {
-                PactPerformanceGroupsResults = PerformanceGroupResultMatrix.GetPactResultObjects(PactResultMatrix);
-            }
-        }
-
-        //TODO: ADD BUTTONS TO SUM REPAIR COST OVER STOREYS, FRAGILITIES, AND SO ON, on SelectedAnalysisPgResults
-        public void SumPactResultsAccrossFragilities()
-        {
-            if (SelectedAnalysisPgResults.Count > 0)
-            {
-                var groupedAnalysisPgResults = SelectedAnalysisPgResults.GroupBy(pgr => pgr.FragilityId);
-                //TODO: write functions to sum accross different properties of a list of pgResults and return an equivalent object. Write it in the respective class
-            }
-        }
-
-
         private Dictionary<AnalysisRunResult, Dictionary<int, List<PerformanceGroupRealizationResult>>> PactPerformanceGroupsResults { get; set; } = new();
 
-
         private Dictionary<int, List<PerformanceGroupRealizationResult>> PactSelectedAnalysisRunAllRealizationsResults { get; set; } = new();
-
 
         public ObservableCollection<PerformanceGroupRealizationResult> SelectedAnalysisPgResults { get; set; } = new();
 
         public Dictionary<AnalysisRunResult, double> MafeIntervals { get; set; } = new();
 
-        public (double[] LossRange, double[] LossCdf) SelectedAnalysisLossCdfs { get; set; } = new();
+        public LossRangeCdf SelectedAnalysisLossCdfs { get; set; }
 
-        public ObservableCollection<(double[] LossRange, double[] LossMafe)> LossMafes { get; set; } = new();
+        public ObservableCollection<LossRangeMafe> LossMafes { get; set; } = new();
 
-        public ObservableCollection<(double[] LossRange, double[] LossMafeStacked)> LossMafesStacked { get; set; } = new();
+        public ObservableCollection<LossRangeStackedMafe> LossMafesStacked { get; set; } = new();
 
 
         private bool _tagsShown = false;
@@ -1027,6 +1057,80 @@ namespace InventoryCreator.ViewModel
                 OnPropertyChanged();
             }
         }
+
+
+        public PlotModel LossCdfPlotModel { get; private set; }
+
+        public PlotModel LossMafePlotModel { get; private set; }
+
+
+        private double _expectedAnnualLoss;
+        public double ExpectedAnnualLoss
+        {
+            get { return _expectedAnnualLoss; }
+            set
+            {
+                _expectedAnnualLoss = value;
+                OnPropertyChanged();
+            }
+        }
+
+
+        public List<OxyColor> PlotColors { get; set; } = new()
+{
+    OxyColors.Red,
+    OxyColors.Orange,
+    OxyColors.Yellow,
+    OxyColors.LimeGreen,
+    OxyColors.Cyan,
+    OxyColors.DodgerBlue,
+    OxyColors.Fuchsia,
+    OxyColors.Blue,
+    OxyColors.Wheat,
+    OxyColors.Cornsilk
+};
+
+
+        private int _pgNumbToAssign;
+        public int PgNumbToAssign
+        {
+            get { return _pgNumbToAssign; }
+            set
+            {
+                _pgNumbToAssign = value;
+                OnPropertyChanged();
+                var selectedItemIds = SelectedItems!.Where(i => i is IIfcElement).Select(i => (i as IIfcElement)!.GlobalId);
+                var selectedItems = selectedItemIds.Select(guid => BuildingInventory!.BuildingComponents!.Where(i => i.GlobalId == guid).FirstOrDefault());
+                AssignCustomPerformanceGroupNumber(selectedItems!, _pgNumbToAssign);
+                UpdateObservableBuildingComponents();
+            }
+        }
+
+
+        private int _openingIfcProgressPercent;
+        public int OpeningIfcProgressPercent
+        {
+            get { return _openingIfcProgressPercent; }
+            set
+            {
+                _openingIfcProgressPercent = value;
+                OnPropertyChanged();
+            }
+        }
+
+        private string _openingIfcProgressStatus = String.Empty;
+        public string OpeningIfcProgressStatus
+        {
+            get { return _openingIfcProgressStatus; }
+            set
+            {
+                _openingIfcProgressStatus = value;
+                OnPropertyChanged();
+            }
+        }
+
+
+
 
 
         #endregion
@@ -1319,6 +1423,89 @@ namespace InventoryCreator.ViewModel
 
         #region METHODS
 
+        private void OnPactResultMatrixChanged()
+        {
+            if (_pactResultMatrix is not null)
+            {
+                AnalysisSeries.Clear();
+                foreach (var analysis in _pactResultMatrix.AnalysisSeries)
+                {
+                    AnalysisSeries.Add(analysis);
+                }
+
+                TimeRegionCostFactor = _pactResultMatrix.PerformanceGroupResultMatrix.DateMultiplier * _pactResultMatrix.PerformanceGroupResultMatrix.RegionMultiplier;
+                ReplacePactResultObjects();
+                ComputeMafeIntervals();
+                RepairCostNormalizationConstant = _pactResultMatrix.PerformanceGroupResultMatrix.ReplacementCost;
+                ComputeLossMafes(RepairCostNormalizationConstant);
+            }
+        }
+
+        private void ComputeLossMafes(double normalizationConstant)
+        {
+            if (PactResultMatrix is not null)
+            {
+                LossRangeMafes lossMafes = ResultPostProcess.ComputeLossMafe(PactPerformanceGroupsResults, TimeRegionCostFactor, MafeIntervals, NumberOfBins, normalizationConstant);
+                double[] lossRange = lossMafes.LossRange;
+
+                LossMafes.Clear();
+                foreach (double[] lossMafe in lossMafes.LossMafes)
+                {
+                    LossMafes.Add(new LossRangeMafe(lossRange, lossMafe));
+                }
+
+                List<LossRangeStackedMafe> lossMafesStacked = ResultPostProcess.StackLossMafes(lossRange, lossMafes.LossMafes);
+
+                LossMafesStacked.Clear();
+                foreach (var lossRangeLossMafe in lossMafesStacked)
+                {
+                    LossMafesStacked.Add(lossRangeLossMafe);
+                }
+                OnLossMafeChanged(LossMafes.First().LossRange, LossMafesStacked.Select(l => l.LossStackedMafe).ToList(), RepairCostNormalizationConstant);
+            }
+        }
+
+
+        private void ComputeMafeIntervals()
+        {
+            if (PactResultMatrix is not null)
+            {
+                List<double> mafeIntervals = ResultPostProcess.ComputeMafeIntervals(PactResultMatrix);
+
+                MafeIntervals.Clear();
+                int analysisNum = 0;
+                foreach (double deltaLambda in mafeIntervals)
+                {
+                    var analysis = PactResultMatrix.AnalysisSeries[analysisNum];
+                    MafeIntervals.Add(analysis, deltaLambda);
+                    analysisNum++;
+                }
+            }
+        }
+
+        private void ReplacePactResultObjects()
+        {
+            PactPerformanceGroupsResults.Clear();
+
+            if (PactResultMatrix is not null)
+            {
+                PactPerformanceGroupsResults = PerformanceGroupResultMatrix.GetPactResultObjects(PactResultMatrix);
+            }
+        }
+
+        //TODO: ADD BUTTONS TO SUM REPAIR COST OVER STOREYS, FRAGILITIES, AND SO ON, on SelectedAnalysisPgResults
+        public void SumPactResultsAccrossFragilities()
+        {
+            if (SelectedAnalysisPgResults.Count > 0)
+            {
+                var groupedAnalysisPgResults = SelectedAnalysisPgResults.GroupBy(pgr => pgr.FragilityId);
+                //TODO: write functions to sum accross different properties of a list of pgResults and return an equivalent object. Write it in the respective class
+            }
+        }
+
+
+
+
         public void UpdateObservableBuildingComponents()
         {
             BuildingComponents.Clear();
@@ -1521,14 +1708,7 @@ namespace InventoryCreator.ViewModel
 
                 if (SelectedAnalysisRun.NumberOfRealizations + 1 != RealizationNumber.Count)
                 {
-                    RealizationNumber.Clear();
-
-                    foreach (int real in Enumerable.Range(1, SelectedAnalysisRun.NumberOfRealizations))
-                    {
-                        RealizationNumber.Add(real);
-                    }
-                    RealizationNumber.Add(0);
-                    SelectedRealizationNumber = RealizationNumber.First();
+                    UpdateRealizationNumberList();
                 }
 
                 PactPerformanceGroupsResults.TryGetValue(
@@ -1538,17 +1718,7 @@ namespace InventoryCreator.ViewModel
                 if (pgsAndRealizationResults is not null)
                 {
                     PactSelectedAnalysisRunAllRealizationsResults = pgsAndRealizationResults;
-                    int numBins = 250;
-                    var lossCdf = AnalysisRunResult.ComputeRepairCostCdf(
-                        SelectedAnalysisRun,
-                        PactSelectedAnalysisRunAllRealizationsResults,
-                        TimeRegionCostFactor,
-                        RepairCostNormalizationConstant,
-                        numBins);
-                    SelectedAnalysisLossCdfs = (lossCdf.LossRange, lossCdf.LossCdf);
-                    OnLossCdfChanged();
-                    MedianRepairCost = lossCdf.MedianRepairCost;
-                    MeanRepairCost = lossCdf.MeanRepairCost;
+                    UpdateAnalysisLossStatistics(PactSelectedAnalysisRunAllRealizationsResults);
                 }
 
                 UpdateSelectedPerformanceGroupsDamageStates();
@@ -1558,19 +1728,36 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        public PlotModel LossCdfPlotModel { get; private set; }
-
-        public PlotModel LossMafePlotModel { get; private set; }
-
-
-        private double _expectedAnnualLoss;
-        public double ExpectedAnnualLoss
+        private void UpdateRealizationNumberList()
         {
-            get { return _expectedAnnualLoss; }
-            set
+            if (SelectedAnalysisRun is not null)
             {
-                _expectedAnnualLoss = value;
-                OnPropertyChanged();
+                RealizationNumber.Clear();
+
+                foreach (int real in Enumerable.Range(1, SelectedAnalysisRun.NumberOfRealizations))
+                {
+                    RealizationNumber.Add(real);
+                }
+                RealizationNumber.Add(0);
+                SelectedRealizationNumber = RealizationNumber.First();
+            }
+        }
+
+
+        private void UpdateAnalysisLossStatistics(Dictionary<int, List<PerformanceGroupRealizationResult>> pgsAndRealizationResults)
+        {
+            if (SelectedAnalysisRun is not null)
+            {
+                LossStatistics lossCdf = ResultPostProcess.ComputeRepairCostCdf(
+                    SelectedAnalysisRun,
+                    pgsAndRealizationResults,
+                    TimeRegionCostFactor,
+                    RepairCostNormalizationConstant,
+                    NumberOfBins);
+                SelectedAnalysisLossCdfs = new LossRangeCdf(lossCdf.LossRange, lossCdf.LossCdf);
+                OnLossCdfChanged();
+                MedianRepairCost = lossCdf.MedianRepairCost;
+                MeanRepairCost = lossCdf.MeanRepairCost;
             }
         }
 
@@ -1612,23 +1799,9 @@ namespace InventoryCreator.ViewModel
             OnPropertyChanged(nameof(LossCdfPlotModel));
         }
 
-        public List<OxyColor> PlotColors { get; set; } = new()
-        {
-            OxyColors.Red,
-            OxyColors.Orange,
-            OxyColors.Yellow,
-            OxyColors.LimeGreen,
-            OxyColors.Cyan,
-            OxyColors.DodgerBlue,
-            OxyColors.Fuchsia,
-            OxyColors.Blue,
-            OxyColors.Wheat,
-            OxyColors.Cornsilk
-        };
 
         public void OnLossMafeChanged(double[] lossRange, List<double[]> mafesStacked, double normalizationConstant)
         {
-            //TODO: learn how to clear the plot, instead of creating a new one each time
             (double area, double xAtFraction) = MathFunctions.ComputeCurveAreaAndFraction(lossRange, mafesStacked.First(), 0.85);
             double[] intensityAreas = LossMafes.Select(ll => MathFunctions.ComputeCurveArea(ll.LossRange, ll.LossMafe)).ToArray();
             ExpectedAnnualLoss = area;
@@ -1636,7 +1809,7 @@ namespace InventoryCreator.ViewModel
             LossMafePlotModel = new PlotModel
             {
                 Title = "Loss MAFE",
-                Subtitle = $"Expected Annual Loss, EAL = {ExpectedAnnualLoss * normalizationConstant:C0} ({ExpectedAnnualLoss:P2} RC)",
+                Subtitle = $"Expected Annual Loss, EAL = {ExpectedAnnualLoss * normalizationConstant:C} ({ExpectedAnnualLoss:P2} RC)",
                 IsLegendVisible = true,
             };
 
@@ -1744,45 +1917,6 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-
-        private int _pgNumbToAssign;
-        public int PgNumbToAssign
-        {
-            get { return _pgNumbToAssign; }
-            set
-            {
-                _pgNumbToAssign = value;
-                OnPropertyChanged();
-                var selectedItemIds = SelectedItems!.Where(i => i is IIfcElement).Select(i => (i as IIfcElement)!.GlobalId);
-                var selectedItems = selectedItemIds.Select(guid => BuildingInventory!.BuildingComponents!.Where(i => i.GlobalId == guid).FirstOrDefault());
-                AssignCustomPerformanceGroupNumber(selectedItems!, _pgNumbToAssign);
-                UpdateObservableBuildingComponents();
-            }
-        }
-
-
-        private int _openingIfcProgressPercent;
-        public int OpeningIfcProgressPercent
-        {
-            get { return _openingIfcProgressPercent; }
-            set
-            {
-                _openingIfcProgressPercent = value;
-                OnPropertyChanged();
-            }
-        }
-
-        private string _openingIfcProgressStatus = String.Empty;
-        public string OpeningIfcProgressStatus
-        {
-            get { return _openingIfcProgressStatus; }
-            set
-            {
-                _openingIfcProgressStatus = value;
-                OnPropertyChanged();
-            }
-        }
-                
 
         public async void ProgressReporting(int progress, object status)
         {
@@ -3306,29 +3440,6 @@ namespace InventoryCreator.ViewModel
 
         }
 
-        //TODO: hardcoded results here; add user input to select files
-        private string _nodeOutputFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\python\node_output_df.csv";
-        public string NodeOutputFile
-        {
-            get { return _nodeOutputFile; }
-            set
-            {
-                _nodeOutputFile = value;
-                OnPropertyChanged();
-            }
-        }
-
-        private string _driftOutputFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\python\drift_output_df.csv";
-        public string DriftOutputFile
-        {
-            get { return _driftOutputFile; }
-            set
-            {
-                _driftOutputFile = value;
-                OnPropertyChanged();
-            }
-        }
-
 
         public void LoadStructuralAnalysisResults()
         {
@@ -3481,84 +3592,7 @@ namespace InventoryCreator.ViewModel
         //private readonly static string _filePath = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\Pact_BIMinventory_1\";
         //private readonly static string _fileName = "BaseInput.xml";
 
-        private string _pactBaseInputFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\Pact_BIMinventory_1\BaseInput.xml";
-        public string PactBaseInputFile
-        {
-            get { return _pactBaseInputFile; }
-            set
-            {
-                _pactBaseInputFile = value;
-                OnPropertyChanged();
-            }
-        }
-
-
-        private string _structuralAnalysisNodesFile = @"C:\\Users\\Joaquin\\Dropbox\\BuildingProjects\\FEMAP58_Test_2\\Nodes.csv";
-        public string StructuralAnalysisNodesFile
-        {
-            get { return _structuralAnalysisNodesFile; }
-            set
-            {
-                _structuralAnalysisNodesFile = value;
-                OnPropertyChanged();
-            }
-        }
-
-        private string _structuralAnalysisElementsFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\\Elements.csv";
-        public string StructuralAnalysisElementsFile
-        {
-            get { return _structuralAnalysisElementsFile; }
-            set
-            {
-                _structuralAnalysisElementsFile = value;
-                OnPropertyChanged();
-            }
-        }
-
-        private double _modelOffsetX = -51.9;
-        public double ModelOffsetX
-        {
-            get { return _modelOffsetX; }
-            set
-            {
-                _modelOffsetX = value;
-                OnPropertyChanged();
-            }
-        }
-
-        private double _modelOffsetY = 0;
-        public double ModelOffsetY
-        {
-            get { return _modelOffsetY; }
-            set
-            {
-                _modelOffsetY = value;
-                OnPropertyChanged();
-            }
-        }
-
-        private double _modelOffsetZ = -0.6;
-        public double ModelOffsetZ
-        {
-            get { return _modelOffsetZ; }
-            set
-            {
-                _modelOffsetZ = value;
-                OnPropertyChanged();
-            }
-        }
-
-        //TODO: get this from Pact base input file
-        private string _populationName = "Healthcare";
-        public string PopultationName
-        {
-            get { return _populationName; }
-            set
-            {
-                _populationName = value;
-                OnPropertyChanged();
-            }
-        }
+        
 
         //private readonly string StructuralAnalysisNodesFile = @"C:\\Users\\Joaquin\\Dropbox\\BuildingProjects\\FEMAP58_Test_2\\Nodes.csv";
         //private readonly string StructuralAnalysisElementsFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\\Elements.csv";

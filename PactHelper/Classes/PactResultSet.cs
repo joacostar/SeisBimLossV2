@@ -1,9 +1,5 @@
-﻿using PactHelper.Helpers;
-using System.Collections.Generic;
-using System.Data;
-using System.Net.Http.Headers;
+﻿using System.Data;
 using System.Xml;
-using System.Xml.Linq;
 
 namespace PactHelper.Classes
 {
@@ -236,8 +232,7 @@ namespace PactHelper.Classes
     public class PactResultMatrix
     {
         public List<AnalysisRunResult> AnalysisSeries { get; set; } = new();
-        public PerformanceGroupResultMatrix PerformanceGroupResultMatrix { get; set; } = new();
-        
+        public PerformanceGroupResultMatrix PerformanceGroupResultMatrix { get; set; } = new();        
 
         public static PactResultMatrix ReadResultsFromXmlFile(string xmlFilePath, IProgress<int> progress)
         {
@@ -249,6 +244,7 @@ namespace PactHelper.Classes
             };
         }
     }
+
     public class AnalysisRunResult
     {
         public int AnalysisNumber { get; set; }
@@ -286,130 +282,114 @@ namespace PactHelper.Classes
             TotalRepairCost = new double [numberOfRealizations];
         }
 
-        public static double[] ComputeRealizationsTotalRepairCost(
-            AnalysisRunResult analysisRunResult,
-            Dictionary<int, List<PerformanceGroupRealizationResult>> realDict,
-            double adjustmentFactor)
-        {
-            double[] realizationRepairCosts = realDict.Select(e => (e.Value.Select(pg => pg.RepairCost).Sum() * adjustmentFactor))
-                                                      .Take(analysisRunResult.NumberOfRealizations)
-                                                      .ToArray();
+        //public static double[] ComputeRealizationsTotalRepairCost(
+        //    AnalysisRunResult analysisRunResult,
+        //    Dictionary<int, List<PerformanceGroupRealizationResult>> realDict,
+        //    double adjustmentFactor)
+        //{
+        //    double[] realizationRepairCosts = realDict.Select(e => (e.Value.Select(pg => pg.RepairCost).Sum() * adjustmentFactor))
+        //                                              .Take(analysisRunResult.NumberOfRealizations)
+        //                                              .ToArray();
 
-            for (int i = 0; i < analysisRunResult.NumberOfRealizations; i++)
-            {
-                if (analysisRunResult.TotalRepairCost[i] > 0)
-                {
-                    realizationRepairCosts[i] = analysisRunResult.TotalRepairCost[i];
-                }
-            }
-            return realizationRepairCosts;
-        }
+        //    for (int i = 0; i < analysisRunResult.NumberOfRealizations; i++)
+        //    {
+        //        if (analysisRunResult.TotalRepairCost[i] > 0)
+        //        {
+        //            realizationRepairCosts[i] = analysisRunResult.TotalRepairCost[i];
+        //        }
+        //    }
+        //    return realizationRepairCosts;
+        //}
 
-        public static (double[] LossRange, double[] LossCdf, double MedianRepairCost, double MeanRepairCost) ComputeRepairCostCdf(
-            AnalysisRunResult analysisRunResult,
-            Dictionary<int, List<PerformanceGroupRealizationResult>> realDict,
-            double adjustmentFactor,
-            double normalizingConstant,
-            int numBins)
-        {
-            double[] realizationRepairCosts = ComputeRealizationsTotalRepairCost(analysisRunResult, realDict, adjustmentFactor);
-            //double meanRepairCost = realizationRepairCosts.Sum() / realizationRepairCosts.Length;
-            //double medianRepairCost = MathFunctions.Median(realizationRepairCosts);
-            //(double[] x, double[] Fx) = MathFunctions.ComputeCDF(realizationRepairCosts, numBins, normalizingConstant);
-            //(double[] LossRange, double[] LossCdf, double MedianRepairCost, double MeanRepairCost) result = (x, Fx, medianRepairCost, meanRepairCost);
-            //return result;
-            return ComputeRepairCostCdf(realizationRepairCosts, normalizingConstant, numBins);
-        }
+        //public static LossStatistics ComputeRepairCostCdf(
+        //    AnalysisRunResult analysisRunResult,
+        //    Dictionary<int, List<PerformanceGroupRealizationResult>> realDict,
+        //    double adjustmentFactor,
+        //    double normalizingConstant,
+        //    int numBins)
+        //{
+        //    double[] realizationRepairCosts = ComputeRealizationsTotalRepairCost(analysisRunResult, realDict, adjustmentFactor);
+
+        //    return ComputeRepairCostCdf(realizationRepairCosts, normalizingConstant, numBins);
+        //}
 
 
-        public static (double[] LossRange, double[] LossCdf, double MedianRepairCost, double MeanRepairCost) ComputeRepairCostCdf(
-            double[] realizationRepairCosts,
-            double normalizingConstant,
-            int numBins)
-        {
-            double meanRepairCost = realizationRepairCosts.Sum() / realizationRepairCosts.Length;
-            double medianRepairCost = MathFunctions.Median(realizationRepairCosts);
-            (double[] x, double[] Fx) = MathFunctions.ComputeCDF(realizationRepairCosts, numBins, normalizingConstant);
-            (double[] LossRange, double[] LossCdf, double MedianRepairCost, double MeanRepairCost) result = (x, Fx, medianRepairCost, meanRepairCost);
-            return result;
-        }
+        //public static LossStatistics ComputeRepairCostCdf(double[] realizationRepairCosts, double normalizingConstant, int numBins)
+        //{
+        //    double meanRepairCost = realizationRepairCosts.Sum() / realizationRepairCosts.Length;
+        //    double medianRepairCost = MathFunctions.Median(realizationRepairCosts);
+        //    var lossRangeCdf = MathFunctions.ComputeCDF(realizationRepairCosts, numBins, normalizingConstant);
+            
+        //    return new LossStatistics(lossRangeCdf.Range, lossRangeCdf.RelativeFrequency, meanRepairCost, medianRepairCost);
+        //}
 
 
-        /// <summary>
-        /// Return the Mean Annual Rate of Exceedance of loss L (or loss MAFE). It does not need the range of losses, but only the ordinates of loss cumulative distribution function, CDF.
-        /// </summary>
-        /// <param name="lossCdf">Array with the ordinates of the loss CDF, for a given seismic intensity.</param>
-        /// <param name="deltaMafe">Absoulute value of interval of seismic intensity MAFE around the seismic intensity for which the loss CDF was computed.</param>
-        /// <returns>An array with the values of loss MAFE.</returns>
-        public static double[] ComputeLossMafe(double[] lossCdf, double deltaMafe)
-        {
-            double LossCCdf(double Fx) => (1 - Fx); //Complementary Cumulative Distribution Function, or CCDF
-            double LossMafe(double Fx) => LossCCdf(Fx) * deltaMafe;
-            return lossCdf.Select(LossMafe).ToArray();
-        }
+        
 
-        /// <summary>
-        /// Compute the mean annual rate of exceedance of repair cost.
-        /// </summary>
-        /// <param name="analysisRuns">Dictionary of analysis runs results. Each result is a dictionary with realizations as the keys, and performance groups results as the values</param>
-        /// <param name="numberOfRealizations"></param>
-        /// <param name="adjustmentFactor"></param>
-        /// <param name="mafeIntervals"></param>
-        /// <param name="numBins"></param>
-        /// <param name="normalizingConstant"></param>
-        /// <returns></returns>
-        public static (double[] LossRange, List<double[]> LossMafes) ComputeLossMafe(
-            Dictionary<AnalysisRunResult, Dictionary<int, List<PerformanceGroupRealizationResult>>> analysisRuns,
-            double adjustmentFactor,
-            Dictionary<AnalysisRunResult, double> mafeIntervals,
-            int numBins = 250,
-            double normalizingConstant = 0.0)
-        {
-            double[] realizationRepairCosts;
-            double[] lossCdf;
-            double[] lossMafe;
-            double maxRepairCost = analysisRuns.Keys.Select(a => a.TotalRepairCost.Max()).Max(); //Assumes replacement cost is the largest repair cost number
+        ///// <summary>
+        ///// Compute the mean annual rate of exceedance of repair cost.
+        ///// </summary>
+        ///// <param name="analysisRuns">Dictionary of analysis runs results. Each result is a dictionary with realizations as the keys, and performance groups results as the values</param>
+        ///// <param name="numberOfRealizations"></param>
+        ///// <param name="adjustmentFactor"></param>
+        ///// <param name="mafeIntervals"></param>
+        ///// <param name="numBins"></param>
+        ///// <param name="normalizingConstant"></param>
+        ///// <returns></returns>
+        //public static LossRangeMafes ComputeLossMafe(
+        //    Dictionary<AnalysisRunResult, Dictionary<int, List<PerformanceGroupRealizationResult>>> analysisRuns,
+        //    double adjustmentFactor,
+        //    Dictionary<AnalysisRunResult, double> mafeIntervals,
+        //    int numBins,
+        //    double normalizingConstant = 0.0)
+        //{
+        //    double[] realizationRepairCosts;
+        //    double[] lossCdf;
+        //    double[] lossMafe;
+        //    double maxRepairCost = analysisRuns.Keys.Select(a => a.TotalRepairCost.Max()).Max(); //Assumes replacement cost is the largest repair cost number
 
-            double[] ranges;
-            if (normalizingConstant != 0)
-            {
-                ranges = MathFunctions.GeomSpace(0.0, maxRepairCost / normalizingConstant, numBins + 1);
-            }
-            else
-            {
-                ranges = MathFunctions.GeomSpace(0.0, maxRepairCost, numBins + 1);
-            }
-            List<double[]> lossMafes = new ();
+        //    double[] ranges;
+        //    if (normalizingConstant != 0)
+        //    {
+        //        ranges = MathFunctions.GeomSpace(0.0, maxRepairCost / normalizingConstant, numBins + 1);
+        //    }
+        //    else
+        //    {
+        //        ranges = MathFunctions.GeomSpace(0.0, maxRepairCost, numBins + 1);
+        //    }
+        //    List<double[]> lossMafes = new ();
 
-            foreach (var analysisRunResult in analysisRuns)
-            {
-                realizationRepairCosts = ComputeRealizationsTotalRepairCost(analysisRunResult.Key, analysisRunResult.Value, adjustmentFactor).OrderBy(c => c).ToArray();
-                if (normalizingConstant != 0)
-                {
-                    realizationRepairCosts = realizationRepairCosts.Select(c => c / normalizingConstant).ToArray();
-                }
-                lossCdf = MathFunctions.ComputeCdf(ranges, realizationRepairCosts);
-                mafeIntervals.TryGetValue(analysisRunResult.Key, out double deltaMafe);
-                lossMafe = ComputeLossMafe(lossCdf, deltaMafe);
-                lossMafes.Add(lossMafe);
-            }
-            return (ranges, lossMafes);
-        }
+        //    foreach (var analysisRunResult in analysisRuns)
+        //    {
+        //        realizationRepairCosts = ComputeRealizationsTotalRepairCost(analysisRunResult.Key, analysisRunResult.Value, adjustmentFactor)
+        //                                .OrderBy(c => c)
+        //                                .ToArray();
+        //        if (normalizingConstant != 0)
+        //        {
+        //            realizationRepairCosts = realizationRepairCosts.Select(c => c / normalizingConstant).ToArray();
+        //        }
+        //        lossCdf = MathFunctions.ComputeCdf(ranges, realizationRepairCosts);
+        //        mafeIntervals.TryGetValue(analysisRunResult.Key, out double deltaMafe);
+        //        lossMafe = MathFunctions.ComputeLossMafe(lossCdf, deltaMafe);
+        //        lossMafes.Add(lossMafe);
+        //    }
+        //    return new LossRangeMafes(ranges, lossMafes);
+        //}
 
-        public static List<(double[] LossRange, double[] LossMafeStacked)> StackLossMafes(double[] lossRange, List<double[]> lossMafes)
-        {
-            lossMafes.Reverse();
-            double[] previousMafe = lossMafes.First().Select(l => 0.0).ToArray();
-            List<(double[] LossRange, double[] LossMafeStacked)> lossMafesStacked = new();
-            foreach (double[] lossMafe in lossMafes)
-            {
-                double[] lossMafeStacked = lossMafe.Zip(previousMafe, (x, y) => x + y).ToArray();
-                lossMafesStacked.Add((lossRange, lossMafeStacked));
-                previousMafe = lossMafeStacked;
-            }
-            lossMafesStacked.Reverse();
-            return lossMafesStacked;
-        }
+        //public static List<LossRangeStackedMafe> StackLossMafes(double[] lossRange, List<double[]> lossMafes)
+        //{
+        //    lossMafes.Reverse();
+        //    double[] previousMafe = lossMafes.First().Select(l => 0.0).ToArray();
+        //    List<LossRangeStackedMafe> lossMafesStacked = new();
+        //    foreach (double[] lossMafe in lossMafes)
+        //    {
+        //        double[] lossMafeStacked = lossMafe.Zip(previousMafe, (x, y) => x + y).ToArray();
+        //        lossMafesStacked.Add(new LossRangeStackedMafe(lossRange, lossMafeStacked));
+        //        previousMafe = lossMafeStacked;
+        //    }
+        //    lossMafesStacked.Reverse();
+        //    return lossMafesStacked;
+        //}
     }
 
     
@@ -872,7 +852,7 @@ namespace PactHelper.Classes
                                 {
                                     pgReader.ReadToDescendant("DSNum"); //Considering just the first. It ignores following simultaneous damage states
                                     sbyte DSNum = (sbyte)pgReader.ReadElementContentAsInt();
-                                    ds = DSNum == (sbyte)0 ? DamageState.NoDamage : (DamageState)DSNum;
+                                    ds = (DSNum == 0) ? DamageState.NoDamage : (DamageState)DSNum;
                                     currentDamageStates[pgIdIndexes[Id], realNum] = ds;
                                     
                                     repairCost = 0;
@@ -1043,30 +1023,30 @@ namespace PactHelper.Classes
         }
 
 
-        public static List<double> ComputeMafeIntervals(PactResultMatrix pactResultMatrix) //TODO: return a dictionary<analysis, deltaMafe>
-        {
-            double startMAFE = pactResultMatrix!.PerformanceGroupResultMatrix.StartMAFE;
-            double endMAFE = pactResultMatrix!.PerformanceGroupResultMatrix.EndMAFE;
-            List<double> analysisMAFE = pactResultMatrix.AnalysisSeries.Select(a => a.MAFE).ToList();
-            List<double> mafeIntervals = new();
-            //double lastMidPoint = (startMAFE + analysisMAFE[0]) * 0.5;
-            double dL = (analysisMAFE[0] - analysisMAFE[1]) * 0.5;
-            double lastMidPoint = analysisMAFE[0] + dL;
-            double nextMidPoint;
-            double interval;
-            for (int i = 0; i < analysisMAFE.Count - 1; i++)
-            {
-                nextMidPoint = (analysisMAFE[i] + analysisMAFE[i + 1]) * 0.5;
-                interval = Math.Abs(nextMidPoint - lastMidPoint);
-                mafeIntervals.Add(interval);
-                lastMidPoint = nextMidPoint;
-            }
-            dL = lastMidPoint - analysisMAFE.Last();
-            nextMidPoint = analysisMAFE.Last() - dL;
-            interval = Math.Abs(nextMidPoint - lastMidPoint);
-            mafeIntervals.Add(interval);
-            return mafeIntervals;
-        }
+        //public static List<double> ComputeMafeIntervals(PactResultMatrix pactResultMatrix) //TODO: return a dictionary<analysis, deltaMafe>
+        //{
+        //    double startMAFE = pactResultMatrix!.PerformanceGroupResultMatrix.StartMAFE;
+        //    double endMAFE = pactResultMatrix!.PerformanceGroupResultMatrix.EndMAFE;
+        //    List<double> analysisMAFE = pactResultMatrix.AnalysisSeries.Select(a => a.MAFE).ToList();
+        //    List<double> mafeIntervals = new();
+        //    //double lastMidPoint = (startMAFE + analysisMAFE[0]) * 0.5;
+        //    double dL = (analysisMAFE[0] - analysisMAFE[1]) * 0.5;
+        //    double lastMidPoint = analysisMAFE[0] + dL;
+        //    double nextMidPoint;
+        //    double interval;
+        //    for (int i = 0; i < analysisMAFE.Count - 1; i++)
+        //    {
+        //        nextMidPoint = (analysisMAFE[i] + analysisMAFE[i + 1]) * 0.5;
+        //        interval = Math.Abs(nextMidPoint - lastMidPoint);
+        //        mafeIntervals.Add(interval);
+        //        lastMidPoint = nextMidPoint;
+        //    }
+        //    dL = lastMidPoint - analysisMAFE.Last();
+        //    nextMidPoint = analysisMAFE.Last() - dL;
+        //    interval = Math.Abs(nextMidPoint - lastMidPoint);
+        //    mafeIntervals.Add(interval);
+        //    return mafeIntervals;
+        //}
 
         public static Direction NumberToDirection(int direction)
         {

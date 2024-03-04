@@ -1040,6 +1040,11 @@
                                            VerticalAlignment="Center"/>
                                     <TextBox Text="{Binding TimeRegionCostFactor, StringFormat={}{0:F2}}"
                                              VerticalAlignment="Center"/>
+                                    <Separator/>
+                                    <Label Content=" Bins"/>
+                                    <TextBox Text="{Binding NumberOfBins}"
+                                             Width="40"
+                                             VerticalAlignment="Center"/>
                                 </StackPanel>
                             </StackPanel>
                         </GroupBox>

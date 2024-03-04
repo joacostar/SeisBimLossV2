@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace PactHelper.Helpers
+namespace InventoryCreator.PerformanceModel.Functions
 {
     public static class MathFunctions
     {
@@ -19,14 +19,6 @@ namespace PactHelper.Helpers
             double[] sortedPoints = points.OrderBy(p => p).ToArray();
             return (N % 2 == 0) ? (sortedPoints[N / 2 - 1] + sortedPoints[N / 2]) / 2 : sortedPoints[(int)Math.Floor((double)(N / 2)) - 1];
         }
-
-        //public static double[] GeomSpace2(double start, double end, int numPoints)
-        //{
-        //    // Based on https://stackoverflow.com/questions/16490594/logarithmic-space
-        //    double d = (double)(numPoints - 1);
-        //    double p = end / start;
-        //    return Enumerable.Range(0, numPoints).Select(i => start * Math.Pow(p, i / d)).ToArray();
-        //}
 
         public static double[] GeomSpace(double startX, double endX, int numPoints, double r = 1.02)
         {
@@ -48,7 +40,7 @@ namespace PactHelper.Helpers
                                        .Select(i => deltaXbase * Math.Pow(r, i))
                                        .ToArray();
             }
-            
+
             double[] partition = new double[numPoints];
             partition[0] = startX;
 
@@ -109,14 +101,14 @@ namespace PactHelper.Helpers
             }
         }
 
-        public static (double[], double[]) ComputeCDF(double[] points, int numBins, double normalizer = 0.0)
+        public static (double[] Range, double[] RelativeFrequency) ComputeCDF(double[] points, int numBins, double normalizer = 0.0)
         {
             double[] sortedPoints = SortAndNormalizeArray(points, normalizer);
-            
+
             int N = sortedPoints.Length;
             double minPoint = sortedPoints[0];
             double maxPoint = sortedPoints[N - 1];
-            
+
             double[] ranges1 = GeomSpace(minPoint, maxPoint, numBins);
             double[] ranges0 = new double[] { 0.0, minPoint / 4, 2 * minPoint / 4, 3 * minPoint / 4 };
             double[] ranges = new double[ranges0.Length + ranges1.Length];
@@ -128,10 +120,25 @@ namespace PactHelper.Helpers
             return (ranges, relFrequencies);
         }
 
-        public static (double[], double[]) ComputeCDF(float[] points, int numBins, double normalizer = 0.0)
+        public static (double[] Range, double[] RelativeFrequency) ComputeCDF(float[] points, int numBins, double normalizer = 0.0)
         {
             return ComputeCDF(points.Select(p => (double)p).ToArray(), numBins, normalizer);
         }
+
+
+        /// <summary>
+        /// Return the Mean Annual Rate of Exceedance of loss L (or loss MAFE). It does not need the range of losses, but only the ordinates of loss cumulative distribution function, CDF.
+        /// </summary>
+        /// <param name="lossCdf">Array with the ordinates of the loss CDF, for a given seismic intensity.</param>
+        /// <param name="deltaMafe">Absoulute value of interval of seismic intensity MAFE around the seismic intensity for which the loss CDF was computed.</param>
+        /// <returns>An array with the values of loss MAFE.</returns>
+        public static double[] ComputeLossMafe(double[] lossCdf, double deltaMafe)
+        {
+            double LossCCdf(double Fx) => (1 - Fx); //Complementary Cumulative Distribution Function, or CCDF
+            double LossMafe(double Fx) => LossCCdf(Fx) * deltaMafe;
+            return lossCdf.Select(LossMafe).ToArray();
+        }
+
 
         public static double[] ComputeCurveCumulativeArea(double[] x, double[] y)
         {
@@ -177,4 +184,5 @@ namespace PactHelper.Helpers
             return (area, xAtFraction);
         }
     }
+
 }
