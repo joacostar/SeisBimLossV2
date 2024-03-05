@@ -344,13 +344,13 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        private string _inventoryComputationTime = String.Empty;
-        public string InventoryComputationTime
+        private string _computationTime = String.Empty;
+        public string ComputationTime
         {
-            get { return _inventoryComputationTime; }
+            get { return _computationTime; }
             set
             {
-                _inventoryComputationTime = value;
+                _computationTime = value;
                 OnPropertyChanged();
             }
         }
@@ -688,6 +688,19 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        private double _normalizedMedianRepairCost;
+
+        public double NormalizedMedianRepairCost
+        {
+            get { return _normalizedMedianRepairCost; }
+            set
+            {
+                _normalizedMedianRepairCost = value;
+                OnPropertyChanged();
+            }
+        }
+
+
 
         private double _meanRepairCost;
         public double MeanRepairCost
@@ -699,6 +712,18 @@ namespace InventoryCreator.ViewModel
                 OnPropertyChanged();
             }
         }
+
+        private double _normalizedMeanRepairCost;
+        public double NormalizedMeanRepairCost
+        {
+            get { return _normalizedMeanRepairCost; }
+            set
+            {
+                _normalizedMeanRepairCost = value;
+                OnPropertyChanged();
+            }
+        }
+
 
 
         private double _realizationRepairCost;
@@ -853,11 +878,11 @@ namespace InventoryCreator.ViewModel
 
         public ObservableCollection<AnalysisRunResult> AnalysisSeries { get; set; } = new();
 
-        private Dictionary<AnalysisRunResult, Dictionary<int, List<PerformanceGroupRealizationResult>>> PactPerformanceGroupsResults { get; set; } = new();
+        private Dictionary<AnalysisRunResult, Dictionary<int, List<IPerformanceGroupResult>>> PactPerformanceGroupsResults { get; set; } = new();
 
-        private Dictionary<int, List<PerformanceGroupRealizationResult>> PactSelectedAnalysisRunAllRealizationsResults { get; set; } = new();
+        private Dictionary<int, List<IPerformanceGroupResult>> PactSelectedAnalysisRunAllRealizationsResults { get; set; } = new();
 
-        public ObservableCollection<PerformanceGroupRealizationResult> SelectedAnalysisPgResults { get; set; } = new();
+        public ObservableCollection<IPerformanceGroupResult> SelectedAnalysisPgResults { get; set; } = new();
 
         public Dictionary<AnalysisRunResult, double> MafeIntervals { get; set; } = new();
 
@@ -1075,20 +1100,33 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        private double _expectedAnnualLossInCurrency;
+        public double ExpectedAnnualLossInCurrency
+        {
+            get { return _expectedAnnualLossInCurrency; }
+            set
+            {
+                _expectedAnnualLossInCurrency = value;
+                OnPropertyChanged();
+            }
+        }
 
-        public List<OxyColor> PlotColors { get; set; } = new()
-{
-    OxyColors.Red,
-    OxyColors.Orange,
-    OxyColors.Yellow,
-    OxyColors.LimeGreen,
-    OxyColors.Cyan,
-    OxyColors.DodgerBlue,
-    OxyColors.Fuchsia,
-    OxyColors.Blue,
-    OxyColors.Wheat,
-    OxyColors.Cornsilk
-};
+
+
+        public List<OxyColor> PlotColors { get; set; } = new ()
+        {
+            OxyColors.DarkViolet,
+            OxyColors.Fuchsia,
+            OxyColors.Red,
+            OxyColors.Orange,
+            OxyColors.Yellow,
+            OxyColors.LimeGreen,
+            OxyColors.Cyan,
+            OxyColors.DodgerBlue,            
+            OxyColors.Blue,
+            OxyColors.Wheat,
+            OxyColors.Cornsilk
+        };
 
 
         private int _pgNumbToAssign;
@@ -1461,7 +1499,12 @@ namespace InventoryCreator.ViewModel
                 {
                     LossMafesStacked.Add(lossRangeLossMafe);
                 }
-                OnLossMafeChanged(LossMafes.First().LossRange, LossMafesStacked.Select(l => l.LossStackedMafe).ToList(), RepairCostNormalizationConstant);
+                List<double[]> mafesStacked = LossMafesStacked.Select(l => l.LossStackedMafe).ToList();
+                (double area, double xAtFraction) = MathFunctions.ComputeCurveAreaAndFraction(lossRange, mafesStacked.First(), 0.85);
+                double[] intensityAreas = LossMafes.Select(ll => MathFunctions.ComputeCurveArea(ll.LossRange, ll.LossMafe)).ToArray();
+                ExpectedAnnualLoss = area;
+                ExpectedAnnualLossInCurrency = area * RepairCostNormalizationConstant;
+                PlotLossMafe(lossRange, mafesStacked, intensityAreas, RepairCostNormalizationConstant, xAtFraction);
             }
         }
 
@@ -1489,7 +1532,7 @@ namespace InventoryCreator.ViewModel
 
             if (PactResultMatrix is not null)
             {
-                PactPerformanceGroupsResults = PerformanceGroupResultMatrix.GetPactResultObjects(PactResultMatrix);
+                PactPerformanceGroupsResults = ResultPostProcess.GetPactResultObjects(PactResultMatrix);
             }
         }
 
@@ -1713,7 +1756,7 @@ namespace InventoryCreator.ViewModel
 
                 PactPerformanceGroupsResults.TryGetValue(
                     SelectedAnalysisRun,
-                    out Dictionary<int, List<PerformanceGroupRealizationResult>>? pgsAndRealizationResults);
+                    out Dictionary<int, List<IPerformanceGroupResult>>? pgsAndRealizationResults);
 
                 if (pgsAndRealizationResults is not null)
                 {
@@ -1738,13 +1781,17 @@ namespace InventoryCreator.ViewModel
                 {
                     RealizationNumber.Add(real);
                 }
-                RealizationNumber.Add(0);
+                if (PactSelectedAnalysisRunAllRealizationsResults.TryGetValue(0, out _))
+                {
+                    RealizationNumber.Add(0);
+                }
+                
                 SelectedRealizationNumber = RealizationNumber.First();
             }
         }
 
 
-        private void UpdateAnalysisLossStatistics(Dictionary<int, List<PerformanceGroupRealizationResult>> pgsAndRealizationResults)
+        private void UpdateAnalysisLossStatistics(Dictionary<int, List<IPerformanceGroupResult>> pgsAndRealizationResults)
         {
             if (SelectedAnalysisRun is not null)
             {
@@ -1755,17 +1802,22 @@ namespace InventoryCreator.ViewModel
                     RepairCostNormalizationConstant,
                     NumberOfBins);
                 SelectedAnalysisLossCdfs = new LossRangeCdf(lossCdf.LossRange, lossCdf.LossCdf);
-                OnLossCdfChanged();
                 MedianRepairCost = lossCdf.MedianRepairCost;
                 MeanRepairCost = lossCdf.MeanRepairCost;
+                NormalizedMedianRepairCost = MedianRepairCost / RepairCostNormalizationConstant;
+                NormalizedMeanRepairCost = MeanRepairCost / RepairCostNormalizationConstant;
+                //string subtitle = $"Mean C = {MeanRepairCost:C} ({MeanRepairCost / RepairCostNormalizationConstant:P1} RC), Median C = {MedianRepairCost:C} ({MedianRepairCost / RepairCostNormalizationConstant:P1} RC)";
+                PlotLossCdf();
             }
         }
 
 
-        public void OnLossCdfChanged()
+        public void PlotLossCdf()
         {
-            //TODO: learn how to clear the plot, instead of creating a new one each time
-            LossCdfPlotModel = new PlotModel { Title = "Loss CDF" };
+            LossCdfPlotModel = new PlotModel
+            {
+                Title = "Loss CDF"
+            };
             
             var scatterSeries = new ScatterSeries
             {
@@ -1800,31 +1852,27 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        public void OnLossMafeChanged(double[] lossRange, List<double[]> mafesStacked, double normalizationConstant)
+        public void PlotLossMafe(double[] lossRange, List<double[]> mafesStacked, double[] intensityAreas, double normalizationConstant, double xAtFraction)
         {
-            (double area, double xAtFraction) = MathFunctions.ComputeCurveAreaAndFraction(lossRange, mafesStacked.First(), 0.85);
-            double[] intensityAreas = LossMafes.Select(ll => MathFunctions.ComputeCurveArea(ll.LossRange, ll.LossMafe)).ToArray();
-            ExpectedAnnualLoss = area;
+            //string subtitle = $"Expected Annual Loss, EAL = {ExpectedAnnualLoss * normalizationConstant:C} ({ExpectedAnnualLoss:P2} RC)";
 
             LossMafePlotModel = new PlotModel
             {
-                Title = "Loss MAFE",
-                Subtitle = $"Expected Annual Loss, EAL = {ExpectedAnnualLoss * normalizationConstant:C} ({ExpectedAnnualLoss:P2} RC)",
-                IsLegendVisible = true,
+                Title = "Loss MAFE"
             };
 
             LossMafePlotModel.Legends.Add(new Legend()
             {
                 LegendPosition = LegendPosition.TopRight
             });
-            
+
             double[][] mafesStackedArray = mafesStacked.ToArray();
             double[] previousMafeStacked = mafesStackedArray[0].Select(l => 0.0).ToArray();
             
             for (int j = 0; j < mafesStackedArray.Length; j++)
             {
                 int ind = mafesStackedArray.Length - 1 - j;
-                double areaFraction = intensityAreas[ind] / area;
+                double areaFraction = intensityAreas[ind] / ExpectedAnnualLoss;
                 var areaSeries = new AreaSeries
                 {
                     Title = $"{PactResultMatrix!.AnalysisSeries[ind].AnalysisName} ({areaFraction:P1})",
@@ -1886,17 +1934,17 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        private void UpdateRealizationResults()
+        private void UpdateRealizationResults() //TODO: compute mean per each analysis and add method to display them. Compute time-based EAL contribution as well.
         {
             if (SelectedAnalysisRun is not null)
             {
                 if (PactSelectedAnalysisRunAllRealizationsResults is not null)
                 {
-                    PactSelectedAnalysisRunAllRealizationsResults.TryGetValue(SelectedRealizationNumber, out List<PerformanceGroupRealizationResult>? pgResults);
+                    PactSelectedAnalysisRunAllRealizationsResults.TryGetValue(SelectedRealizationNumber, out List<IPerformanceGroupResult>? pgResults);
                     if (pgResults is not null)
                     {
                         SelectedAnalysisPgResults.Clear();
-                        foreach (PerformanceGroupRealizationResult real in pgResults)
+                        foreach (IPerformanceGroupResult real in pgResults)
                         {
                             SelectedAnalysisPgResults.Add(real);
                         }
@@ -2008,7 +2056,7 @@ namespace InventoryCreator.ViewModel
             timer.Start();
             BuildingInventory = await ComputeModelInventoryAsync(classificationName, performanceGroups);
             timer.Stop();
-            InventoryComputationTime = (timer.ElapsedMilliseconds / 1000).ToString();
+            ComputationTime = (timer.ElapsedMilliseconds / 1000).ToString();
 
             DoAfterLoadingInventory();
         }
@@ -2558,7 +2606,11 @@ namespace InventoryCreator.ViewModel
             {
                 PactResultsFilePath = resultFile;
                 await Task.Yield();//It seems to help with the progress bar
+                Stopwatch timer = new ();
+                timer.Start();
                 PactResultMatrix = await GetPactXmlResultsMatrixAsync(resultFile, progress);
+                timer.Stop();
+                ComputationTime = (timer.ElapsedMilliseconds / 1000).ToString();
             }
         }
 
@@ -2592,7 +2644,7 @@ namespace InventoryCreator.ViewModel
             BuildingComponents.Clear();
             GroupedBuildingComponents.Clear();
             SelectedClassification = null;
-            InventoryComputationTime = string.Empty;
+            ComputationTime = string.Empty;
             StoreyAliases = null;
             ColouredByPerformanceGroupNumber = false;
             StructuralAnalysisResults = null;

@@ -1,5 +1,6 @@
 ﻿using InventoryCreator.PerformanceModel.Functions;
 using PactHelper.Classes;
+//using PactHelper.ResultsClasses;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,9 +19,182 @@ namespace InventoryCreator.PerformanceModel
 
     public static class ResultPostProcess
     {
+        public static Dictionary<AnalysisRunResult, Dictionary<int, List<IPerformanceGroupResult>>> GetPactResultObjects(PactResultMatrix pactResultMatrix, bool includeMean = false)
+        {
+            List<string> pgIds = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupIdIndexes.Select(id => id.Key).ToList();
+
+            Dictionary<AnalysisRunResult, Dictionary<int, List<IPerformanceGroupResult>>> pactPerformanceGroupsResults = new();
+
+            foreach (AnalysisRunResult analysis in pactResultMatrix.AnalysisSeries)
+            {
+                pactPerformanceGroupsResults.TryAdd(analysis, new Dictionary<int, List<IPerformanceGroupResult>>());
+
+                pactResultMatrix.PerformanceGroupResultMatrix.DamageStates.TryGetValue(analysis, out DamageState[,]? damageStates);
+
+                pactResultMatrix.PerformanceGroupResultMatrix.RepairCosts.TryGetValue(analysis, out float[,]? repairCosts);
+
+                if (damageStates is not null && repairCosts is not null)
+                {
+                    //TODO: write function to compute expected contribution of PGs (mean value of loss)
+                    int pgCount = damageStates.GetLength(0);
+                    int realizationsCount = damageStates.GetLength(1);
+                    int[] realizationNumber = Enumerable.Range(1, realizationsCount).ToArray();
+                    double replacementCost = pactResultMatrix.PerformanceGroupResultMatrix.ReplacementCost;
+
+                    for (int j = 0; j < realizationsCount; j++)
+                    {
+                        float totalRepairCost = Enumerable.Range(0, pgCount).Select(i => repairCosts[i, j]).Sum();
+                        float repairCostRatio = (totalRepairCost == 0.0f) ? 0.0f : 1 / totalRepairCost;
+
+                        List<IPerformanceGroupResult> pgResults = new();
+
+                        foreach (string pgId in pgIds)
+                        {
+                            int pgIndex = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupIdIndexes[pgId];
+                            string pgFragility = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupFragilityIds[pgId];
+                            var (Storey, Dir) = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupStoreyDirection[pgId];
+                            float quantity = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupQuantities[pgId];
+
+                            pgResults.Add(new PerformanceGroupRealizationResult
+                            {
+                                RealizationNumber = realizationNumber[j],
+                                Id = pgId,
+                                FragilityId = pgFragility,
+                                AnalysisStorey = Storey,
+                                Direction = PerformanceGroupResultMatrix.NumberToDirection(Dir),
+                                DamageState = damageStates[pgIndex, j],
+                                UnitRepairCost = repairCosts[pgIndex, j] / quantity,
+                                RepairCost = repairCosts[pgIndex, j],
+                                TotalRepairCostContribution = repairCosts[pgIndex, j] * repairCostRatio,
+                                ReplacementCostContribution = (float)(repairCosts[pgIndex, j] / replacementCost)
+                            });
+                        }
+                        pactPerformanceGroupsResults[analysis].TryAdd(realizationNumber[j], pgResults);
+                    }
+                    if (includeMean)
+                    {
+                        //Mean cost
+                        List<IPerformanceGroupResult>? pgMeanResults = GetPactMeanAnalysisResultObjects(pactResultMatrix, analysis);
+                        //List<IPerformanceGroupResult> pgMeanResults = new();
+                        //List<DamageState> pgDamageStates = new();
+
+                        //foreach (string pgId in pgIds)
+                        //{
+                        //    int pgIndex = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupIdIndexes[pgId];
+                        //    string pgFragility = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupFragilityIds[pgId];
+                        //    var (Storey, Dir) = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupStoreyDirection[pgId];
+                        //    float quantity = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupQuantities[pgId];
+
+                        //    float meanRepairCost = 0.0f;
+                        //    float meanRepairCostContribution = 0.0f;
+                        //    float totalRepairCost;
+                        //    float repairCostRatio;
+
+                        //    for (int j = 0; j < realizationsCount; j++)
+                        //    {
+                        //        totalRepairCost = Enumerable.Range(0, pgCount).Select(i => repairCosts[i, j]).Sum();
+                        //        repairCostRatio = (totalRepairCost == 0.0f) ? 0.0f : 1 / totalRepairCost;
+
+                        //        meanRepairCost += repairCosts[pgIndex, j] / realizationsCount;
+                        //        meanRepairCostContribution += repairCosts[pgIndex, j] * repairCostRatio / realizationsCount;
+
+                        //        pgDamageStates.Add(damageStates[pgIndex, j]);
+                        //    }
+                        //    DamageState mostFrequentDamageState = pgDamageStates.GroupBy(d => d)
+                        //                                                        .OrderByDescending(grp => grp.Count())
+                        //                                                        .Select(grp => grp.Key)
+                        //                                                        .First();
+
+                        //    pgMeanResults.Add(new PerformanceGroupMeanResult
+                        //    {
+                        //        Id = pgId,
+                        //        FragilityId = pgFragility,
+                        //        AnalysisStorey = Storey,
+                        //        Direction = PerformanceGroupResultMatrix.NumberToDirection(Dir),
+                        //        DamageState = mostFrequentDamageState,
+                        //        UnitRepairCost = meanRepairCost / quantity,
+                        //        RepairCost = meanRepairCost,
+                        //        TotalRepairCostContribution = meanRepairCostContribution,
+                        //        RCpercent = (float)(meanRepairCost / replacementCost)
+                        //    });
+                        //    pgDamageStates.Clear();
+                        //}
+                        if (pgMeanResults is not null)
+                        {
+                            pactPerformanceGroupsResults[analysis].TryAdd(0, pgMeanResults);
+                        }
+                    }
+                    
+                }
+            }
+            return pactPerformanceGroupsResults;
+        }
+
+        public static List<IPerformanceGroupResult>? GetPactMeanAnalysisResultObjects(PactResultMatrix pactResultMatrix, AnalysisRunResult analysis)
+        {
+            List<string> pgIds = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupIdIndexes.Select(id => id.Key).ToList();
+            pactResultMatrix.PerformanceGroupResultMatrix.DamageStates.TryGetValue(analysis, out DamageState[,]? damageStates);
+            pactResultMatrix.PerformanceGroupResultMatrix.RepairCosts.TryGetValue(analysis, out float[,]? repairCosts);
+            List<IPerformanceGroupResult> pgMeanResults = new();
+            List<DamageState> pgDamageStates = new();
+
+            if (damageStates is not null && repairCosts is not null)
+            {
+                //TODO: write function to compute expected contribution of PGs (mean value of loss)
+                int pgCount = damageStates.GetLength(0);
+                int realizationsCount = damageStates.GetLength(1);
+                int[] realizationNumber = Enumerable.Range(1, realizationsCount).ToArray();
+                double replacementCost = pactResultMatrix.PerformanceGroupResultMatrix.ReplacementCost;
+
+                foreach (string pgId in pgIds)
+                {
+                    int pgIndex = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupIdIndexes[pgId];
+                    string pgFragility = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupFragilityIds[pgId];
+                    var (Storey, Dir) = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupStoreyDirection[pgId];
+                    float quantity = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupQuantities[pgId];
+
+                    float meanRepairCost = 0.0f;
+                    float meanRepairCostContribution = 0.0f;
+                    float realizationTotalRepairCost;
+                    float realizationTotalRepairCostRatio;
+
+                    for (int j = 0; j < realizationsCount; j++)
+                    {
+                        realizationTotalRepairCost = Enumerable.Range(0, pgCount).Select(i => repairCosts[i, j]).Sum();
+                        realizationTotalRepairCostRatio = (realizationTotalRepairCost == 0.0f) ? 0.0f : 1 / realizationTotalRepairCost;
+
+                        meanRepairCost += repairCosts[pgIndex, j] / realizationsCount;
+                        meanRepairCostContribution += repairCosts[pgIndex, j] * realizationTotalRepairCostRatio / realizationsCount;
+
+                        pgDamageStates.Add(damageStates[pgIndex, j]);
+                    }
+                    DamageState mostFrequentDamageState = pgDamageStates.GroupBy(d => d)
+                                                                        .OrderByDescending(grp => grp.Count())
+                                                                        .Select(grp => grp.Key)
+                                                                        .First();
+
+                    pgMeanResults.Add(new PerformanceGroupMeanResult
+                    {
+                        Id = pgId,
+                        FragilityId = pgFragility,
+                        AnalysisStorey = Storey,
+                        Direction = PerformanceGroupResultMatrix.NumberToDirection(Dir),
+                        DamageState = mostFrequentDamageState,
+                        UnitRepairCost = meanRepairCost / quantity,
+                        RepairCost = meanRepairCost,
+                        TotalRepairCostContribution = meanRepairCostContribution,
+                        ReplacementCostContribution = (float)(meanRepairCost / replacementCost)
+                    });
+                    pgDamageStates.Clear();
+                }
+                return pgMeanResults;
+            }
+            return null;
+        }
+
         public static double[] ComputeRealizationsTotalRepairCost(
             AnalysisRunResult analysisRunResult,
-            Dictionary<int, List<PerformanceGroupRealizationResult>> realDict,
+            Dictionary<int, List<IPerformanceGroupResult>> realDict,
             double adjustmentFactor)
         {
             double[] realizationRepairCosts = realDict.Select(e => (e.Value.Select(pg => pg.RepairCost).Sum() * adjustmentFactor))
@@ -39,7 +213,7 @@ namespace InventoryCreator.PerformanceModel
 
         public static LossStatistics ComputeRepairCostCdf(
             AnalysisRunResult analysisRunResult,
-            Dictionary<int, List<PerformanceGroupRealizationResult>> realDict,
+            Dictionary<int, List<IPerformanceGroupResult>> realDict,
             double adjustmentFactor,
             double normalizingConstant,
             int numBins)
@@ -70,7 +244,7 @@ namespace InventoryCreator.PerformanceModel
         /// <param name="normalizingConstant"></param>
         /// <returns></returns>
         public static LossRangeMafes ComputeLossMafe(
-            Dictionary<AnalysisRunResult, Dictionary<int, List<PerformanceGroupRealizationResult>>> analysisRuns,
+            Dictionary<AnalysisRunResult, Dictionary<int, List<IPerformanceGroupResult>>> analysisRuns,
             double adjustmentFactor,
             Dictionary<AnalysisRunResult, double> mafeIntervals,
             int numBins,
@@ -147,22 +321,20 @@ namespace InventoryCreator.PerformanceModel
             return mafeIntervals;
         }
 
-
         public static List<double> ComputeMafeIntervals(PactResultMatrix pactResultMatrix)
         {
-            double startMafe = pactResultMatrix!.PerformanceGroupResultMatrix.StartMAFE;
-            double endMafe = pactResultMatrix!.PerformanceGroupResultMatrix.EndMAFE;
+            double startMafe = pactResultMatrix!.PerformanceGroupResultMatrix.StartMafe;
+            double endMafe = pactResultMatrix!.PerformanceGroupResultMatrix.EndMafe;
 
             List<double> analysisMAFE = pactResultMatrix.AnalysisSeries.Select(a => a.MAFE).ToList();
             
             return ComputeMafeIntervals(analysisMAFE, startMafe, endMafe);
         }
 
-
         public static Dictionary<AnalysisRunResult, double> ComputeMafeIntervalsDict(PactResultMatrix pactResultMatrix)
         {
-            double startMafe = pactResultMatrix!.PerformanceGroupResultMatrix.StartMAFE;
-            double endMafe = pactResultMatrix!.PerformanceGroupResultMatrix.EndMAFE;
+            double startMafe = pactResultMatrix!.PerformanceGroupResultMatrix.StartMafe;
+            double endMafe = pactResultMatrix!.PerformanceGroupResultMatrix.EndMafe;
             IEnumerable<AnalysisRunResult> analysisSeries = pactResultMatrix.AnalysisSeries;
             List<double> analysisMAFE = pactResultMatrix.AnalysisSeries.Select(a => a.MAFE).ToList();
             List<double> intervals = ComputeMafeIntervals(analysisMAFE, startMafe, endMafe);

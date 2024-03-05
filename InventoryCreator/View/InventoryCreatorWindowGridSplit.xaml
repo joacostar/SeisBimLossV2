@@ -281,8 +281,8 @@
                                 <CheckBox Content="Process all from Geometry."
                                           IsChecked="{Binding DoAllFromGeom, Mode=TwoWay}"/>
                                 <TextBlock Name="executionTimeLabel">
-                                    <Run Text="Inventory computation time: "/>
-                                    <Run Text="{Binding InventoryComputationTime, StringFormat={}{0} seconds.}"/>
+                                    <Run Text="Computation time: "/>
+                                    <Run Text="{Binding ComputationTime, StringFormat={}{0} seconds.}"/>
                                 </TextBlock>
                                 <ComboBox ToolTip="Group items by"
                                           ItemsSource="{Binding ItemsGroupingCriteria}"
@@ -915,8 +915,18 @@
                                         </StackPanel>
                                         <!--<DataGrid Grid.Row="2" Grid.ColumnSpan="2"
                               ItemsSource="{Binding SelectedAnalysisPerformanceGroupResult}"/>-->
+                                        <!--<DataGrid Grid.Row="4" Grid.ColumnSpan="2"
+                                                  ItemsSource="{Binding SelectedAnalysisPgResults}"/>-->
                                         <DataGrid Grid.Row="4" Grid.ColumnSpan="2"
-                                                  ItemsSource="{Binding SelectedAnalysisPgResults}"/>
+                                                  ItemsSource="{Binding SelectedAnalysisPgResults}"
+                                                  AutoGenerateColumns="True">
+                                            <!--<DataGrid.Columns>
+                                                <DataGridTextColumn Header="Realization"
+                                                                    Binding="{Binding RealizationNumber}"/>
+                                                <DataGridTextColumn Header="EAL"
+                                                                    Binding="{Binding EalContribution, FallbackValue=0}"/>
+                                            </DataGrid.Columns>-->
+                                        </DataGrid>
                                     </Grid>
 
 
@@ -1050,35 +1060,67 @@
                         </GroupBox>
                         <GroupBox Grid.Row="1" Grid.Column="0"
                                   Header="Time-Based Assessment"
-                                  BorderThickness="1">
-                            <oxy:PlotView x:Name="lossMafePlotView2"
-                                          Model="{Binding LossMafePlotModel}"
-                                          Height="400"/>
+                                  BorderThickness="1"
+                                  VerticalAlignment="Top">
+                            <StackPanel HorizontalAlignment="Stretch">
+                                <StackPanel x:Name="ealTextBlock"
+                                            Orientation="Horizontal"
+                                            HorizontalAlignment="Center" Height="30">
+                                    <TextBlock x:Name="expectedAnnualLossTextBlock"
+                                               FontSize="14">
+                                        <Run Text="Expected Annual Loss, EAL = "/>
+                                        <Run Text="{Binding ExpectedAnnualLossInCurrency, StringFormat={}{0:C}}"/>
+                                    </TextBlock>
+                                    <TextBlock Foreground="DodgerBlue"
+                                               FontSize="14">
+                                        <Run Text=" (" /><Run Text="{Binding ExpectedAnnualLoss, StringFormat={}{0:P2}}"/><Run Text=" RC)"/>
+                                    </TextBlock>
+                                </StackPanel>
+                                
+                                <oxy:PlotView x:Name="lossMafePlotView"
+                                              Model="{Binding LossMafePlotModel}"
+                                              Height="450"/>
+                            </StackPanel>
+                            
                         </GroupBox>
                         <GroupBox Grid.Row="1" Grid.Column="1"
                                   Header="Intensity-Based Assessment"
-                                  BorderThickness="1">
+                                  BorderThickness="1"
+                                  VerticalAlignment="Top">
                             <StackPanel>
-                                <StackPanel Orientation="Horizontal">
-                                    <Label Content="Select Intensity: "/>
-                                    <ComboBox x:Name="analysisResultComboBox2"
-                                              Width="200"
-                                              ItemsSource="{Binding AnalysisSeries}"
-                                              SelectedItem="{Binding SelectedAnalysisRun}"/>
+                                <StackPanel x:Name="cdfStatsTextBlock"
+                                            Orientation="Horizontal"
+                                            HorizontalAlignment="Center"
+                                            Height="30">
+                                    <TextBlock FontSize="14">
+                                        <Run Text="Mean C = "/>
+                                        <Run Text="{Binding MeanRepairCost, StringFormat={}{0:C}}"/>
+                                    </TextBlock>
+                                    <TextBlock FontSize="14"
+                                               Foreground="DodgerBlue">
+                                        <Run Text=" (" /><Run Text="{Binding NormalizedMeanRepairCost, StringFormat={}{0:P2}}"/><Run Text=" RC)"/>
+                                    </TextBlock>
+                                    <TextBlock FontSize="14">
+                                        <Run Text=", Median C = "/>
+                                        <Run Text="{Binding MedianRepairCost, StringFormat={}{0:C}}"/>
+                                    </TextBlock>
+                                    <TextBlock FontSize="14"
+                                               Foreground="DodgerBlue">
+                                        <Run Text=" (" /><Run Text="{Binding NormalizedMedianRepairCost, StringFormat={}{0:P2}}"/><Run Text=" RC)"/>
+                                    </TextBlock>
                                 </StackPanel>
-                                <StackPanel Orientation="Horizontal">
-                                    <Label Content="Mean repair cost = "/>
-                                    <TextBlock Text="{Binding MeanRepairCost, StringFormat={}{0:C0}}"
-                                               VerticalAlignment="Center"/>
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal">
-                                    <Label Content="Median repair cost = "/>
-                                    <TextBlock Text="{Binding MedianRepairCost, StringFormat={}{0:C0}}"
-                                               VerticalAlignment="Center"/>
-                                </StackPanel>
-                                <oxy:PlotView x:Name="lossCdfPlotView2"
+                                <oxy:PlotView x:Name="lossCdfPlotView"
                                               Model="{Binding LossCdfPlotModel}"
-                                              Height="400"/>
+                                              Height="450"/>
+                                <StackPanel x:Name="intensityConfigStackPanel"
+                                            Orientation="Horizontal">
+                                    <Label Content="Intensity: "/>
+                                    <ComboBox x:Name="analysisResultComboBox2"
+                                              ItemsSource="{Binding AnalysisSeries}"
+                                              SelectedItem="{Binding SelectedAnalysisRun}"
+                                              MinWidth="150"/>
+                                </StackPanel>
+                                
                             </StackPanel>
                             
                         </GroupBox>
