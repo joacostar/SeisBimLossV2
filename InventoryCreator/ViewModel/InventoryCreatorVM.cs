@@ -1865,12 +1865,12 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        public void OnRepairCostChanged()
+        public void UpdateRepairCost()
         {
             RealizationRepairCost = SelectedAnalysisPgResults.Select(r => r.RepairCost).Sum();
             RealizationRepairCostAdjusted = RealizationRepairCost * TimeRegionCostFactor;
             double collapsedRepairCost = SelectedAnalysisRun!.TotalRepairCost[_selectedRealizationNumberIndex];
-            RealizationRepairCostIncludingCollapseOrResDrift = collapsedRepairCost > 0.0 ? collapsedRepairCost : RealizationRepairCostAdjusted;
+            RealizationRepairCostIncludingCollapseOrResDrift = (collapsedRepairCost > 0.0) ? collapsedRepairCost : RealizationRepairCostAdjusted;
         }
 
         public void UpdateSelectedPerformanceGroupsDamageStates()
@@ -1880,18 +1880,9 @@ namespace InventoryCreator.ViewModel
                 if (SelectedRealizationNumber != 0)
                 {
                     int realIndex = RealizationNumber.ToList().FindIndex(n => n == SelectedRealizationNumber);
-                    SelectedAnalysisPerformanceGroupResult = GuidToDamageState(PactResultMatrix, _selectedAnalysisDamageStatesMatrix, realIndex);
+                    SelectedAnalysisPerformanceGroupResult = PactResultMatrix.GuidToDamageState(PactResultMatrix, _selectedAnalysisDamageStatesMatrix, realIndex);
                 }
             }
-        }
-
-
-        public static Dictionary<string, DamageState> GuidToDamageState(PactResultMatrix pactResults, DamageState[,] damageStates, int realizationIndex)
-        {
-            return pactResults.PerformanceGroupResultMatrix
-                              .PerformanceGroupIdIndexes
-                              .ToDictionary(pgr => pgr.Key,
-                                            pgr => damageStates[pgr.Value, realizationIndex]);
         }
 
 
@@ -1911,7 +1902,7 @@ namespace InventoryCreator.ViewModel
                         }
                         SelectedRealizationCollapsed = SelectedAnalysisRun.CollapseFailed[_selectedRealizationNumberIndex];
                         SelectedRealizationResDriftFailed = SelectedAnalysisRun.ResidualDriftFailed[_selectedRealizationNumberIndex];
-                        OnRepairCostChanged();
+                        UpdateRepairCost();
                     }
                 }
             }
@@ -1961,14 +1952,6 @@ namespace InventoryCreator.ViewModel
                     GlobalIdIfcElements = Model.Instances
                                                .OfType<IIfcElement>()
                                                .ToDictionary(e => e.GlobalId.ToString(), e => e);
-                    //OpeningIfcProgressPercent = 0;
-                    //OpeningIfcProgressStatus = "Creating Visuals";
-                    //var progressReport = new Progress<int>(i => OpeningIfcProgressPercent = i);
-                    //Application.Current.Dispatcher.Invoke(() =>
-                    //{
-                    //    DrawingControl.ReloadModel();
-                    //});
-
 
                     OpeningIfcProgressPercent = 0;
                     OpeningIfcProgressStatus = "Ready";
@@ -2028,30 +2011,9 @@ namespace InventoryCreator.ViewModel
             InventoryComputationTime = (timer.ElapsedMilliseconds / 1000).ToString();
 
             DoAfterLoadingInventory();
-
-            /*
-            var items = BuildingInventory!.BuildingComponents!.ToHashSet();
-            EntitiesInventoryItems = Model!.Instances!.OfType<IIfcElement>()!.ToDictionary(i => i, i => items.FirstOrDefault(e => e.GlobalId == i.GlobalId));
-            
-            AddBuildingStoreysAlias(aliases);
-            
-            //Analysis storeys
-            if (StoreyAliases is not null)
-            {
-                AnalysisStoreyAliases = StoreyAlias.GetStoreyElevationRange(StoreyAliases);
-                AnalysisStoreys = AnalysisStoreyAliases.Select(e => e.Value).Distinct().ToList();
-            }
-            
-            UpdateObservableBuildingComponents();
-
-
-            XbimPoint3D graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
-            MaxModelHeight = BuildingComponents.Select(c => c.Zcoord + c.LengthZ / 2).OrderBy(c => c).Last();// - graphicalOffset.Z;
-            MinModelHeight = BuildingComponents.Select(c => c.Zcoord - c.LengthZ / 2).OrderBy(c => c).First();// - graphicalOffset.Z;
-            */
         }
 
-        async Task<Inventory> ComputeModelInventoryAsync(string? classificationName = null, Dictionary<string, int>? performanceGroups = null)
+        public async Task<Inventory> ComputeModelInventoryAsync(string? classificationName = null, Dictionary<string, int>? performanceGroups = null)
         {
             var globalIdPerformanceGroups = performanceGroups is null ? GlobalIdPerformanceGroupDict : performanceGroups;
             return (classificationName is null)
@@ -2121,17 +2083,6 @@ namespace InventoryCreator.ViewModel
         public async void LoadModel()
         {
             ClearModel();
-                        
-            // Configure open file dialog box
-            //var dialog = new Microsoft.Win32.OpenFileDialog
-            //{
-            //    FileName = "Model", // Default file name
-            //    DefaultExt = ".ifc", // Default file extension
-            //    Filter = "Ifc files (.ifc)|*.ifc" // Filter files by extension
-            //};
-
-            // Show open file dialog box
-            //bool? result = dialog.ShowDialog();
 
             // Process open file dialog box results
             string? resultFile = LoadFileName("ifc", "Ifc files (.ifc)|*.ifc");
@@ -2394,60 +2345,6 @@ namespace InventoryCreator.ViewModel
             {
                 BuildingInventory.StorageDbFile = InventoryStorageDbFile;
                 SaveInventoryChanges(BuildingInventory, version);
-
-                /*
-                // First update or save Inventory
-                var saveInventory = new InventoryStorage
-                {
-                    Id = BuildingInventory!.Id,
-                    Description = BuildingInventory!.Description,
-                    IfcModelFilePath = this.FilePath,
-                    IfcModelName = Model!.FileName,
-                    ClassificationName = this.SelectedClassification?.Name,
-                };
-
-                DatabaseHelper.SaveItem(saveInventory, InventoryStorageDbFile, x => x.Id == saveInventory.Id);
-
-                // Then update or save InventoryItem
-                if (version == 1)
-                {
-                    List<InventoryItemStorage> saveItems = BuildingComponents.Select(item => new InventoryItemStorage
-                    {
-                        Id = item.EntityLabel,
-                        InventoryId = saveInventory.Id,
-                        GlobalId = item.GlobalId!,
-                        PerformanceGroup = item.PerformanceGroup
-                    })
-                    .ToList();
-                    DatabaseHelper.SaveItems(saveItems, InventoryStorageDbFile, x => x.InventoryId == saveInventory.Id, x => x.GlobalId!);
-                }
-                else
-                {
-                    List<InventoryItemStorage2> saveItems = BuildingComponents.Select(item => new InventoryItemStorage2
-                    {
-                        Id = item.EntityLabel,
-                        InventoryId = saveInventory.Id,
-                        GlobalId = item.GlobalId!,
-                        PerformanceGroup = item.PerformanceGroup,
-                        Storey = item.Storey is not null ? int.MinValue : (int)item.Storey!
-                    })
-                    .ToList();
-                    DatabaseHelper.SaveItems(saveItems, InventoryStorageDbFile, x => x.InventoryId == saveInventory.Id, x => x.GlobalId!);
-                }
-
-                // Update or save StoreyAlias
-                List<StoreyAliasStorage> saveStoreyAliases = BuildingInventory!.BuildingStoreyAliases!.Select(s => new StoreyAliasStorage
-                {                    
-                    InventoryId = saveInventory.Id,
-                    GlobalId = s.GlobalId,
-                    IfcStoreyName = s.IfcStoreyName,
-                    StoreyNumber = s.StoreyNumber,
-                    Elevation = s.Elevation,
-                })
-                .ToList();
-
-                DatabaseHelper.SaveItems(saveStoreyAliases, InventoryStorageDbFile, x => x.InventoryId == saveInventory.Id, x => x.GlobalId);
-                */
             }
             else
             {
@@ -2532,26 +2429,6 @@ namespace InventoryCreator.ViewModel
             SaveInventoryChanges(version);
         }
 
-        //public void LoadPactXmlResults()
-        //{
-        //    string? resultFile = LoadFileName("xml", "Xml files (.xml)|*.xml");
-        //    if (resultFile is not null)
-        //    {
-        //        foreach (var res in PactResultSet.ReadResultsFromXmlFile(resultFile))
-        //        {
-        //            PactResults.Add(res);
-        //        }
-        //    }
-        //}
-
-        //public void LoadPactXmlResults()
-        //{
-        //    string? resultFile = LoadFileName("xml", "Xml files (.xml)|*.xml");
-        //    if (resultFile is not null)
-        //    {
-        //        PactResult = PactResult.ReadResultsFromXmlFile(resultFile);
-        //    }
-        //}
 
         public void CreatePerformanceZone()
         {
@@ -2614,7 +2491,6 @@ namespace InventoryCreator.ViewModel
             {
                 return 0;
             }
-            
         }
 
         /// <summary>
@@ -2691,11 +2567,6 @@ namespace InventoryCreator.ViewModel
             return await Task.Run(() => PactResultMatrix.ReadResultsFromXmlFile(resultFile, progress));
         }
 
-
-        //public async Task LoadPactXmlResultsMatrixAsync(IProgress<int> progress)
-        //{
-        //    await Task.Run(() => GetPactXmlResultsMatrixAsync(progress));
-        //}
 
         public void CloseModel()
         {
@@ -2858,15 +2729,15 @@ namespace InventoryCreator.ViewModel
             {
                 foreach (var resultEntry in SelectedAnalysisPerformanceGroupResult)
                 {
-                    string PGId = resultEntry.Key;
+                    string pgId = resultEntry.Key;
                     int pgIdnum;
-                    if (PGId.Contains('X') || PGId.Contains('Y'))
+                    if (pgId.Contains('X') || pgId.Contains('Y'))
                     {
-                        pgIdnum = Int32.Parse(PGId.Substring(0, PGId.Length - 1));
+                        pgIdnum = Int32.Parse(pgId.Substring(0, pgId.Length - 1));
                     }
                     else
                     {
-                        pgIdnum = Int32.Parse(PGId);
+                        pgIdnum = Int32.Parse(pgId);
                     }
                     
                     DamageState ds = resultEntry.Value;
@@ -3013,11 +2884,6 @@ namespace InventoryCreator.ViewModel
             return null;            
         }
 
-        //public IEnumerable<IIfcElement> SelectClassifiedElements()
-        //{
-        //    SelectedItem = DrawingControl.SelectedEntity;
-        //    return GetClassifiedElementsBySelectedClassification();
-        //}
 
         /// <summary>
         /// Return the elements whithin and element's IfcGroup. Only first group is considered.
@@ -3587,20 +3453,6 @@ namespace InventoryCreator.ViewModel
             DrawingControl.OpaquesVisual3D.Children.Add(mvisual);
         }
 
-        //TODO: these hardcoded values need proper handling
-
-        //private readonly static string _filePath = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\Pact_BIMinventory_1\";
-        //private readonly static string _fileName = "BaseInput.xml";
-
-        
-
-        //private readonly string StructuralAnalysisNodesFile = @"C:\\Users\\Joaquin\\Dropbox\\BuildingProjects\\FEMAP58_Test_2\\Nodes.csv";
-        //private readonly string StructuralAnalysisElementsFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\\Elements.csv";
-        //private readonly string POPULATIONNAME = "Healthcare";
-        //Offset between the IFC models and the analysis model in S-FRAME for the 2-storey clinic building
-        //private readonly double ModelOffsetX = -51.9;
-        //private readonly double ModelOffsetY = 0;
-        //private readonly double ModelOffsetZ = -0.6;
 
         public void DisplayStructuralAnalysisNodeTags()
         {
