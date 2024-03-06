@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows;
@@ -69,38 +71,52 @@ namespace InventoryCreator.View
             InventoryCreatorVM.SelectGeometry3DFromElements(selectedElements);
         }
 
-        
+
 
         #endregion
 
+        private static void ShowSelectedItemsOnDataGrid<T>(DataGrid dataGrid, IEnumerable<T> itemsToSelect, bool clearSelectionFirst = false, Func<T, T?>? getProxyItem = null)
+        {
+            if (clearSelectionFirst)
+            {
+                dataGrid.SelectedItems.Clear();
+            }
+
+            foreach (T item in itemsToSelect)
+            {
+                if (item is not null)
+                {
+                    T? proxyItem = (getProxyItem is null) ? item : getProxyItem(item);
+
+                    if (proxyItem != null)
+                    {
+                        dataGrid.SelectedItems.Add(proxyItem);
+
+                        if (dataGrid.ItemContainerGenerator.ContainerFromItem(proxyItem) is not DataGridRow row)
+                        {
+                            dataGrid.ScrollIntoView(proxyItem);
+                            row = (dataGrid.ItemContainerGenerator.ContainerFromItem(proxyItem) as DataGridRow)!;
+                        }
+
+                        dataGrid.ScrollIntoView(proxyItem);
+                        DataGridCell? cell = GetCell(dataGrid, row, 0);
+
+                        cell?.Focus();
+                    }
+                }
+            }
+        }
 
         private void ShowSelectedItemsOnInventoryGrid(object sender, RoutedEventArgs e)
         {
             InventoryCreatorVM.UpdatingGUI = true;
+
             var dataGrid = inventoryTableControl.inventoryDataGrid;
             dataGrid.SelectedItems.Clear();
 
             InventoryCreatorVM.EntitySelectionToInventoryItems();
-
-            foreach (InventoryItem item in InventoryCreatorVM.SelectedInventoryItems)
-            {
-                if (item is not null)
-                {
-                    dataGrid.SelectedItems.Add(item);
-                    DataGridRow row = (dataGrid.ItemContainerGenerator.ContainerFromItem(item) as DataGridRow)!;
-
-                    if (row == null)
-                    {
-                        dataGrid.ScrollIntoView(item);
-                        row = (dataGrid.ItemContainerGenerator.ContainerFromItem(item) as DataGridRow)!;
-                    }
-
-                    dataGrid.ScrollIntoView(item);
-                    DataGridCell cell = GetCell(dataGrid, row, 0);
-
-                    cell?.Focus();
-                }
-            }
+            ShowSelectedItemsOnDataGrid(dataGrid, InventoryCreatorVM.SelectedInventoryItems, false);
+            
             InventoryCreatorVM.UpdatingGUI = false;
         }
 
@@ -110,48 +126,30 @@ namespace InventoryCreator.View
             var dataGrid = groupedInventoryTableControl.inventoryDataGrid;
             dataGrid.SelectedItems.Clear();
 
+            Func<InventoryItem, InventoryItem?> getGroupedItem = item
+                => InventoryCreatorVM.GroupedBuildingComponents.Where(i => i.PerformanceGroup == item.PerformanceGroup).FirstOrDefault();
+
             InventoryCreatorVM.EntitySelectionToInventoryItems();
-
-            foreach (InventoryItem item in InventoryCreatorVM.SelectedInventoryItems)
-            {
-                if (item is not null)
-                {
-                    var groupedItem = InventoryCreatorVM.GroupedBuildingComponents.Where(i => i.PerformanceGroup == item.PerformanceGroup).FirstOrDefault();
-                    
-                    if (groupedItem is not null)
-                    {
-                        dataGrid.SelectedItems.Add(groupedItem);
-                        DataGridRow row = (dataGrid.ItemContainerGenerator.ContainerFromItem(groupedItem) as DataGridRow)!;
-
-                        if (row == null)
-                        {
-                            dataGrid.ScrollIntoView(groupedItem);
-                            row = (dataGrid.ItemContainerGenerator.ContainerFromItem(groupedItem) as DataGridRow)!;
-                        }
-
-                        dataGrid.ScrollIntoView(groupedItem);
-                        DataGridCell cell = GetCell(dataGrid, row, 0);
-
-                        cell?.Focus();
-                    }                    
-                }
-            }
+            ShowSelectedItemsOnDataGrid(dataGrid, InventoryCreatorVM.SelectedInventoryItems, false, getGroupedItem);
+            
             InventoryCreatorVM.UpdatingGUI = false;
         }
 
         #region ExternalCode
         //Functions to highlight rows in a DataGrid when they are selected programmatically
         //From https://social.technet.microsoft.com/wiki/contents/articles/21202.wpf-programmatically-selecting-and-focusing-a-row-or-cell-in-a-datagrid.aspx
-        public static T FindVisualChild<T>(DependencyObject obj) where T : DependencyObject
+        public static T? FindVisualChild<T>(DependencyObject? obj) where T : DependencyObject
         {
             for (int i = 0; i < VisualTreeHelper.GetChildrenCount(obj); i++)
             {
                 DependencyObject child = VisualTreeHelper.GetChild(obj, i);
-                if (child != null && child is T)
-                    return (T)child;
+                if (child != null && child is T childT)
+                {
+                    return childT;
+                }
                 else
                 {
-                    T childOfChild = FindVisualChild<T>(child);
+                    T? childOfChild = FindVisualChild<T>(child);
                     if (childOfChild != null)
                         return childOfChild;
                 }
@@ -159,12 +157,12 @@ namespace InventoryCreator.View
             return null;
         }
 
-        public static DataGridCell GetCell(DataGrid dataGrid, DataGridRow rowContainer, int column)
+        public static DataGridCell? GetCell(DataGrid dataGrid, DataGridRow rowContainer, int column)
         {
-            if (rowContainer != null)
+            if (rowContainer is not null)
             {
-                DataGridCellsPresenter presenter = FindVisualChild<DataGridCellsPresenter>(rowContainer);
-                if (presenter == null)
+                DataGridCellsPresenter? presenter = FindVisualChild<DataGridCellsPresenter>(rowContainer);
+                if (presenter is null)
                 {
                     /* if the row has been virtualized away, call its ApplyTemplate() method
                      * to build its visual tree in order for the DataGridCellsPresenter
@@ -172,10 +170,10 @@ namespace InventoryCreator.View
                     rowContainer.ApplyTemplate();
                     presenter = FindVisualChild<DataGridCellsPresenter>(rowContainer);
                 }
-                if (presenter != null)
+                if (presenter is not null)
                 {
-                    DataGridCell cell = presenter.ItemContainerGenerator.ContainerFromIndex(column) as DataGridCell;
-                    if (cell == null)
+                    DataGridCell? cell = presenter.ItemContainerGenerator.ContainerFromIndex(column) as DataGridCell;
+                    if (cell is null)
                     {
                         /* bring the column into view
                          * in case it has been virtualized away */
@@ -192,8 +190,11 @@ namespace InventoryCreator.View
         private void SetStoreyNameAliases(object sender, RoutedEventArgs e)
         {
             var vm = Window.GetWindow(sender as DependencyObject).DataContext as InventoryCreatorVM;
-            BuildingStoreysAliasWindow storeyAliasWindow = new BuildingStoreysAliasWindow(vm);
-            storeyAliasWindow.Show();
+            if (vm is not null)
+            {
+                BuildingStoreysAliasWindow storeyAliasWindow = new(vm);
+                storeyAliasWindow.Show();
+            }
         }
 
         private void ShowProjectOrigin(object sender, RoutedEventArgs e)
@@ -215,7 +216,7 @@ namespace InventoryCreator.View
 
         private void DisplayGroupedInventoryWindow(object sender, RoutedEventArgs e)
         {            
-            GroupedInventoryWindow groupedInventoryWindow = new GroupedInventoryWindow(InventoryCreatorVM);
+            GroupedInventoryWindow groupedInventoryWindow = new(InventoryCreatorVM);
             groupedInventoryWindow.Show();
         }
 
