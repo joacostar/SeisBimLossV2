@@ -82,29 +82,47 @@ namespace InventoryCreator.View
                 dataGrid.SelectedItems.Clear();
             }
 
-            foreach (T item in itemsToSelect)
+            if (getProxyItem is null)
             {
-                if (item is not null)
+                foreach (T item in itemsToSelect)
                 {
-                    T? proxyItem = (getProxyItem is null) ? item : getProxyItem(item);
-
-                    if (proxyItem != null)
+                    if (item is not null)
                     {
-                        dataGrid.SelectedItems.Add(proxyItem);
-
-                        if (dataGrid.ItemContainerGenerator.ContainerFromItem(proxyItem) is not DataGridRow row)
-                        {
-                            dataGrid.ScrollIntoView(proxyItem);
-                            row = (dataGrid.ItemContainerGenerator.ContainerFromItem(proxyItem) as DataGridRow)!;
-                        }
-
-                        dataGrid.ScrollIntoView(proxyItem);
-                        DataGridCell? cell = GetCell(dataGrid, row, 0);
-
-                        cell?.Focus();
+                        ShowSelectedItemOnDataGrid(dataGrid, item);
                     }
                 }
             }
+            else
+            {
+                foreach (T item in itemsToSelect)
+                {
+                    if (item is not null)
+                    {
+                        T? proxyItem = getProxyItem(item);
+
+                        if (proxyItem is not null)
+                        {
+                            ShowSelectedItemOnDataGrid(dataGrid, proxyItem);
+                        }
+                    }
+                }
+            }
+        }
+
+        private static void ShowSelectedItemOnDataGrid<T>(DataGrid dataGrid, T item)
+        {
+            dataGrid.SelectedItems.Add(item);
+
+            if (dataGrid.ItemContainerGenerator.ContainerFromItem(item) is not DataGridRow row)
+            {
+                dataGrid.ScrollIntoView(item);
+                row = (dataGrid.ItemContainerGenerator.ContainerFromItem(item) as DataGridRow)!;
+            }
+
+            dataGrid.ScrollIntoView(item);
+            DataGridCell? cell = GetCell(dataGrid, row, 0);
+
+            cell?.Focus();
         }
 
         private void ShowSelectedItemsOnInventoryGrid(object sender, RoutedEventArgs e)
@@ -127,7 +145,7 @@ namespace InventoryCreator.View
             dataGrid.SelectedItems.Clear();
 
             Func<InventoryItem, InventoryItem?> getGroupedItem = item
-                => InventoryCreatorVM.GroupedBuildingComponents.Where(i => i.PerformanceGroup == item.PerformanceGroup).FirstOrDefault();
+                => InventoryCreatorVM.GroupedBuildingComponents.Where(i => i.GroupingTag == item.GroupingTag).FirstOrDefault();
 
             InventoryCreatorVM.EntitySelectionToInventoryItems();
             ShowSelectedItemsOnDataGrid(dataGrid, InventoryCreatorVM.SelectedInventoryItems, false, getGroupedItem);

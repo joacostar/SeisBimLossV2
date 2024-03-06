@@ -7,6 +7,7 @@ using System.IO;
 using System.Linq;
 using Xbim.Ifc4.Interfaces;
 using Xbim.Ifc4.MeasureResource;
+using Xceed.Wpf.Toolkit.PropertyGrid.Attributes;
 
 namespace InventoryCreator.PerformanceModel
 {
@@ -56,7 +57,7 @@ namespace InventoryCreator.PerformanceModel
 
         public void CreateGroupedComponents(InventoryGroupCriteria criterion, int excludingPG = 0)
         {
-            IEnumerable<InventoryItem> groupedInventory = GetGroupedComponentsBy(BuildingComponents!.Where(i => i.PerformanceGroup != excludingPG), criterion);
+            IEnumerable<InventoryItem> groupedInventory = GroupComponentsByCriterion(BuildingComponents!.Where(i => i.PerformanceGroup != excludingPG), criterion);
             GroupedBuildingComponents = new List<InventoryItem>(groupedInventory);
             NormalizeQuantities(true);
         }
@@ -97,6 +98,42 @@ namespace InventoryCreator.PerformanceModel
                 new StoreyAlias(storey.GlobalId, storey.Name.ToString()!, index, storey.Elevation is IfcLengthMeasure? storey.Elevation.Value : 0));
         }
 
+        private static double ComputeGroupBoundary(IEnumerable<InventoryItem> items, Func<InventoryItem, double> getItemMin, Func<InventoryItem, double> getItemMax)
+        {
+            double min = double.PositiveInfinity;
+            double max = double.NegativeInfinity;
+
+            foreach (InventoryItem item in items)
+            {
+                min = Math.Min(min, getItemMin(item));
+                max = Math.Max(max, getItemMax(item));
+            }
+            return max - min;
+        }
+
+        private static double ComputeGroupBoundary(IEnumerable<InventoryItem> items, CartesianDimension dim) => dim switch
+        {
+            CartesianDimension.X => ComputeGroupBoundary(items, item => item.Xcoord - item.LengthX / 2, item => item.Xcoord + item.LengthX / 2),
+            CartesianDimension.Y => ComputeGroupBoundary(items, item => item.Ycoord - item.LengthY / 2, item => item.Ycoord + item.LengthY / 2),
+            CartesianDimension.Z => ComputeGroupBoundary(items, item => item.Zcoord - item.LengthZ / 2, item => item.Zcoord + item.LengthZ / 2),
+            _ => 0
+        };
+
+        private static double ComputeGroupCg(IEnumerable<InventoryItem> items, Func<InventoryItem, double> getItemMass, Func<InventoryItem, double> getItemWeightedMass)
+        {
+            return (items.Select(getItemMass).Sum() is double q && q > 0)
+                ? items.Select(getItemWeightedMass).Sum() / q
+                : default;
+        }
+
+        private static double ComputeGroupCg(IEnumerable<InventoryItem> items, CartesianDimension dim) => dim switch
+        {
+            CartesianDimension.X => ComputeGroupCg(items, item => item.LengthX, item => item.Xcoord * item.LengthX),
+            CartesianDimension.Y => ComputeGroupCg(items, item => item.LengthY, item => item.Ycoord * item.LengthY),
+            CartesianDimension.Z => ComputeGroupCg(items, item => item.LengthZ, item => item.Zcoord * item.LengthZ),
+            _ => 0
+        };
+
         public static IEnumerable<InventoryItem> GetGroupedInventory(IEnumerable<InventoryItem> buildingComponents)
         {
             var taggedGroups = buildingComponents.Where(component => component.Classification is not null)
@@ -105,6 +142,8 @@ namespace InventoryCreator.PerformanceModel
             IEnumerable<InventoryItem> singleElementGroups = taggedGroups.Where(grp => grp.Count() <= 1)
                                                                          .Select(grp => grp.FirstOrDefault()!);
 
+            
+            
             IEnumerable<InventoryItem> multiElementGroups = 
                 taggedGroups.Where(grp => grp.Count() > 1)
                             .Select(grp => new InventoryItem
@@ -119,21 +158,19 @@ namespace InventoryCreator.PerformanceModel
                                 QuantityX = grp.Select(i => i.QuantityX).Sum(),
                                 QuantityY = grp.Select(i => i.QuantityY).Sum(),
                                 Directionality = grp.FirstOrDefault()!.Directionality,
-                                Xcoord = grp.Select(i => i.LengthX).Sum() is double qx && qx > 0
-                                        ? grp.Select(i => i.Xcoord * i.LengthX).Sum() / qx
-                                        : default,
-                                Ycoord = grp.Select(i => i.LengthY).Sum() is double qy && qy > 0
-                                        ? grp.Select(i => i.Ycoord * i.LengthY).Sum() / qy
-                                        : default,
-                                Zcoord = grp.Select(i => i.LengthZ).Sum() is double qz && qz > 0
-                                        ? grp.Select(i => i.Zcoord * i.LengthZ).Sum() / qz
-                                        : default,
-                                PerformanceGroup = grp.FirstOrDefault()!.PerformanceGroup
+                                Xcoord = ComputeGroupCg(grp.ToList(), CartesianDimension.X),
+                                Ycoord = ComputeGroupCg(grp.ToList(), CartesianDimension.Y),
+                                Zcoord = ComputeGroupCg(grp.ToList(), CartesianDimension.Z),
+                                LengthX = ComputeGroupBoundary(grp.ToList(), CartesianDimension.X),
+                                LengthY = ComputeGroupBoundary(grp.ToList(), CartesianDimension.Y),
+                                LengthZ = ComputeGroupBoundary(grp.ToList(), CartesianDimension.Z),
+                                PerformanceGroup = grp.FirstOrDefault()!.PerformanceGroup,
+                                Angle = grp.Select(i => i.Angle).Sum() / grp.Count(),
                             });
             return singleElementGroups.Concat(multiElementGroups);
         }
             
-        public static IEnumerable<InventoryItem> GetGroupedComponents(IEnumerable<InventoryItem> buildingComponents,
+        public static IEnumerable<InventoryItem> GroupComponentsByTag(IEnumerable<InventoryItem> buildingComponents,
             Func<InventoryItem, string> groupingFilter)
         {
             foreach (InventoryItem item in buildingComponents)
@@ -143,23 +180,18 @@ namespace InventoryCreator.PerformanceModel
             return GetGroupedInventory(buildingComponents);
         }
 
-        public static IEnumerable<InventoryItem> GetGroupedComponentsBy(IEnumerable<InventoryItem> buildingComponents,
+        public static IEnumerable<InventoryItem> GroupComponentsByCriterion(IEnumerable<InventoryItem> buildingComponents,
             InventoryGroupCriteria criterion)
         {
             Func<InventoryItem, string> filter = criterion switch
             {
-                InventoryGroupCriteria.None
-                    => item => $"{item.GlobalId}",
-
-                InventoryGroupCriteria.ByStoreyAndClassification
-                    => item => $"{item.Storey}_{item.Classification}",
-
-                InventoryGroupCriteria.ByPerformanceGroup
-                    => item => $"{item.Storey}_{item.Classification}_{item.PerformanceGroup}",
-
-                _ => item => $"{item.GlobalId}" // No filter
+                InventoryGroupCriteria.None => (item => $"{item.GlobalId}"),
+                InventoryGroupCriteria.ByStoreyAndClassification => (item => $"{item.Storey}_{item.Classification}"),
+                InventoryGroupCriteria.ByStoreyAndClassificationAndAngle => (item => $"{item.Storey}_{item.Classification}_{item.Angle}"),
+                InventoryGroupCriteria.ByPerformanceGroup => (item => $"{item.Storey}_{item.Classification}_{item.PerformanceGroup}"),
+                _ => (item => $"{item.GlobalId}") // No filter
             };
-            return GetGroupedComponents(buildingComponents, filter);
+            return GroupComponentsByTag(buildingComponents, filter);
         }
         
         public static IEnumerable<InventoryItem> ApplyUniformPG(IEnumerable<InventoryItem> items, int? pgNumber = null)
@@ -234,7 +266,13 @@ namespace InventoryCreator.PerformanceModel
         {
             None,
             ByStoreyAndClassification,
+            ByStoreyAndClassificationAndAngle,
             ByPerformanceGroup
+        }
+
+        private enum CartesianDimension
+        {
+            X, Y, Z
         }
     }
 }

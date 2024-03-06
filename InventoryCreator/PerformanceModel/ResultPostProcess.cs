@@ -7,6 +7,55 @@ using System.Linq;
 
 namespace InventoryCreator.PerformanceModel
 {
+    public class IntensityAnalysisRealizations //TODO: finish developing these classes and try using them instead of those long dictionaries there are right now in the VM.
+    {
+        public AnalysisRunResult Analysis { get; set; }
+        private Dictionary<int, List<IPerformanceGroupResult>> RealizationsResults { get; set; }
+        public IntensityAnalysisRealizations(AnalysisRunResult analysis, Dictionary<int, List<IPerformanceGroupResult>> realizationsResults)
+        {
+            Analysis = analysis;
+            RealizationsResults = realizationsResults;
+        }
+
+        public List<IPerformanceGroupResult>? GetSingleRealizationResults(int realizationNumber)
+        {
+            return RealizationsResults.TryGetValue(realizationNumber, out var results) ? results : null;
+        }
+
+        public List<IPerformanceGroupResult>? GetSingleRealizationResults(AnalysisRunResult analysis, int realizationNumber)
+        {
+            return (Analysis == analysis) ? GetSingleRealizationResults(realizationNumber) : null;
+        }
+    }
+
+    public class IntensityAnalysisSeriesRealizations
+    {
+        public List<AnalysisRunResult> AnalysisSeries { get; set; }
+        public List<IntensityAnalysisRealizations> RealizationsResults { get; set; }
+        public IntensityAnalysisSeriesRealizations(List<AnalysisRunResult> analysisSeries, List<IntensityAnalysisRealizations> realizationsResults)
+        {
+            AnalysisSeries = analysisSeries;
+            RealizationsResults = realizationsResults;
+        }
+
+        public List<IPerformanceGroupResult>? GetSingleRealizationResults(AnalysisRunResult analysis, int realizationNumber)
+        {
+            IntensityAnalysisRealizations? matchingAnalysis = RealizationsResults.Where(r => r.Analysis == analysis).FirstOrDefault();
+            if (matchingAnalysis is not null)
+            {
+                return matchingAnalysis.GetSingleRealizationResults(realizationNumber);
+            }
+            return null;
+        }
+
+        public List<IPerformanceGroupResult>? GetAllRealizationResults(AnalysisRunResult analysis, int realizationNumber)
+        {
+            throw new NotImplementedException();
+        }
+
+    }
+
+
     public record LossStatistics(double[] LossRange, double[] LossCdf, double MeanRepairCost, double MedianRepairCost);
 
     public record LossRangeCdf(double[] LossRange, double[] LossCdf);
@@ -173,7 +222,7 @@ namespace InventoryCreator.PerformanceModel
                                                                         .Select(grp => grp.Key)
                                                                         .First();
 
-                    pgMeanResults.Add(new PerformanceGroupMeanResult
+                    pgMeanResults.Add(new PerformanceGroupAnalysisMeanResult
                     {
                         Id = pgId,
                         FragilityId = pgFragility,
@@ -323,20 +372,20 @@ namespace InventoryCreator.PerformanceModel
 
         public static List<double> ComputeMafeIntervals(PactResultMatrix pactResultMatrix)
         {
-            double startMafe = pactResultMatrix!.PerformanceGroupResultMatrix.StartMafe;
-            double endMafe = pactResultMatrix!.PerformanceGroupResultMatrix.EndMafe;
+            double startMafe = pactResultMatrix!.PerformanceGroupResultMatrix.MaxMafe;
+            double endMafe = pactResultMatrix!.PerformanceGroupResultMatrix.MinMafe;
 
-            List<double> analysisMAFE = pactResultMatrix.AnalysisSeries.Select(a => a.MAFE).ToList();
+            List<double> analysisMAFE = pactResultMatrix.AnalysisSeries.Select(a => a.Mafe).ToList();
             
             return ComputeMafeIntervals(analysisMAFE, startMafe, endMafe);
         }
 
         public static Dictionary<AnalysisRunResult, double> ComputeMafeIntervalsDict(PactResultMatrix pactResultMatrix)
         {
-            double startMafe = pactResultMatrix!.PerformanceGroupResultMatrix.StartMafe;
-            double endMafe = pactResultMatrix!.PerformanceGroupResultMatrix.EndMafe;
+            double startMafe = pactResultMatrix!.PerformanceGroupResultMatrix.MaxMafe;
+            double endMafe = pactResultMatrix!.PerformanceGroupResultMatrix.MinMafe;
             IEnumerable<AnalysisRunResult> analysisSeries = pactResultMatrix.AnalysisSeries;
-            List<double> analysisMAFE = pactResultMatrix.AnalysisSeries.Select(a => a.MAFE).ToList();
+            List<double> analysisMAFE = pactResultMatrix.AnalysisSeries.Select(a => a.Mafe).ToList();
             List<double> intervals = ComputeMafeIntervals(analysisMAFE, startMafe, endMafe);
 
             return analysisSeries.Zip(intervals, (a, i) => (a, i)).ToDictionary(t => t.a, t => t.i);

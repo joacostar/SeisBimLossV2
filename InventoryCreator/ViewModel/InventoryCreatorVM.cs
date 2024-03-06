@@ -1667,6 +1667,7 @@ namespace InventoryCreator.ViewModel
             {
                 nameof(Inventory.InventoryGroupCriteria.ByPerformanceGroup) => Inventory.InventoryGroupCriteria.ByPerformanceGroup,
                 nameof(Inventory.InventoryGroupCriteria.ByStoreyAndClassification) => Inventory.InventoryGroupCriteria.ByStoreyAndClassification,
+                nameof(Inventory.InventoryGroupCriteria.ByStoreyAndClassificationAndAngle) => Inventory.InventoryGroupCriteria.ByStoreyAndClassificationAndAngle,
                 _ => Inventory.InventoryGroupCriteria.None
             };                
 

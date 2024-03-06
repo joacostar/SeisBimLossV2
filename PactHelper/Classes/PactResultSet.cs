@@ -257,7 +257,7 @@ namespace PactHelper.Classes
     {
         public int AnalysisNumber { get; set; }
         public string? AnalysisName { get; set; }
-        public double MAFE { get; set; }
+        public double Mafe { get; set; }
         public int NumberOfRealizations { get; set; }
         public bool[] CollapseFailed { get; set; }
         public bool[] ResidualDriftFailed { get; set; }
@@ -272,7 +272,7 @@ namespace PactHelper.Classes
         {
             AnalysisNumber = analysisNumber;
             AnalysisName = analysisName;
-            MAFE = mafe;
+            Mafe = mafe;
             NumberOfRealizations = numberOfRealizations;
             CollapseFailed = collapseFailed;
             ResidualDriftFailed = residualDriftFailed;
@@ -283,7 +283,7 @@ namespace PactHelper.Classes
         {
             AnalysisNumber = analysisNumber;
             AnalysisName = analysisName;
-            MAFE = mafe;
+            Mafe = mafe;
             NumberOfRealizations = numberOfRealizations;
             CollapseFailed = new bool [numberOfRealizations];
             ResidualDriftFailed = new bool[numberOfRealizations];
@@ -321,9 +321,25 @@ namespace PactHelper.Classes
         public float EalContribution { get => 0; set => throw new NotImplementedException(); }
     }
 
-    public class PerformanceGroupMeanResult : IPerformanceGroupResult
+    public class PerformanceGroupAnalysisMeanResult : IPerformanceGroupResult
     {
         public object? RealizationNumber { get => "Mean"; set => throw new NotImplementedException(); }
+        public string Id { get; set; } = String.Empty;
+        public string FragilityId { get; set; } = String.Empty;
+        public int AnalysisStorey { get; set; }
+        public Direction Direction { get; set; }
+        public DamageState DamageState { get; set; }
+        public float UnitRepairCost { get; set; }
+        public float RepairCost { get; set; }
+        public float TotalRepairCostContribution { get; set; }
+        public float ReplacementCostContribution { get; set; }
+        public float EalContribution { get; set; }
+    }
+
+
+    public class PerformanceGroupTimeBasedResult : IPerformanceGroupResult
+    {
+        public object? RealizationNumber { get => "Time-Based"; set => throw new NotImplementedException(); }
         public string Id { get; set; } = String.Empty;
         public string FragilityId { get; set; } = String.Empty;
         public int AnalysisStorey { get; set; }
@@ -342,8 +358,8 @@ namespace PactHelper.Classes
         public double DateMultiplier { get; set; } = 1.0;
         public double RegionMultiplier { get; set; } = 1.0;
         public double ReplacementCost { get; set; }
-        public double StartMafe { get; set; }
-        public double EndMafe { get; set; }
+        public double MaxMafe { get; set; }
+        public double MinMafe { get; set; }
         public Dictionary<string, int> PerformanceGroupIdIndexes { get; set; } = new();
         public Dictionary<string, string> PerformanceGroupFragilityIds { get; set; } = new();
         public Dictionary<string, (int Storey, int Dir)> PerformanceGroupStoreyDirection { get; set; } = new();
@@ -839,8 +855,8 @@ namespace PactHelper.Classes
                 DateMultiplier = dateMultiplier,
                 RegionMultiplier = regionMultiplier,
                 ReplacementCost = replacementCost,
-                StartMafe = startMAFE,
-                EndMafe = endMAFE,
+                MaxMafe = startMAFE,
+                MinMafe = endMAFE,
                 PerformanceGroupIdIndexes = pgIdIndexes,
                 PerformanceGroupFragilityIds = pgFragilities,
                 PerformanceGroupStoreyDirection = pgStoreyDirection,
