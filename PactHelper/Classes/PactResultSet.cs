@@ -695,13 +695,13 @@ namespace PactHelper.Classes
                 string fragId;
                 while (buildingReader.ReadToFollowing("Floor"))
                 {
-                    floorReader = reader.ReadSubtree();
+                    floorReader = buildingReader.ReadSubtree();//reader.ReadSubtree();
                     int directionCount = 0;
                     floorReader.ReadToDescendant("FloorNum");
                     int analysisStorey = floorReader.ReadElementContentAsInt();
                     while (floorReader.ReadToFollowing("Direction"))
                     {
-                        dirReader = reader.ReadSubtree();
+                        dirReader = floorReader.ReadSubtree();//reader.ReadSubtree();
                         while (dirReader.ReadToFollowing("PerformanceGroup"))
                         {                           
                             dirReader.ReadToDescendant("Id");
@@ -753,7 +753,7 @@ namespace PactHelper.Classes
                 // Get damage states for each performance group per analysis
                 XmlReader individualAnalysisReader;
                 XmlReader realizationReader;
-                XmlReader pgReader;
+                XmlReader performanceGroupReader;
                 float repairCost;
                 float quantity;
                 string Id = string.Empty;
@@ -768,7 +768,7 @@ namespace PactHelper.Classes
                     individualAnalysisReader.ReadToDescendant("AnalysisNum");
 
                     byte currentAnalysisNum = (byte)individualAnalysisReader.ReadElementContentAsInt();
-                    AnalysisRunResult currentAnalysisResult = analysisResults.Where(a => a.AnalysisNumber == currentAnalysisNum).FirstOrDefault();
+                    AnalysisRunResult currentAnalysisResult = analysisResults.Where(a => a.AnalysisNumber == currentAnalysisNum).FirstOrDefault()!;
                     currentRealNum = currentAnalysisResult.NumberOfRealizations;
                     DamageState[,] currentDamageStates = new DamageState[pgCount, currentRealNum];                    
                     float[,] currentRepairCosts = new float[pgCount, currentRealNum];
@@ -785,24 +785,24 @@ namespace PactHelper.Classes
 
                             while (realizationReader.ReadToFollowing("PG"))
                             {
-                                pgReader = realizationReader.ReadSubtree();
-                                pgReader.ReadToDescendant("Id");
-                                Id = pgReader.ReadElementContentAsString();                                
-                                pgReader.ReadToFollowing("NumUnits");
-                                quantity = pgReader.ReadElementContentAsFloat();
+                                performanceGroupReader = realizationReader.ReadSubtree();
+                                performanceGroupReader.ReadToDescendant("Id");
+                                Id = performanceGroupReader.ReadElementContentAsString();                                
+                                performanceGroupReader.ReadToFollowing("NumUnits");
+                                quantity = performanceGroupReader.ReadElementContentAsFloat();
                                 pgQuantities.TryAdd(Id, quantity);
 
-                                if (pgReader.ReadToFollowing("DamageState"))
+                                if (performanceGroupReader.ReadToFollowing("DamageState"))
                                 {
-                                    pgReader.ReadToDescendant("DSNum"); //Considering just the first. It ignores following simultaneous damage states
-                                    sbyte DSNum = (sbyte)pgReader.ReadElementContentAsInt();
+                                    performanceGroupReader.ReadToDescendant("DSNum"); //Considering just the first. It ignores following simultaneous damage states
+                                    sbyte DSNum = (sbyte)performanceGroupReader.ReadElementContentAsInt();
                                     ds = (DSNum == 0) ? DamageState.NoDamage : (DamageState)DSNum;
                                     currentDamageStates[pgIdIndexes[Id], realNum] = ds;
                                     
                                     repairCost = 0;
-                                    while (pgReader.ReadToFollowing("FinalCost")) //Accounting for simultaneous damage state
+                                    while (performanceGroupReader.ReadToFollowing("FinalCost")) //Accounting for simultaneous damage state
                                     {
-                                        repairCost += pgReader.ReadElementContentAsFloat();
+                                        repairCost += performanceGroupReader.ReadElementContentAsFloat();
                                     }
                                     currentRepairCosts[pgIdIndexes[Id], realNum] = repairCost * quantity;
                                 }
