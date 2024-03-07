@@ -842,11 +842,23 @@
                                                      Minimum="0"
                                                      Maximum="100"
                                                      Width="120"/>
-                                        <ComboBox Grid.Row="1" Grid.Column="0"
-                                                  x:Name="analysisResultComboBox"
-                                                  Width="200"
-                                                  ItemsSource="{Binding AnalysisSeries}"
-                                                  SelectedItem="{Binding SelectedAnalysisRun}"/>
+                                        <StackPanel Grid.Row="1" Grid.Column="0"
+                                                    Orientation="Horizontal">
+                                            <Label Content="Intensity: "/>
+                                            <ComboBox Grid.Row="1" Grid.Column="0"
+                                                      x:Name="analysisResultComboBox"
+                                                      Width="150"
+                                                      ItemsSource="{Binding AnalysisSeries}"
+                                                      SelectedItem="{Binding SelectedAnalysisRun}"/>
+                                            <Separator BorderThickness="1"/>
+                                            <Button Content="Mean"
+                                                    Command="{Binding ComputeAnalysisMeanPgResultsCommand}"
+                                                    CommandParameter="{Binding SelectedAnalysisRun}"/>
+                                            <Button Content="Time-Based"
+                                                    Command="{Binding ComputeTimeBasedPgResultsCommand}"
+                                                    CommandParameter="{Binding PactResultMatrix}"/>
+                                        </StackPanel>
+                                        
                                         <ComboBox Grid.Row="1" Grid.Column="1"
                                                   x:Name="realizationNumberComboBox"
                                                   Width="100"

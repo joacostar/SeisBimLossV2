@@ -1337,6 +1337,12 @@ namespace InventoryCreator.ViewModel
         public ICommand ModifyFragilitiesCommand
             => new RelayCommand(obj => ModifyFragilities(), obj => true);
 
+        public ICommand ComputeAnalysisMeanPgResultsCommand
+            => new RelayCommand(obj => ComputeAnalysisMeanPgResults(), obj => obj is not null);
+
+        public ICommand ComputeTimeBasedPgResultsCommand
+            => new RelayCommand(obj => ComputeTimeBasedPgResults(), obj => obj is not null);
+
         //public ICommand GetPactXmlResultsCommand
         //    => new RelayCommand(obj => LoadPactXmlResults(), obj => true);
 
@@ -1807,7 +1813,6 @@ namespace InventoryCreator.ViewModel
                 MeanRepairCost = lossCdf.MeanRepairCost;
                 NormalizedMedianRepairCost = MedianRepairCost / RepairCostNormalizationConstant;
                 NormalizedMeanRepairCost = MeanRepairCost / RepairCostNormalizationConstant;
-                //string subtitle = $"Mean C = {MeanRepairCost:C} ({MeanRepairCost / RepairCostNormalizationConstant:P1} RC), Median C = {MedianRepairCost:C} ({MedianRepairCost / RepairCostNormalizationConstant:P1} RC)";
                 PlotLossCdf();
             }
         }
@@ -1954,6 +1959,42 @@ namespace InventoryCreator.ViewModel
                         UpdateRepairCost();
                     }
                 }
+            }
+        }
+
+        //TODO: compute these once, and store them //Before that, colour elements by contribution (allow for grouping by storey, fragility)
+        private void ComputeAnalysisMeanPgResults()
+        {
+            if (SelectedAnalysisRun is not null)
+            {
+                var pgResults = ResultPostProcess.GetPactMeanAnalysisResultObjects(PactResultMatrix, SelectedAnalysisRun);
+                if (pgResults is not null)
+                {
+                    SelectedAnalysisPgResults.Clear();
+                    foreach (IPerformanceGroupResult real in pgResults)
+                    {
+                        SelectedAnalysisPgResults.Add(real);
+                    }
+                    SelectedRealizationCollapsed = false;
+                    SelectedRealizationResDriftFailed = false;
+                    UpdateRepairCost();
+                }
+            }
+        }
+
+        private void ComputeTimeBasedPgResults()
+        {
+            var pgResults = ResultPostProcess.GetPactTimeBasedAnalysisResultsObjects(PactResultMatrix);
+            if (pgResults is not null)
+            {
+                SelectedAnalysisPgResults.Clear();
+                foreach (IPerformanceGroupResult real in pgResults)
+                {
+                    SelectedAnalysisPgResults.Add(real);
+                }
+                SelectedRealizationCollapsed = false;
+                SelectedRealizationResDriftFailed = false;
+                UpdateRepairCost();
             }
         }
 
