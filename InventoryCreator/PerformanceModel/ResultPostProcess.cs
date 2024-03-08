@@ -147,7 +147,14 @@ namespace InventoryCreator.PerformanceModel
                 int realizationsCount = damageStates.GetLength(1);
                 int[] realizationNumber = Enumerable.Range(1, realizationsCount).ToArray();
                 double replacementCost = pactResultMatrix.PerformanceGroupResultMatrix.ReplacementCost;
-
+                float analysisMeanTotalRepairCost = 0f;
+                for (int pgInd = 0; pgInd < pgCount; pgInd++)
+                {
+                    for (int realizationInd = 0; realizationInd < realizationsCount; realizationInd++)
+                    {
+                        analysisMeanTotalRepairCost += repairCosts[pgInd, realizationInd] / realizationsCount;
+                    }
+                }
                 foreach (string pgId in pgIds)
                 {
                     int pgIndex = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupIdIndexes[pgId];
@@ -156,17 +163,17 @@ namespace InventoryCreator.PerformanceModel
                     float quantity = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupQuantities[pgId];
 
                     float meanRepairCost = 0.0f;
-                    float meanRepairCostContribution = 0.0f;
+                    //float meanRepairCostContribution = 0.0f;
                     float realizationTotalRepairCost;
-                    float realizationTotalRepairCostRatio;
+                    //float realizationTotalRepairCostRatio;
 
                     for (int j = 0; j < realizationsCount; j++)
                     {
                         realizationTotalRepairCost = Enumerable.Range(0, pgCount).Select(i => repairCosts[i, j]).Sum();
-                        realizationTotalRepairCostRatio = (realizationTotalRepairCost == 0.0f) ? 0.0f : 1 / realizationTotalRepairCost;
+                        //realizationTotalRepairCostRatio = (realizationTotalRepairCost == 0.0f) ? 0.0f : 1 / realizationTotalRepairCost;
 
                         meanRepairCost += repairCosts[pgIndex, j] / realizationsCount;
-                        meanRepairCostContribution += repairCosts[pgIndex, j] * realizationTotalRepairCostRatio / realizationsCount;
+                        //meanRepairCostContribution += repairCosts[pgIndex, j] * realizationTotalRepairCostRatio / realizationsCount;
 
                         pgDamageStates.Add(damageStates[pgIndex, j]);
                     }
@@ -184,7 +191,7 @@ namespace InventoryCreator.PerformanceModel
                         DamageState = mostFrequentDamageState,
                         UnitRepairCost = meanRepairCost / quantity,
                         RepairCost = meanRepairCost,
-                        TotalRepairCostContribution = meanRepairCostContribution,
+                        TotalRepairCostContribution = meanRepairCost/ analysisMeanTotalRepairCost,
                         ReplacementCostContribution = (float)(meanRepairCost / replacementCost)
                     });
                     pgDamageStates.Clear();
@@ -197,7 +204,7 @@ namespace InventoryCreator.PerformanceModel
         //TODO: this is slow. Consider computing this from the matrix repr of the results. Maybe array[pg][analysis][real]
         public static List<IPerformanceGroupResult>? GetPactTimeBasedAnalysisResultsObjects(PactResultMatrix pactResultMatrix)
         {
-            Dictionary<string, IPerformanceGroupResult> PgResultListToDict(List<IPerformanceGroupResult> list){
+            static Dictionary<string, IPerformanceGroupResult> PgResultListToDict(List<IPerformanceGroupResult> list){
                 return list.ToDictionary(pgr => pgr.Id, pgr => pgr);
             }
             Dictionary<AnalysisRunResult, Dictionary<string, IPerformanceGroupResult>> meanResults = new();
@@ -219,10 +226,20 @@ namespace InventoryCreator.PerformanceModel
                 }
                 pgEal.Add(pg, eal);
             }
-            var output = meanResults.First().Value.Select(e => e.Value).ToList();
-            foreach (var pgr in output)
+            double totalEal = pgEal.Select(e => e.Value).Sum();
+            List<IPerformanceGroupResult> output = new();
+            foreach (var pgr in meanResults.First().Value.Select(e => e.Value))
             {
                 pgr.RepairCost = (float)pgEal[pgr.Id];
+                output.Add(new PerformanceGroupTimeBasedResult
+                {
+                    Id = pgr.Id,
+                    FragilityId = pgr.FragilityId,
+                    AnalysisStorey = pgr.AnalysisStorey,
+                    Direction = pgr.Direction,
+                    Eal = (float)pgEal[pgr.Id],
+                    EalContribution = (float)(pgEal[pgr.Id] / totalEal)
+                });
             }
             return output;
         }

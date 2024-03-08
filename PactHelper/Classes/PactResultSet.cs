@@ -303,6 +303,7 @@ namespace PactHelper.Classes
         public float RepairCost { get; set; }
         public float TotalRepairCostContribution { get; set; }
         public float ReplacementCostContribution { get; set; }
+        public float Eal { get; set; }
         public float EalContribution { get; set; }
     }
     
@@ -318,6 +319,7 @@ namespace PactHelper.Classes
         public float RepairCost { get; set; }
         public float TotalRepairCostContribution { get; set; }
         public float ReplacementCostContribution { get; set; }
+        public float Eal { get => 0; set => throw new NotImplementedException(); }
         public float EalContribution { get => 0; set => throw new NotImplementedException(); }
     }
 
@@ -333,7 +335,8 @@ namespace PactHelper.Classes
         public float RepairCost { get; set; }
         public float TotalRepairCostContribution { get; set; }
         public float ReplacementCostContribution { get; set; }
-        public float EalContribution { get; set; }
+        public float Eal { get => 0; set => throw new NotImplementedException(); }
+        public float EalContribution { get => 0; set => throw new NotImplementedException(); }
     }
 
 
@@ -344,12 +347,13 @@ namespace PactHelper.Classes
         public string FragilityId { get; set; } = String.Empty;
         public int AnalysisStorey { get; set; }
         public Direction Direction { get; set; }
-        public DamageState DamageState { get; set; }
-        public float UnitRepairCost { get; set; }
-        public float RepairCost { get; set; }
-        public float TotalRepairCostContribution { get; set; }
-        public float ReplacementCostContribution { get; set; }
-        public float EalContribution { get; set; }
+        public DamageState DamageState { get => DamageState.Unknown; set => throw new NotImplementedException(); }
+        public float UnitRepairCost { get => 0; set => throw new NotImplementedException(); }
+        public float RepairCost { get => 0; set => throw new NotImplementedException(); }
+        public float TotalRepairCostContribution { get => 0; set => throw new NotImplementedException(); }
+        public float ReplacementCostContribution { get => 0; set => throw new NotImplementedException(); }
+        public float Eal { get; set; }
+        public float EalContribution { get; set; }        
     }
 
 

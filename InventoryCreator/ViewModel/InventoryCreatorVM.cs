@@ -1965,7 +1965,7 @@ namespace InventoryCreator.ViewModel
         //TODO: compute these once, and store them //Before that, colour elements by contribution (allow for grouping by storey, fragility)
         private void ComputeAnalysisMeanPgResults()
         {
-            if (SelectedAnalysisRun is not null)
+            if (PactResultMatrix is not null && SelectedAnalysisRun is not null)
             {
                 var pgResults = ResultPostProcess.GetPactMeanAnalysisResultObjects(PactResultMatrix, SelectedAnalysisRun);
                 if (pgResults is not null)
@@ -1984,17 +1984,20 @@ namespace InventoryCreator.ViewModel
 
         private void ComputeTimeBasedPgResults()
         {
-            var pgResults = ResultPostProcess.GetPactTimeBasedAnalysisResultsObjects(PactResultMatrix);
-            if (pgResults is not null)
+            if (PactResultMatrix is not null)
             {
-                SelectedAnalysisPgResults.Clear();
-                foreach (IPerformanceGroupResult real in pgResults)
+                var pgResults = ResultPostProcess.GetPactTimeBasedAnalysisResultsObjects(PactResultMatrix);
+                if (pgResults is not null)
                 {
-                    SelectedAnalysisPgResults.Add(real);
+                    SelectedAnalysisPgResults.Clear();
+                    foreach (IPerformanceGroupResult real in pgResults)
+                    {
+                        SelectedAnalysisPgResults.Add(real);
+                    }
+                    SelectedRealizationCollapsed = false;
+                    SelectedRealizationResDriftFailed = false;
+                    UpdateRepairCost();
                 }
-                SelectedRealizationCollapsed = false;
-                SelectedRealizationResDriftFailed = false;
-                UpdateRepairCost();
             }
         }
 
@@ -2814,7 +2817,7 @@ namespace InventoryCreator.ViewModel
         //    }
         //}
 
-        public void ColourEntitiesByState()
+        public void ColourEntitiesByState() //TODO: Extend this to colour components by percentage of cost.
         {
             List<Tuple<IPersistEntity, DamageState>> elementStates = new();
             List<IPersistEntity> elements = new();

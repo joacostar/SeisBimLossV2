@@ -931,13 +931,97 @@
                                                   ItemsSource="{Binding SelectedAnalysisPgResults}"/>-->
                                         <DataGrid Grid.Row="4" Grid.ColumnSpan="2"
                                                   ItemsSource="{Binding SelectedAnalysisPgResults}"
-                                                  AutoGenerateColumns="True">
-                                            <!--<DataGrid.Columns>
+                                                  AutoGenerateColumns="False">
+                                            <DataGrid.Resources>
+                                                <Style TargetType="DataGridColumnHeader">
+                                                    <Setter Property="ContentTemplate">
+                                                        <Setter.Value>
+                                                            <DataTemplate>
+                                                                <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                                                            </DataTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                    <Setter Property="FontSize" Value="10"/>
+                                                    <Setter Property="Foreground" Value="#162E44"/>
+                                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                                    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                                </Style>
+
+                                                <Style TargetType="DataGridCell">
+                                                    <Setter Property="FontSize" Value="12"/>
+                                                    <!--<Setter Property="Foreground" Value="#162E44"/>-->
+                                                    <!--<Setter Property="FontWeight" Value="Bold"/>-->
+                                                    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                                    <Setter Property="MinHeight" Value="15"/>
+                                                </Style>
+
+                                                <Style TargetType="DataGridCell" x:Key="idCell">
+                                                    <Setter Property="FontSize" Value="12"/>
+                                                    <Setter Property="Foreground" Value="#1B73C1"/>
+                                                </Style>
+
+                                                <Style TargetType="DataGridCell" x:Key="propertyCell">
+                                                    <Setter Property="FontSize" Value="10"/>
+                                                    <Setter Property="Foreground" Value="#2B2E31"/>
+                                                    <Setter Property="MinWidth" Value="20"/>
+                                                    <Setter Property="MaxWidth" Value="60"/>
+                                                    <Setter Property="HorizontalAlignment" Value="Right"/>
+                                                </Style>
+
+                                                <Style TargetType="DataGridCell" x:Key="integerCell">
+                                                    <Setter Property="FontSize" Value="12"/>
+                                                    <Setter Property="Foreground" Value="#88521A"/>
+                                                    <Setter Property="MinWidth" Value="30"/>
+                                                    <Setter Property="MaxWidth" Value="60"/>
+                                                    <Setter Property="HorizontalAlignment" Value="Right"/>
+                                                </Style>
+
+                                                <Style TargetType="DataGridCell" x:Key="percentCell">
+                                                    <Setter Property="FontSize" Value="12"/>
+                                                    <Setter Property="Foreground" Value="#17497A"/>
+                                                    <Setter Property="HorizontalAlignment" Value="Right"/>
+                                                </Style>
+
+                                                <Style TargetType="DataGridCell" x:Key="currencyCell">
+                                                    <Setter Property="FontSize" Value="12"/>
+                                                    <Setter Property="Foreground" Value="#2B2E31"/>
+                                                    <Setter Property="HorizontalAlignment" Value="Right"/>
+                                                </Style>
+
+                                            </DataGrid.Resources>
+                                            <DataGrid.Columns>
                                                 <DataGridTextColumn Header="Realization"
                                                                     Binding="{Binding RealizationNumber}"/>
+                                                <DataGridTextColumn Header="PG Id"
+                                                                    Binding="{Binding Id}"
+                                                                    CellStyle="{StaticResource idCell}"/>
+                                                <DataGridTextColumn Header="Frag"
+                                                                    Binding="{Binding FragilityId}"/>
+                                                <DataGridTextColumn Header="Storey"
+                                                                    Binding="{Binding AnalysisStorey}"/>
+                                                <DataGridTextColumn Header="Dir"
+                                                                    Binding="{Binding Direction}"/>
+                                                <DataGridTextColumn Header="DS"
+                                                                    Binding="{Binding DamageState}"/>
+                                                <DataGridTextColumn Header="Unit Repair Cost"
+                                                                    Binding="{Binding UnitRepairCost, StringFormat={}{0:C}}"
+                                                                    CellStyle="{StaticResource currencyCell}"/>
+                                                <DataGridTextColumn Header="Repair Cost"
+                                                                    Binding="{Binding RepairCost, StringFormat={}{0:C}}"
+                                                                    CellStyle="{StaticResource currencyCell}"/>
+                                                <DataGridTextColumn Header="Repair Cost %"
+                                                                    Binding="{Binding TotalRepairCostContribution, StringFormat={}{0:P2}}"
+                                                                    CellStyle="{StaticResource percentCell}"/>
+                                                <DataGridTextColumn Header="Replacement Cost %"
+                                                                    Binding="{Binding ReplacementCostContribution, StringFormat={}{0:P2}}"
+                                                                    CellStyle="{StaticResource percentCell}"/>
                                                 <DataGridTextColumn Header="EAL"
-                                                                    Binding="{Binding EalContribution, FallbackValue=0}"/>
-                                            </DataGrid.Columns>-->
+                                                                    Binding="{Binding Eal, StringFormat={}{0:C}}"
+                                                                    CellStyle="{StaticResource currencyCell}"/>
+                                                <DataGridTextColumn Header="Total EAL %"
+                                                                    Binding="{Binding EalContribution, StringFormat={}{0:P2}}"
+                                                                    CellStyle="{StaticResource percentCell}"/>
+                                            </DataGrid.Columns>
                                         </DataGrid>
                                     </Grid>
 
