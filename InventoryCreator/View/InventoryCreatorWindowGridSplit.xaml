@@ -1038,7 +1038,19 @@
                                             </DataGrid.Columns>
                                         </DataGrid>
                                         <DataGrid Grid.Row="4" Grid.Column="1"
-                                                  ItemsSource="{Binding ColoringCategories}"/>
+                                                  ItemsSource="{Binding ColoringCategories}"
+                                                  AutoGenerateColumns="False">
+                                            <DataGrid.Columns>
+                                                <DataGridTextColumn Header="Category Num"
+                                                                    Binding="{Binding CategoryNumber}"/>
+                                                <DataGridTextColumn Header="Color"/>
+                                                <DataGridTextColumn Header="Start"
+                                                                    Binding="{Binding RangeStart, StringFormat={}{:F4}}"/>
+                                                <DataGridTextColumn Header="End"
+                                                                    Binding="{Binding RangeEnd, StringFormat={}{:F4}}"/>
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+                                       
                                     </Grid>
 
 

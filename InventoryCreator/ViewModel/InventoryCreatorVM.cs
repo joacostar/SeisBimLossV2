@@ -22,6 +22,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls.Ribbon.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
@@ -3004,30 +3005,15 @@ namespace InventoryCreator.ViewModel
                     }
                     currentPgEntities.Clear();
                 }
-                //TODO: compute this in a different method, use objects that can be shown in a datagrid or listview
+                //TODO: compute this in a different method
                 double[] propRange = entitiesValue.Select(e => e.Value).ToArray();
-                double max = propRange.Max();
-                double min = propRange.Min();
-                double interval = max - min;
                 
-                List<ResultCategory<double>> categories1 = new()
-                {
-                    new ResultCategory<double>(0, Colors.Cyan, min, min + 0.25*interval),
-                    new ResultCategory<double>(1, Colors.Green, min + 0.25*interval, min + 0.50*interval),
-                    new ResultCategory<double>(2, Colors.Yellow, min + 0.50*interval, min + 0.75*interval),
-                    new ResultCategory<double>(3, Colors.Red, min + 0.75*interval, max),
-
-                };
-                ColoringCategories.Clear(); //TODO: make categories interactive
-                foreach(var cat in categories1)
-                {
-                    ColoringCategories.Add(cat);
-                };
+                CreateCategories(propRange);
 
                 Dictionary<IPersistEntity, int> entitiesCategories = new();
                 foreach (var entVal in entitiesValue)
                 {
-                    foreach (var cat in categories1)
+                    foreach (var cat in ColoringCategories)
                     {
                         if (cat.ContainsValue(entVal.Value))
                         {
@@ -3036,11 +3022,41 @@ namespace InventoryCreator.ViewModel
                         }
                     }
                 }
-                DrawingControl.ColorMesh(categories1.ToDictionary(c => c.CategoryNumber, c => c.CategoryColor), entitiesCategories);
+                DrawingControl.ColorMesh(ColoringCategories.ToDictionary(c => c.CategoryNumber, c => c.CategoryColor), entitiesCategories);
             }
         }
 
-        
+        public static List<ResultCategory<double>> GetCategories(double[] propRange) //TODO: more automation here
+        {
+            double max = propRange.Max();
+            double min = propRange.Min();
+            double interval = max - min;
+
+            List<ResultCategory<double>> categories = new()
+            {
+                new ResultCategory<double>(0, Colors.Aqua, min, min + 0.25*interval),
+                new ResultCategory<double>(1, Colors.LimeGreen, min + 0.25*interval, min + 0.50*interval),
+                new ResultCategory<double>(2, Colors.Yellow, min + 0.50*interval, min + 0.75*interval),
+                new ResultCategory<double>(3, Colors.Red, min + 0.75*interval, max),
+
+            };
+            
+            return categories;
+        }
+
+        public void CreateCategories(double[] propRange)
+        {
+            ColoringCategories.Clear(); //TODO: make categories interactive
+
+            List<ResultCategory<double>> categories = GetCategories(propRange);
+
+            foreach (var cat in categories)
+            {
+                ColoringCategories.Add(cat);
+            };
+        }
+
+
         private static List<IPersistEntity> GetEntitiesFromInventoryItems(List<InventoryItem> items, Dictionary<string, IIfcElement> guidToIfcElementDict)
         {
             List<IPersistEntity> matchingEntities = new();
