@@ -153,6 +153,21 @@ namespace InventoryCreator.View
             InventoryCreatorVM.UpdatingGUI = false;
         }
 
+        private void ShowSelectedItemsOnPactResultsGrid(object sender, RoutedEventArgs e)
+        {
+            InventoryCreatorVM.UpdatingGUI = true;
+
+            var dataGrid = pactResultsDataGrid;
+            dataGrid.SelectedItems.Clear();
+
+            //TODO: need something to connect entity selected, their pg number, and the pgId of a pact result object
+            InventoryCreatorVM.EntitySelectionToInventoryItems();
+            var items = InventoryCreatorVM.SelectedInventoryItems.Select(i => InventoryCreatorVM.SelectedAnalysisPgResults.Where(p => p.Id == InventoryCreatorVM.IntPgToPactPg[i.PerformanceGroup]));
+            ShowSelectedItemsOnDataGrid(dataGrid, items, false);
+
+            InventoryCreatorVM.UpdatingGUI = false;
+        }
+
         #region ExternalCode
         //Functions to highlight rows in a DataGrid when they are selected programmatically
         //From https://social.technet.microsoft.com/wiki/contents/articles/21202.wpf-programmatically-selecting-and-focusing-a-row-or-cell-in-a-datagrid.aspx

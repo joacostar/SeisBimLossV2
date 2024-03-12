@@ -215,6 +215,23 @@ namespace InventoryCreator.ViewModel
             => new(Enum.GetNames(typeof(Inventory.InventoryGroupCriteria)));
 
 
+        public static ObservableCollection<Inventory.ObjectColorCriteria> ColorByOptions
+            => new(Enum.GetValues(typeof(Inventory.ObjectColorCriteria)).Cast<Inventory.ObjectColorCriteria>());
+
+
+        private Inventory.ObjectColorCriteria _colorObjectsBy = Inventory.ObjectColorCriteria.ByDamageState;
+        public Inventory.ObjectColorCriteria ColorObjectsBy
+        {
+            get { return _colorObjectsBy; }
+            set
+            {
+                _colorObjectsBy = value;
+                OnPropertyChanged();
+            }
+        }
+
+
+
         private Inventory.InventoryGroupCriteria _selectedInventoryGroupingCriterion;
         public string SelectedInventoryGroupingCriterion
         {
@@ -618,7 +635,7 @@ namespace InventoryCreator.ViewModel
         }
 
         //public ObservableCollection<PactResultSet> PactResults { get; set; }
-        public Dictionary<int, List<InventoryItem>>? PGsInventoryItemsDict { get; set; }
+        public Dictionary<int, List<InventoryItem>>? PeformanceGroupToInventoryItemDict { get; set; }
 
 
         private DamageState[,]? _selectedAnalysisDamageStatesMatrix;
@@ -653,12 +670,18 @@ namespace InventoryCreator.ViewModel
             set
             {
                 _selectedRealizationNumber = value;
-                _selectedRealizationNumberIndex = value > 0 ? RealizationNumber.ToList().FindIndex(n => n == SelectedRealizationNumber) : RealizationNumber.ToList().Last();
                 OnPropertyChanged();
+
+                _selectedRealizationNumberIndex = (value > 0)
+                    ? RealizationNumber.ToList().FindIndex(n => n == _selectedRealizationNumber)
+                    : RealizationNumber.ToList().Last();
+                
                 if (PactResultMatrix is not null && _selectedAnalysisDamageStatesMatrix is not null)
                 {
                     UpdateSelectedPerformanceGroupsDamageStates();
-                    UpdateRealizationResults();
+                    UpdateRealizationPgResultsList();
+                    UpdateAnalysisStatsPgValues();
+                    ColourEntitiesBy();
                 }
             }
         }
@@ -801,6 +824,10 @@ namespace InventoryCreator.ViewModel
 
         //TODO: try te precompute the dictionaries needed for the coloring
         //private readonly Dictionary<AnalysisRunResult, Dictionary<string, DamageState[]>> _analysisPerformanceGroupResults;
+        private Dictionary<string, int> PactPgToIntPg { get; set; } = new();
+
+        public Dictionary<int, string> IntPgToPactPg { get; set; } = new();
+
 
         private Dictionary<string, DamageState> _selectedAnalysisPerformanceGroupResult = new();
         public Dictionary<string, DamageState> SelectedAnalysisPerformanceGroupResult
@@ -810,25 +837,24 @@ namespace InventoryCreator.ViewModel
             {
                 _selectedAnalysisPerformanceGroupResult = value;
                 OnPropertyChanged();
-                ColourEntitiesByState();
+                //ColourEntitiesBy();
             }
         }
 
-        //public Dictionary<string, DamageState> SelectedAnalysisPerformanceGroupResult { get; set; }
 
-        //private PactResult _pactResult;
-        //public PactResult PactResult
-        //{
-        //    get { return _pactResult; }
-        //    set
-        //    {
-        //        _pactResult = value;
-        //        OnPropertyChanged();
-        //    }
+        private Dictionary<string, double>? _analysisStatsPerformanceGroupValue;
+        public Dictionary<string, double>? AnalysisStatsPerformanceGroupValue
+        {
+            get { return _analysisStatsPerformanceGroupValue; }
+            set
+            {
+                _analysisStatsPerformanceGroupValue = value;
+                OnPropertyChanged();
+                //ColourEntitiesBy();
+            }
+        }
 
-        //}
 
-        
         private int _pactResultProgress;
         public int PactResultProgress
         {
@@ -1477,6 +1503,18 @@ namespace InventoryCreator.ViewModel
                     AnalysisSeries.Add(analysis);
                 }
 
+                PactPgToIntPg.Clear();
+                foreach (string pgId in _pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupIdIndexes.Keys)
+                {
+                    bool hasXorY = pgId.Contains('X') || pgId.Contains('Y');
+                    int pgIdnum = hasXorY switch
+                    {
+                        true => Int32.Parse(pgId.Substring(0, pgId.Length - 1)),
+                        false => Int32.Parse(pgId),
+                    };
+                    PactPgToIntPg.Add(pgId, pgIdnum);
+                }
+                IntPgToPactPg = PactPgToIntPg.GroupBy(e => e.Value).ToDictionary(grp => grp.First().Value, grp => grp.First().Key);
                 TimeRegionCostFactor = _pactResultMatrix.PerformanceGroupResultMatrix.DateMultiplier * _pactResultMatrix.PerformanceGroupResultMatrix.RegionMultiplier;
                 ReplacePactResultObjects();
                 ComputeMafeIntervals();
@@ -1506,11 +1544,12 @@ namespace InventoryCreator.ViewModel
                     LossMafesStacked.Add(lossRangeLossMafe);
                 }
                 List<double[]> mafesStacked = LossMafesStacked.Select(l => l.LossStackedMafe).ToList();
-                (double area, double xAtFraction) = MathFunctions.ComputeCurveAreaAndFraction(lossRange, mafesStacked.First(), 0.85);
+                double rangeFraction = 0.85;
+                (double area, double xAtFraction) = MathFunctions.ComputeCurveAreaAndFraction(lossRange, mafesStacked.First(), rangeFraction);
                 double[] intensityAreas = LossMafes.Select(ll => MathFunctions.ComputeCurveArea(ll.LossRange, ll.LossMafe)).ToArray();
                 ExpectedAnnualLoss = area;
                 ExpectedAnnualLossInCurrency = area * RepairCostNormalizationConstant;
-                PlotLossMafe(lossRange, mafesStacked, intensityAreas, RepairCostNormalizationConstant, xAtFraction);
+                PlotLossMafe(lossRange, mafesStacked, intensityAreas, xAtFraction);
             }
         }
 
@@ -1591,7 +1630,11 @@ namespace InventoryCreator.ViewModel
 
         public void UpdatePerformanceGroupColours()
         {
-            List<int> pgNumbers = BuildingInventory!.BuildingComponents!.Select(i => i.PerformanceGroup).Distinct().OrderBy(n => n).ToList();
+            List<int> pgNumbers = BuildingInventory!.BuildingComponents!
+                .Select(i => i.PerformanceGroup)
+                .Distinct()
+                .OrderBy(n => n)
+                .ToList();
 
             int whiteColourNumb = 0;
             Dictionary<int, Color> colors = PerformanceGroupColor.GetRandomColoursFromPGNumbers(pgNumbers, whiteColourNumb);
@@ -1744,7 +1787,7 @@ namespace InventoryCreator.ViewModel
             if (pgNumbVM is not null)
             {
                 var numbs = SelectedItems!.Select(i => EntitiesPerformanceGroupNumbers![i]);
-                pgNumbVM.MaximumPGNumber = PGsInventoryItemsDict!.Keys.OrderByDescending(n => n).FirstOrDefault();
+                pgNumbVM.MaximumPGNumber = PeformanceGroupToInventoryItemDict!.Keys.OrderByDescending(n => n).FirstOrDefault();
                 pgNumbVM.SetAvailablePGNumbs(numbs);
                 pgNumbWindow.Show();
             }
@@ -1756,10 +1799,10 @@ namespace InventoryCreator.ViewModel
             {
                 _selectedAnalysisDamageStatesMatrix = PactResultMatrix.PerformanceGroupResultMatrix.DamageStates[SelectedAnalysisRun];
 
-                if (SelectedAnalysisRun.NumberOfRealizations + 1 != RealizationNumber.Count)
-                {
+                //if (SelectedAnalysisRun.NumberOfRealizations != RealizationNumber.Count)
+                //{
                     UpdateRealizationNumberList();
-                }
+                //}
 
                 PactPerformanceGroupsResults.TryGetValue(
                     SelectedAnalysisRun,
@@ -1771,8 +1814,8 @@ namespace InventoryCreator.ViewModel
                     UpdateAnalysisLossStatistics(PactSelectedAnalysisRunAllRealizationsResults);
                 }
 
-                UpdateSelectedPerformanceGroupsDamageStates();
-                UpdateRealizationResults();
+                //UpdateSelectedPerformanceGroupsDamageStates();
+                //UpdateRealizationResults();
                 //TODO: compute mean and median repair cost of each PG
                 //TODO: compute EAL for each PG
             }
@@ -1858,14 +1901,9 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        public void PlotLossMafe(double[] lossRange, List<double[]> mafesStacked, double[] intensityAreas, double normalizationConstant, double xAtFraction)
+        public void PlotLossMafe(double[] lossRange, List<double[]> mafesStacked, double[] intensityAreas, double xAtFraction)
         {
-            //string subtitle = $"Expected Annual Loss, EAL = {ExpectedAnnualLoss * normalizationConstant:C} ({ExpectedAnnualLoss:P2} RC)";
-
-            LossMafePlotModel = new PlotModel
-            {
-                Title = "Loss MAFE"
-            };
+            LossMafePlotModel = new PlotModel { Title = "Loss MAFE" };
 
             LossMafePlotModel.Legends.Add(new Legend()
             {
@@ -1919,7 +1957,7 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        public void UpdateRepairCost()
+        public void ComputeTotalRepairCost()
         {
             RealizationRepairCost = SelectedAnalysisPgResults.Select(r => r.RepairCost).Sum();
             RealizationRepairCostAdjusted = RealizationRepairCost * TimeRegionCostFactor;
@@ -1934,13 +1972,13 @@ namespace InventoryCreator.ViewModel
                 if (SelectedRealizationNumber != 0)
                 {
                     int realIndex = RealizationNumber.ToList().FindIndex(n => n == SelectedRealizationNumber);
-                    SelectedAnalysisPerformanceGroupResult = PactResultMatrix.GuidToDamageState(PactResultMatrix, _selectedAnalysisDamageStatesMatrix, realIndex);
+                    SelectedAnalysisPerformanceGroupResult = PactResultMatrix.PgIdToDamageState(PactResultMatrix, _selectedAnalysisDamageStatesMatrix, realIndex);
                 }
             }
         }
 
 
-        private void UpdateRealizationResults() //TODO: compute mean per each analysis and add method to display them. Compute time-based EAL contribution as well.
+        private void UpdateRealizationPgResultsList() //TODO: compute mean per each analysis and add method to display them. Compute time-based EAL contribution as well.
         {
             if (SelectedAnalysisRun is not null)
             {
@@ -1950,16 +1988,34 @@ namespace InventoryCreator.ViewModel
                     if (pgResults is not null)
                     {
                         SelectedAnalysisPgResults.Clear();
-                        foreach (IPerformanceGroupResult real in pgResults)
+                        foreach (IPerformanceGroupResult singlePgResult in pgResults)
                         {
-                            SelectedAnalysisPgResults.Add(real);
+                            SelectedAnalysisPgResults.Add(singlePgResult);
                         }
                         SelectedRealizationCollapsed = SelectedAnalysisRun.CollapseFailed[_selectedRealizationNumberIndex];
                         SelectedRealizationResDriftFailed = SelectedAnalysisRun.ResidualDriftFailed[_selectedRealizationNumberIndex];
-                        UpdateRepairCost();
+                        ComputeTotalRepairCost();
                     }
                 }
             }
+        }
+
+        private void UpdateAnalysisStatsPgValues()
+        {
+            Func<IPerformanceGroupResult, double>? criteria = ColorObjectsBy switch
+            {
+                Inventory.ObjectColorCriteria.ByRepairCost => ipgr => (double)ipgr.RepairCost,
+                Inventory.ObjectColorCriteria.ByRepairCostContribution => ipgr => (double)ipgr.TotalRepairCostContribution,
+                Inventory.ObjectColorCriteria.ByEal => ipgr => (double)ipgr.Eal,
+                Inventory.ObjectColorCriteria.ByEalContribution => ipgr => (double)ipgr.EalContribution,
+                _ => null,
+            };
+
+            AnalysisStatsPerformanceGroupValue = criteria switch
+            {
+                Func<IPerformanceGroupResult, double> => SelectedAnalysisPgResults.ToDictionary(ipgr => ipgr.Id, criteria),
+                _ => null,
+            };
         }
 
         //TODO: compute these once, and store them //Before that, colour elements by contribution (allow for grouping by storey, fragility)
@@ -1977,7 +2033,9 @@ namespace InventoryCreator.ViewModel
                     }
                     SelectedRealizationCollapsed = false;
                     SelectedRealizationResDriftFailed = false;
-                    UpdateRepairCost();
+                    ComputeTotalRepairCost();
+                    UpdateAnalysisStatsPgValues();
+                    ColourEntitiesBy();
                 }
             }
         }
@@ -1996,7 +2054,9 @@ namespace InventoryCreator.ViewModel
                     }
                     SelectedRealizationCollapsed = false;
                     SelectedRealizationResDriftFailed = false;
-                    UpdateRepairCost();
+                    ComputeTotalRepairCost();
+                    UpdateAnalysisStatsPgValues();
+                    ColourEntitiesBy();
                 }
             }
         }
@@ -2779,115 +2839,211 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        //public void ColourEntities(int analysisNum=5, int realizationNum=1)
-        //{
-        //    List<System.Tuple<IPersistEntity, int>> elementStates = new();
-        //    //List<IPersistEntity> entities = new();
-        //    if (PactResults is not null)
-        //    {
-        //        var selectedResults = PactResults.Where(e => e.AnalysisNumber == SelectedAnalysisRun.AnalysisNumber)
-        //                                         .Where(e => e.RealizationNumber == SelectedRealizationNumber);
-        //        foreach (var resultEntry in selectedResults)
-        //        {
-        //            string PGId = resultEntry.PerformanceGroupId;
-        //            int pgIdnum;
-        //            if (PGId.Contains("X") || PGId.Contains("Y"))
-        //            {
-        //                pgIdnum = Int32.Parse(PGId.Substring(0, PGId.Length-1));
-        //            }
-        //            else
-        //            {
-        //                pgIdnum = Int32.Parse(PGId);
-        //            }
-        //            int ds = resultEntry.DamageState;
-        //            InventoryItem item = BuildingInventory.BuildingComponents.Where(e => e.PerformanceGroup == pgIdnum).FirstOrDefault();
-        //            var element = Model.Instances[item.EntityLabel];
-        //            if (element is IPersistEntity entity)
-        //            {
-        //                elementStates.Add(Tuple.Create(entity, ds));
-        //            }
-                    
-        //        }
-        //        Dictionary<IPersistEntity, sbyte> elementsStates =
-        //            elementStates.OrderBy(x => x.Item2)
-                                 
-        //                         .ToDictionary(x => x.Item1,
-        //                                       x => (sbyte)x.Item2);
-        //        DrawingControl.ColorMesh(elementsStates);
-        //    }
-        //}
 
-        public void ColourEntitiesByState() //TODO: Extend this to colour components by percentage of cost.
+        public void ColourEntitiesBy()
         {
-            List<Tuple<IPersistEntity, DamageState>> elementStates = new();
-            List<IPersistEntity> elements = new();
-
-            if (PactResultMatrix is not null && PGsInventoryItemsDict is not null)
+            switch (ColorObjectsBy)
             {
-                foreach (var resultEntry in SelectedAnalysisPerformanceGroupResult)
-                {
-                    string pgId = resultEntry.Key;
-                    int pgIdnum;
-                    if (pgId.Contains('X') || pgId.Contains('Y'))
-                    {
-                        pgIdnum = Int32.Parse(pgId.Substring(0, pgId.Length - 1));
-                    }
-                    else
-                    {
-                        pgIdnum = Int32.Parse(pgId);
-                    }
-                    
-                    DamageState ds = resultEntry.Value;
+                case Inventory.ObjectColorCriteria.ByDamageState:
+                    ColourEntitiesByState();
+                    break;
+                case Inventory.ObjectColorCriteria.ByRepairCost:
+                    ColourEntitiesByPropertyValue();
+                    break;
+                case Inventory.ObjectColorCriteria.ByRepairCostContribution:
+                    ColourEntitiesByPropertyValue();
+                    break;
+                case Inventory.ObjectColorCriteria.ByEal:
+                    ColourEntitiesByPropertyValue();
+                    break;
+                case Inventory.ObjectColorCriteria.ByEalContribution:
+                    ColourEntitiesByPropertyValue();
+                    break;
+                default:
+                    break;
+            }
+        }
 
-                    if (PGsInventoryItemsDict!.TryGetValue(pgIdnum, out List<InventoryItem>? items))
+        public void ColourEntitiesByState()
+        {
+            Dictionary<IPersistEntity, int> entitiesValue = new();
+            List<IPersistEntity> currentPgEntities = new();
+
+            if (PactResultMatrix is not null && PeformanceGroupToInventoryItemDict is not null)
+            {
+                int pgIdNum;
+                int previousDs;
+                foreach ((string pgId, DamageState ds) in SelectedAnalysisPerformanceGroupResult)
+                {
+                    pgIdNum = PactPgToIntPg[pgId];
+
+                    if (PeformanceGroupToInventoryItemDict!.TryGetValue(pgIdNum, out List<InventoryItem>? items))
                     {
                         if (items is not null && items.Any())
                         {
-                            if (items.FirstOrDefault()!.ExpressType == "IfcCurtainWall")
-                            {
-                                foreach(var item in items)
-                                {
-                                    var curtainWall = GlobalIdIfcElements[item.GlobalId!] as IIfcCurtainWall;
-                                    if (curtainWall is not null)
-                                    {
-                                        var plates = ElementGeometry.GetIfcCurtainWallPlates(curtainWall);
-                                        if (plates is not null)
-                                        {
-                                            foreach (var plate in plates)
-                                            {
-                                                elements.Add(plate as IPersistEntity);
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            else
-                            {
-                                elements = items.Select(i => GlobalIdIfcElements[i.GlobalId!] as IPersistEntity).ToList();
-                            }
+                            //var curtainWalls = items.Where(i => i.ExpressType == "IfcCurtainWall");
+                            //if (curtainWalls.Any())
+                            //{
+                            //    foreach(var item in curtainWalls)
+                            //    {
+                            //        var curtainWall = GlobalIdIfcElements[item.GlobalId!] as IIfcCurtainWall;
+                            //        if (curtainWall is not null)
+                            //        {
+                            //            var plates = ElementGeometry.GetIfcCurtainWallPlates(curtainWall);
+                            //            if (plates is not null)
+                            //            {
+                            //                foreach (var plate in plates)
+                            //                {
+                            //                    currentPgElements.Add(plate as IPersistEntity);
+                            //                }
+                            //            }
+                            //        }
+                            //    }
+                            //    foreach(var item in items.Where(i => i.ExpressType != "IfcCurtainWall"))
+                            //    {
+                            //        currentPgElements.Add(GlobalIdIfcElements[item.GlobalId!] as IPersistEntity);
+                            //    }
+                            //}
+                            //else
+                            //{
+                            //    currentPgElements = items.Select(i => GlobalIdIfcElements[i.GlobalId!] as IPersistEntity).ToList();
+                            //}
+                            currentPgEntities.AddRange(GetEntitiesFromInventoryItems(items, GlobalIdIfcElements));
 
-                            foreach (var element in elements)
+                            //foreach (IPersistEntity entity in currentPgEntities)
+                            //{
+                            //    if (!entitiesValue.TryAdd(entity, pgPropValue))
+                            //    {
+                            //        pgPreviousPropValue = entitiesValue[entity];
+                            //        entitiesValue[entity] = Math.Max(pgPreviousPropValue, pgPropValue);
+                            //    }
+                            //}
+
+                            foreach (IPersistEntity entity in currentPgEntities)
                             {
-                                if (element is IPersistEntity entity)
+                                //if (element is IPersistEntity entity)
+                                //{
+                                    if (!entitiesValue.TryAdd(entity, (int)ds))
+                                    {
+                                        previousDs = entitiesValue[entity];
+                                        entitiesValue[entity] = Math.Max((int)previousDs, (int)ds);
+                                    }
+                                //}
+                            }
+                        }
+                    }
+                    currentPgEntities.Clear();
+                }
+                
+                //TODO: use the version of ColorMesh that takes in the category colors
+                DrawingControl.ColorMesh(entitiesValue);
+            }
+        }
+
+        public void ColourEntitiesByPropertyValue() //TODO: Extend this to colour components by percentage of cost.
+        {
+            Dictionary<IPersistEntity, double> entitiesValue = new();
+            List<IPersistEntity> currentPgEntities = new();
+
+            if (AnalysisStatsPerformanceGroupValue is not null && PeformanceGroupToInventoryItemDict is not null)
+            {
+                int pgIdNum;
+                double pgPropValue;
+                double pgPreviousPropValue;
+                foreach (var resultEntry in AnalysisStatsPerformanceGroupValue)
+                {
+                    pgIdNum = PactPgToIntPg[resultEntry.Key];
+                    pgPropValue = resultEntry.Value;
+
+                    if (PeformanceGroupToInventoryItemDict!.TryGetValue(pgIdNum, out List<InventoryItem>? items))
+                    {
+                        if (items is not null && items.Any())
+                        {
+                            currentPgEntities.AddRange(GetEntitiesFromInventoryItems(items, GlobalIdIfcElements));
+
+                            foreach (IPersistEntity entity in currentPgEntities)
+                            {
+                                if (!entitiesValue.TryAdd(entity, pgPropValue))
                                 {
-                                    elementStates.Add(Tuple.Create(entity, ds));
+                                    pgPreviousPropValue = entitiesValue[entity];
+                                    entitiesValue[entity] = Math.Max(pgPreviousPropValue, pgPropValue);
                                 }
                             }
                         }
                     }
-                    elements.Clear();
+                    currentPgEntities.Clear();
                 }
-
-                Dictionary<IPersistEntity, int> elementsStates =
-                    elementStates.GroupBy(x => x.Item1)
-                                 .Select(grp => Tuple.Create(grp.Key, grp.FirstOrDefault()!.Item2))
-                                 .OrderBy(x => x.Item2)
-                                 .ToDictionary(x => x.Item1,
-                                               x => (int)x.Item2);
-                
-                DrawingControl.ColorMesh(elementsStates);
+                //TODO: compute this in a different method, use objects that can be shown in a datagrid or listview
+                double[] propRange = entitiesValue.Select(e => e.Value).ToArray();
+                double max = propRange.Max();
+                double min = propRange.Min();
+                double interval = max - min;
+                Dictionary<int, (double RangeStart, double RangeEnd)> categories = new()
+                {
+                    {0, (min, min + 0.25*interval)},
+                    {1, (min + 0.25*interval, min + 0.50*interval)},
+                    {2, (min + 0.50*interval, min + 0.75*interval)},
+                    {3, (min + 0.75*interval, max)},
+                };
+                Dictionary<int, Color> categoriesColors = new()
+                {
+                    {0, Colors.Cyan },
+                    {1, Colors.Green},
+                    {2, Colors.Yellow},
+                    {3, Colors.Red},
+                };
+                Dictionary<IPersistEntity, int> entitiesCategories = new();
+                foreach (var entVal in entitiesValue)
+                {
+                    foreach (var cat in categories)
+                    {
+                        if (entVal.Value >= cat.Value.RangeStart && entVal.Value <= cat.Value.RangeEnd)
+                        {
+                            entitiesCategories.Add(entVal.Key, cat.Key);
+                            break;
+                        }
+                    }
+                }
+                DrawingControl.ColorMesh(categoriesColors, entitiesCategories);
             }
         }
+
+        
+        private static List<IPersistEntity> GetEntitiesFromInventoryItems(List<InventoryItem> items, Dictionary<string, IIfcElement> guidToIfcElementDict)
+        {
+            List<IPersistEntity> matchingEntities = new();
+
+            var curtainWallItems = items.Where(i => i.ExpressType == "IfcCurtainWall");
+
+            if (!curtainWallItems.Any())
+            {
+                matchingEntities.AddRange(items.Select(i => guidToIfcElementDict[i.GlobalId!] as IPersistEntity));
+            }
+            else
+            {
+                foreach (var item in curtainWallItems)
+                {
+                    var singleCurtainWall = guidToIfcElementDict[item.GlobalId!] as IIfcCurtainWall;
+                    if (singleCurtainWall is not null)
+                    {
+                        var plates = ElementGeometry.GetIfcCurtainWallPlates(singleCurtainWall);
+                        if (plates is not null)
+                        {
+                            matchingEntities.AddRange(plates);
+                        }
+                    }
+                }
+                if (curtainWallItems.Count() < items.Count)
+                {
+                    foreach (var item in items.Where(i => i.ExpressType != "IfcCurtainWall"))
+                    {
+                        matchingEntities.Add(guidToIfcElementDict[item.GlobalId!] as IPersistEntity);
+                    }
+                }
+            }
+            return matchingEntities;
+        }
+
 
         public void ColourEntitiesByPerformanceGroup()
         {
@@ -3443,7 +3599,7 @@ namespace InventoryCreator.ViewModel
         {
             if (BuildingInventory is not null && BuildingInventory.BuildingComponents is not null)
             {
-                PGsInventoryItemsDict = BuildingInventory.BuildingComponents.GroupBy(e => e.PerformanceGroup)
+                PeformanceGroupToInventoryItemDict = BuildingInventory.BuildingComponents.GroupBy(e => e.PerformanceGroup)
                                                                             .ToDictionary(grp => grp.Key,
                                                                                           grp => grp.ToList());
             }            

@@ -244,12 +244,12 @@ namespace PactHelper.Classes
             };
         }
 
-        public static Dictionary<string, DamageState> GuidToDamageState(PactResultMatrix pactResults, DamageState[,] damageStates, int realizationIndex)
+        public static Dictionary<string, DamageState> PgIdToDamageState(PactResultMatrix pactResults, DamageState[,] damageStates, int realizationIndex)
         {
             return pactResults.PerformanceGroupResultMatrix
                               .PerformanceGroupIdIndexes
-                              .ToDictionary(pgr => pgr.Key,
-                                            pgr => damageStates[pgr.Value, realizationIndex]);
+                              .ToDictionary(pgIdIndex => pgIdIndex.Key,
+                                            pgIdIndex => damageStates[pgIdIndex.Value, realizationIndex]);
         }
     }
 

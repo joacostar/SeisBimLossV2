@@ -270,6 +270,17 @@ namespace InventoryCreator.PerformanceModel
             ByPerformanceGroup
         }
 
+        //TODO: this does not really belong here
+        public enum ObjectColorCriteria
+        {
+            None,
+            ByDamageState,
+            ByRepairCost,
+            ByRepairCostContribution,
+            ByEal,
+            ByEalContribution
+        }
+
         private enum CartesianDimension
         {
             X, Y, Z

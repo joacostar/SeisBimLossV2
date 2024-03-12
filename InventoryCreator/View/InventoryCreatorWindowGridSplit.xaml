@@ -751,6 +751,7 @@
                                     <Separator/>
                                     <MenuItem Header="Show on inventory grid" Click="ShowSelectedItemsOnInventoryGrid"/>
                                     <MenuItem Header="Show on grouped inventory grid" Click="ShowSelectedItemsOnGroupedInventoryGrid"/>
+                                    <MenuItem Header="Show on Pact results data grid" Click="ShowSelectedItemsOnPactResultsGrid"/>
                                 </ContextMenu>
                             </xbim:DrawingControl3D.ContextMenu>
                         </xbim:DrawingControl3D>
@@ -833,20 +834,20 @@
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <Button Grid.Row="0" Grid.Column="0"
-                                                Content="Load Xml to Matrix"
-                                                Command="{Binding GetPactXmlResultsMatrixCommand}"/>
-                                        <ProgressBar Grid.Row="0" Grid.Column="1"
-                                                     Value="{Binding PactResultProgress, Mode=OneWay}"
-                                                     MaxHeight="10"
-                                                     Minimum="0"
-                                                     Maximum="100"
-                                                     Width="120"/>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Content="Load Xml to Matrix"
+                                                    Command="{Binding GetPactXmlResultsMatrixCommand}"/>
+                                            <ProgressBar Value="{Binding PactResultProgress, Mode=OneWay}"
+                                                         MaxHeight="10"
+                                                         Minimum="0"
+                                                         Maximum="100"
+                                                         Width="120"/>
+                                        </StackPanel>
+                                        
                                         <StackPanel Grid.Row="1" Grid.Column="0"
                                                     Orientation="Horizontal">
                                             <Label Content="Intensity: "/>
-                                            <ComboBox Grid.Row="1" Grid.Column="0"
-                                                      x:Name="analysisResultComboBox"
+                                            <ComboBox x:Name="analysisResultComboBox"
                                                       Width="150"
                                                       ItemsSource="{Binding AnalysisSeries}"
                                                       SelectedItem="{Binding SelectedAnalysisRun}"/>
@@ -858,12 +859,22 @@
                                                     Command="{Binding ComputeTimeBasedPgResultsCommand}"
                                                     CommandParameter="{Binding PactResultMatrix}"/>
                                         </StackPanel>
+                                        <StackPanel Grid.Row="0" Grid.Column="1"
+                                                    Orientation="Horizontal">
+                                            <Label Content="Colour by"/>
+                                            <ComboBox Width="150"
+                                                      ItemsSource="{Binding ColorByOptions}"
+                                                      SelectedValue="{Binding ColorObjectsBy}"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="1" Grid.Column="1"
+                                                    Orientation="Horizontal">
+                                            <Label Content="Realization"/>
+                                            <ComboBox x:Name="realizationNumberComboBox"
+                                                      Width="100"
+                                                      ItemsSource="{Binding RealizationNumber}"
+                                                      SelectedItem="{Binding SelectedRealizationNumber}"/>
+                                        </StackPanel>
                                         
-                                        <ComboBox Grid.Row="1" Grid.Column="1"
-                                                  x:Name="realizationNumberComboBox"
-                                                  Width="100"
-                                                  ItemsSource="{Binding RealizationNumber}"
-                                                  SelectedValue="{Binding SelectedRealizationNumber}"/>
                                         <StackPanel Grid.Row="2" Grid.Column="0">
                                             <StackPanel Orientation="Horizontal">
                                                 <Label Content="Mean repair cost = "/>
@@ -930,6 +941,7 @@
                                         <!--<DataGrid Grid.Row="4" Grid.ColumnSpan="2"
                                                   ItemsSource="{Binding SelectedAnalysisPgResults}"/>-->
                                         <DataGrid Grid.Row="4" Grid.ColumnSpan="2"
+                                                  x:Name="pactResultsDataGrid"
                                                   ItemsSource="{Binding SelectedAnalysisPgResults}"
                                                   AutoGenerateColumns="False">
                                             <DataGrid.Resources>
