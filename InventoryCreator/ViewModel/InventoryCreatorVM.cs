@@ -678,8 +678,8 @@ namespace InventoryCreator.ViewModel
                 
                 if (PactResultMatrix is not null && _selectedAnalysisDamageStatesMatrix is not null)
                 {
-                    UpdateSelectedPerformanceGroupsDamageStates();
                     UpdateRealizationPgResultsList();
+                    UpdateSelectedPerformanceGroupsDamageStates();
                     UpdateAnalysisStatsPgValues();
                     ColourEntitiesBy();
                 }
@@ -854,6 +854,9 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        //TODO: the idea was to make this general to store discrete categories or ranges
+        public ObservableCollection<ResultCategory<double>> ColoringCategories { get; set; } = new();
+
 
         private int _pactResultProgress;
         public int PactResultProgress
@@ -912,7 +915,19 @@ namespace InventoryCreator.ViewModel
 
         public Dictionary<AnalysisRunResult, double> MafeIntervals { get; set; } = new();
 
-        public LossRangeCdf SelectedAnalysisLossCdfs { get; set; }
+        //public LossRangeCdf SelectedAnalysisLossCdfs { get; set; }
+
+        private LossRangeCdf _selectedAnalysisLossCdfs;
+        public LossRangeCdf SelectedAnalysisLossCdfs
+        {
+            get { return _selectedAnalysisLossCdfs; }
+            set
+            {
+                _selectedAnalysisLossCdfs = value;
+                OnPropertyChanged();
+            }
+        }
+
 
         public ObservableCollection<LossRangeMafe> LossMafes { get; set; } = new();
 
@@ -1383,6 +1398,12 @@ namespace InventoryCreator.ViewModel
         public ICommand ColourEntitiesCommand
             => new RelayCommand(obj => ColourEntitiesByState(), obj => true);
 
+        public ICommand ColourEntitiesByCommand
+            => new RelayCommand(obj => ColourEntitiesBy(), obj => true);
+
+        public ICommand ReColourByCommand
+            => new RelayCommand(obj => ReColour(), obj => true);
+
         public ICommand ColourEntitiesByPerformanceGroupCommand
             => new RelayCommand(obj => ColourEntitiesByPerformanceGroup(), obj => true);
 
@@ -1801,7 +1822,7 @@ namespace InventoryCreator.ViewModel
 
                 //if (SelectedAnalysisRun.NumberOfRealizations != RealizationNumber.Count)
                 //{
-                    UpdateRealizationNumberList();
+                    
                 //}
 
                 PactPerformanceGroupsResults.TryGetValue(
@@ -1814,6 +1835,7 @@ namespace InventoryCreator.ViewModel
                     UpdateAnalysisLossStatistics(PactSelectedAnalysisRunAllRealizationsResults);
                 }
 
+                UpdateRealizationNumberList();
                 //UpdateSelectedPerformanceGroupsDamageStates();
                 //UpdateRealizationResults();
                 //TODO: compute mean and median repair cost of each PG
@@ -1972,7 +1994,8 @@ namespace InventoryCreator.ViewModel
                 if (SelectedRealizationNumber != 0)
                 {
                     int realIndex = RealizationNumber.ToList().FindIndex(n => n == SelectedRealizationNumber);
-                    SelectedAnalysisPerformanceGroupResult = PactResultMatrix.PgIdToDamageState(PactResultMatrix, _selectedAnalysisDamageStatesMatrix, realIndex);
+                    //SelectedAnalysisPerformanceGroupResult = PactResultMatrix.PgIdToDamageState(PactResultMatrix, _selectedAnalysisDamageStatesMatrix, realIndex);
+                    SelectedAnalysisPerformanceGroupResult = SelectedAnalysisPgResults.ToDictionary(p => p.Id, p => p.DamageState);
                 }
             }
         }
@@ -2839,6 +2862,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        
 
         public void ColourEntitiesBy()
         {
@@ -2862,6 +2886,13 @@ namespace InventoryCreator.ViewModel
                 default:
                     break;
             }
+        }
+
+        public void ReColour()
+        {
+            UpdateSelectedPerformanceGroupsDamageStates();
+            UpdateAnalysisStatsPgValues();
+            ColourEntitiesBy();
         }
 
         public void ColourEntitiesByState()
@@ -2978,33 +3009,34 @@ namespace InventoryCreator.ViewModel
                 double max = propRange.Max();
                 double min = propRange.Min();
                 double interval = max - min;
-                Dictionary<int, (double RangeStart, double RangeEnd)> categories = new()
+                
+                List<ResultCategory<double>> categories1 = new()
                 {
-                    {0, (min, min + 0.25*interval)},
-                    {1, (min + 0.25*interval, min + 0.50*interval)},
-                    {2, (min + 0.50*interval, min + 0.75*interval)},
-                    {3, (min + 0.75*interval, max)},
+                    new ResultCategory<double>(0, Colors.Cyan, min, min + 0.25*interval),
+                    new ResultCategory<double>(1, Colors.Green, min + 0.25*interval, min + 0.50*interval),
+                    new ResultCategory<double>(2, Colors.Yellow, min + 0.50*interval, min + 0.75*interval),
+                    new ResultCategory<double>(3, Colors.Red, min + 0.75*interval, max),
+
                 };
-                Dictionary<int, Color> categoriesColors = new()
+                ColoringCategories.Clear(); //TODO: make categories interactive
+                foreach(var cat in categories1)
                 {
-                    {0, Colors.Cyan },
-                    {1, Colors.Green},
-                    {2, Colors.Yellow},
-                    {3, Colors.Red},
+                    ColoringCategories.Add(cat);
                 };
+
                 Dictionary<IPersistEntity, int> entitiesCategories = new();
                 foreach (var entVal in entitiesValue)
                 {
-                    foreach (var cat in categories)
+                    foreach (var cat in categories1)
                     {
-                        if (entVal.Value >= cat.Value.RangeStart && entVal.Value <= cat.Value.RangeEnd)
+                        if (cat.ContainsValue(entVal.Value))
                         {
-                            entitiesCategories.Add(entVal.Key, cat.Key);
+                            entitiesCategories.Add(entVal.Key, cat.CategoryNumber);
                             break;
                         }
                     }
                 }
-                DrawingControl.ColorMesh(categoriesColors, entitiesCategories);
+                DrawingControl.ColorMesh(categories1.ToDictionary(c => c.CategoryNumber, c => c.CategoryColor), entitiesCategories);
             }
         }
 

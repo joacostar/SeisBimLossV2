@@ -13,6 +13,7 @@ using System.Windows.Threading;
 using HelixToolkit.Wpf;
 using InventoryCreator.PerformanceModel;
 using InventoryCreator.ViewModel;
+using PactHelper.Classes;
 using Xbim.Common.Geometry;
 using Xbim.Presentation;
 
@@ -160,10 +161,14 @@ namespace InventoryCreator.View
             var dataGrid = pactResultsDataGrid;
             dataGrid.SelectedItems.Clear();
 
-            //TODO: need something to connect entity selected, their pg number, and the pgId of a pact result object
+            
             InventoryCreatorVM.EntitySelectionToInventoryItems();
-            var items = InventoryCreatorVM.SelectedInventoryItems.Select(i => InventoryCreatorVM.SelectedAnalysisPgResults.Where(p => p.Id == InventoryCreatorVM.IntPgToPactPg[i.PerformanceGroup]));
-            ShowSelectedItemsOnDataGrid(dataGrid, items, false);
+            Func<InventoryItem, IPerformanceGroupResult, bool> matchingPgNumber = (i, p) => p.Id == InventoryCreatorVM.IntPgToPactPg[i.PerformanceGroup];
+            var items = InventoryCreatorVM.SelectedInventoryItems.SelectMany(i => InventoryCreatorVM.SelectedAnalysisPgResults.Where(p => matchingPgNumber(i,p)));
+            if (items is not null)
+            {
+                ShowSelectedItemsOnDataGrid(dataGrid, items, false);
+            }
 
             InventoryCreatorVM.UpdatingGUI = false;
         }

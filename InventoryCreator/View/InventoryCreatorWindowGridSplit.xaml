@@ -858,6 +858,8 @@
                                             <Button Content="Time-Based"
                                                     Command="{Binding ComputeTimeBasedPgResultsCommand}"
                                                     CommandParameter="{Binding PactResultMatrix}"/>
+                                            <Button Content="Re-Colour"
+                                                    Command="{Binding ReColourByCommand}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="0" Grid.Column="1"
                                                     Orientation="Horizontal">
@@ -940,7 +942,7 @@
                               ItemsSource="{Binding SelectedAnalysisPerformanceGroupResult}"/>-->
                                         <!--<DataGrid Grid.Row="4" Grid.ColumnSpan="2"
                                                   ItemsSource="{Binding SelectedAnalysisPgResults}"/>-->
-                                        <DataGrid Grid.Row="4" Grid.ColumnSpan="2"
+                                        <DataGrid Grid.Row="4" Grid.Column="0"
                                                   x:Name="pactResultsDataGrid"
                                                   ItemsSource="{Binding SelectedAnalysisPgResults}"
                                                   AutoGenerateColumns="False">
@@ -1035,6 +1037,8 @@
                                                                     CellStyle="{StaticResource percentCell}"/>
                                             </DataGrid.Columns>
                                         </DataGrid>
+                                        <DataGrid Grid.Row="4" Grid.Column="1"
+                                                  ItemsSource="{Binding ColoringCategories}"/>
                                     </Grid>
 
 
