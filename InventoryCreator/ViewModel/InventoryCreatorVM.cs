@@ -933,6 +933,8 @@ namespace InventoryCreator.ViewModel
 
         public ObservableCollection<IPerformanceGroupResult> SelectedAnalysisPgResults { get; set; } = new();
 
+        public ObservableCollection<IPerformanceGroupResult> TimeBasedAnalysisPgResults { get; set; } = new();
+
         private bool _resultsAreAggregated = false;
         public bool ResultsAreAggregated
         {
@@ -2130,23 +2132,37 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private void ComputeTimeBasedPgResults()
+        private void ComputeTimeBasedPgResults() //TODO: ifc elements for which there's no results should be colored white
         {
             if (PactResultMatrix is not null)
             {
-                var pgResults = ResultPostProcess.GetPactTimeBasedAnalysisResultsObjects(PactResultMatrix);
-                if (pgResults is not null)
+                if (!TimeBasedAnalysisPgResults.Any())
+                {
+                    var pgResults = ResultPostProcess.GetPactTimeBasedAnalysisResultsObjects(PactResultMatrix);
+                    if (pgResults is not null)
+                    {
+                        SelectedAnalysisPgResults.Clear();
+                        TimeBasedAnalysisPgResults.Clear();
+                        foreach (IPerformanceGroupResult real in pgResults)
+                        {
+                            SelectedAnalysisPgResults.Add(real);
+                            TimeBasedAnalysisPgResults.Add(real);
+                        }
+                        SelectedRealizationCollapsed = false;
+                        SelectedRealizationResDriftFailed = false;
+                        ComputeTotalRepairCost();
+                        UpdateAnalysisStatsPgValues();
+                        ColourEntitiesBy();
+                        ResultsAreAggregated = false;
+                    }
+                }
+                else
                 {
                     SelectedAnalysisPgResults.Clear();
-                    foreach (IPerformanceGroupResult real in pgResults)
+                    foreach (IPerformanceGroupResult real in TimeBasedAnalysisPgResults)
                     {
                         SelectedAnalysisPgResults.Add(real);
                     }
-                    SelectedRealizationCollapsed = false;
-                    SelectedRealizationResDriftFailed = false;
-                    ComputeTotalRepairCost();
-                    UpdateAnalysisStatsPgValues();
-                    ColourEntitiesBy();
                     ResultsAreAggregated = false;
                 }
             }
