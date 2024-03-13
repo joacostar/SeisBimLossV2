@@ -35,6 +35,7 @@ using Xbim.ModelGeometry.Scene;
 using Xbim.Presentation;
 using Xbim.Presentation.LayerStyling;
 using Xbim.Presentation.Overlay;
+using static InventoryCreator.PerformanceModel.ResultPostProcess;
 //using static System.Net.Mime.MediaTypeNames;
 
 namespace InventoryCreator.ViewModel
@@ -218,6 +219,23 @@ namespace InventoryCreator.ViewModel
 
         public static ObservableCollection<Inventory.ObjectColorCriteria> ColorByOptions
             => new(Enum.GetValues(typeof(Inventory.ObjectColorCriteria)).Cast<Inventory.ObjectColorCriteria>());
+
+
+        public static ObservableCollection<PgResultGroupCriterion> PgResultsGroupingCriteria
+            => new(Enum.GetValues(typeof(PgResultGroupCriterion)).Cast<PgResultGroupCriterion>());
+
+
+        private PgResultGroupCriterion _selectedPgResultGroupCriterion;
+        public PgResultGroupCriterion SelectedPgResultGroupCriterion
+        {
+            get { return _selectedPgResultGroupCriterion; }
+            set
+            {
+                _selectedPgResultGroupCriterion = value;
+                OnPropertyChanged();
+            }
+        }
+
 
 
         private Inventory.ObjectColorCriteria _colorObjectsBy = Inventory.ObjectColorCriteria.ByDamageState;
@@ -2085,6 +2103,15 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        public void GroupPgResultObjects()//TODO: add command for this, create button and bind
+        {
+            var groupedResults = SelectedAnalysisPgResults.ToList().GroupPgResultObjects(SelectedPgResultGroupCriterion);
+            SelectedAnalysisPgResults.Clear();
+            foreach (var groupedResult in groupedResults)
+            {
+                SelectedAnalysisPgResults.Add(groupedResult);
+            }
+        }
 
         public async void ProgressReporting(int progress, object status)
         {
@@ -2865,7 +2892,7 @@ namespace InventoryCreator.ViewModel
 
         
 
-        public void ColourEntitiesBy()
+        public void ColourEntitiesBy(bool redefineCategories = true)
         {
             switch (ColorObjectsBy)
             {
@@ -2873,27 +2900,27 @@ namespace InventoryCreator.ViewModel
                     ColourEntitiesByState();
                     break;
                 case Inventory.ObjectColorCriteria.ByRepairCost:
-                    ColourEntitiesByPropertyValue();
+                    ColourEntitiesByPropertyValue(redefineCategories);
                     break;
                 case Inventory.ObjectColorCriteria.ByRepairCostContribution:
-                    ColourEntitiesByPropertyValue();
+                    ColourEntitiesByPropertyValue(redefineCategories);
                     break;
                 case Inventory.ObjectColorCriteria.ByEal:
-                    ColourEntitiesByPropertyValue();
+                    ColourEntitiesByPropertyValue(redefineCategories);
                     break;
                 case Inventory.ObjectColorCriteria.ByEalContribution:
-                    ColourEntitiesByPropertyValue();
+                    ColourEntitiesByPropertyValue(redefineCategories);
                     break;
                 default:
                     break;
             }
         }
 
-        public void ReColour()
+        public void ReColour(bool redefineCategories = false)
         {
             UpdateSelectedPerformanceGroupsDamageStates();
             UpdateAnalysisStatsPgValues();
-            ColourEntitiesBy();
+            ColourEntitiesBy(redefineCategories);
         }
 
         public void ColourEntitiesByState()
@@ -2972,7 +2999,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        public void ColourEntitiesByPropertyValue() //TODO: Extend this to colour components by percentage of cost.
+        public void ColourEntitiesByPropertyValue(bool redefineCategories = true) //TODO: Extend this to colour components by percentage of cost.
         {
             Dictionary<IPersistEntity, double> entitiesValue = new();
             List<IPersistEntity> currentPgEntities = new();
@@ -3007,8 +3034,11 @@ namespace InventoryCreator.ViewModel
                 }
                 //TODO: compute this in a different method
                 double[] propRange = entitiesValue.Select(e => e.Value).ToArray();
-                
-                CreateCategories(propRange);
+
+                if (redefineCategories || !ColoringCategories.Any())
+                {
+                    CreateCategories(propRange);
+                }
 
                 Dictionary<IPersistEntity, int> entitiesCategories = new();
                 foreach (var entVal in entitiesValue)

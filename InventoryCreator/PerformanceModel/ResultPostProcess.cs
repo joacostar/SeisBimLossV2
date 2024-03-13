@@ -4,6 +4,7 @@ using PactHelper.Classes;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 
 namespace InventoryCreator.PerformanceModel
 {
@@ -163,18 +164,12 @@ namespace InventoryCreator.PerformanceModel
                     float quantity = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupQuantities[pgId];
 
                     float meanRepairCost = 0.0f;
-                    //float meanRepairCostContribution = 0.0f;
                     float realizationTotalRepairCost;
-                    //float realizationTotalRepairCostRatio;
 
                     for (int j = 0; j < realizationsCount; j++)
                     {
                         realizationTotalRepairCost = Enumerable.Range(0, pgCount).Select(i => repairCosts[i, j]).Sum();
-                        //realizationTotalRepairCostRatio = (realizationTotalRepairCost == 0.0f) ? 0.0f : 1 / realizationTotalRepairCost;
-
                         meanRepairCost += repairCosts[pgIndex, j] / realizationsCount;
-                        //meanRepairCostContribution += repairCosts[pgIndex, j] * realizationTotalRepairCostRatio / realizationsCount;
-
                         pgDamageStates.Add(damageStates[pgIndex, j]);
                     }
                     DamageState mostFrequentDamageState = pgDamageStates.GroupBy(d => d)
@@ -389,6 +384,95 @@ namespace InventoryCreator.PerformanceModel
             List<double> intervals = ComputeMafeIntervals(analysisMafes, startMafe, endMafe);
 
             return analysisSeries.Zip(intervals, (a, i) => (a, i)).ToDictionary(t => t.a, t => t.i);
+        }
+
+        public static T GetMostCommonValue<T>(this IEnumerable<IPerformanceGroupResult> results, Func<IPerformanceGroupResult, T> getProp)
+        {
+            return results.GroupBy(getProp).OrderByDescending(grp => grp.Count()).First().Key;
+        }
+
+        public static double ComputeMean(this IEnumerable<IPerformanceGroupResult> results, Func<IPerformanceGroupResult, double> getProp)
+        {
+            return results.Select(getProp).Sum() / results.Count();
+        }
+
+        public static IEnumerable<IPerformanceGroupResult> GroupPgResultObjects(this IEnumerable<IPerformanceGroupResult> results, PgResultGroupCriterion criterion)
+        {
+            Func<IPerformanceGroupResult, string> selector = criterion switch
+            {
+                PgResultGroupCriterion.ByFragilityId => p => p.FragilityId,
+                PgResultGroupCriterion.ByFragilityIdAndDir => p => p.FragilityId + "_" + p.Direction,
+                PgResultGroupCriterion.ByFragilityIdAndDirAndStorey => p => p.FragilityId + "_" + p.Direction + "_" + p.AnalysisStorey,
+                PgResultGroupCriterion.ByStorey => p => $"{p.AnalysisStorey}",
+                _ => p => p.Id
+            };
+            return results.First() switch
+            {
+                PerformanceGroupRealizationResult
+                => results.GroupBy(selector).Select(grp => grp.Cast<PerformanceGroupRealizationResult>().ToList().AggregateResults()),
+                PerformanceGroupAnalysisMeanResult
+                => results.GroupBy(selector).Select(grp => grp.Cast<PerformanceGroupAnalysisMeanResult>().ToList().AggregateResults()),
+                PerformanceGroupTimeBasedResult
+                => results.GroupBy(selector).Select(grp => grp.Cast<PerformanceGroupTimeBasedResult>().ToList().AggregateResults()),
+                _ => throw new NotImplementedException("IPerformanceGroupResult type not recognized.")
+            };
+        }
+
+        
+        public static IPerformanceGroupResult AggregateResults(this IEnumerable<PerformanceGroupRealizationResult> results)
+        {
+            return new PerformanceGroupRealizationResult
+            {
+                RealizationNumber = results.First().RealizationNumber,
+                Id = results.Select(i => i.ToString()).Aggregate("", (s, t) => s + " " + t),
+                FragilityId = results.GetMostCommonValue(p => p.FragilityId),
+                AnalysisStorey = results.GetMostCommonValue(p => p.AnalysisStorey),
+                Direction = results.GetMostCommonValue(p => p.Direction),
+                DamageState = results.GetMostCommonValue(p => p.DamageState),
+                UnitRepairCost = (float)results.ComputeMean(p => p.UnitRepairCost),
+                RepairCost = results.Select(p => p.RepairCost).Sum(),
+                TotalRepairCostContribution = results.Select(p => p.TotalRepairCostContribution).Sum(),
+                ReplacementCostContribution = results.Select(p => p.ReplacementCostContribution).Sum()
+            };
+        }
+
+        public static IPerformanceGroupResult AggregateResults(this IEnumerable<PerformanceGroupAnalysisMeanResult> results)
+        {
+            return new PerformanceGroupAnalysisMeanResult
+            {
+                Id = results.Select(i => i.ToString()).Aggregate("", (s, t) => s + " " + t),
+                FragilityId = results.GetMostCommonValue(p => p.FragilityId),
+                AnalysisStorey = results.GetMostCommonValue(p => p.AnalysisStorey),
+                Direction = results.GetMostCommonValue(p => p.Direction),
+                DamageState = results.GetMostCommonValue(p => p.DamageState),
+                UnitRepairCost = (float)results.ComputeMean(p => p.UnitRepairCost),
+                RepairCost = results.Select(p => p.RepairCost).Sum(),
+                TotalRepairCostContribution = results.Select(p => p.TotalRepairCostContribution).Sum(),
+                ReplacementCostContribution = results.Select(p => p.ReplacementCostContribution).Sum()
+            };
+        }
+
+        public static IPerformanceGroupResult AggregateResults(this IEnumerable<PerformanceGroupTimeBasedResult> results)
+        {
+            return new PerformanceGroupTimeBasedResult
+            {
+                Id = results.Select(i => i.ToString()).Aggregate("", (s, t) => s + " " + t),
+                FragilityId = results.GetMostCommonValue(p => p.FragilityId),
+                AnalysisStorey = results.GetMostCommonValue(p => p.AnalysisStorey),
+                Direction = results.GetMostCommonValue(p => p.Direction),
+                Eal = results.Select(p => p.Eal).Sum(),
+                EalContribution = results.Select(p => p.EalContribution).Sum()
+            };
+        }
+
+
+        public enum PgResultGroupCriterion
+        {
+            None,
+            ByFragilityId,
+            ByFragilityIdAndDir,
+            ByFragilityIdAndDirAndStorey,
+            ByStorey
         }
     }
 }

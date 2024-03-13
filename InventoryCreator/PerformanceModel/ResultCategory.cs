@@ -14,11 +14,11 @@ namespace InventoryCreator.PerformanceModel
         public T RangeStart { get; set; }
         public T RangeEnd { get; set; }
 
-        public ResultCategory(int number, Color color, T rangeStart, T rangeEnd) //TODO: this crashes the program because sometimes the ranges will just be zeroes
+        public ResultCategory(int number, Color color, T rangeStart, T rangeEnd)
         {
-            if (rangeStart.CompareTo(rangeEnd) == 0 && (rangeStart is double || rangeStart is float)){
-                throw new ArgumentException("Type must be enum or int");
-            }
+            //if (rangeStart.CompareTo(rangeEnd) == 0 && (rangeStart is double || rangeStart is float)){
+            //    throw new ArgumentException("Type must be enum or int");
+            //} //TODO: this crashes the program because sometimes the ranges will just be zeroes
             CategoryNumber = number;
             CategoryColor = color;
             RangeStart = rangeStart;
@@ -29,7 +29,7 @@ namespace InventoryCreator.PerformanceModel
         {
             if (discreteCategory is double || discreteCategory is float)
             {
-                throw new ArgumentException("Type must be enum or int");
+                throw new ArgumentException("Type must be enum or int to create discrete category.");
             }
             CategoryNumber = number;
             CategoryColor = color;

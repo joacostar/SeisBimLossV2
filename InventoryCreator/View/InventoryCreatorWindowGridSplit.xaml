@@ -867,6 +867,10 @@
                                             <ComboBox Width="150"
                                                       ItemsSource="{Binding ColorByOptions}"
                                                       SelectedValue="{Binding ColorObjectsBy}"/>
+                                            <Label Content="Aggregate by"/>
+                                            <ComboBox Width="150"
+                                                      ItemsSource="{Binding PgResultsGroupingCriteria}"
+                                                      SelectedValue="{Binding SelectedPgResultGroupCriterion}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="1" Grid.Column="1"
                                                     Orientation="Horizontal">
@@ -1038,16 +1042,44 @@
                                             </DataGrid.Columns>
                                         </DataGrid>
                                         <DataGrid Grid.Row="4" Grid.Column="1"
-                                                  ItemsSource="{Binding ColoringCategories}"
+                                                  ItemsSource="{Binding ColoringCategories, Mode=TwoWay}"
                                                   AutoGenerateColumns="False">
+                                            <DataGrid.Resources>
+                                                <Style TargetType="DataGridColumnHeader">
+                                                    <Setter Property="ContentTemplate">
+                                                        <Setter.Value>
+                                                            <DataTemplate>
+                                                                <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                                                            </DataTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                    <Setter Property="FontSize" Value="10"/>
+                                                    <Setter Property="Foreground" Value="#162E44"/>
+                                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                                    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                                </Style>
+                                                <Style TargetType="DataGridCell"
+                                                       x:Key="categoryColorCell">
+                                                    <Setter Property="ContentTemplate">
+                                                        <Setter.Value>
+                                                            <DataTemplate>
+                                                                <xctk:ColorPicker SelectedColor="{Binding CategoryColor, Mode=TwoWay}"
+                                                                                  Width="50"/>
+                                                            </DataTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </Style>
+                                            </DataGrid.Resources>
                                             <DataGrid.Columns>
                                                 <DataGridTextColumn Header="Category Num"
                                                                     Binding="{Binding CategoryNumber}"/>
-                                                <DataGridTextColumn Header="Color"/>
+                                                <DataGridTextColumn Header="Color"
+                                                                    Binding="{Binding CategoryColor, Mode=TwoWay}"
+                                                                    CellStyle="{StaticResource categoryColorCell}"/>
                                                 <DataGridTextColumn Header="Start"
-                                                                    Binding="{Binding RangeStart, StringFormat={}{:F4}}"/>
+                                                                    Binding="{Binding RangeStart, StringFormat={}{0:F4}}"/>
                                                 <DataGridTextColumn Header="End"
-                                                                    Binding="{Binding RangeEnd, StringFormat={}{:F4}}"/>
+                                                                    Binding="{Binding RangeEnd, StringFormat={}{0:F4}}"/>
                                             </DataGrid.Columns>
                                         </DataGrid>
                                        
