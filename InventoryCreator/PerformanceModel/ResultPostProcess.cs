@@ -421,10 +421,10 @@ namespace InventoryCreator.PerformanceModel
         
         public static IPerformanceGroupResult AggregateResults(this IEnumerable<PerformanceGroupRealizationResult> results)
         {
-            return new PerformanceGroupRealizationResult
+            return new PerformanceGroupRealizationResultGroup
             {
                 RealizationNumber = results.First().RealizationNumber,
-                Id = results.Select(i => i.ToString()).Aggregate("", (s, t) => s + " " + t),
+                Id = results.Select(i => i.Id).Aggregate("", (s, t) => s + " " + t),
                 FragilityId = results.GetMostCommonValue(p => p.FragilityId),
                 AnalysisStorey = results.GetMostCommonValue(p => p.AnalysisStorey),
                 Direction = results.GetMostCommonValue(p => p.Direction),
@@ -432,15 +432,16 @@ namespace InventoryCreator.PerformanceModel
                 UnitRepairCost = (float)results.ComputeMean(p => p.UnitRepairCost),
                 RepairCost = results.Select(p => p.RepairCost).Sum(),
                 TotalRepairCostContribution = results.Select(p => p.TotalRepairCostContribution).Sum(),
-                ReplacementCostContribution = results.Select(p => p.ReplacementCostContribution).Sum()
+                ReplacementCostContribution = results.Select(p => p.ReplacementCostContribution).Sum(),
+                Ids = results.Select(i => i.Id).ToList()
             };
         }
 
         public static IPerformanceGroupResult AggregateResults(this IEnumerable<PerformanceGroupAnalysisMeanResult> results)
         {
-            return new PerformanceGroupAnalysisMeanResult
+            return new PerformanceGroupAnalysisMeanResultGroup
             {
-                Id = results.Select(i => i.ToString()).Aggregate("", (s, t) => s + " " + t),
+                Id = results.Select(i => i.Id).Aggregate("", (s, t) => s + " " + t),
                 FragilityId = results.GetMostCommonValue(p => p.FragilityId),
                 AnalysisStorey = results.GetMostCommonValue(p => p.AnalysisStorey),
                 Direction = results.GetMostCommonValue(p => p.Direction),
@@ -448,20 +449,22 @@ namespace InventoryCreator.PerformanceModel
                 UnitRepairCost = (float)results.ComputeMean(p => p.UnitRepairCost),
                 RepairCost = results.Select(p => p.RepairCost).Sum(),
                 TotalRepairCostContribution = results.Select(p => p.TotalRepairCostContribution).Sum(),
-                ReplacementCostContribution = results.Select(p => p.ReplacementCostContribution).Sum()
+                ReplacementCostContribution = results.Select(p => p.ReplacementCostContribution).Sum(),
+                Ids = results.Select(i => i.Id).ToList()
             };
         }
 
         public static IPerformanceGroupResult AggregateResults(this IEnumerable<PerformanceGroupTimeBasedResult> results)
         {
-            return new PerformanceGroupTimeBasedResult
+            return new PerformanceGroupTimeBasedResultGroup
             {
-                Id = results.Select(i => i.ToString()).Aggregate("", (s, t) => s + " " + t),
+                Id = results.Select(i => i.Id).Aggregate("", (s, t) => s + " " + t),
                 FragilityId = results.GetMostCommonValue(p => p.FragilityId),
                 AnalysisStorey = results.GetMostCommonValue(p => p.AnalysisStorey),
                 Direction = results.GetMostCommonValue(p => p.Direction),
                 Eal = results.Select(p => p.Eal).Sum(),
-                EalContribution = results.Select(p => p.EalContribution).Sum()
+                EalContribution = results.Select(p => p.EalContribution).Sum(),
+                Ids = results.Select(i => i.Id).ToList()
             };
         }
 

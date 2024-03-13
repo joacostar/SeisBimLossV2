@@ -848,7 +848,7 @@
                                                     Orientation="Horizontal">
                                             <Label Content="Intensity: "/>
                                             <ComboBox x:Name="analysisResultComboBox"
-                                                      Width="150"
+                                                      Width="120"
                                                       ItemsSource="{Binding AnalysisSeries}"
                                                       SelectedItem="{Binding SelectedAnalysisRun}"/>
                                             <Separator BorderThickness="1"/>
@@ -858,8 +858,10 @@
                                             <Button Content="Time-Based"
                                                     Command="{Binding ComputeTimeBasedPgResultsCommand}"
                                                     CommandParameter="{Binding PactResultMatrix}"/>
-                                            <Button Content="Re-Colour"
+                                            <Button Content="Recolour"
                                                     Command="{Binding ReColourByCommand}"/>
+                                            <Button Content="Recolour/Refresh Cat."
+                                                    Command="{Binding ReColourReDoCategoriesCommand}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="0" Grid.Column="1"
                                                     Orientation="Horizontal">
@@ -868,9 +870,12 @@
                                                       ItemsSource="{Binding ColorByOptions}"
                                                       SelectedValue="{Binding ColorObjectsBy}"/>
                                             <Label Content="Aggregate by"/>
-                                            <ComboBox Width="150"
+                                            <ComboBox Width="100"
                                                       ItemsSource="{Binding PgResultsGroupingCriteria}"
                                                       SelectedValue="{Binding SelectedPgResultGroupCriterion}"/>
+                                            <Button Content="Aggr."
+                                                    Command="{Binding GroupPgResultObjectsCommand}"
+                                                    CommandParameter="{Binding SelectedPgResultGroupCriterion}"/>
                                         </StackPanel>
                                         <StackPanel Grid.Row="1" Grid.Column="1"
                                                     Orientation="Horizontal">
@@ -975,7 +980,9 @@
 
                                                 <Style TargetType="DataGridCell" x:Key="idCell">
                                                     <Setter Property="FontSize" Value="12"/>
-                                                    <Setter Property="Foreground" Value="#1B73C1"/>
+                                                    <Setter Property="Foreground" Value="#C11B65"/>
+                                                    <Setter Property="MaxWidth" Value="200"/>
+                                                    <Setter Property="TextBlock.TextWrapping" Value="WrapWithOverflow"/>
                                                 </Style>
 
                                                 <Style TargetType="DataGridCell" x:Key="propertyCell">
@@ -1009,7 +1016,8 @@
                                             </DataGrid.Resources>
                                             <DataGrid.Columns>
                                                 <DataGridTextColumn Header="Realization"
-                                                                    Binding="{Binding RealizationNumber}"/>
+                                                                    Binding="{Binding RealizationNumber}"
+                                                                    CellStyle="{StaticResource integerCell}"/>
                                                 <DataGridTextColumn Header="PG Id"
                                                                     Binding="{Binding Id}"
                                                                     CellStyle="{StaticResource idCell}"/>

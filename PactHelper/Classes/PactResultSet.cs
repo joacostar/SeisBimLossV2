@@ -308,7 +308,8 @@ namespace PactHelper.Classes
         public float Eal { get; set; }
         public float EalContribution { get; set; }
     }
-    
+
+
     public class PerformanceGroupRealizationResult : IPerformanceGroupResult
     {
         public object? RealizationNumber { get; set; }
@@ -323,6 +324,11 @@ namespace PactHelper.Classes
         public float ReplacementCostContribution { get; set; }
         public float Eal { get => 0; set => throw new NotImplementedException(); }
         public float EalContribution { get => 0; set => throw new NotImplementedException(); }
+    }
+
+    public interface IPerformanceGroupResultGroup : IPerformanceGroupResult
+    {
+        public List<string> Ids { get; set; }
     }
 
     public class PerformanceGroupAnalysisMeanResult : IPerformanceGroupResult
@@ -356,6 +362,21 @@ namespace PactHelper.Classes
         public float ReplacementCostContribution { get => 0; set => throw new NotImplementedException(); }
         public float Eal { get; set; }
         public float EalContribution { get; set; }        
+    }
+
+    public class PerformanceGroupRealizationResultGroup : PerformanceGroupRealizationResult, IPerformanceGroupResultGroup
+    {
+        public List<string> Ids { get; set; }
+    }
+
+    public class PerformanceGroupAnalysisMeanResultGroup : PerformanceGroupAnalysisMeanResult, IPerformanceGroupResultGroup
+    {
+        public List<string> Ids { get; set; }
+    }
+
+    public class PerformanceGroupTimeBasedResultGroup : PerformanceGroupTimeBasedResult, IPerformanceGroupResultGroup
+    {
+        public List<string> Ids { get; set; }
     }
 
 

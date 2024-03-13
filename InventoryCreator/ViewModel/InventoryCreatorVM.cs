@@ -701,6 +701,7 @@ namespace InventoryCreator.ViewModel
                     UpdateSelectedPerformanceGroupsDamageStates();
                     UpdateAnalysisStatsPgValues();
                     ColourEntitiesBy();
+                    ResultsAreAggregated = false;
                 }
             }
         }
@@ -931,6 +932,18 @@ namespace InventoryCreator.ViewModel
         private Dictionary<int, List<IPerformanceGroupResult>> PactSelectedAnalysisRunAllRealizationsResults { get; set; } = new();
 
         public ObservableCollection<IPerformanceGroupResult> SelectedAnalysisPgResults { get; set; } = new();
+
+        private bool _resultsAreAggregated = false;
+        public bool ResultsAreAggregated
+        {
+            get { return _resultsAreAggregated; }
+            set
+            {
+                _resultsAreAggregated = value;
+                OnPropertyChanged();
+            }
+        }
+
 
         public Dictionary<AnalysisRunResult, double> MafeIntervals { get; set; } = new();
 
@@ -1403,6 +1416,9 @@ namespace InventoryCreator.ViewModel
         public ICommand ComputeTimeBasedPgResultsCommand
             => new RelayCommand(obj => ComputeTimeBasedPgResults(), obj => obj is not null);
 
+        public ICommand GroupPgResultObjectsCommand
+            => new RelayCommand(obj => GroupPgResultObjects(), obj => !ResultsAreAggregated);
+
         //public ICommand GetPactXmlResultsCommand
         //    => new RelayCommand(obj => LoadPactXmlResults(), obj => true);
 
@@ -1422,6 +1438,9 @@ namespace InventoryCreator.ViewModel
 
         public ICommand ReColourByCommand
             => new RelayCommand(obj => ReColour(), obj => true);
+
+        public ICommand ReColourReDoCategoriesCommand
+            => new RelayCommand(obj => ReColour(true), obj => true);
 
         public ICommand ColourEntitiesByPerformanceGroupCommand
             => new RelayCommand(obj => ColourEntitiesByPerformanceGroup(), obj => true);
@@ -2044,20 +2063,48 @@ namespace InventoryCreator.ViewModel
 
         private void UpdateAnalysisStatsPgValues()
         {
-            Func<IPerformanceGroupResult, double>? criteria = ColorObjectsBy switch
+            if (SelectedAnalysisPgResults.First() is IPerformanceGroupResultGroup)
             {
-                Inventory.ObjectColorCriteria.ByRepairCost => ipgr => (double)ipgr.RepairCost,
-                Inventory.ObjectColorCriteria.ByRepairCostContribution => ipgr => (double)ipgr.TotalRepairCostContribution,
-                Inventory.ObjectColorCriteria.ByEal => ipgr => (double)ipgr.Eal,
-                Inventory.ObjectColorCriteria.ByEalContribution => ipgr => (double)ipgr.EalContribution,
-                _ => null,
-            };
+                Func<IPerformanceGroupResultGroup, double>? criteria = ColorObjectsBy switch
+                {
+                    Inventory.ObjectColorCriteria.ByRepairCost => ipgr => (double)ipgr.RepairCost,
+                    Inventory.ObjectColorCriteria.ByRepairCostContribution => ipgr => (double)ipgr.TotalRepairCostContribution,
+                    Inventory.ObjectColorCriteria.ByEal => ipgr => (double)ipgr.Eal,
+                    Inventory.ObjectColorCriteria.ByEalContribution => ipgr => (double)ipgr.EalContribution,
+                    _ => null,
+                };
+                if (criteria is not null)
+                {
+                    Dictionary<List<string>, double> aggregatedResultsDict = SelectedAnalysisPgResults.Cast<IPerformanceGroupResultGroup>().ToDictionary(ipgr => ipgr.Ids, criteria);
 
-            AnalysisStatsPerformanceGroupValue = criteria switch
+                    AnalysisStatsPerformanceGroupValue = new Dictionary<string, double>();
+
+                    foreach ((List<string> ids, double result) in aggregatedResultsDict)
+                    {
+                        foreach (string id in ids)
+                        {
+                            AnalysisStatsPerformanceGroupValue.Add(id, result);
+                        }
+                    }
+                }                
+            }
+            else
             {
-                Func<IPerformanceGroupResult, double> => SelectedAnalysisPgResults.ToDictionary(ipgr => ipgr.Id, criteria),
-                _ => null,
-            };
+                Func<IPerformanceGroupResult, double>? criteria = ColorObjectsBy switch
+                {
+                    Inventory.ObjectColorCriteria.ByRepairCost => ipgr => (double)ipgr.RepairCost,
+                    Inventory.ObjectColorCriteria.ByRepairCostContribution => ipgr => (double)ipgr.TotalRepairCostContribution,
+                    Inventory.ObjectColorCriteria.ByEal => ipgr => (double)ipgr.Eal,
+                    Inventory.ObjectColorCriteria.ByEalContribution => ipgr => (double)ipgr.EalContribution,
+                    _ => null,
+                };
+
+                AnalysisStatsPerformanceGroupValue = criteria switch
+                {
+                    Func<IPerformanceGroupResult, double> => SelectedAnalysisPgResults.ToDictionary(ipgr => ipgr.Id, criteria),
+                    _ => null,
+                };
+            }
         }
 
         //TODO: compute these once, and store them //Before that, colour elements by contribution (allow for grouping by storey, fragility)
@@ -2078,6 +2125,7 @@ namespace InventoryCreator.ViewModel
                     ComputeTotalRepairCost();
                     UpdateAnalysisStatsPgValues();
                     ColourEntitiesBy();
+                    ResultsAreAggregated = false;
                 }
             }
         }
@@ -2099,6 +2147,7 @@ namespace InventoryCreator.ViewModel
                     ComputeTotalRepairCost();
                     UpdateAnalysisStatsPgValues();
                     ColourEntitiesBy();
+                    ResultsAreAggregated = false;
                 }
             }
         }
@@ -2111,6 +2160,7 @@ namespace InventoryCreator.ViewModel
             {
                 SelectedAnalysisPgResults.Add(groupedResult);
             }
+            ResultsAreAggregated = true;
         }
 
         public async void ProgressReporting(int progress, object status)
