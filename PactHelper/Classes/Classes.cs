@@ -432,7 +432,7 @@ namespace PactHelper.Classes
     public class PerformanceGroup
     {
         
-        public string Id { get; set; }
+        public string Id { get; set; } = string.Empty;
 
         [XmlIgnore]
         public int Storey { get; set; }
@@ -444,7 +444,7 @@ namespace PactHelper.Classes
         public double Quantity { get; set; }
 
         [XmlElement(ElementName = "PopulationModelName")]
-        public string PopulationModelName { get; set; }
+        public string PopulationModelName { get; set; } = string.Empty;
 
         [XmlElement(ElementName = "QuantityUncertainty")]
         public double QuantityUncertainty { get; set; }
@@ -453,18 +453,18 @@ namespace PactHelper.Classes
         public double Correlation { get; set; }
 
         [XmlElement(ElementName = "EDPGroupName")]
-        public string EDPGroupName { get; set; }
+        public string EdpGroupName { get; set; } = string.Empty;
 
         [XmlElement(ElementName = "FragilityType")]
-        public string FragilityType { get; set; }
+        public string FragilityType { get; set; } = string.Empty;
     }
         
 
     [XmlRoot(ElementName = "EDPArray")]
-    public class EDPArray
+    public class EdpArray
     {
         [XmlIgnore]
-        public string AnalysisName { get; set; }
+        public string AnalysisName { get; set; } = string.Empty;
 
         [XmlIgnore]
         public PlanDirection Direction { get; set; }
@@ -476,23 +476,23 @@ namespace PactHelper.Classes
         public int NumEntries { get; set; }
 
         [XmlElement(ElementName = "EDPTypeName")]
-        public string EDPTypeName { get; set; }
+        public string EdpTypeName { get; set; } = string.Empty;
 
         [XmlElement(ElementName = "DispersionValue")]
         public double DispersionValue { get; set; }
 
         [XmlElement(ElementName = "EDPGroupName")]
-        public string EDPGroupName { get; set; }
-        
-        private IEnumerable<double[]> _array;
+        public string EdpGroupName { get; set; } = string.Empty;
+
+        private List<double[]> _array;
 
         [XmlIgnore]
-        public IEnumerable<double[]> Array
+        public List<double[]> Array
         {
             get { return _array; }
             set
             {
-                if (value is IEnumerable<double[]> listArray && listArray is not null)
+                if (value is List<double[]> listArray && listArray is not null)
                 {
                     if (listArray.FirstOrDefault() is not null)
                     {
@@ -513,32 +513,26 @@ namespace PactHelper.Classes
 
 
         [XmlElement(ElementName = "ArrayValues")]
-        public string ArrayValues { get; set; }
+        public string ArrayValues { get; set; } = string.Empty;
 
-        public static string ArrayToString(IEnumerable<double[]> array)
+        public static string ArrayToString(List<double[]> array)
         {
             StringBuilder arrayBuilder = new();
             StringBuilder rowBuilder = new();
             if (array.FirstOrDefault() is double[] firstElement)
             {
-                int ncols = firstElement!.Length;
+                int numCols = firstElement!.Length;
                 foreach (double[] row in array)
                 {
-                    for (int j = 0; j < ncols; j++)
+                    rowBuilder.Append($"{row[0]}"); // j = 0
+                    for (int j = 1; j < numCols; j++)
                     {
-                        if (j == 0)
-                        {
-                            rowBuilder.Append($"{row[j]}");
-                        }
-                        else
-                        {
-                            rowBuilder.Append($",{row[j]}");
-                        }
+                        rowBuilder.Append($",{row[j]}");
                     }
                     arrayBuilder.AppendLine(rowBuilder.ToString());
                     rowBuilder.Clear();
                 }
-                return arrayBuilder.ToString();
+                return arrayBuilder.ToString().Trim();
             }
             else
             {
@@ -547,31 +541,24 @@ namespace PactHelper.Classes
             
         }
 
-        public static string ArrayToString(double[,] array)
-        {
-            StringBuilder arrayBuilder = new StringBuilder();
-            StringBuilder rowBuilder = new StringBuilder();
-            int nrows = array.GetLength(0);
-            int ncols = array.GetLength(1);
-            for (int i = 0; i < nrows; i++)
-            {
-                for (int j = 0; j < ncols; j++)
-                {
-                    if (j == 0)
-                    {
-                        rowBuilder.Append($"{array[i, j]}");
-                    }
-                    else
-                    {
-                        rowBuilder.Append($",{array[i, j]}");
-                    }
-                    
-                }
-                arrayBuilder.AppendLine( rowBuilder.ToString() );
-                rowBuilder.Clear();
-            }
-            return arrayBuilder.ToString();
-        }
+        //public static string ArrayToString(double[,] array)
+        //{
+        //    StringBuilder arrayBuilder = new();
+        //    StringBuilder rowBuilder = new();
+        //    int numRows = array.GetLength(0);
+        //    int numCols = array.GetLength(1);
+        //    for (int i = 0; i < numRows; i++)
+        //    {
+        //        rowBuilder.Append($"{array[i, 0]}"); // j = 0
+        //        for (int j = 1; j < numCols; j++)
+        //        {
+        //            rowBuilder.Append($",{array[i, j]}");
+        //        }
+        //        arrayBuilder.AppendLine( rowBuilder.ToString() );
+        //        rowBuilder.Clear();
+        //    }
+        //    return arrayBuilder.ToString();
+        //}
 
     }
 
@@ -580,7 +567,7 @@ namespace PactHelper.Classes
     public class ResidualDriftEDPs
     {
         [XmlElement(ElementName = "EDPArray")]
-        public EDPArray EDPArray { get; set; }
+        public EdpArray EdpArray { get; set; }
     }
 
 

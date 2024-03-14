@@ -26,6 +26,7 @@ using System.Windows.Controls.Ribbon.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
+using System.Xml;
 using Xbim.Common;
 using Xbim.Common.Geometry;
 using Xbim.Common.Metadata;
@@ -35,7 +36,7 @@ using Xbim.ModelGeometry.Scene;
 using Xbim.Presentation;
 using Xbim.Presentation.LayerStyling;
 using Xbim.Presentation.Overlay;
-using static InventoryCreator.PerformanceModel.ResultPostProcess;
+//using static InventoryCreator.PerformanceModel.ResultPostProcess;
 //using static System.Net.Mime.MediaTypeNames;
 
 namespace InventoryCreator.ViewModel
@@ -52,8 +53,7 @@ namespace InventoryCreator.ViewModel
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
-
-        //TODO: hardcoded results here; add user input to select files
+        
         private string _nodeOutputFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\python\node_output_df.csv";
         public string NodeOutputFile
         {
@@ -156,6 +156,18 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        private List<AnalysisSeriesNameMap> _structuralAnalysisToPactSeriesName = new();
+        public List<AnalysisSeriesNameMap> StructuralAnalysisToPactSeriesName
+        {
+            get { return _structuralAnalysisToPactSeriesName; }
+            set
+            {
+                _structuralAnalysisToPactSeriesName = value;
+                OnPropertyChanged();
+            }
+        }
+
+
 
         private MasterInventory? _masterInventory;
         public MasterInventory? MasterInventory
@@ -221,12 +233,12 @@ namespace InventoryCreator.ViewModel
             => new(Enum.GetValues(typeof(Inventory.ObjectColorCriteria)).Cast<Inventory.ObjectColorCriteria>());
 
 
-        public static ObservableCollection<PgResultGroupCriterion> PgResultsGroupingCriteria
-            => new(Enum.GetValues(typeof(PgResultGroupCriterion)).Cast<PgResultGroupCriterion>());
+        public static ObservableCollection<ResultPostProcess.PgResultGroupCriterion> PgResultsGroupingCriteria
+            => new(Enum.GetValues(typeof(ResultPostProcess.PgResultGroupCriterion)).Cast<ResultPostProcess.PgResultGroupCriterion>());
 
 
-        private PgResultGroupCriterion _selectedPgResultGroupCriterion;
-        public PgResultGroupCriterion SelectedPgResultGroupCriterion
+        private ResultPostProcess.PgResultGroupCriterion _selectedPgResultGroupCriterion;
+        public ResultPostProcess.PgResultGroupCriterion SelectedPgResultGroupCriterion
         {
             get { return _selectedPgResultGroupCriterion; }
             set
@@ -646,8 +658,8 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        private ObservableCollection<EDPArray> _edpArrays = new();
-        public ObservableCollection<EDPArray> EdpArrays
+        private ObservableCollection<EdpArray> _edpArrays = new();
+        public ObservableCollection<EdpArray> EdpArrays
         {
             get { return _edpArrays; }
             set { _edpArrays = value; }
@@ -1390,12 +1402,22 @@ namespace InventoryCreator.ViewModel
                                 obj => obj is not null && EdpArrays.Count > 0);
 
         public ICommand WriteToPactInputFileCommand
-            => new RelayCommand(obj => PactInputGen.WriteToPactFile(PerformanceGroups.Where(pg => pg.EDPGroupName != "None"), EdpArrays, PactBaseInputFile),
+            => new RelayCommand(obj => PactInputGen.WriteToPactFile(PerformanceGroups.Where(pg => pg.EdpGroupName != "None"), EdpArrays, PactBaseInputFile),
                                 obj => obj is not null && EdpArrays.Count > 0);
 
         
         public ICommand LoadModelCommand
             => new RelayCommand(obj => LoadModel(), obj => true);
+        public ICommand LoadPactInputXmlCommand
+            => new RelayCommand(obj => LoadFileInput(InputFileType.PactBaseXml), obj => true);
+        public ICommand LoadStructuralAnalysisNodesCommand
+            => new RelayCommand(obj => LoadFileInput(InputFileType.StructuralAnalysisNodes), obj => true);
+        public ICommand LoadStructuralAnalysisElementsCommand
+            => new RelayCommand(obj => LoadFileInput(InputFileType.StructuralAnalysisElements), obj => true);
+        public ICommand LoadStructuralAnalysisResultsNodesCommand
+            => new RelayCommand(obj => LoadFileInput(InputFileType.StructuralAnalysisResultsNodes), obj => true);
+        public ICommand LoadStructuralAnalysisResultsDriftsCommand
+            => new RelayCommand(obj => LoadFileInput(InputFileType.StructuralAnalysisResultsDrifts), obj => true);
 
         public InventoryGridSelectionToVMSelectionCommand DataGridSelectionToVMCommand => new(this);
         public SaveInventoryToCsvCommand SaveInventoryToCsvCommand => new(this);
@@ -1541,7 +1563,7 @@ namespace InventoryCreator.ViewModel
             GroupedBuildingComponents = new ObservableCollection<InventoryItem>();
             SelectedInventoryItems = new ObservableCollection<InventoryItem>();
             PerformanceGroups = new ObservableCollection<PerformanceGroup>();
-            EdpArrays = new ObservableCollection<EDPArray>();
+            EdpArrays = new ObservableCollection<EdpArray>();
             RealizationNumber = new ObservableCollection<int>();
             UpdatingGUI = false;
             TagsShown = false;
@@ -2363,6 +2385,56 @@ namespace InventoryCreator.ViewModel
                 FilePath = resultFile;
                 await GetModelOverviewAsync();
             }
+        }
+
+        public void LoadFileInput(InputFileType fileType)
+        {
+            // Process open file dialog box results
+            (string ext, string filter) = fileType switch
+            {
+                InputFileType.PactBaseXml => ("xml", "XML files (.xml)|*.xml"),
+                InputFileType.StructuralAnalysisNodes => ("csv", "CSV files (.csv)|*.csv"),
+                InputFileType.StructuralAnalysisElements => ("csv", "CSV files (.csv)|*.csv"),
+                InputFileType.StructuralAnalysisResultsNodes => ("csv", "CSV files (.csv)|*.csv"),
+                InputFileType.StructuralAnalysisResultsDrifts => ("csv", "CSV files (.csv)|*.csv"),
+                _ => (String.Empty, String.Empty)
+            };
+            if (ext != String.Empty)
+            {
+                string? resultFile = LoadFileName(ext, filter);
+                if (resultFile is not null)
+                {
+                    switch (fileType)
+                    {
+                        case InputFileType.PactBaseXml:
+                            PactBaseInputFile = resultFile;
+                            break;
+                        case InputFileType.StructuralAnalysisNodes:
+                            StructuralAnalysisNodesFile = resultFile;
+                            break;
+                        case InputFileType.StructuralAnalysisElements:
+                            StructuralAnalysisElementsFile = resultFile;
+                            break;
+                        case InputFileType.StructuralAnalysisResultsNodes:
+                            NodeOutputFile = resultFile;
+                            break;
+                        case InputFileType.StructuralAnalysisResultsDrifts:
+                            DriftOutputFile = resultFile;
+                            break;
+                        default:
+                            break;
+                    }
+                }
+            }
+        }
+
+        public enum InputFileType
+        {
+            PactBaseXml,
+            StructuralAnalysisNodes,
+            StructuralAnalysisElements,
+            StructuralAnalysisResultsNodes,
+            StructuralAnalysisResultsDrifts
         }
 
         public static string? LoadFileName(string ext, string filter)
@@ -3693,7 +3765,7 @@ namespace InventoryCreator.ViewModel
         public void CreatePerformanceGroups()
         {
             PerformanceGroups.Clear();            
-            var pgs = PactInputGen.InventoryToPG(GroupedBuildingComponents, PopultationName);            
+            var pgs = PactInputGen.InventoryItemToPactPG(GroupedBuildingComponents, PopultationName);            
             foreach ( var pg in pgs )
             {
                 PerformanceGroups.Add(pg);
@@ -3712,27 +3784,45 @@ namespace InventoryCreator.ViewModel
             }            
         }
 
-        public void CreateEdpArrays() //TODO: Get these from Pact base input file
+        public void CreateEdpArrays() //TODO: transfer the logic to when structural analysis results are loaded.
         {
             if (StructuralAnalysisResults is not null)
             {
-                Dictionary<string, string> analysisNameAlias = new()
+                List<string> structuralAnalysisNames = StructuralAnalysisResults.NodesOutput
+                    .Select(no => no.AnalysisSeriesName)
+                    .Distinct()
+                    .OrderBy(s => s)
+                    .ToList();
+
+                StructuralAnalysisToPactSeriesName.Clear();
+
+                List<string> pactAnalysis = new();
+                var settings = new XmlReaderSettings
                 {
-                    {"Level1", "L1 Tr 43 yr" },
-                    {"Level2", "L2 Tr 186 yr" },
-                    {"Level3", "L3 Tr 475 yr" },
-                    {"Level4", "L4 Tr 1201 yr" },
-                    {"Level5", "L5 Tr 2475 yr" },
-                    {"Level6", "L6 Tr 3931 yr" },
-                    {"Level7", "L7 Tr 6271 yr" },
-                    {"Level8", "L8 Tr 10634 yr" }
+                    ConformanceLevel = ConformanceLevel.Fragment,
+                    IgnoreWhitespace = true
                 };
+                using (XmlReader reader = XmlReader.Create(PactBaseInputFile, settings))
+                {
+                    while (reader.ReadToFollowing("AnalysisName"))
+                    {
+                        string analysisName = reader.ReadElementContentAsString();
+                        pactAnalysis.Add(analysisName);
+                    }
+                }
+
+                for (int i = 0; i < pactAnalysis.Count; i++)
+                {
+                    StructuralAnalysisToPactSeriesName.Add(new AnalysisSeriesNameMap(structuralAnalysisNames[i], pactAnalysis[i]));
+                }
 
                 EdpArrays.Clear();
 
+                var analysisNameAlias = StructuralAnalysisToPactSeriesName.ToDictionary(e => e.StructuralAnalysisName, e => e.PactSeriesName);
+
                 foreach (var analysis in analysisNameAlias)
                 {
-                    var edpArrays = PactInputGen.StructuralAnalysisResultsToEdpArrays(PerformanceGroups.Where(pg => pg.EDPGroupName != "None"), StructuralAnalysisResults, analysis.Key, analysisNameAlias).OrderBy(e => e.EDPTypeName);
+                    var edpArrays = PactInputGen.StructuralAnalysisResultsToEdpArrays(PerformanceGroups.Where(pg => pg.EdpGroupName != "None"), StructuralAnalysisResults, analysis.Key, analysisNameAlias).OrderBy(e => e.EdpTypeName);
 
                     foreach (var edpArr in edpArrays)
                     {

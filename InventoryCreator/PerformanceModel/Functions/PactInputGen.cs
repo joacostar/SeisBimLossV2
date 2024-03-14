@@ -21,10 +21,7 @@ namespace InventoryCreator.PerformanceModel.Functions
 
     public static class PactInputGen
     {
-        //private readonly static string _filePath = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\Pact_BIMinventory_1\";
-        //private readonly static string _fileName = "BaseInput.xml";
-
-        public static IEnumerable<PerformanceGroup> InventoryToPG(IEnumerable<InventoryItem> items, string populationName,
+        public static IEnumerable<PerformanceGroup> InventoryItemToPactPG(IEnumerable<InventoryItem> items, string populationName,
             double quantityUncertainty = 0.0, double correlationCoeff = 1.0)
         {
             List<PerformanceGroup> performanceGroups = new();
@@ -51,7 +48,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                                 PopulationModelName = populationName,
                                 QuantityUncertainty = quantityUncertainty,
                                 Correlation = correlationCoeff,
-                                EDPGroupName = CreateEdpGroupName(edpType, item.NodeNumber),
+                                EdpGroupName = CreateEdpGroupName(edpType, item.NodeNumber),
                                 FragilityType = item.Classification!,
                             });
                         }
@@ -66,7 +63,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                                 PopulationModelName = populationName,
                                 QuantityUncertainty = quantityUncertainty,
                                 Correlation = correlationCoeff,
-                                EDPGroupName = CreateEdpGroupName(edpType, item.NodeNumber),
+                                EdpGroupName = CreateEdpGroupName(edpType, item.NodeNumber),
                                 FragilityType = item.Classification!,
                             });
                         }
@@ -84,7 +81,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                                 PopulationModelName = populationName,
                                 QuantityUncertainty = quantityUncertainty,
                                 Correlation = correlationCoeff,
-                                EDPGroupName = CreateEdpGroupName(edpType, item.NodeNumber),
+                                EdpGroupName = CreateEdpGroupName(edpType, item.NodeNumber),
                                 FragilityType = item.Classification!,
                             });
                         }
@@ -101,7 +98,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                         PopulationModelName = populationName,
                         QuantityUncertainty = quantityUncertainty,
                         Correlation = correlationCoeff,
-                        EDPGroupName = "None",
+                        EdpGroupName = "None",
                         FragilityType = item.Classification!,
                     });
                 }
@@ -112,50 +109,50 @@ namespace InventoryCreator.PerformanceModel.Functions
         }
 
         
-        public static IEnumerable<EDPArray> StructuralAnalysisResultsToEdpArrays(IEnumerable<PerformanceGroup> pgs,
+        public static IEnumerable<EdpArray> StructuralAnalysisResultsToEdpArrays(IEnumerable<PerformanceGroup> pgs,
             StructuralAnalysisResults results, string analysisSeriesName, Dictionary<string, string> analysisNameAlias)
         {
-            var edpTags = pgs.Select(pg => pg.EDPGroupName)
+            var edpTags = pgs.Select(pg => pg.EdpGroupName)
                              .Distinct()
                              .ToList();
             List<EdpArrayParameter> edpParams = edpTags.Select(ParseEdpGroupName).ToList();
-            List<EDPArray> edpArrays = new();
+            List<EdpArray> edpArrays = new();
             int numberOfEarthquakes = results.GetNumberOfLoadCases(analysisSeriesName);
 
             foreach (var e in edpParams)
             {
-                edpArrays.Add( new EDPArray
+                edpArrays.Add(new EdpArray
                 {
                     AnalysisName = analysisNameAlias[analysisSeriesName],
                     Direction = PlanDirection.X,
                     NumEQs = numberOfEarthquakes,
                     NumEntries = 1, //TODO: automate (number of response entries per node, per direction) 1 or equal to number of storeys?
-                    EDPTypeName = GetEdpTypeName(e.EdpType),
+                    EdpTypeName = GetEdpTypeName(e.EdpType),
                     DispersionValue = 0.0, //TODO: what is this?
-                    EDPGroupName = CreateEdpGroupName(e.EdpType, e.NodeNumber), //TODO: I should not be recreating these!
+                    EdpGroupName = CreateEdpGroupName(e.EdpType, e.NodeNumber), //TODO: I should not be recreating these!
                     Array = e.EdpType switch
                     {
                         NodeResponseType.RelativeDisplacementRatio => GetDriftResponseArray(results, e, analysisSeriesName, PlanDirection.X),
-                        NodeResponseType.Acceleration => GetNodeResponseArray(results, e, analysisSeriesName, PlanDirection.X),
-                        NodeResponseType.Velocity => GetNodeResponseArray(results, e, analysisSeriesName, PlanDirection.X),
+                        NodeResponseType.Acceleration => GetNodeResponseArray(results, e, analysisSeriesName, PlanDirection.Nondirectional),
+                        NodeResponseType.Velocity => GetNodeResponseArray(results, e, analysisSeriesName, PlanDirection.Nondirectional),
                         _ => throw new ArgumentException("Only drift, acceleration, or velocity considered."),
                     },
                 });
 
-                edpArrays.Add(new EDPArray
+                edpArrays.Add(new EdpArray
                 {
                     AnalysisName = analysisNameAlias[analysisSeriesName],
                     Direction = PlanDirection.Y,
                     NumEQs = numberOfEarthquakes,
                     NumEntries = 1, //TODO: automate (number of response entries per node, per direction) 1 or equal to number of storeys?
-                    EDPTypeName = GetEdpTypeName(e.EdpType),
+                    EdpTypeName = GetEdpTypeName(e.EdpType),
                     DispersionValue = 0.0, //TODO: what is this?
-                    EDPGroupName = CreateEdpGroupName(e.EdpType, e.NodeNumber), //TODO: I should not be recreating these!
+                    EdpGroupName = CreateEdpGroupName(e.EdpType, e.NodeNumber), //TODO: I should not be recreating these!
                     Array = e.EdpType switch
                     {
                         NodeResponseType.RelativeDisplacementRatio => GetDriftResponseArray(results, e, analysisSeriesName, PlanDirection.Y),
-                        NodeResponseType.Acceleration => GetNodeResponseArray(results, e, analysisSeriesName, PlanDirection.Y),
-                        NodeResponseType.Velocity => GetNodeResponseArray(results, e, analysisSeriesName, PlanDirection.Y),
+                        NodeResponseType.Acceleration => GetNodeResponseArray(results, e, analysisSeriesName, PlanDirection.Nondirectional),
+                        NodeResponseType.Velocity => GetNodeResponseArray(results, e, analysisSeriesName, PlanDirection.Nondirectional),
                         _ => throw new ArgumentException("Only drift, acceleration, or velocity considered."),
                     },
                 });
@@ -164,7 +161,7 @@ namespace InventoryCreator.PerformanceModel.Functions
             return edpArrays;
         }
 
-        public static IEnumerable<double[]> GetDriftResponseArray(StructuralAnalysisResults results, EdpArrayParameter edpParams,
+        public static List<double[]> GetDriftResponseArray(StructuralAnalysisResults results, EdpArrayParameter edpParams,
             string analysisSeriesName)
         {
             var edpResults = results.DriftsOutput.Where(dro => dro.AnalysisSeriesName == analysisSeriesName)
@@ -184,7 +181,7 @@ namespace InventoryCreator.PerformanceModel.Functions
             }            
         }
 
-        public static IEnumerable<double[]> GetDriftResponseArray(StructuralAnalysisResults results, EdpArrayParameter edpParams,
+        public static List<double[]> GetDriftResponseArray(StructuralAnalysisResults results, EdpArrayParameter edpParams,
             string analysisSeriesName, PlanDirection direction)
         {
             var edpResults = results.DriftsOutput.Where(dro => dro.AnalysisSeriesName == analysisSeriesName)
@@ -204,7 +201,7 @@ namespace InventoryCreator.PerformanceModel.Functions
             }
         }
 
-        public static IEnumerable<double[]> GetNodeResponseArray(StructuralAnalysisResults results, EdpArrayParameter edpParams,
+        public static List<double[]> GetNodeResponseArray(StructuralAnalysisResults results, EdpArrayParameter edpParams,
             string analysisSeriesName)
         {
             var edpResults = results.NodesOutput.Where(d => d.AnalysisSeriesName == analysisSeriesName)
@@ -243,7 +240,7 @@ namespace InventoryCreator.PerformanceModel.Functions
             }
         }
 
-        public static IEnumerable<double[]> GetNodeResponseArray(StructuralAnalysisResults results, EdpArrayParameter edpParams,
+        public static List<double[]> GetNodeResponseArray(StructuralAnalysisResults results, EdpArrayParameter edpParams,
             string analysisSeriesName, PlanDirection direction)
         {
             var edpResults = results.NodesOutput.Where(d => d.AnalysisSeriesName == analysisSeriesName)
@@ -284,7 +281,6 @@ namespace InventoryCreator.PerformanceModel.Functions
 
         public static string CreateEdpGroupName(NodeResponseType? edpType, int nodeNumber, PlanDirection? direction)
         {
-            //string dir = Enum.GetName(typeof(PlanDirection), direction)!;
             string dir = direction switch
             {
                 PlanDirection.X => "X",
@@ -400,12 +396,12 @@ namespace InventoryCreator.PerformanceModel.Functions
             XElement? dir = floor?.Descendants("Direction")
                                   .ToList()[directionId];
 
-            dir?.Add(PrepareXmlSerializer<PerformanceGroup>(pg));
+            dir?.Add(PrepareXmlSerializer(pg));
         }
 
         
 
-        public static void AddEdpArrayToPactXml(XDocument project, EDPArray edpArr)
+        public static void AddEdpArrayToPactXml(XDocument project, EdpArray edpArr)
         {
             string analysisName = edpArr.AnalysisName;
             PlanDirection direction = edpArr.Direction;
@@ -427,7 +423,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                                      .Where(edp => (int)edp.Element("Direction")! == directionId)
                                      .FirstOrDefault();
 
-            EDP?.Add(PrepareXmlSerializer<EDPArray>(edpArr));
+            EDP?.Add(PrepareXmlSerializer(edpArr));
         }
 
         public static XElement PrepareXmlSerializer<R>(R obj)
@@ -479,7 +475,7 @@ namespace InventoryCreator.PerformanceModel.Functions
             SaveXDocumentWithBaseFileName(project, baseInputFile);
         }
 
-        public static void WriteEdpArraysToPactFile(IEnumerable<EDPArray> edpArrays, string baseInputFile)
+        public static void WriteEdpArraysToPactFile(IEnumerable<EdpArray> edpArrays, string baseInputFile)
         {
             XDocument? project = XDocument.Load(baseInputFile);
 
@@ -491,7 +487,7 @@ namespace InventoryCreator.PerformanceModel.Functions
             SaveXDocumentWithBaseFileName(project, baseInputFile);
         }
 
-        public static void WriteToPactFile(IEnumerable<PerformanceGroup> performanceGroups, IEnumerable<EDPArray> edpArrays, string baseInputFile)
+        public static void WriteToPactFile(IEnumerable<PerformanceGroup> performanceGroups, IEnumerable<EdpArray> edpArrays, string baseInputFile)
         {
             XDocument? project = XDocument.Load(baseInputFile);
 

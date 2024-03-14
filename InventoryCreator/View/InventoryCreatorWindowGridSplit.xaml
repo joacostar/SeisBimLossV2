@@ -817,7 +817,44 @@
                                     <DataGrid ItemsSource="{Binding PerformanceGroups}"/>
                                 </TabItem>
                                 <TabItem Header="PACT EDPs">
-                                    <DataGrid ItemsSource="{Binding EdpArrays}"/>
+                                    <DataGrid ItemsSource="{Binding EdpArrays}"
+                                              AutoGenerateColumns="False">
+                                        <DataGrid.Resources>
+                                            <Style TargetType="DataGridColumnHeader">
+                                                <Setter Property="ContentTemplate">
+                                                    <Setter.Value>
+                                                        <DataTemplate>
+                                                            <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                                                        </DataTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                                <Setter Property="FontSize" Value="10"/>
+                                                <Setter Property="Foreground" Value="#162E44"/>
+                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                            </Style>
+                                        </DataGrid.Resources>
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Analysis"
+                                                                Binding="{Binding AnalysisName}"/>
+                                            <DataGridTextColumn Header="Dir"
+                                                                Binding="{Binding Direction}"/>
+                                            <DataGridTextColumn Header="Num GMs"
+                                                                Binding="{Binding NumEQs}"/>
+                                            <DataGridTextColumn Header="Entries per GM"
+                                                                Binding="{Binding NumEntries}"/>
+                                            <DataGridTextColumn Header="EDP Type"
+                                                                Binding="{Binding EdpTypeName}"/>
+                                            <DataGridTextColumn Header="Dispersion"
+                                                                Binding="{Binding DispersionValue}"/>
+                                            <DataGridTextColumn Header="EDP Group"
+                                                                Binding="{Binding EdpGroupName}"/>
+                                            <DataGridTextColumn Header="Values"
+                                                                Binding="{Binding ArrayValues}"/>
+                                            <DataGridTextColumn Header="Num Values"
+                                                                Binding="{Binding Array.Count}"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
                                 </TabItem>
                                 <TabItem x:Name="pactResultsTabItem"
                                          Header="Pact Results"
@@ -1106,21 +1143,19 @@
                 </TabItem>
                 <TabItem Header="External Input Data">
                     <StackPanel>
-                        <Label Content="Note: the functionality to modify these input files has not been created yet."
-                               FontSize="16" FontWeight="Bold" Foreground="Red"/>
                         <GroupBox Header="PACT Base XML File"
                                   BorderThickness="1">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal">
                                     <Label Content="Base input XML: " Width="120" VerticalAlignment="Center"/>
                                     <TextBox Text="{Binding PactBaseInputFile}" Width="600" VerticalAlignment="Center"/>
-                                    <Button Content="Load"/>
+                                    <Button Content="Load"
+                                            Command="{Binding LoadPactInputXmlCommand}"/>
                                 </StackPanel>
 
                                 <StackPanel Orientation="Horizontal">
-                                    <Label Content="FEMA P-58 Population (1): " Width="150" VerticalAlignment="Center"/>
-                                    <TextBox Text="{Binding PopultationName}" Width="600" VerticalAlignment="Center"/>
-                                    <Button Content="Load"/>
+                                    <Label Content="FEMA P-58 Population (only 1): " MinWidth="150" VerticalAlignment="Center"/>
+                                    <TextBox Text="{Binding PopultationName}" Width="200" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </StackPanel>
                             
@@ -1132,13 +1167,15 @@
                                 <StackPanel Orientation="Horizontal">
                                     <Label Content="Nodes (CSV): " Width="120" VerticalAlignment="Center"/>
                                     <TextBox Text="{Binding StructuralAnalysisNodesFile}" Width="600" VerticalAlignment="Center"/>
-                                    <Button Content="Load"/>
+                                    <Button Content="Load"
+                                            Command="{Binding LoadStructuralAnalysisNodesCommand}"/>
                                 </StackPanel>
 
                                 <StackPanel Orientation="Horizontal">
                                     <Label Content="Elements (CSV): " Width="120" VerticalAlignment="Center"/>
                                     <TextBox Text="{Binding StructuralAnalysisElementsFile}" Width="600" VerticalAlignment="Center"/>
-                                    <Button Content="Load"/>
+                                    <Button Content="Load"
+                                            Command="{Binding LoadStructuralAnalysisElementsCommand}"/>
                                 </StackPanel>
 
                                 <StackPanel Orientation="Horizontal">
@@ -1155,17 +1192,32 @@
                         <GroupBox Header="Structural Analysis Results"
                                   BorderThickness="1">
                             <StackPanel>
+                                
                                 <StackPanel Orientation="Horizontal">
                                     <Label Content="Node output (CSV): " Width="120" VerticalAlignment="Center"/>
                                     <TextBox Text="{Binding NodeOutputFile}" Width="600" VerticalAlignment="Center"/>
-                                    <Button Content="Load"/>
+                                    <Button Content="Load"
+                                            Command="{Binding LoadStructuralAnalysisResultsNodesCommand}"/>
                                 </StackPanel>
                                 
                                 <StackPanel Orientation="Horizontal">
                                     <Label Content="Drift output (CSV): " Width="120" VerticalAlignment="Center"/>
                                     <TextBox Text="{Binding DriftOutputFile}" Width="600" VerticalAlignment="Center"/>
-                                    <Button Content="Load"/>
+                                    <Button Content="Load"
+                                            Command="{Binding LoadStructuralAnalysisResultsDriftsCommand}"/>
                                 </StackPanel>
+
+                                <ListView ItemsSource="{Binding StructuralAnalysisToPactSeriesName}">
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding StructuralAnalysisName}"/>
+                                                <TextBlock Text=" : "/>
+                                                <TextBlock Text="{Binding PactSeriesName}"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
                             </StackPanel>
                             
 

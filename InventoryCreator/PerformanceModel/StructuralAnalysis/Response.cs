@@ -8,6 +8,8 @@ using System.Windows.Navigation;
 
 namespace InventoryCreator.PerformanceModel.StructuralAnalysis
 {
+    public record AnalysisSeriesNameMap(string StructuralAnalysisName, string PactSeriesName);
+
     public enum NodeResponseType
     {
         Force,
