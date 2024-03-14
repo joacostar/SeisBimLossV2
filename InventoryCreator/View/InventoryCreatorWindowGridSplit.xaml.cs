@@ -163,9 +163,9 @@ namespace InventoryCreator.View
 
             
             InventoryCreatorVM.EntitySelectionToInventoryItems();
-            Func<InventoryItem, IPerformanceGroupResult, bool> matchingPgNumber = (i, p) => p.Id == InventoryCreatorVM.IntPgToPactPg[i.PerformanceGroup];
+            Func<InventoryItem, IPerformanceGroupResult, bool> matchingPgNumber = (i, p) => p.Id == InventoryCreatorVM.IntPgToPactPg.GetValueOrDefault(i.PerformanceGroup, "0");
             var items = InventoryCreatorVM.SelectedInventoryItems.SelectMany(i => InventoryCreatorVM.SelectedAnalysisPgResults.Where(p => matchingPgNumber(i,p)));
-            if (items is not null)
+            if (items is not null && items.Any())
             {
                 ShowSelectedItemsOnDataGrid(dataGrid, items, false);
             }

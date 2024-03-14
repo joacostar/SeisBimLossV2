@@ -1568,19 +1568,21 @@ namespace InventoryCreator.ViewModel
                 foreach (string pgId in _pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupIdIndexes.Keys)
                 {
                     bool hasXorY = pgId.Contains('X') || pgId.Contains('Y');
-                    int pgIdnum = hasXorY switch
-                    {
-                        true => Int32.Parse(pgId.Substring(0, pgId.Length - 1)),
-                        false => Int32.Parse(pgId),
-                    };
+                    int pgIdnum = hasXorY ? int.Parse(pgId[..^1]): int.Parse(pgId);
                     PactPgToIntPg.Add(pgId, pgIdnum);
                 }
-                IntPgToPactPg = PactPgToIntPg.GroupBy(e => e.Value).ToDictionary(grp => grp.First().Value, grp => grp.First().Key);
+                IntPgToPactPg = PactPgToIntPg.GroupBy(e => e.Value)
+                                             .ToDictionary(grp => grp.First().Value,
+                                                           grp => grp.First().Key);
+
                 TimeRegionCostFactor = _pactResultMatrix.PerformanceGroupResultMatrix.DateMultiplier * _pactResultMatrix.PerformanceGroupResultMatrix.RegionMultiplier;
+                RepairCostNormalizationConstant = _pactResultMatrix.PerformanceGroupResultMatrix.ReplacementCost;
+
                 ReplacePactResultObjects();
                 ComputeMafeIntervals();
-                RepairCostNormalizationConstant = _pactResultMatrix.PerformanceGroupResultMatrix.ReplacementCost;
                 ComputeLossMafes(RepairCostNormalizationConstant);
+
+                TimeBasedAnalysisPgResults.Clear();
             }
         }
 
@@ -3006,54 +3008,15 @@ namespace InventoryCreator.ViewModel
                     {
                         if (items is not null && items.Any())
                         {
-                            //var curtainWalls = items.Where(i => i.ExpressType == "IfcCurtainWall");
-                            //if (curtainWalls.Any())
-                            //{
-                            //    foreach(var item in curtainWalls)
-                            //    {
-                            //        var curtainWall = GlobalIdIfcElements[item.GlobalId!] as IIfcCurtainWall;
-                            //        if (curtainWall is not null)
-                            //        {
-                            //            var plates = ElementGeometry.GetIfcCurtainWallPlates(curtainWall);
-                            //            if (plates is not null)
-                            //            {
-                            //                foreach (var plate in plates)
-                            //                {
-                            //                    currentPgElements.Add(plate as IPersistEntity);
-                            //                }
-                            //            }
-                            //        }
-                            //    }
-                            //    foreach(var item in items.Where(i => i.ExpressType != "IfcCurtainWall"))
-                            //    {
-                            //        currentPgElements.Add(GlobalIdIfcElements[item.GlobalId!] as IPersistEntity);
-                            //    }
-                            //}
-                            //else
-                            //{
-                            //    currentPgElements = items.Select(i => GlobalIdIfcElements[i.GlobalId!] as IPersistEntity).ToList();
-                            //}
                             currentPgEntities.AddRange(GetEntitiesFromInventoryItems(items, GlobalIdIfcElements));
-
-                            //foreach (IPersistEntity entity in currentPgEntities)
-                            //{
-                            //    if (!entitiesValue.TryAdd(entity, pgPropValue))
-                            //    {
-                            //        pgPreviousPropValue = entitiesValue[entity];
-                            //        entitiesValue[entity] = Math.Max(pgPreviousPropValue, pgPropValue);
-                            //    }
-                            //}
 
                             foreach (IPersistEntity entity in currentPgEntities)
                             {
-                                //if (element is IPersistEntity entity)
-                                //{
-                                    if (!entitiesValue.TryAdd(entity, (int)ds))
-                                    {
-                                        previousDs = entitiesValue[entity];
-                                        entitiesValue[entity] = Math.Max((int)previousDs, (int)ds);
-                                    }
-                                //}
+                                if (!entitiesValue.TryAdd(entity, (int)ds))
+                                {
+                                    previousDs = entitiesValue[entity];
+                                    entitiesValue[entity] = Math.Max((int)previousDs, (int)ds);
+                                }
                             }
                         }
                     }
@@ -3130,11 +3093,11 @@ namespace InventoryCreator.ViewModel
 
             List<ResultCategory<double>> categories = new()
             {
-                new ResultCategory<double>(0, Colors.Aqua, min, min + 0.25*interval),
-                new ResultCategory<double>(1, Colors.LimeGreen, min + 0.25*interval, min + 0.50*interval),
-                new ResultCategory<double>(2, Colors.Yellow, min + 0.50*interval, min + 0.75*interval),
-                new ResultCategory<double>(3, Colors.Red, min + 0.75*interval, max),
-
+                new ResultCategory<double>(0, Colors.White, -2, -1), //for ifcelements without PG number
+                new ResultCategory<double>(1, Colors.Aqua, min, min + 0.25*interval),
+                new ResultCategory<double>(2, Colors.LimeGreen, min + 0.25*interval, min + 0.50*interval),
+                new ResultCategory<double>(3, Colors.Yellow, min + 0.50*interval, min + 0.75*interval),
+                new ResultCategory<double>(4, Colors.Red, min + 0.75*interval, max),
             };
             
             return categories;

@@ -831,8 +831,8 @@
                                             <RowDefinition Height="*"/>
                                         </Grid.RowDefinitions>
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="3*"/>
+                                            <ColumnDefinition Width="2*"/>
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Orientation="Horizontal">
                                             <Button Content="Load Xml to Matrix"
@@ -914,10 +914,6 @@
                                         
                                         <StackPanel Grid.Row="2" Grid.Column="1">
                                             <StackPanel Orientation="Horizontal">
-                                                <Label Content="Time-Regional factor = "
-                                                       VerticalAlignment="Center"/>
-                                                <TextBox Text="{Binding TimeRegionCostFactor, StringFormat={}{0:F2}, NotifyOnTargetUpdated=True}"
-                                                         VerticalAlignment="Center"/>
                                                 <Label Content="Summed Repair cost = "
                                                        VerticalAlignment="Center"/>
                                                 <TextBlock Text="{Binding RealizationRepairCost, StringFormat={}{0:C}}"
