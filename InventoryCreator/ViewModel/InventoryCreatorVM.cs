@@ -3165,7 +3165,7 @@ namespace InventoryCreator.ViewModel
 
             List<ResultCategory<double>> categories = new()
             {
-                new ResultCategory<double>(0, Colors.White, -2, -1), //for ifcelements without PG number
+                new ResultCategory<double>(0, Colors.White, double.NegativeInfinity, min >= 0 ? -0.99*min : 1.01*min), //for ifcelements without PG number
                 new ResultCategory<double>(1, Colors.Aqua, min, min + 0.25*interval),
                 new ResultCategory<double>(2, Colors.LimeGreen, min + 0.25*interval, min + 0.50*interval),
                 new ResultCategory<double>(3, Colors.Yellow, min + 0.50*interval, min + 0.75*interval),
