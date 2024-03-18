@@ -61,26 +61,17 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
             var nodesWithResponse = analysisResults.NodesOutput.Select(no => no.NodeId)
                                                                .Distinct()
                                                                .Select(structModel.GetNodeById)
-                                                               .Where(n => n is not null)
+                                                               .OfType<Node>()
                                                                .ToList();
             var nodesWithDrift = analysisResults.DriftsOutput.Select(no => no.TopNodeId)
                                                              .Distinct()
                                                              .Select(structModel.GetNodeById)
-                                                             .Where(n => n is not null)
+                                                             .OfType<Node>()
                                                              .ToList();
             var directionalItems = newItems.Where(InventoryItem.ItemIsDirectional)
                                            .ToList();
             var nonDirectionalItems = newItems.Where(i => !InventoryItem.ItemIsDirectional(i))
                                               .ToList();
-
-            Func<InventoryItem, IEnumerable<Node?>, int> GetClosestNodeNumb = (item, nodes) =>
-            {
-                var sortedNodes = nodes.OrderBy(n => ItemNodeDistance(item, n));
-                var higherNodes = sortedNodes.Where(n => n.Z >= item.Zcoord);
-                return higherNodes.Any()
-                       ? higherNodes.First()!.NodeNumber
-                       : sortedNodes.First()!.NodeNumber;
-            };
 
             foreach (InventoryItem item in directionalItems)
             {
@@ -93,7 +84,14 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
             return directionalItems.Concat(nonDirectionalItems);
         }
 
-        
+        public static int GetClosestNodeNumb(InventoryItem item, IEnumerable<Node> nodes)
+        {
+            IEnumerable<Node> sortedNodes = nodes.OrderBy(node => ItemNodeDistance(item, node));
+            IEnumerable<Node>? higherNodes = sortedNodes.Where(node => node.Z >= item.Zcoord);
+            return (higherNodes is not null && higherNodes.Any())
+                   ? higherNodes.First().NodeNumber
+                   : sortedNodes.First().NodeNumber;
+        }
 
         private static double ItemNodeDistance(InventoryItem item, Node node)
             => Math.Sqrt(Math.Pow(item.Xcoord - node.X, 2) +
@@ -140,8 +138,6 @@ namespace InventoryCreator.PerformanceModel.StructuralAnalysis
 
             return new StructuralAnalysisModel(nodesFromCsv, linesFromCsv);
         }
-
-
     }
 
     public class StructuralAnalysisResults

@@ -21,8 +21,7 @@ namespace InventoryCreator.PerformanceModel.Functions
 
     public static class PactInputGen
     {
-        public static IEnumerable<PerformanceGroup> InventoryItemToPactPG(IEnumerable<InventoryItem> items, string populationName,
-            double quantityUncertainty = 0.0, double correlationCoeff = 1.0)
+        public static IEnumerable<PerformanceGroup> InventoryItemToPactPG(IEnumerable<InventoryItem> items, string populationName, double quantityUncertainty = 0.0, double correlationCoeff = 1.0)
         {
             List<PerformanceGroup> performanceGroups = new();
 
@@ -32,59 +31,61 @@ namespace InventoryCreator.PerformanceModel.Functions
 
             foreach (InventoryItem item in items)
             {
-                int storey = (int)item!.Storey!;
+                int storeyNum = (int)item!.Storey!;
+
                 if (edps[item] is NodeResponseType edpType)
                 {
-                    if (item.Directionality == DemandDirectionality.YES)
+                    switch (InventoryItem.ItemIsDirectional(item))
                     {
-                        if (item.NormalizedQuantityX is double qx && qx > 0.0)
-                        {
-                            performanceGroups.Add(new PerformanceGroup
+                        case true:
+                            if (item.NormalizedQuantityX is double qx && qx > 0.0)
                             {
-                                Id = $"{item.PerformanceGroup}X",
-                                Storey = storey,
-                                Direction = PlanDirection.X,
-                                Quantity = qx,
-                                PopulationModelName = populationName,
-                                QuantityUncertainty = quantityUncertainty,
-                                Correlation = correlationCoeff,
-                                EdpGroupName = CreateEdpGroupName(edpType, item.NodeNumber),
-                                FragilityType = item.Classification!,
-                            });
-                        }
-                        if (item.NormalizedQuantityY is double qy && qy > 0.0)
-                        {
-                            performanceGroups.Add(new PerformanceGroup
+                                performanceGroups.Add(new PerformanceGroup
+                                {
+                                    Id = $"{item.PerformanceGroup}X",
+                                    Storey = storeyNum,
+                                    Direction = PlanDirection.X,
+                                    Quantity = qx,
+                                    PopulationModelName = populationName,
+                                    QuantityUncertainty = quantityUncertainty,
+                                    Correlation = correlationCoeff,
+                                    EdpGroupName = CreateEdpGroupName(edpType, item.NodeNumber),
+                                    FragilityType = item.Classification!,
+                                });
+                            }
+                            if (item.NormalizedQuantityY is double qy && qy > 0.0)
                             {
-                                Id = $"{item.PerformanceGroup}Y",
-                                Storey = storey,
-                                Direction = PlanDirection.Y,
-                                Quantity = qy,
-                                PopulationModelName = populationName,
-                                QuantityUncertainty = quantityUncertainty,
-                                Correlation = correlationCoeff,
-                                EdpGroupName = CreateEdpGroupName(edpType, item.NodeNumber),
-                                FragilityType = item.Classification!,
-                            });
-                        }
-                    }
-                    else
-                    {
-                        if (item.NormalizedQuantity is double q && q > 0)
-                        {
-                            performanceGroups.Add(new PerformanceGroup
+                                performanceGroups.Add(new PerformanceGroup
+                                {
+                                    Id = $"{item.PerformanceGroup}Y",
+                                    Storey = storeyNum,
+                                    Direction = PlanDirection.Y,
+                                    Quantity = qy,
+                                    PopulationModelName = populationName,
+                                    QuantityUncertainty = quantityUncertainty,
+                                    Correlation = correlationCoeff,
+                                    EdpGroupName = CreateEdpGroupName(edpType, item.NodeNumber),
+                                    FragilityType = item.Classification!,
+                                });
+                            }
+                            break;
+                        case false:
+                            if (item.NormalizedQuantity is double q && q > 0)
                             {
-                                Id = $"{item.PerformanceGroup}",
-                                Storey = storey,
-                                Direction = PlanDirection.Nondirectional,
-                                Quantity = q,
-                                PopulationModelName = populationName,
-                                QuantityUncertainty = quantityUncertainty,
-                                Correlation = correlationCoeff,
-                                EdpGroupName = CreateEdpGroupName(edpType, item.NodeNumber),
-                                FragilityType = item.Classification!,
-                            });
-                        }
+                                performanceGroups.Add(new PerformanceGroup
+                                {
+                                    Id = $"{item.PerformanceGroup}",
+                                    Storey = storeyNum,
+                                    Direction = PlanDirection.Nondirectional,
+                                    Quantity = q,
+                                    PopulationModelName = populationName,
+                                    QuantityUncertainty = quantityUncertainty,
+                                    Correlation = correlationCoeff,
+                                    EdpGroupName = CreateEdpGroupName(edpType, item.NodeNumber),
+                                    FragilityType = item.Classification!,
+                                });
+                            }
+                            break;
                     }
                 }
                 else
@@ -92,7 +93,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                     performanceGroups.Add(new PerformanceGroup
                     {
                         Id = $"{item.PerformanceGroup}",
-                        Storey = storey,
+                        Storey = storeyNum,
                         Direction = PlanDirection.X,
                         Quantity = item.Quantity,
                         PopulationModelName = populationName,
@@ -102,9 +103,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                         FragilityType = item.Classification!,
                     });
                 }
-                
             }
-
             return performanceGroups;
         }
 
@@ -528,9 +527,5 @@ namespace InventoryCreator.PerformanceModel.Functions
             => NodeResponseTypeFromFragilityDemandParameter(
                 GetFragilityDemandParameter(classificationCode)
                 );
-
-        
     }
-
-    
 }

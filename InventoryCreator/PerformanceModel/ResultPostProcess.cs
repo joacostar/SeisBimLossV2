@@ -402,6 +402,7 @@ namespace InventoryCreator.PerformanceModel
             {
                 PgResultGroupCriterion.ByFragilityId => p => p.FragilityId,
                 PgResultGroupCriterion.ByFragilityIdAndDir => p => p.FragilityId + "_" + p.Direction,
+                PgResultGroupCriterion.ByFragilityIdAndStorey => p => p.FragilityId + "_" + p.AnalysisStorey,
                 PgResultGroupCriterion.ByFragilityIdAndDirAndStorey => p => p.FragilityId + "_" + p.Direction + "_" + p.AnalysisStorey,
                 PgResultGroupCriterion.ByStorey => p => $"{p.AnalysisStorey}",
                 _ => p => p.Id
@@ -474,6 +475,7 @@ namespace InventoryCreator.PerformanceModel
             None,
             ByFragilityId,
             ByFragilityIdAndDir,
+            ByFragilityIdAndStorey,
             ByFragilityIdAndDirAndStorey,
             ByStorey
         }
