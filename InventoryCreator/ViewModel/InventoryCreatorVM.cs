@@ -65,7 +65,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private string _driftOutputFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\python\drift_output_df.csv";
+        private string _driftOutputFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\python\drift_output_df_edited.csv";
         public string DriftOutputFile
         {
             get { return _driftOutputFile; }
@@ -1448,8 +1448,12 @@ namespace InventoryCreator.ViewModel
 
 
         public ICommand GetPactXmlResultsMatrixCommand
-            => new RelayCommand(async obj => await LoadPactXmlResultsMatrixAsync(new Progress<int>(e => PactResultProgress = e)),
+            => new RelayCommand(async obj => await LoadPactXmlResultsMatrixAsync(new Progress<int>(e => PactResultProgress = e), PactFileType.BimAnalysis),
                                 obj => true);
+        public ICommand GetPactXmlResultsMatrixStandardCommand
+            => new RelayCommand(async obj => await LoadPactXmlResultsMatrixAsync(new Progress<int>(e => PactResultProgress = e), PactFileType.Standard),
+                                obj => true);
+
         //public ICommand GetPactXmlResultsMatrixCommand
         //    => new RelayCommand(async obj => await LoadPactXmlResultsMatrixAsync(new Progress<int>(i => Application.Current.Dispatcher.Invoke(() => PactResultProgress = i))),
         //                        obj => true);
@@ -1643,15 +1647,15 @@ namespace InventoryCreator.ViewModel
         {
             if (PactResultMatrix is not null)
             {
-                List<double> mafeIntervals = ResultPostProcess.ComputeMafeIntervals(PactResultMatrix);
+                //List<double> mafeIntervals = ResultPostProcess.ComputeMafeIntervals(PactResultMatrix);
 
                 MafeIntervals.Clear();
-                int analysisNum = 0;
-                foreach (double deltaLambda in mafeIntervals)
+                //int analysisNum = 0;
+                PactResultMatrix.AddMafeIntervalsToAnalysisRunResult();
+                foreach (var analysis in PactResultMatrix.AnalysisSeries)
                 {
-                    var analysis = PactResultMatrix.AnalysisSeries[analysisNum];
+                    double deltaLambda = (double)analysis.MafeInterval;
                     MafeIntervals.Add(analysis, deltaLambda);
-                    analysisNum++;
                 }
             }
         }
@@ -2895,7 +2899,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        public async Task LoadPactXmlResultsMatrixAsync(IProgress<int> progress)
+        public async Task LoadPactXmlResultsMatrixAsync(IProgress<int> progress, PactFileType pactFileType)
         {
             string? resultFile = LoadFileName("xml", "Xml files (.xml)|*.xml");
             if (resultFile is not null)
@@ -2904,15 +2908,15 @@ namespace InventoryCreator.ViewModel
                 await Task.Yield();//It seems to help with the progress bar
                 Stopwatch timer = new ();
                 timer.Start();
-                PactResultMatrix = await GetPactXmlResultsMatrixAsync(resultFile, progress);
+                PactResultMatrix = await GetPactXmlResultsMatrixAsync(resultFile, progress, pactFileType);
                 timer.Stop();
                 ComputationTime = (timer.ElapsedMilliseconds / 1000).ToString();
             }
         }
 
-        public static async Task<PactResultMatrix> GetPactXmlResultsMatrixAsync(string resultFile, IProgress<int> progress)
+        public static async Task<PactResultMatrix> GetPactXmlResultsMatrixAsync(string resultFile, IProgress<int> progress, PactFileType pactFileType)
         {
-            return await Task.Run(() => PactResultMatrix.ReadResultsFromXmlFile(resultFile, progress));
+            return await Task.Run(() => PactResultMatrix.ReadResultsFromXmlFile(resultFile, progress, pactFileType));
         }
 
 
@@ -3786,6 +3790,8 @@ namespace InventoryCreator.ViewModel
 
         public void CreateEdpArrays() //TODO: transfer the logic to when structural analysis results are loaded.
         {
+            EdpArrays.Clear();
+
             if (StructuralAnalysisResults is not null)
             {
                 List<string> structuralAnalysisNames = StructuralAnalysisResults.NodesOutput
@@ -3815,8 +3821,6 @@ namespace InventoryCreator.ViewModel
                 {
                     StructuralAnalysisToPactSeriesName.Add(new AnalysisSeriesNameMap(structuralAnalysisNames[i], pactAnalysis[i]));
                 }
-
-                EdpArrays.Clear();
 
                 var analysisNameAlias = StructuralAnalysisToPactSeriesName.ToDictionary(e => e.StructuralAnalysisName, e => e.PactSeriesName);
 

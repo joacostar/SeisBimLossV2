@@ -872,8 +872,11 @@
                                             <ColumnDefinition Width="2*"/>
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Orientation="Horizontal">
-                                            <Button Content="Load Xml to Matrix"
+                                            <Button Content="Load Xml"
                                                     Command="{Binding GetPactXmlResultsMatrixCommand}"/>
+                                            <Button Content="Load Xml (Std)"
+                                                    Command="{Binding GetPactXmlResultsMatrixStandardCommand}"
+                                                    Background="Red"/>
                                             <ProgressBar Value="{Binding PactResultProgress, Mode=OneWay}"
                                                          MaxHeight="10"
                                                          Minimum="0"
@@ -1244,6 +1247,9 @@
                                 <StackPanel Orientation="Horizontal">
                                     <Button Content="Load PACT XML results file"
                                             Command="{Binding GetPactXmlResultsMatrixCommand}"/>
+                                    <Button Content="Load PACT XML (Std)"
+                                            Command="{Binding GetPactXmlResultsMatrixStandardCommand}"
+                                            Background="Red"/>
                                     <ProgressBar Value="{Binding PactResultProgress, Mode=OneWay}"
                                                  MaxHeight="10"
                                                  Minimum="0"
@@ -1292,6 +1298,15 @@
                                 <oxy:PlotView x:Name="lossMafePlotView"
                                               Model="{Binding LossMafePlotModel}"
                                               Height="450"/>
+                                <DataGrid ItemsSource="{Binding AnalysisSeries}"
+                                          AutoGenerateColumns="False">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Intensity"
+                                                            Binding="{Binding AnalysisName}"/>
+                                        <DataGridTextColumn Header="MAFE Interval"
+                                                            Binding="{Binding MafeInterval, StringFormat={}{0:F5}}"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
                             </StackPanel>
                             
                         </GroupBox>

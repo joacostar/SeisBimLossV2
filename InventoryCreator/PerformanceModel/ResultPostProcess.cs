@@ -469,7 +469,20 @@ namespace InventoryCreator.PerformanceModel
             };
         }
 
-
+        public static void AddMafeIntervalsToAnalysisRunResult(this PactResultMatrix pactResultMatrix)
+        {
+            if (pactResultMatrix is not null)
+            {
+                List<double> mafeIntervals = ComputeMafeIntervals(pactResultMatrix);
+                int analysisNum = 0;
+                foreach (double deltaLambda in mafeIntervals)
+                {
+                    var analysis = pactResultMatrix.AnalysisSeries[analysisNum];
+                    analysis.MafeInterval = deltaLambda;
+                    analysisNum++;
+                }
+            }
+        }
         public enum PgResultGroupCriterion
         {
             None,

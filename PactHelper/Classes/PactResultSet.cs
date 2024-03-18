@@ -234,9 +234,9 @@ namespace PactHelper.Classes
         public List<AnalysisRunResult> AnalysisSeries { get; set; } = new();
         public PerformanceGroupResultMatrix PerformanceGroupResultMatrix { get; set; } = new();        
 
-        public static PactResultMatrix ReadResultsFromXmlFile(string xmlFilePath, IProgress<int> progress)
+        public static PactResultMatrix ReadResultsFromXmlFile(string xmlFilePath, IProgress<int> progress, PactFileType pactFileType)
         {
-            var matrix = PerformanceGroupResultMatrix.ReadFromXmlFile3(xmlFilePath, progress);
+            var matrix = PerformanceGroupResultMatrix.ReadFromXmlFile3(xmlFilePath, progress, pactFileType);
             return new PactResultMatrix
             {
                 AnalysisSeries = matrix.DamageStates.Select(dm => dm.Key).ToList(),
@@ -258,6 +258,7 @@ namespace PactHelper.Classes
         public int AnalysisNumber { get; set; }
         public string? AnalysisName { get; set; }
         public double Mafe { get; set; }
+        public double? MafeInterval { get; set; }
         public int NumberOfRealizations { get; set; }
         public bool[] CollapseFailed { get; set; }
         public bool[] ResidualDriftFailed { get; set; }
@@ -672,8 +673,10 @@ namespace PactHelper.Classes
         //    };
         //}
 
+        
+
         // This one seems to be slightly faster than the previous one        
-        public static PerformanceGroupResultMatrix ReadFromXmlFile3(string filePath, IProgress<int> progress)
+        public static PerformanceGroupResultMatrix ReadFromXmlFile3(string filePath, IProgress<int> progress, PactFileType pactFileType)
         {
             progress.Report(0);
             double dateMultiplier = 1.0;
@@ -730,13 +733,19 @@ namespace PactHelper.Classes
                     {
                         dirReader = floorReader.ReadSubtree();//reader.ReadSubtree();
                         while (dirReader.ReadToFollowing("PerformanceGroup"))
-                        {                           
-                            dirReader.ReadToDescendant("Id");
-                            pgId = dirReader.ReadElementContentAsString();
+                        {
+                            switch (pactFileType)
+                            {
+                                case PactFileType.BimAnalysis:
+                                    pgId = dirReader.ReadElementContentAsString();
+                                    break;
+                                default:
+                                    pgId = $"{pgCount}";
+                                    break;
+                            };
                             pgIdIndexes.Add(pgId, pgCount);
-
                             dirReader.ReadToFollowing("FragilityType");
-                            fragId = buildingReader.ReadElementContentAsString();
+                            fragId = dirReader.ReadElementContentAsString();
                             pgFragilities.Add(pgId, fragId);
 
                             pgStoreyDirection.Add(pgId, (analysisStorey, directionCount));
@@ -802,6 +811,7 @@ namespace PactHelper.Classes
                     
                     while (individualAnalysisReader.Read())
                     {
+                        int i = 0;
                         if (individualAnalysisReader.NodeType == XmlNodeType.Element && individualAnalysisReader.Name == "Realization")
                         {
                             realizationReader = individualAnalysisReader.ReadSubtree();                            
@@ -813,8 +823,16 @@ namespace PactHelper.Classes
                             while (realizationReader.ReadToFollowing("PG"))
                             {
                                 performanceGroupReader = realizationReader.ReadSubtree();
-                                performanceGroupReader.ReadToDescendant("Id");
-                                Id = performanceGroupReader.ReadElementContentAsString();                                
+                                switch (pactFileType)
+                                {
+                                    case PactFileType.BimAnalysis:
+                                        performanceGroupReader.ReadToDescendant("Id");
+                                        Id = performanceGroupReader.ReadElementContentAsString();
+                                        break;
+                                    default:
+                                        Id = $"{i}";
+                                        break;
+                                }
                                 performanceGroupReader.ReadToFollowing("NumUnits");
                                 quantity = performanceGroupReader.ReadElementContentAsFloat();
                                 pgQuantities.TryAdd(Id, quantity);
@@ -847,7 +865,9 @@ namespace PactHelper.Classes
                                 {
                                     break;
                                 }
+                                i++;
                             }
+                            
 
                             //Overall realization results
                             realizationReader.ReadToFollowing("CollapseCost");
@@ -924,5 +944,11 @@ namespace PactHelper.Classes
         Dir2 = 2,
         NonDir = 3,
         Unknown = 4
+    }
+
+    public enum PactFileType
+    {
+        Standard,
+        BimAnalysis
     }
 }
