@@ -854,6 +854,23 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        private double _geometricRatio = 1.02;
+        public double GeometricRatio
+        {
+            get { return _geometricRatio; }
+            set
+            {
+                _geometricRatio = value;
+                OnPropertyChanged();
+                if (value > 0 && PactSelectedAnalysisRunAllRealizationsResults is not null)
+                {
+                    UpdateAnalysisLossStatistics(PactSelectedAnalysisRunAllRealizationsResults);
+                    ComputeLossMafes(RepairCostNormalizationConstant);
+                }
+            }
+        }
+
+
         //TODO: try te precompute the dictionaries needed for the coloring
         //private readonly Dictionary<AnalysisRunResult, Dictionary<string, DamageState[]>> _analysisPerformanceGroupResults;
         private Dictionary<string, int> PactPgToIntPg { get; set; } = new();
@@ -1199,6 +1216,18 @@ namespace InventoryCreator.ViewModel
         }
 
 
+        private double _ealFractionInPlot = 0.85;
+        public double EalFractionInPlot
+        {
+            get { return _ealFractionInPlot; }
+            set
+            {
+                _ealFractionInPlot = value;
+                OnPropertyChanged();
+                ComputeLossMafes(RepairCostNormalizationConstant);
+            }
+        }
+
 
         public List<OxyColor> PlotColors { get; set; } = new ()
         {
@@ -1212,7 +1241,7 @@ namespace InventoryCreator.ViewModel
             OxyColors.DodgerBlue,            
             OxyColors.Blue,
             OxyColors.Wheat,
-            OxyColors.Cornsilk
+            OxyColors.Cornsilk //Considers up to 11 intensity analysis
         };
 
 
@@ -1616,7 +1645,7 @@ namespace InventoryCreator.ViewModel
         {
             if (PactResultMatrix is not null)
             {
-                LossRangeMafes lossMafes = ResultPostProcess.ComputeLossMafe(PactPerformanceGroupsResults, TimeRegionCostFactor, MafeIntervals, NumberOfBins, normalizationConstant);
+                LossRangeMafes lossMafes = ResultPostProcess.ComputeLossMafe(PactPerformanceGroupsResults, TimeRegionCostFactor, MafeIntervals, NumberOfBins, GeometricRatio, normalizationConstant);
                 double[] lossRange = lossMafes.LossRange;
 
                 LossMafes.Clear();
@@ -1633,8 +1662,7 @@ namespace InventoryCreator.ViewModel
                     LossMafesStacked.Add(lossRangeLossMafe);
                 }
                 List<double[]> mafesStacked = LossMafesStacked.Select(l => l.LossStackedMafe).ToList();
-                double rangeFraction = 0.85;
-                (double area, double xAtFraction) = MathFunctions.ComputeCurveAreaAndFraction(lossRange, mafesStacked.First(), rangeFraction);
+                (double area, double xAtFraction) = MathFunctions.ComputeCurveAreaAndFraction(lossRange, mafesStacked.First(), EalFractionInPlot);
                 double[] intensityAreas = LossMafes.Select(ll => MathFunctions.ComputeCurveArea(ll.LossRange, ll.LossMafe)).ToArray();
                 ExpectedAnnualLoss = area;
                 ExpectedAnnualLossInCurrency = area * RepairCostNormalizationConstant;
@@ -1647,14 +1675,11 @@ namespace InventoryCreator.ViewModel
         {
             if (PactResultMatrix is not null)
             {
-                //List<double> mafeIntervals = ResultPostProcess.ComputeMafeIntervals(PactResultMatrix);
-
                 MafeIntervals.Clear();
-                //int analysisNum = 0;
                 PactResultMatrix.AddMafeIntervalsToAnalysisRunResult();
                 foreach (var analysis in PactResultMatrix.AnalysisSeries)
                 {
-                    double deltaLambda = (double)analysis.MafeInterval;
+                    double deltaLambda = analysis.MafeInterval;
                     MafeIntervals.Add(analysis, deltaLambda);
                 }
             }
@@ -1939,6 +1964,7 @@ namespace InventoryCreator.ViewModel
                     SelectedAnalysisRun,
                     pgsAndRealizationResults,
                     TimeRegionCostFactor,
+                    GeometricRatio,
                     RepairCostNormalizationConstant,
                     NumberOfBins);
                 SelectedAnalysisLossCdfs = new LossRangeCdf(lossCdf.LossRange, lossCdf.LossCdf);

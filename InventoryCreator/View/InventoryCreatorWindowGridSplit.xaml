@@ -1273,6 +1273,10 @@
                                     <TextBox Text="{Binding NumberOfBins}"
                                              Width="40"
                                              VerticalAlignment="Center"/>
+                                    <Label Content=" Geom. parameter"/>
+                                    <TextBox Text="{Binding GeometricRatio}"
+                                             Width="40"
+                                             VerticalAlignment="Center"/>
                                 </StackPanel>
                             </StackPanel>
                         </GroupBox>
@@ -1293,6 +1297,9 @@
                                                FontSize="14">
                                         <Run Text=" (" /><Run Text="{Binding ExpectedAnnualLoss, StringFormat={}{0:P2}}"/><Run Text=" RC)"/>
                                     </TextBlock>
+                                    <Label Content="(EAL fraction displayed = "/>
+                                    <TextBox Text="{Binding EalFractionInPlot}" VerticalAlignment="Center"/>
+                                    <Label Content=")"/>
                                 </StackPanel>
                                 
                                 <oxy:PlotView x:Name="lossMafePlotView"

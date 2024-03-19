@@ -259,20 +259,21 @@ namespace InventoryCreator.PerformanceModel
             AnalysisRunResult analysisRunResult,
             Dictionary<int, List<IPerformanceGroupResult>> realDict,
             double adjustmentFactor,
+            double r,
             double normalizingConstant,
             int numBins)
         {
             double[] realizationRepairCosts = ComputeRealizationsTotalRepairCost(analysisRunResult, realDict, adjustmentFactor);
 
-            return ComputeRepairCostCdf(realizationRepairCosts, normalizingConstant, numBins);
+            return ComputeRepairCostCdf(realizationRepairCosts, r, normalizingConstant, numBins);
         }
 
 
-        public static LossStatistics ComputeRepairCostCdf(double[] realizationRepairCosts, double normalizingConstant, int numBins)
+        public static LossStatistics ComputeRepairCostCdf(double[] realizationRepairCosts, double r, double normalizingConstant, int numBins)
         {
             double meanRepairCost = realizationRepairCosts.Sum() / realizationRepairCosts.Length;
             double medianRepairCost = MathFunctions.Median(realizationRepairCosts);
-            var lossRangeCdf = MathFunctions.ComputeCDF(realizationRepairCosts, numBins, normalizingConstant);
+            var lossRangeCdf = MathFunctions.ComputeCDF(realizationRepairCosts, numBins, r, normalizingConstant);
 
             return new LossStatistics(lossRangeCdf.Range, lossRangeCdf.RelativeFrequency, meanRepairCost, medianRepairCost);
         }
@@ -292,7 +293,8 @@ namespace InventoryCreator.PerformanceModel
             double adjustmentFactor,
             Dictionary<AnalysisRunResult, double> mafeIntervals,
             int numBins,
-            double normalizingConstant = 0.0)
+            double r,
+            double normalizingConstant)
         {
             double[] realizationRepairCosts;
             double[] lossCdf;
@@ -302,11 +304,11 @@ namespace InventoryCreator.PerformanceModel
             double[] ranges;
             if (normalizingConstant != 0)
             {
-                ranges = MathFunctions.GeomSpace(0.0, maxRepairCost / normalizingConstant, numBins + 1);
+                ranges = MathFunctions.GeomSpace(0.0, maxRepairCost / normalizingConstant, numBins + 1, r);
             }
             else
             {
-                ranges = MathFunctions.GeomSpace(0.0, maxRepairCost, numBins + 1);
+                ranges = MathFunctions.GeomSpace(0.0, maxRepairCost, numBins + 1, r);
             }
             List<double[]> lossMafes = new();
 

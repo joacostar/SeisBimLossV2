@@ -258,7 +258,7 @@ namespace PactHelper.Classes
         public int AnalysisNumber { get; set; }
         public string? AnalysisName { get; set; }
         public double Mafe { get; set; }
-        public double? MafeInterval { get; set; }
+        public double MafeInterval { get; set; }
         public int NumberOfRealizations { get; set; }
         public bool[] CollapseFailed { get; set; }
         public bool[] ResidualDriftFailed { get; set; }
@@ -725,18 +725,19 @@ namespace PactHelper.Classes
                 string fragId;
                 while (buildingReader.ReadToFollowing("Floor"))
                 {
-                    floorReader = buildingReader.ReadSubtree();//reader.ReadSubtree();
+                    floorReader = buildingReader.ReadSubtree();
                     int directionCount = 0;
                     floorReader.ReadToDescendant("FloorNum");
                     int analysisStorey = floorReader.ReadElementContentAsInt();
                     while (floorReader.ReadToFollowing("Direction"))
                     {
-                        dirReader = floorReader.ReadSubtree();//reader.ReadSubtree();
+                        dirReader = floorReader.ReadSubtree();
                         while (dirReader.ReadToFollowing("PerformanceGroup"))
                         {
                             switch (pactFileType)
                             {
                                 case PactFileType.BimAnalysis:
+                                    dirReader.ReadToDescendant("Id");
                                     pgId = dirReader.ReadElementContentAsString();
                                     break;
                                 default:
@@ -811,7 +812,7 @@ namespace PactHelper.Classes
                     
                     while (individualAnalysisReader.Read())
                     {
-                        int i = 0;
+                        int pactStandardPgNum = 0;
                         if (individualAnalysisReader.NodeType == XmlNodeType.Element && individualAnalysisReader.Name == "Realization")
                         {
                             realizationReader = individualAnalysisReader.ReadSubtree();                            
@@ -830,7 +831,7 @@ namespace PactHelper.Classes
                                         Id = performanceGroupReader.ReadElementContentAsString();
                                         break;
                                     default:
-                                        Id = $"{i}";
+                                        Id = $"{pactStandardPgNum}";
                                         break;
                                 }
                                 performanceGroupReader.ReadToFollowing("NumUnits");
@@ -865,7 +866,7 @@ namespace PactHelper.Classes
                                 {
                                     break;
                                 }
-                                i++;
+                                pactStandardPgNum++;
                             }
                             
 

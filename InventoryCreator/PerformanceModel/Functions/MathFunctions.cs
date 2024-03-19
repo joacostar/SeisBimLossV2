@@ -20,7 +20,7 @@ namespace InventoryCreator.PerformanceModel.Functions
             return (N % 2 == 0) ? (sortedPoints[N / 2 - 1] + sortedPoints[N / 2]) / 2 : sortedPoints[(int)Math.Floor((double)(N / 2)) - 1];
         }
 
-        public static double[] GeomSpace(double startX, double endX, int numPoints, double r = 1.02)
+        public static double[] GeomSpace(double startX, double endX, int numPoints, double r)
         {
             int numSpaces = numPoints - 1;
             double deltaXbase;
@@ -101,7 +101,7 @@ namespace InventoryCreator.PerformanceModel.Functions
             }
         }
 
-        public static (double[] Range, double[] RelativeFrequency) ComputeCDF(double[] points, int numBins, double normalizer = 0.0)
+        public static (double[] Range, double[] RelativeFrequency) ComputeCDF(double[] points, int numBins, double r, double normalizer)
         {
             double[] sortedPoints = SortAndNormalizeArray(points, normalizer);
 
@@ -109,7 +109,7 @@ namespace InventoryCreator.PerformanceModel.Functions
             double minPoint = sortedPoints[0];
             double maxPoint = sortedPoints[N - 1];
 
-            double[] ranges1 = GeomSpace(minPoint, maxPoint, numBins);
+            double[] ranges1 = GeomSpace(minPoint, maxPoint, numBins, r);
             double[] ranges0 = new double[] { 0.0, minPoint / 4, 2 * minPoint / 4, 3 * minPoint / 4 };
             double[] ranges = new double[ranges0.Length + ranges1.Length];
             ranges0.CopyTo(ranges, 0);
@@ -120,9 +120,9 @@ namespace InventoryCreator.PerformanceModel.Functions
             return (ranges, relFrequencies);
         }
 
-        public static (double[] Range, double[] RelativeFrequency) ComputeCDF(float[] points, int numBins, double normalizer = 0.0)
+        public static (double[] Range, double[] RelativeFrequency) ComputeCDF(float[] points, int numBins, double r, double normalizer)
         {
-            return ComputeCDF(points.Select(p => (double)p).ToArray(), numBins, normalizer);
+            return ComputeCDF(points.Select(p => (double)p).ToArray(), numBins, r, normalizer);
         }
 
 
