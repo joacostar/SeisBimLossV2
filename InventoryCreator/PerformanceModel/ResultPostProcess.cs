@@ -296,19 +296,19 @@ namespace InventoryCreator.PerformanceModel
             double r,
             double normalizingConstant)
         {
-            double[] realizationRepairCosts;
-            double[] lossCdf;
+            LossMetric[] realizationRepairCosts;
+            RelativeFrequency[] lossCdf;
             double[] lossMafe;
             double maxRepairCost = analysisRuns.Keys.Select(a => a.TotalRepairCost.Max()).Max(); //Assumes replacement cost is the largest repair cost number
 
-            double[] ranges;
+            LossMetric[] ranges;
             if (normalizingConstant != 0)
             {
-                ranges = MathFunctions.GeomSpace(0.0, maxRepairCost / normalizingConstant, numBins + 1, r);
+                ranges = MathFunctions.GeomSpace(0.0, maxRepairCost / normalizingConstant, numBins + 1, r).ToLossMetric();
             }
             else
             {
-                ranges = MathFunctions.GeomSpace(0.0, maxRepairCost, numBins + 1, r);
+                ranges = MathFunctions.GeomSpace(0.0, maxRepairCost, numBins + 1, r).ToLossMetric();
             }
             List<double[]> lossMafes = new();
 
@@ -316,10 +316,11 @@ namespace InventoryCreator.PerformanceModel
             {
                 realizationRepairCosts = ComputeRealizationsTotalRepairCost(analysisRunResult.Key, analysisRunResult.Value, adjustmentFactor)
                                         .OrderBy(c => c)
-                                        .ToArray();
+                                        .ToArray()
+                                        .ToLossMetric();
                 if (normalizingConstant != 0)
                 {
-                    realizationRepairCosts = realizationRepairCosts.Select(c => c / normalizingConstant).ToArray();
+                    realizationRepairCosts = realizationRepairCosts.Select(c => c / new LossMetric(normalizingConstant)).ToArray();
                 }
                 lossCdf = MathFunctions.ComputeCdf(ranges, realizationRepairCosts);
                 mafeIntervals.TryGetValue(analysisRunResult.Key, out double deltaMafe);

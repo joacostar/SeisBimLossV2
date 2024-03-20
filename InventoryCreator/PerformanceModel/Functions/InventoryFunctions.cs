@@ -8,11 +8,30 @@ using InventoryCreator.PerformanceModel;
 using MyIfcMethodsLibrary;
 using Xbim.Ifc;
 using Xbim.Ifc4.Interfaces;
+using Xbim.ModelGeometry.Scene;
 
 namespace InventoryCreator.PerformanceModel.Functions
 {
-    public class InventoryFunctions
+    public static class InventoryFunctions
     {
+        /// <summary>
+        /// Return an inventory from given IFC model. Model is opened "silently", not displayed on the visual control of the GUI.
+        /// </summary>
+        /// <param name="modelFilePath"></param>
+        /// <param name="classificationName"></param>
+        /// <param name="performanceGroups"></param>
+        /// <returns></returns>
+        public static async Task<Inventory> ComputeModelInventorySilentAsync(string modelFilePath, string classificationName, Dictionary<string, int> performanceGroups, List<Type> excludedIfcTypes, bool doAllFromGeometry = true)
+        {
+            IfcStore model = IfcStore.Open(modelFilePath);
+
+            //Creating the mesh geometry (in XbimXplorer this is done in a try-catch...)
+            Xbim3DModelContext context = new(model);
+            context.CreateContext();
+
+            return await GenerateInventoryFromModelAsync(model, classificationName, doAllFromGeometry, excludedIfcTypes, performanceGroups);
+        }
+
         /// <summary>
         /// Return an Inventory object created from the given Ifc model and listing
         /// the classification code for the given classificationTag.
@@ -31,16 +50,16 @@ namespace InventoryCreator.PerformanceModel.Functions
 
             using (var cache = model.BeginInverseCaching())
             {
-                IEnumerable<(IIfcElement, BoundingBoxGeometry)> productsAndSolids =
-                    !doAllFromGeom ? ExtrudedElements.Get3DRepresentationPlanBounds(model)
-                                   : ElementGeometry.Get3DRepresentationPlanBoundsGeometric(model);
+                IEnumerable<(IIfcElement Element, BoundingBoxGeometry BoundingBox)> productsAndSolids =
+                    !doAllFromGeom ? model.Get3DRepresentationPlanBounds()
+                                   : model.Get3DRepresentationPlanBoundsGeometric();
 
                 //This assumes there is only one project in the IFC file, which should be true.
                 IIfcProject project = model.Instances.OfType<IIfcProject>().FirstOrDefault()!;
 
-                string lengthUnit = HelperQuantities.GetIfcUnitsAssignment(project, IfcUnitEnum.LENGTHUNIT);
-                string areaUnit = HelperQuantities.GetIfcUnitsAssignment(project, IfcUnitEnum.AREAUNIT);
-                string volumeUnit = HelperQuantities.GetIfcUnitsAssignment(project, IfcUnitEnum.VOLUMEUNIT);
+                string lengthUnit = project.GetIfcUnitsAssignment(IfcUnitEnum.LENGTHUNIT);
+                string areaUnit = project.GetIfcUnitsAssignment(IfcUnitEnum.AREAUNIT);
+                string volumeUnit = project.GetIfcUnitsAssignment(IfcUnitEnum.VOLUMEUNIT);
                 Dictionary<string, string> defaultUnits = new ()
                 {
                     {"LENGTH", lengthUnit},
@@ -58,8 +77,8 @@ namespace InventoryCreator.PerformanceModel.Functions
                     .Select(i => InventoryItemFromElement(i, classificationTag, defaultUnits, entitiesFromStoreys));
 
                 Dictionary<string, BoundingBoxGeometry> productsAndSolidsDict =
-                    productsAndSolids.ToDictionary(p => p.Item1.GlobalId.ToString(),
-                                                   p => p.Item2);
+                    productsAndSolids.ToDictionary(p => p.Element.GlobalId.ToString(),
+                                                   p => p.BoundingBox);
 
                 var itemsWithCorrectedBounds = inventoryItems
                                                 .AsParallel()
@@ -134,7 +153,7 @@ namespace InventoryCreator.PerformanceModel.Functions
         /// <summary>
         /// Return the classification facet (or code) of the element if it has a facet under the given classificationTag or return None otherwise.
         /// </summary>
-        public static string? ElementClassificationFacet(IIfcElement element, string classificationTag)
+        public static string? ElementClassificationFacet(this IIfcElement element, string classificationTag)
         {
             IEnumerable<IIfcRelAssociates> classificationRel =
                 element.HasAssociations.Where(r => RelAssociatesClassificationTag(r, classificationTag));
@@ -145,14 +164,26 @@ namespace InventoryCreator.PerformanceModel.Functions
             : null;
         }
 
+        public static IEnumerable<IIfcElement>? GetClassifiedElements(this IfcStore model, IIfcElement element, string classificationTag)
+        {
+            string? elementCode = element.ElementClassificationFacet(classificationTag);
+
+            return elementCode != null
+                    ? model.Instances.OfType<IIfcRelAssociatesClassification>()
+                                     .Where(r => AssociatesThisClassificationCode(r, classificationTag, elementCode))
+                                     .SelectMany(r => r.RelatedObjects)
+                                     .OfType<IIfcElement>()
+                    : null;
+        }
+
         /// <summary>
         /// Return an InventoryItem created from the given IIfcElement, classification tag reference, and model.
         /// </summary>
         public static InventoryItem InventoryItemFromElement(IIfcElement element, string classificationTag,
             Dictionary<string, string> defaultUnits, Dictionary<IIfcElement, IIfcBuildingStorey> elementStoreysDict)
         {
-            string? classificationCode = ElementClassificationFacet(element, classificationTag);
-            (double, string) quantityAndUnit = IfcFunctions.GetItemQuantityTuple(defaultUnits, element, classificationCode);
+            string? classificationCode = element.ElementClassificationFacet(classificationTag);
+            var (Quantity, Unit) = element.GetItemQuantityTuple(defaultUnits, classificationCode);
 
             return new InventoryItem
             {
@@ -165,8 +196,8 @@ namespace InventoryCreator.PerformanceModel.Functions
                                 : "None found",
                 Classification = classificationCode,
                 Directionality = FragilityUtils.GetFragilityDemandDirectionality(classificationCode),
-                Quantity = quantityAndUnit.Item1,
-                QuantityUnit = quantityAndUnit.Item2,
+                Quantity = Quantity,
+                QuantityUnit = Unit,
             };
         }
 
@@ -227,7 +258,7 @@ namespace InventoryCreator.PerformanceModel.Functions
         {
             var assemblyAggregations =
                 model.Instances.OfType<IIfcRelAggregates>()
-                               .Where(r => r.RelatingObject is IIfcElement e && ElementClassificationFacet(e, classificationTag) is not null)
+                               .Where(r => r.RelatingObject is IIfcElement e && e.ElementClassificationFacet(classificationTag) is not null)
                                .ToDictionary(r => (r.RelatingObject as IIfcElement)!,
                                              r => r.RelatedObjects!.ToList());
 
@@ -237,7 +268,7 @@ namespace InventoryCreator.PerformanceModel.Functions
             {
                 foreach (var subassembly in assemblyAggregations[assembly].Cast<IIfcElement>())
                 {
-                    if (ElementClassificationFacet(subassembly, classificationTag) == ElementClassificationFacet(assembly, classificationTag))
+                    if (subassembly.ElementClassificationFacet(classificationTag) == assembly.ElementClassificationFacet(classificationTag))
                     {
                         assembliesToExclude.Add(subassembly);
                     }

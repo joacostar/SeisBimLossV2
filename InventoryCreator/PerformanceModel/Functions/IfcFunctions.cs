@@ -7,7 +7,7 @@ using static InventoryCreator.PerformanceModel.InventoryItem;
 
 namespace InventoryCreator.PerformanceModel.Functions
 {
-    public class IfcFunctions
+    public static class IfcFunctions
     {
         //public static string GetItemQuantity(Dictionary<string, string> defaultUnits, IIfcElement element)
         //{
@@ -19,14 +19,14 @@ namespace InventoryCreator.PerformanceModel.Functions
         //    return $"{quantities.Item1:0.###} ({quantities.Item2})";
         //}
 
-        public static (double, string) GetItemQuantityTuple(Dictionary<string, string> defaultUnits, IIfcElement element, string? classificationCode)
+        public static (double Quantity, string Unit) GetItemQuantityTuple(this IIfcElement element, Dictionary<string, string> defaultUnits, string? classificationCode)
         {
             //var quantityType = InventoryItem.GetPactUnit(element.ExpressType.ToString());
             QuantityName quantityType = FragilityUtils.GetFragilityUnitOfMeasure(classificationCode);
             string quantityName = Enum.GetName(typeof(QuantityName), quantityType)!;
             return quantityType is QuantityName.EACH
                 ? (1, "EACH")
-                : HelperQuantities.GetIfcQuantityWithName2<IIfcPhysicalSimpleQuantity>(defaultUnits, element, quantityName);
+                : element.GetIfcQuantityWithName2<IIfcPhysicalSimpleQuantity>(defaultUnits, quantityName);
         }
 
         public static void GetClassification(IIfcElement element)

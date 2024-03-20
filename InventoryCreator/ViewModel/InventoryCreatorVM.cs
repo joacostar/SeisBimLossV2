@@ -665,7 +665,7 @@ namespace InventoryCreator.ViewModel
             set { _edpArrays = value; }
         }
 
-        //public ObservableCollection<PactResultSet> PactResults { get; set; }
+        
         public Dictionary<int, List<InventoryItem>>? PeformanceGroupToInventoryItemDict { get; set; }
 
 
@@ -680,7 +680,7 @@ namespace InventoryCreator.ViewModel
             {
                 _selectedAnalysisRun = value;
                 OnPropertyChanged();
-                if (value is not null)
+                if (_selectedAnalysisRun is not null)
                 {
                     OnSelectedAnalysisRunResultChanged();
                 }
@@ -1695,18 +1695,6 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        //TODO: ADD BUTTONS TO SUM REPAIR COST OVER STOREYS, FRAGILITIES, AND SO ON, on SelectedAnalysisPgResults
-        public void SumPactResultsAccrossFragilities()
-        {
-            if (SelectedAnalysisPgResults.Count > 0)
-            {
-                var groupedAnalysisPgResults = SelectedAnalysisPgResults.GroupBy(pgr => pgr.FragilityId);
-                //TODO: write functions to sum accross different properties of a list of pgResults and return an equivalent object. Write it in the respective class
-            }
-        }
-
-
-
 
         public void UpdateObservableBuildingComponents()
         {
@@ -1913,14 +1901,9 @@ namespace InventoryCreator.ViewModel
             {
                 _selectedAnalysisDamageStatesMatrix = PactResultMatrix.PerformanceGroupResultMatrix.DamageStates[SelectedAnalysisRun];
 
-                //if (SelectedAnalysisRun.NumberOfRealizations != RealizationNumber.Count)
-                //{
-                    
-                //}
+                //PactPerformanceGroupsResults.TryGetValue(SelectedAnalysisRun,out Dictionary<int, List<IPerformanceGroupResult>>? pgsAndRealizationResults);
 
-                PactPerformanceGroupsResults.TryGetValue(
-                    SelectedAnalysisRun,
-                    out Dictionary<int, List<IPerformanceGroupResult>>? pgsAndRealizationResults);
+                var pgsAndRealizationResults = PactPerformanceGroupsResults.GetValueOrDefault(SelectedAnalysisRun);
 
                 if (pgsAndRealizationResults is not null)
                 {
@@ -1929,10 +1912,6 @@ namespace InventoryCreator.ViewModel
                 }
 
                 UpdateRealizationNumberList();
-                //UpdateSelectedPerformanceGroupsDamageStates();
-                //UpdateRealizationResults();
-                //TODO: compute mean and median repair cost of each PG
-                //TODO: compute EAL for each PG
             }
         }
 
@@ -2088,14 +2067,13 @@ namespace InventoryCreator.ViewModel
                 if (SelectedRealizationNumber != 0)
                 {
                     int realIndex = RealizationNumber.ToList().FindIndex(n => n == SelectedRealizationNumber);
-                    //SelectedAnalysisPerformanceGroupResult = PactResultMatrix.PgIdToDamageState(PactResultMatrix, _selectedAnalysisDamageStatesMatrix, realIndex);
                     SelectedAnalysisPerformanceGroupResult = SelectedAnalysisPgResults.ToDictionary(p => p.Id, p => p.DamageState);
                 }
             }
         }
 
 
-        private void UpdateRealizationPgResultsList() //TODO: compute mean per each analysis and add method to display them. Compute time-based EAL contribution as well.
+        private void UpdateRealizationPgResultsList()
         {
             if (SelectedAnalysisRun is not null)
             {
@@ -2131,7 +2109,8 @@ namespace InventoryCreator.ViewModel
                 };
                 if (criteria is not null)
                 {
-                    Dictionary<List<string>, double> aggregatedResultsDict = SelectedAnalysisPgResults.Cast<IPerformanceGroupResultGroup>().ToDictionary(ipgr => ipgr.Ids, criteria);
+                    Dictionary<List<string>, double> aggregatedResultsDict = SelectedAnalysisPgResults.Cast<IPerformanceGroupResultGroup>()
+                                                                                                      .ToDictionary(ipgr => ipgr.Ids, criteria);
 
                     AnalysisStatsPerformanceGroupValue = new Dictionary<string, double>();
 
@@ -2163,7 +2142,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        //TODO: compute these once, and store them //Before that, colour elements by contribution (allow for grouping by storey, fragility)
+        
         private void ComputeAnalysisMeanPgResults()
         {
             if (PactResultMatrix is not null && SelectedAnalysisRun is not null)
@@ -2186,7 +2165,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private void ComputeTimeBasedPgResults() //TODO: ifc elements for which there's no results should be colored white
+        private void ComputeTimeBasedPgResults()
         {
             if (PactResultMatrix is not null)
             {
@@ -2222,7 +2201,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        public void GroupPgResultObjects()//TODO: add command for this, create button and bind
+        public void GroupPgResultObjects()
         {
             var groupedResults = SelectedAnalysisPgResults.ToList().GroupPgResultObjects(SelectedPgResultGroupCriterion);
             SelectedAnalysisPgResults.Clear();
@@ -2345,27 +2324,6 @@ namespace InventoryCreator.ViewModel
                     Model!, SelectedClassification!.Name.ToString(), DoAllFromGeom, ExcludedIfcTypes, globalIdPerformanceGroups)
                 : await InventoryFunctions.GenerateInventoryFromModelAsync(
                     Model!, classificationName, DoAllFromGeom, ExcludedIfcTypes, globalIdPerformanceGroups);
-        }
-
-
-        
-
-        /// <summary>
-        /// Return an inventory from given IFC model. Model is opened "silently", not displayed on the visual control of the GUI.
-        /// </summary>
-        /// <param name="modelFilePath"></param>
-        /// <param name="classificationName"></param>
-        /// <param name="performanceGroups"></param>
-        /// <returns></returns>
-        public static async Task<Inventory> ComputeModelInventorySilentAsync(string modelFilePath, string classificationName, Dictionary<string, int> performanceGroups, List<Type> excludedIfcTypes, bool doAllFromGeometry = true)
-        {
-            IfcStore model = IfcStore.Open(modelFilePath);
-
-            //Creating the mesh geometry (in XbimXplorer this is done in a try-catch...)
-            Xbim3DModelContext context = new (model);
-            context.CreateContext();
-
-            return await InventoryFunctions.GenerateInventoryFromModelAsync(model, classificationName, doAllFromGeometry, excludedIfcTypes, performanceGroups);
         }
 
 
@@ -2644,7 +2602,7 @@ namespace InventoryCreator.ViewModel
                     string? ifcFilePath = inventoryInStore.IfcModelFilePath;
                     string classificationName = inventoryInStore.ClassificationName ?? defaultClassificationName;
 
-                    Inventory? inventory = await ComputeModelInventorySilentAsync(ifcFilePath!, classificationName, itemsInStoreDict, excludedIfcTypes, doAllFromGeometry);
+                    Inventory? inventory = await InventoryFunctions.ComputeModelInventorySilentAsync(ifcFilePath!, classificationName, itemsInStoreDict, excludedIfcTypes, doAllFromGeometry);
 
                     inventory!.Id = inventoryInStore.Id;
                     inventory!.Description = inventoryInStore.Description;
@@ -3305,21 +3263,10 @@ namespace InventoryCreator.ViewModel
         {
             var element = SelectedItem as IIfcElement;
             return SelectedClassification is not null
-                    ? GetClassifiedElements(Model!, element!, SelectedClassification.Name.ToString())
+                    ? Model!.GetClassifiedElements(element!, SelectedClassification.Name.ToString())
                     : null;
         }
-
-        public static IEnumerable<IIfcElement>? GetClassifiedElements(IfcStore model, IIfcElement element, string classificationTag)
-        {
-            string? elementCode = InventoryFunctions.ElementClassificationFacet(element, classificationTag);
-
-            return elementCode != null
-                    ? model.Instances.OfType<IIfcRelAssociatesClassification>()
-                                     .Where(r => InventoryFunctions.AssociatesThisClassificationCode(r, classificationTag, elementCode))
-                                     .SelectMany(r => r.RelatedObjects)
-                                     .OfType<IIfcElement>()
-                    : null;
-        }
+        
 
         public IEnumerable<IIfcElement>? GetElementsWithItemAnalysisStorey(IfcStore model, IIfcElement element)
         {
