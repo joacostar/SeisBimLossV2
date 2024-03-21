@@ -57,15 +57,15 @@ namespace InventoryCreator.PerformanceModel
     }
 
 
-    public record LossStatistics(double[] LossRange, double[] LossCdf, double MeanRepairCost, double MedianRepairCost);
+    public record LossStatistics(LossMetric[] LossRange, CumulativeFrequency[] LossCdf, LossMetric MeanRepairCost, LossMetric MedianRepairCost);
 
-    public record LossRangeCdf(double[] LossRange, double[] LossCdf);
+    public record LossRangeCdf(LossMetric[] LossRange, CumulativeFrequency[] LossCdf);
 
-    public record LossRangeMafe(double[] LossRange, double[] LossMafe);
+    public record LossRangeMafe(LossMetric[] LossRange, AnnualFrequency[] LossMafe);
 
-    public record LossRangeStackedMafe(double[] LossRange, double[] LossStackedMafe);
+    public record LossRangeStackedMafe(LossMetric[] LossRange, AnnualFrequency[] LossStackedMafe);
 
-    public record LossRangeMafes(double[] LossRange, List<double[]> LossMafes);
+    public record LossRangeMafes(LossMetric[] LossRange, List<AnnualFrequency[]> LossMafes);
 
     public static class ResultPostProcess
     {
@@ -134,7 +134,7 @@ namespace InventoryCreator.PerformanceModel
             return pactPerformanceGroupsResults;
         }
 
-        public static List<IPerformanceGroupResult>? GetPactMeanAnalysisResultObjects(PactResultMatrix pactResultMatrix, AnalysisRunResult analysis)
+        public static List<IPerformanceGroupResult>? GetPactMeanAnalysisResultObjects(this PactResultMatrix pactResultMatrix, AnalysisRunResult analysis)
         {
             List<string> pgIds = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupIdIndexes.Select(id => id.Key).ToList();
             pactResultMatrix.PerformanceGroupResultMatrix.DamageStates.TryGetValue(analysis, out DamageState[,]? damageStates);
@@ -197,17 +197,17 @@ namespace InventoryCreator.PerformanceModel
         }
 
         //TODO: this is slow. Consider computing this from the matrix repr of the results. Maybe array[pg][analysis][real]
-        public static List<IPerformanceGroupResult>? GetPactTimeBasedAnalysisResultsObjects(PactResultMatrix pactResultMatrix)
+        static Dictionary<string, IPerformanceGroupResult> PgResultListToDict(this List<IPerformanceGroupResult> list)
+            => list.ToDictionary(pgr => pgr.Id, pgr => pgr);
+
+        public static List<IPerformanceGroupResult>? GetPactTimeBasedAnalysisResultsObjects(this PactResultMatrix pactResultMatrix)
         {
-            static Dictionary<string, IPerformanceGroupResult> PgResultListToDict(List<IPerformanceGroupResult> list){
-                return list.ToDictionary(pgr => pgr.Id, pgr => pgr);
-            }
             Dictionary<AnalysisRunResult, Dictionary<string, IPerformanceGroupResult>> meanResults = new();
             List<string> pgs = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupIdIndexes.Select(e => e.Key).ToList();
             Dictionary<string, double> pgEal = new();
             foreach (AnalysisRunResult analysis in pactResultMatrix.AnalysisSeries)
             {
-                meanResults.Add(analysis, PgResultListToDict(GetPactMeanAnalysisResultObjects(pactResultMatrix, analysis)));
+                meanResults.Add(analysis, pactResultMatrix.GetPactMeanAnalysisResultObjects(analysis).PgResultListToDict());
             }
             var analysisMafe = ComputeMafeIntervalsDict(pactResultMatrix);
             foreach (string pg in pgs)
@@ -216,8 +216,8 @@ namespace InventoryCreator.PerformanceModel
                 foreach (AnalysisRunResult analysis in pactResultMatrix.AnalysisSeries)
                 {
                     var pgResultsDict = meanResults[analysis];
-                    double mafeInterval = analysisMafe[analysis];
-                    eal += pgResultsDict[pg].RepairCost * mafeInterval;
+                    AnnualFrequency mafeInterval = analysisMafe[analysis];
+                    eal += pgResultsDict[pg].RepairCost * mafeInterval.Value;
                 }
                 pgEal.Add(pg, eal);
             }
@@ -239,17 +239,17 @@ namespace InventoryCreator.PerformanceModel
             return output;
         }
 
-        public static double[] ComputeRealizationsTotalRepairCost(AnalysisRunResult analysisRunResult, Dictionary<int, List<IPerformanceGroupResult>> realDict, double adjustmentFactor)
+        public static LossMetric[] ComputeRealizationsTotalRepairCost(this AnalysisRunResult analysisRunResult, Dictionary<int, List<IPerformanceGroupResult>> realDict, double adjustmentFactor)
         {
-            double[] realizationRepairCosts = realDict.Select(e => (e.Value.Select(pg => pg.RepairCost).Sum() * adjustmentFactor))
-                                                      .Take(analysisRunResult.NumberOfRealizations)
-                                                      .ToArray();
+            LossMetric[] realizationRepairCosts = realDict.Select(e => (e.Value.Select(pg => pg.RepairCost).Sum() * adjustmentFactor))
+                                                          .Take(analysisRunResult.NumberOfRealizations)
+                                                          .ToLossMetric();
 
             for (int i = 0; i < analysisRunResult.NumberOfRealizations; i++)
             {
                 if (analysisRunResult.TotalRepairCost[i] > 0)
                 {
-                    realizationRepairCosts[i] = analysisRunResult.TotalRepairCost[i];
+                    realizationRepairCosts[i] = new(analysisRunResult.TotalRepairCost[i]);
                 }
             }
             return realizationRepairCosts;
@@ -260,23 +260,25 @@ namespace InventoryCreator.PerformanceModel
             Dictionary<int, List<IPerformanceGroupResult>> realDict,
             double adjustmentFactor,
             double r,
-            double normalizingConstant,
+            LossMetric normalizingConstant,
             int numBins)
         {
-            double[] realizationRepairCosts = ComputeRealizationsTotalRepairCost(analysisRunResult, realDict, adjustmentFactor);
+            LossMetric[] realizationRepairCosts = analysisRunResult.ComputeRealizationsTotalRepairCost(realDict, adjustmentFactor);
 
-            return ComputeRepairCostCdf(realizationRepairCosts, r, normalizingConstant, numBins);
+            return realizationRepairCosts.ComputeRepairCostCdf(r, normalizingConstant, numBins);
         }
 
 
-        public static LossStatistics ComputeRepairCostCdf(double[] realizationRepairCosts, double r, double normalizingConstant, int numBins)
+        public static LossStatistics ComputeRepairCostCdf(this LossMetric[] realizationRepairCosts, double r, LossMetric normalizingConstant, int numBins)
         {
-            double meanRepairCost = realizationRepairCosts.Sum() / realizationRepairCosts.Length;
-            double medianRepairCost = MathFunctions.Median(realizationRepairCosts);
-            var lossRangeCdf = MathFunctions.ComputeCDF(realizationRepairCosts, numBins, r, normalizingConstant);
+            LossMetric meanRepairCost = realizationRepairCosts.Sum() / realizationRepairCosts.Length;
+            LossMetric medianRepairCost = realizationRepairCosts.Median();
+            var lossRangeCdf = realizationRepairCosts.ComputeCDF(numBins, r, normalizingConstant);
 
-            return new LossStatistics(lossRangeCdf.Range, lossRangeCdf.RelativeFrequency, meanRepairCost, medianRepairCost);
+            return new LossStatistics(lossRangeCdf.Range, lossRangeCdf.CumulativeFrequency, meanRepairCost, medianRepairCost);
         }
+
+        public static LossMetric Sum(this IEnumerable<LossMetric> losses) => new(losses.Select(l => l.Value).Sum());
 
         /// <summary>
         /// Compute the mean annual rate of exceedance of repair cost.
@@ -291,53 +293,54 @@ namespace InventoryCreator.PerformanceModel
         public static LossRangeMafes ComputeLossMafe(
             Dictionary<AnalysisRunResult, Dictionary<int, List<IPerformanceGroupResult>>> analysisRuns,
             double adjustmentFactor,
-            Dictionary<AnalysisRunResult, double> mafeIntervals,
+            Dictionary<AnalysisRunResult, AnnualFrequency> mafeIntervals,
             int numBins,
             double r,
-            double normalizingConstant)
+            LossMetric normalizingConstant)
         {
             LossMetric[] realizationRepairCosts;
-            RelativeFrequency[] lossCdf;
-            double[] lossMafe;
-            double maxRepairCost = analysisRuns.Keys.Select(a => a.TotalRepairCost.Max()).Max(); //Assumes replacement cost is the largest repair cost number
+            CumulativeFrequency[] lossCdf;
+            AnnualFrequency[] lossMafe;
+            LossMetric maxRepairCost = new(analysisRuns.Keys.Select(a => a.TotalRepairCost.Max()).Max()); //Assumes replacement cost is the largest repair cost number
 
             LossMetric[] ranges;
-            if (normalizingConstant != 0)
+            if (normalizingConstant.IsNonZero())
             {
-                ranges = MathFunctions.GeomSpace(0.0, maxRepairCost / normalizingConstant, numBins + 1, r).ToLossMetric();
+                ranges = MathFunctions.GeomSpace(0.0, (maxRepairCost / normalizingConstant).Value, numBins + 1, r).ToLossMetric();
             }
             else
             {
-                ranges = MathFunctions.GeomSpace(0.0, maxRepairCost, numBins + 1, r).ToLossMetric();
+                ranges = MathFunctions.GeomSpace(0.0, maxRepairCost.Value, numBins + 1, r).ToLossMetric();
             }
-            List<double[]> lossMafes = new();
+            List<AnnualFrequency[]> lossMafes = new();
 
             foreach (var analysisRunResult in analysisRuns)
             {
                 realizationRepairCosts = ComputeRealizationsTotalRepairCost(analysisRunResult.Key, analysisRunResult.Value, adjustmentFactor)
                                         .OrderBy(c => c)
-                                        .ToArray()
-                                        .ToLossMetric();
-                if (normalizingConstant != 0)
+                                        .ToArray();
+                if (normalizingConstant.IsNonZero())
                 {
-                    realizationRepairCosts = realizationRepairCosts.Select(c => c / new LossMetric(normalizingConstant)).ToArray();
+                    realizationRepairCosts = realizationRepairCosts.Select(c => c / normalizingConstant).ToArray();
                 }
-                lossCdf = MathFunctions.ComputeCdf(ranges, realizationRepairCosts);
-                mafeIntervals.TryGetValue(analysisRunResult.Key, out double deltaMafe);
-                lossMafe = MathFunctions.ComputeLossMafe(lossCdf, deltaMafe);
+                lossCdf = realizationRepairCosts.ComputeCdf(ranges);
+                mafeIntervals.TryGetValue(analysisRunResult.Key, out AnnualFrequency deltaMafe);
+                lossMafe = lossCdf.ComputeLossMafe(deltaMafe);
                 lossMafes.Add(lossMafe);
             }
             return new LossRangeMafes(ranges, lossMafes);
         }
 
-        public static List<LossRangeStackedMafe> StackLossMafes(double[] lossRange, List<double[]> lossMafes)
+        public static List<LossRangeStackedMafe> StackLossMafes(LossMetric[] lossRange, List<AnnualFrequency[]> lossMafes)
         {
             lossMafes.Reverse();
-            double[] previousMafe = lossMafes.First().Select(l => 0.0).ToArray();
+            AnnualFrequency[] previousMafe = lossMafes.First()
+                                                      .Select(l => new AnnualFrequency(0.0))
+                                                      .ToArray();
             List<LossRangeStackedMafe> lossMafesStacked = new();
-            foreach (double[] lossMafe in lossMafes)
+            foreach (AnnualFrequency[] lossMafe in lossMafes)
             {
-                double[] lossMafeStacked = lossMafe.Zip(previousMafe, (x, y) => x + y).ToArray();
+                AnnualFrequency[] lossMafeStacked = lossMafe.Zip(previousMafe, (x, y) => x + y).ToArray();
                 lossMafesStacked.Add(new LossRangeStackedMafe(lossRange, lossMafeStacked));
                 previousMafe = lossMafeStacked;
             }
@@ -345,49 +348,42 @@ namespace InventoryCreator.PerformanceModel
             return lossMafesStacked;
         }
 
-        public static List<double> ComputeMafeIntervals(List<double> analysisMafe, double startMafe, double endMafe)
+        public static List<AnnualFrequency> ComputeMafeIntervals(List<AnnualFrequency> analysisMafe, AnnualFrequency startMafe, AnnualFrequency endMafe)
         {
-            List<double> mafeIntervals = new();
+            List<AnnualFrequency> mafeIntervals = new();
 
-            double dMafe = (analysisMafe[0] - analysisMafe[1]) * 0.5;
-            double lastMidPoint = Math.Min(analysisMafe[0] + dMafe, startMafe);
-            double nextMidPoint;
-            double interval;
+            AnnualFrequency dMafe = (analysisMafe[0] - analysisMafe[1]) * 0.5;
+            AnnualFrequency lastMidPoint = startMafe.GetMin(analysisMafe[0] + dMafe);
+            AnnualFrequency nextMidPoint;
+            AnnualFrequency interval;
             for (int i = 0; i < analysisMafe.Count - 1; i++)
             {
                 nextMidPoint = (analysisMafe[i] + analysisMafe[i + 1]) * 0.5;
-                interval = Math.Abs(nextMidPoint - lastMidPoint);
+                interval = new AnnualFrequency(Math.Abs((nextMidPoint - lastMidPoint).Value));
                 mafeIntervals.Add(interval);
                 lastMidPoint = nextMidPoint;
             }
             dMafe = lastMidPoint - analysisMafe.Last();
-            nextMidPoint = Math.Max(analysisMafe.Last() - dMafe, endMafe);
-            interval = Math.Abs(nextMidPoint - lastMidPoint);
+            nextMidPoint = endMafe.GetMax(analysisMafe.Last() - dMafe);
+            interval = new AnnualFrequency(Math.Abs((nextMidPoint - lastMidPoint).Value));
             mafeIntervals.Add(interval);
 
             return mafeIntervals;
         }
 
-        public static List<double> ComputeMafeIntervals(PactResultMatrix pactResultMatrix)
+        public static List<AnnualFrequency> ComputeMafeIntervals(this PactResultMatrix pactResultMatrix)
         {
-            double startMafe = pactResultMatrix!.PerformanceGroupResultMatrix.MaxMafe;
-            double endMafe = pactResultMatrix!.PerformanceGroupResultMatrix.MinMafe;
+            AnnualFrequency startMafe = new(pactResultMatrix!.PerformanceGroupResultMatrix.MaxMafe);
+            AnnualFrequency endMafe = new(pactResultMatrix!.PerformanceGroupResultMatrix.MinMafe);
 
-            List<double> analysisMafe = pactResultMatrix.AnalysisSeries.Select(a => a.Mafe).ToList();
+            List<AnnualFrequency> analysisMafe = pactResultMatrix.AnalysisSeries.Select(a => new AnnualFrequency(a.Mafe)).ToList();
             
             return ComputeMafeIntervals(analysisMafe, startMafe, endMafe);
         }
 
-        public static Dictionary<AnalysisRunResult, double> ComputeMafeIntervalsDict(PactResultMatrix pactResultMatrix)
-        {
-            double startMafe = pactResultMatrix!.PerformanceGroupResultMatrix.MaxMafe;
-            double endMafe = pactResultMatrix!.PerformanceGroupResultMatrix.MinMafe;
-            IEnumerable<AnalysisRunResult> analysisSeries = pactResultMatrix.AnalysisSeries;
-            List<double> analysisMafes = pactResultMatrix.AnalysisSeries.Select(a => a.Mafe).ToList();
-            List<double> intervals = ComputeMafeIntervals(analysisMafes, startMafe, endMafe);
-
-            return analysisSeries.Zip(intervals, (a, i) => (a, i)).ToDictionary(t => t.a, t => t.i);
-        }
+        public static Dictionary<AnalysisRunResult, AnnualFrequency> ComputeMafeIntervalsDict(PactResultMatrix pactResultMatrix)
+            => pactResultMatrix.AnalysisSeries.Zip(pactResultMatrix.ComputeMafeIntervals(), (a, i) => (a, i))
+                                              .ToDictionary(t => t.a, t => t.i);
 
         public static T GetMostCommonValue<T>(this IEnumerable<IPerformanceGroupResult> results, Func<IPerformanceGroupResult, T> getProp)
         {
@@ -476,7 +472,7 @@ namespace InventoryCreator.PerformanceModel
         {
             if (pactResultMatrix is not null)
             {
-                List<double> mafeIntervals = ComputeMafeIntervals(pactResultMatrix);
+                List<double> mafeIntervals = ComputeMafeIntervals(pactResultMatrix).Select(l => l.Value).ToList();
                 int analysisNum = 0;
                 foreach (double deltaLambda in mafeIntervals)
                 {

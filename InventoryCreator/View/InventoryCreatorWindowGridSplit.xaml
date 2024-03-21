@@ -1260,7 +1260,7 @@
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal">
                                     <Label Content="Building Replacement Cost (RC) = "/>
-                                    <TextBlock Text="{Binding RepairCostNormalizationConstant, StringFormat={}{0:C0}}"
+                                    <TextBlock Text="{Binding RepairCostNormalizationConstant.Value, StringFormat={}{0:C0}}"
                                                VerticalAlignment="Center"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal">
@@ -1291,7 +1291,7 @@
                                     <TextBlock x:Name="expectedAnnualLossTextBlock"
                                                FontSize="14">
                                         <Run Text="Expected Annual Loss, EAL = "/>
-                                        <Run Text="{Binding ExpectedAnnualLossInCurrency, StringFormat={}{0:C}}"/>
+                                        <Run Text="{Binding ExpectedAnnualLossInCurrency.Value, StringFormat={}{0:C}}"/>
                                     </TextBlock>
                                     <TextBlock Foreground="DodgerBlue"
                                                FontSize="14">
@@ -1328,11 +1328,11 @@
                                             Height="30">
                                     <TextBlock FontSize="14">
                                         <Run Text="Mean C = "/>
-                                        <Run Text="{Binding MeanRepairCost, StringFormat={}{0:C}}"/>
+                                        <Run Text="{Binding MeanRepairCost.Value, StringFormat={}{0:C}}"/>
                                     </TextBlock>
                                     <TextBlock FontSize="14"
                                                Foreground="DodgerBlue">
-                                        <Run Text=" (" /><Run Text="{Binding NormalizedMeanRepairCost, StringFormat={}{0:P2}}"/><Run Text=" RC)"/>
+                                        <Run Text=" (" /><Run Text="{Binding NormalizedMeanRepairCost.Value, StringFormat={}{0:P2}}"/><Run Text=" RC)"/>
                                     </TextBlock>
                                     <TextBlock FontSize="14">
                                         <Run Text=", Median C = "/>
@@ -1340,7 +1340,7 @@
                                     </TextBlock>
                                     <TextBlock FontSize="14"
                                                Foreground="DodgerBlue">
-                                        <Run Text=" (" /><Run Text="{Binding NormalizedMedianRepairCost, StringFormat={}{0:P2}}"/><Run Text=" RC)"/>
+                                        <Run Text=" (" /><Run Text="{Binding NormalizedMedianRepairCost.Value, StringFormat={}{0:P2}}"/><Run Text=" RC)"/>
                                     </TextBlock>
                                 </StackPanel>
                                 <oxy:PlotView x:Name="lossCdfPlotView"

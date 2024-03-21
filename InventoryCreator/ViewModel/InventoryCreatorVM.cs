@@ -732,8 +732,8 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        private double _medianRepairCost;
-        public double MedianRepairCost
+        private LossMetric _medianRepairCost;
+        public LossMetric MedianRepairCost
         {
             get { return _medianRepairCost; }
             set
@@ -743,9 +743,8 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private double _normalizedMedianRepairCost;
-
-        public double NormalizedMedianRepairCost
+        private LossMetric _normalizedMedianRepairCost;
+        public LossMetric NormalizedMedianRepairCost
         {
             get { return _normalizedMedianRepairCost; }
             set
@@ -757,8 +756,8 @@ namespace InventoryCreator.ViewModel
 
 
 
-        private double _meanRepairCost;
-        public double MeanRepairCost
+        private LossMetric _meanRepairCost;
+        public LossMetric MeanRepairCost
         {
             get { return _meanRepairCost; }
             set
@@ -768,8 +767,8 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private double _normalizedMeanRepairCost;
-        public double NormalizedMeanRepairCost
+        private LossMetric _normalizedMeanRepairCost;
+        public LossMetric NormalizedMeanRepairCost
         {
             get { return _normalizedMeanRepairCost; }
             set
@@ -943,8 +942,8 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        private double _repairCostNormalizationConstant;
-        public double RepairCostNormalizationConstant
+        private LossMetric _repairCostNormalizationConstant;
+        public LossMetric RepairCostNormalizationConstant
         {
             get { return _repairCostNormalizationConstant; }
             set
@@ -976,7 +975,7 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        public Dictionary<AnalysisRunResult, double> MafeIntervals { get; set; } = new();
+        public Dictionary<AnalysisRunResult, AnnualFrequency> MafeIntervals { get; set; } = new();
 
         //public LossRangeCdf SelectedAnalysisLossCdfs { get; set; }
 
@@ -1204,8 +1203,8 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private double _expectedAnnualLossInCurrency;
-        public double ExpectedAnnualLossInCurrency
+        private LossMetric _expectedAnnualLossInCurrency;
+        public LossMetric ExpectedAnnualLossInCurrency
         {
             get { return _expectedAnnualLossInCurrency; }
             set
@@ -1631,7 +1630,7 @@ namespace InventoryCreator.ViewModel
                                                            grp => grp.First().Key);
 
                 TimeRegionCostFactor = _pactResultMatrix.PerformanceGroupResultMatrix.DateMultiplier * _pactResultMatrix.PerformanceGroupResultMatrix.RegionMultiplier;
-                RepairCostNormalizationConstant = _pactResultMatrix.PerformanceGroupResultMatrix.ReplacementCost;
+                RepairCostNormalizationConstant = new LossMetric(_pactResultMatrix.PerformanceGroupResultMatrix.ReplacementCost);
 
                 ReplacePactResultObjects();
                 ComputeMafeIntervals();
@@ -1641,15 +1640,15 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private void ComputeLossMafes(double normalizationConstant)
+        private void ComputeLossMafes(LossMetric normalizationConstant)
         {
             if (PactResultMatrix is not null)
             {
                 LossRangeMafes lossMafes = ResultPostProcess.ComputeLossMafe(PactPerformanceGroupsResults, TimeRegionCostFactor, MafeIntervals, NumberOfBins, GeometricRatio, normalizationConstant);
-                double[] lossRange = lossMafes.LossRange;
+                LossMetric[] lossRange = lossMafes.LossRange;
 
                 LossMafes.Clear();
-                foreach (double[] lossMafe in lossMafes.LossMafes)
+                foreach (AnnualFrequency[] lossMafe in lossMafes.LossMafes)
                 {
                     LossMafes.Add(new LossRangeMafe(lossRange, lossMafe));
                 }
@@ -1661,12 +1660,12 @@ namespace InventoryCreator.ViewModel
                 {
                     LossMafesStacked.Add(lossRangeLossMafe);
                 }
-                List<double[]> mafesStacked = LossMafesStacked.Select(l => l.LossStackedMafe).ToList();
+                List<AnnualFrequency[]> mafesStacked = LossMafesStacked.Select(l => l.LossStackedMafe).ToList();
                 (double area, double xAtFraction) = MathFunctions.ComputeCurveAreaAndFraction(lossRange, mafesStacked.First(), EalFractionInPlot);
                 double[] intensityAreas = LossMafes.Select(ll => MathFunctions.ComputeCurveArea(ll.LossRange, ll.LossMafe)).ToArray();
                 ExpectedAnnualLoss = area;
                 ExpectedAnnualLossInCurrency = area * RepairCostNormalizationConstant;
-                PlotLossMafe(lossRange, mafesStacked, intensityAreas, xAtFraction);
+                PlotLossMafe(lossRange.ToDouble(), mafesStacked.ToDouble(), intensityAreas, xAtFraction);
             }
         }
 
@@ -1679,7 +1678,7 @@ namespace InventoryCreator.ViewModel
                 PactResultMatrix.AddMafeIntervalsToAnalysisRunResult();
                 foreach (var analysis in PactResultMatrix.AnalysisSeries)
                 {
-                    double deltaLambda = analysis.MafeInterval;
+                    AnnualFrequency deltaLambda = new(analysis.MafeInterval);
                     MafeIntervals.Add(analysis, deltaLambda);
                 }
             }
@@ -1973,7 +1972,7 @@ namespace InventoryCreator.ViewModel
             
             for (int i = 0; i < SelectedAnalysisLossCdfs.LossRange.Length; i++)
             {
-                scatterSeries.Points.Add(new ScatterPoint(SelectedAnalysisLossCdfs.LossRange[i], SelectedAnalysisLossCdfs.LossCdf[i]));
+                scatterSeries.Points.Add(new ScatterPoint(SelectedAnalysisLossCdfs.LossRange[i].Value, SelectedAnalysisLossCdfs.LossCdf[i].Value));
             }
             LossCdfPlotModel.Series.Add(scatterSeries);
 
@@ -1981,7 +1980,7 @@ namespace InventoryCreator.ViewModel
             {
                 Position = AxisPosition.Bottom,
                 Minimum = 0,
-                Maximum = SelectedAnalysisLossCdfs.LossRange.Last(),
+                Maximum = SelectedAnalysisLossCdfs.LossRange.Last().Value,
                 Title = "C [$] / RC"
             });
             LossCdfPlotModel.Axes.Add(new LinearAxis

@@ -15,9 +15,11 @@ namespace InventoryCreator.PerformanceModel.Functions
             return Median(points.Select(p => (double)p).ToArray());
         }
 
-        public static double Median(double[] points)
+        public static LossMetric Median(this IEnumerable<LossMetric> losses) => new(losses.Select(l => l.Value).Median());
+
+        public static double Median(this IEnumerable<double> points)
         {
-            int N = points.Length;
+            int N = points.Count();
             double[] sortedPoints = points.OrderBy(p => p).ToArray();
             return (N % 2 == 0) ? (sortedPoints[N / 2 - 1] + sortedPoints[N / 2]) / 2 : sortedPoints[(int)Math.Floor((double)(N / 2)) - 1];
         }
@@ -57,9 +59,9 @@ namespace InventoryCreator.PerformanceModel.Functions
 
         
 
-        public static RelativeFrequency[] ComputeCdf(LossMetric[] ranges, LossMetric[] sortedPoints)
+        public static CumulativeFrequency[] ComputeCdf(this LossMetric[] sortedPoints, LossMetric[] ranges)
         {
-            RelativeFrequency[] relFrequencies = new RelativeFrequency[ranges.Length];
+            CumulativeFrequency[] relFrequencies = new CumulativeFrequency[ranges.Length];
             int counter;
             for (int i = 0; i < ranges.Length; i++)
             {
@@ -80,16 +82,16 @@ namespace InventoryCreator.PerformanceModel.Functions
             return relFrequencies;
         }
 
-        public static RelativeFrequency[] ComputeCdf(LossMetric[] ranges, LossMetric[] sortedPoints, LossMetric normalizer)
+        public static CumulativeFrequency[] ComputeCdf(LossMetric[] ranges, LossMetric[] sortedPoints, LossMetric normalizer)
         {
             if (normalizer.IsNonZero())
             {
                 LossMetric[] normalizedRanges = ranges.Select(r => r / normalizer).ToArray();
                 LossMetric[] normalizedSortedPoints = sortedPoints.Select(p => p / normalizer).ToArray();
-                return ComputeCdf(normalizedRanges, normalizedSortedPoints);
+                return normalizedSortedPoints.ComputeCdf(normalizedRanges);
             }
 
-            return ComputeCdf(ranges, sortedPoints);
+            return sortedPoints.ComputeCdf(ranges);
         }
 
         public static LossMetric[] SortAndNormalizeArray(LossMetric[] points, LossMetric normalizer)
@@ -104,7 +106,7 @@ namespace InventoryCreator.PerformanceModel.Functions
             }
         }
 
-        public static (LossMetric[] Range, RelativeFrequency[] RelativeFrequency) ComputeCDF(LossMetric[] points, int numBins, double r, LossMetric normalizer)
+        public static (LossMetric[] Range, CumulativeFrequency[] CumulativeFrequency) ComputeCDF(this LossMetric[] points, int numBins, double r, LossMetric normalizer)
         {
             LossMetric[] sortedPoints = SortAndNormalizeArray(points, normalizer);
 
@@ -118,14 +120,14 @@ namespace InventoryCreator.PerformanceModel.Functions
             ranges0.CopyTo(ranges, 0);
             ranges1.CopyTo(ranges, ranges0.Length);
 
-            RelativeFrequency[] relFrequencies = ComputeCdf(ranges, sortedPoints);
+            CumulativeFrequency[] relFrequencies = sortedPoints.ComputeCdf(ranges);
 
             return (ranges, relFrequencies);
         }
 
         public static LossMetric[] ToLossMetric(this IEnumerable<double> doubles) => doubles.Select(d => new LossMetric(d)).ToArray();
 
-        public static (LossMetric[] Range, RelativeFrequency[] RelativeFrequency) ComputeCDF(float[] points, int numBins, double r, double normalizer)
+        public static (LossMetric[] Range, CumulativeFrequency[] CumulativeFrequency) ComputeCDF(float[] points, int numBins, double r, double normalizer)
         {
             return ComputeCDF(points.Select(p => (double)p).ToLossMetric(), numBins, r, new LossMetric(normalizer));
         }
@@ -137,14 +139,14 @@ namespace InventoryCreator.PerformanceModel.Functions
         /// <param name="lossCdf">Array with the ordinates of the loss CDF, for a given seismic intensity.</param>
         /// <param name="deltaMafe">Absoulute value of interval of seismic intensity MAFE around the seismic intensity for which the loss CDF was computed.</param>
         /// <returns>An array with the values of loss MAFE.</returns>
-        public static double[] ComputeLossMafe(RelativeFrequency[] lossCdf, double deltaMafe)
+        public static AnnualFrequency[] ComputeLossMafe(this CumulativeFrequency[] lossCdf, AnnualFrequency deltaMafe)
         {
-            RelativeFrequency LossCCdf(RelativeFrequency Fx) => Fx.Complimentary(); //Complementary Cumulative Distribution Function, or CCDF
-            RelativeFrequency LossMafe(RelativeFrequency Fx) => LossCCdf(Fx) * deltaMafe;
+            CumulativeFrequency LossCCdf(CumulativeFrequency Fx) => Fx.Complimentary(); //Complementary Cumulative Distribution Function, or CCDF
+            AnnualFrequency LossMafe(CumulativeFrequency Fx) => LossCCdf(Fx) * deltaMafe;
             return lossCdf.Select(LossMafe).ToArray();
         }
 
-        public static RelativeFrequency Complimentary(this RelativeFrequency fx) => new RelativeFrequency(1.0) - fx; //TODO: define cumulativeFrequency or rename it to just frequency
+        public static CumulativeFrequency Complimentary(this CumulativeFrequency fx) => new CumulativeFrequency(1.0) - fx; //TODO: define cumulativeFrequency or rename it to just frequency
 
         public static double[] ComputeCurveCumulativeArea(double[] x, double[] y)
         {
@@ -169,6 +171,18 @@ namespace InventoryCreator.PerformanceModel.Functions
             return ComputeCurveCumulativeArea(x, y).Last();
         }
 
+        public static double ComputeCurveArea(LossMetric[] x, AnnualFrequency[] y)
+        {
+            return ComputeCurveCumulativeArea(x.ToDouble(), y.ToDouble()).Last();
+        }
+
+        public static double[] ToDouble(this IEnumerable<LossMetric> losses)
+            => losses.Select(l => l.Value).ToArray();
+        public static double[] ToDouble(this IEnumerable<AnnualFrequency> losses)
+            => losses.Select(l => l.Value).ToArray();
+        public static List<double[]> ToDouble(this List<AnnualFrequency[]> mafes)
+            => mafes.Select(mafeArray => mafeArray.ToDouble()).ToList();
+
         public static (double Area, double XAtFraction) ComputeCurveAreaAndFraction(double[] x, double[] y, double fraction)
         {
             if (x.Length != y.Length)
@@ -189,6 +203,8 @@ namespace InventoryCreator.PerformanceModel.Functions
             }
             return (area, xAtFraction);
         }
+
+        public static (double Area, double XAtFraction) ComputeCurveAreaAndFraction(LossMetric[] x, AnnualFrequency[] y, double fraction) => ComputeCurveAreaAndFraction(x.ToDouble(), y.ToDouble(), fraction);
     }
 
 }
