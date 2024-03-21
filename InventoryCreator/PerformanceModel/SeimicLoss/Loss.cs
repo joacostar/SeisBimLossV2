@@ -1,13 +1,13 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace InventoryCreator.PerformanceModel
+namespace InventoryCreator.PerformanceModel.SeismicLoss
 {
-    public record struct LossMetric : IComparable
+    public interface ILossQuantity
+    {
+        double Value { get; set; }
+    }
+
+    public record struct LossMetric : IComparable, ILossQuantity
     {
         public double Value { get; set; }
         public LossMetric(double Value)
@@ -47,7 +47,7 @@ namespace InventoryCreator.PerformanceModel
         public override string ToString() => Value.ToString();
     }
 
-    public record struct RelativeFrequency
+    public record struct RelativeFrequency : ILossQuantity
     {
         public double Value { get; set; }
         public RelativeFrequency(double Value)
@@ -62,7 +62,7 @@ namespace InventoryCreator.PerformanceModel
         public static RelativeFrequency operator -(RelativeFrequency r1, RelativeFrequency r2) => new(r1.Value - r2.Value);
     }
 
-    public record struct CumulativeFrequency
+    public record struct CumulativeFrequency : ILossQuantity
     {
         public double Value { get; set; }
         public CumulativeFrequency(double Value)
@@ -77,7 +77,7 @@ namespace InventoryCreator.PerformanceModel
         public static CumulativeFrequency operator -(CumulativeFrequency r1, CumulativeFrequency r2) => new(r1.Value - r2.Value);
     }
 
-    public record struct AnnualFrequency
+    public record struct AnnualFrequency : ILossQuantity
     {
         public double Value { get; set; }
         public AnnualFrequency(double Value)

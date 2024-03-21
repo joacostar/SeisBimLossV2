@@ -1,18 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Text;
-using System.Threading.Tasks;
-using static InventoryCreator.PerformanceModel.Functions.MathFunctions;
 
-namespace InventoryCreator.PerformanceModel.Functions
+namespace InventoryCreator.PerformanceModel.SeismicLoss
 {
-    public static class MathFunctions
+    public static class LossComputation
     {
         public static double Median(float[] points)
         {
-            return Median(points.Select(p => (double)p).ToArray());
+            return points.Select(p => (double)p).ToArray().Median();
         }
 
         public static LossMetric Median(this IEnumerable<LossMetric> losses) => new(losses.Select(l => l.Value).Median());
@@ -21,7 +17,7 @@ namespace InventoryCreator.PerformanceModel.Functions
         {
             int N = points.Count();
             double[] sortedPoints = points.OrderBy(p => p).ToArray();
-            return (N % 2 == 0) ? (sortedPoints[N / 2 - 1] + sortedPoints[N / 2]) / 2 : sortedPoints[(int)Math.Floor((double)(N / 2)) - 1];
+            return N % 2 == 0 ? (sortedPoints[N / 2 - 1] + sortedPoints[N / 2]) / 2 : sortedPoints[(int)Math.Floor((double)(N / 2)) - 1];
         }
 
         public static double[] GeomSpace(double startX, double endX, int numPoints, double r)
@@ -57,7 +53,7 @@ namespace InventoryCreator.PerformanceModel.Functions
             return partition;
         }
 
-        
+
 
         public static CumulativeFrequency[] ComputeCdf(this LossMetric[] sortedPoints, LossMetric[] ranges)
         {
@@ -77,7 +73,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                         break;
                     }
                 }
-                relFrequencies[i] = new(counter / ((double)sortedPoints.Length));
+                relFrequencies[i] = new(counter / (double)sortedPoints.Length);
             }
             return relFrequencies;
         }
@@ -129,7 +125,7 @@ namespace InventoryCreator.PerformanceModel.Functions
 
         public static (LossMetric[] Range, CumulativeFrequency[] CumulativeFrequency) ComputeCDF(float[] points, int numBins, double r, double normalizer)
         {
-            return ComputeCDF(points.Select(p => (double)p).ToLossMetric(), numBins, r, new LossMetric(normalizer));
+            return points.Select(p => (double)p).ToLossMetric().ComputeCDF(numBins, r, new LossMetric(normalizer));
         }
 
 

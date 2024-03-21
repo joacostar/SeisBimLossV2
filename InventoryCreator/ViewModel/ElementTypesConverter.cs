@@ -1,4 +1,5 @@
 ﻿using InventoryCreator.PerformanceModel;
+using InventoryCreator.PerformanceModel.SeismicLoss;
 using InventoryCreator.View.UserControls;
 using System;
 using System.Collections;
@@ -100,6 +101,26 @@ namespace InventoryCreator.ViewModel
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         {
             if (Double.TryParse(value as string, out double result))
+            {
+                return result;
+            }
+            else
+            {
+                return DependencyProperty.UnsetValue;
+            }
+        }
+    }
+
+    public class LossQuantityConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            return (value is ILossQuantity lossQuantity) ? lossQuantity.Value : null;
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            if (Double.TryParse(value as string, out double result)) //TODO: this is not correct, it should return a correct type
             {
                 return result;
             }

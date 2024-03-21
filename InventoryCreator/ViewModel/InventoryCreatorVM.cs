@@ -1,6 +1,7 @@
 ﻿using HelixToolkit.Wpf;
 using InventoryCreator.PerformanceModel;
 using InventoryCreator.PerformanceModel.Functions;
+using InventoryCreator.PerformanceModel.SeismicLoss;
 using InventoryCreator.PerformanceModel.StructuralAnalysis;
 using InventoryCreator.Storage;
 using InventoryCreator.View;
@@ -22,7 +23,6 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Controls.Ribbon.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
@@ -36,8 +36,6 @@ using Xbim.ModelGeometry.Scene;
 using Xbim.Presentation;
 using Xbim.Presentation.LayerStyling;
 using Xbim.Presentation.Overlay;
-//using static InventoryCreator.PerformanceModel.ResultPostProcess;
-//using static System.Net.Mime.MediaTypeNames;
 
 namespace InventoryCreator.ViewModel
 {
@@ -1661,8 +1659,8 @@ namespace InventoryCreator.ViewModel
                     LossMafesStacked.Add(lossRangeLossMafe);
                 }
                 List<AnnualFrequency[]> mafesStacked = LossMafesStacked.Select(l => l.LossStackedMafe).ToList();
-                (double area, double xAtFraction) = MathFunctions.ComputeCurveAreaAndFraction(lossRange, mafesStacked.First(), EalFractionInPlot);
-                double[] intensityAreas = LossMafes.Select(ll => MathFunctions.ComputeCurveArea(ll.LossRange, ll.LossMafe)).ToArray();
+                (double area, double xAtFraction) = LossComputation.ComputeCurveAreaAndFraction(lossRange, mafesStacked.First(), EalFractionInPlot);
+                double[] intensityAreas = LossMafes.Select(ll => LossComputation.ComputeCurveArea(ll.LossRange, ll.LossMafe)).ToArray();
                 ExpectedAnnualLoss = area;
                 ExpectedAnnualLossInCurrency = area * RepairCostNormalizationConstant;
                 PlotLossMafe(lossRange.ToDouble(), mafesStacked.ToDouble(), intensityAreas, xAtFraction);

@@ -1,12 +1,11 @@
-﻿using InventoryCreator.PerformanceModel.Functions;
+﻿using InventoryCreator.PerformanceModel.SeismicLoss;
 using PactHelper.Classes;
 //using PactHelper.ResultsClasses;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.CompilerServices;
 
-namespace InventoryCreator.PerformanceModel
+namespace InventoryCreator.PerformanceModel.SeismicLoss
 {
     public class IntensityAnalysisRealizations //TODO: finish developing these classes and try using them instead of those long dictionaries there are right now in the VM.
     {
@@ -306,11 +305,11 @@ namespace InventoryCreator.PerformanceModel
             LossMetric[] ranges;
             if (normalizingConstant.IsNonZero())
             {
-                ranges = MathFunctions.GeomSpace(0.0, (maxRepairCost / normalizingConstant).Value, numBins + 1, r).ToLossMetric();
+                ranges = LossComputation.GeomSpace(0.0, (maxRepairCost / normalizingConstant).Value, numBins + 1, r).ToLossMetric();
             }
             else
             {
-                ranges = MathFunctions.GeomSpace(0.0, maxRepairCost.Value, numBins + 1, r).ToLossMetric();
+                ranges = LossComputation.GeomSpace(0.0, maxRepairCost.Value, numBins + 1, r).ToLossMetric();
             }
             List<AnnualFrequency[]> lossMafes = new();
 

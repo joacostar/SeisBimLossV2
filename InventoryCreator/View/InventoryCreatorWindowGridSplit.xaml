@@ -25,6 +25,7 @@
             <vm:NumberOfSelectedItemsConverter x:Key="selectedItemsNumbToText"/>
             <vm:NumberOfSelectedInventoryItemsConverter x:Key="selectedInventoryItemsNumbToText"/>
             <vm:TextDoubleConverter x:Key="textDoubleConverter"/>
+            <vm:LossQuantityConverter x:Key="lossQuantityConverter"/>
         </ResourceDictionary>
     </Window.Resources>
 
@@ -1260,7 +1261,7 @@
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal">
                                     <Label Content="Building Replacement Cost (RC) = "/>
-                                    <TextBlock Text="{Binding RepairCostNormalizationConstant.Value, StringFormat={}{0:C0}}"
+                                    <TextBlock Text="{Binding RepairCostNormalizationConstant, Converter={StaticResource lossQuantityConverter}, StringFormat={}{0:C0}}"
                                                VerticalAlignment="Center"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal">
@@ -1291,11 +1292,11 @@
                                     <TextBlock x:Name="expectedAnnualLossTextBlock"
                                                FontSize="14">
                                         <Run Text="Expected Annual Loss, EAL = "/>
-                                        <Run Text="{Binding ExpectedAnnualLossInCurrency.Value, StringFormat={}{0:C}}"/>
+                                        <Run Text="{Binding ExpectedAnnualLossInCurrency, Converter={StaticResource lossQuantityConverter}, StringFormat={}{0:C}}"/>
                                     </TextBlock>
                                     <TextBlock Foreground="DodgerBlue"
                                                FontSize="14">
-                                        <Run Text=" (" /><Run Text="{Binding ExpectedAnnualLoss, StringFormat={}{0:P2}}"/><Run Text=" RC)"/>
+                                        <Run Text=" (" /><Run Text="{Binding ExpectedAnnualLoss, Converter={StaticResource lossQuantityConverter}, StringFormat={}{0:P2}}"/><Run Text=" RC)"/>
                                     </TextBlock>
                                     <Label Content="(EAL fraction displayed = "/>
                                     <TextBox Text="{Binding EalFractionInPlot}" VerticalAlignment="Center"/>
@@ -1328,19 +1329,19 @@
                                             Height="30">
                                     <TextBlock FontSize="14">
                                         <Run Text="Mean C = "/>
-                                        <Run Text="{Binding MeanRepairCost.Value, StringFormat={}{0:C}}"/>
+                                        <Run Text="{Binding MeanRepairCost, Converter={StaticResource lossQuantityConverter}, StringFormat={}{0:C}}"/>
                                     </TextBlock>
                                     <TextBlock FontSize="14"
                                                Foreground="DodgerBlue">
-                                        <Run Text=" (" /><Run Text="{Binding NormalizedMeanRepairCost.Value, StringFormat={}{0:P2}}"/><Run Text=" RC)"/>
+                                        <Run Text=" (" /><Run Text="{Binding NormalizedMeanRepairCost, Converter={StaticResource lossQuantityConverter}, StringFormat={}{0:P2}}"/><Run Text=" RC)"/>
                                     </TextBlock>
                                     <TextBlock FontSize="14">
                                         <Run Text=", Median C = "/>
-                                        <Run Text="{Binding MedianRepairCost, StringFormat={}{0:C}}"/>
+                                        <Run Text="{Binding MedianRepairCost, Converter={StaticResource lossQuantityConverter}, StringFormat={}{0:C}}"/>
                                     </TextBlock>
                                     <TextBlock FontSize="14"
                                                Foreground="DodgerBlue">
-                                        <Run Text=" (" /><Run Text="{Binding NormalizedMedianRepairCost.Value, StringFormat={}{0:P2}}"/><Run Text=" RC)"/>
+                                        <Run Text=" (" /><Run Text="{Binding NormalizedMedianRepairCost, Converter={StaticResource lossQuantityConverter}, StringFormat={}{0:P2}}"/><Run Text=" RC)"/>
                                     </TextBlock>
                                 </StackPanel>
                                 <oxy:PlotView x:Name="lossCdfPlotView"
