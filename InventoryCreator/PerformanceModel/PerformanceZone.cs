@@ -1,4 +1,5 @@
 ﻿using HelixToolkit.Wpf;
+using InventoryCreator.PerformanceModel.InventoryClasses;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;

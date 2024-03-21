@@ -930,16 +930,16 @@
                                         <StackPanel Grid.Row="2" Grid.Column="0">
                                             <StackPanel Orientation="Horizontal">
                                                 <Label Content="Mean repair cost = "/>
-                                                <TextBlock Text="{Binding MeanRepairCost, StringFormat={}{0:C}}"
+                                                <TextBlock Text="{Binding MeanRepairCost, Converter={StaticResource lossQuantityConverter}, StringFormat={}{0:C}}"
                                                            VerticalAlignment="Center"/>
                                                 <Label Content="Replacement Cost (RC) = "/>
-                                                <TextBlock Text="{Binding RepairCostNormalizationConstant, StringFormat={}{0:C}}"
+                                                <TextBlock Text="{Binding RepairCostNormalizationConstant, Converter={StaticResource lossQuantityConverter}, StringFormat={}{0:C}}"
                                                            VerticalAlignment="Center"/>
                                             </StackPanel>
 
                                             <StackPanel Orientation="Horizontal">
                                                 <Label Content="Median repair cost = "/>
-                                                <TextBlock Text="{Binding MedianRepairCost, StringFormat={}{0:C}}"
+                                                <TextBlock Text="{Binding MedianRepairCost, Converter={StaticResource lossQuantityConverter}, StringFormat={}{0:C}}"
                                                            VerticalAlignment="Center"/>
                                             </StackPanel>
                                         </StackPanel>

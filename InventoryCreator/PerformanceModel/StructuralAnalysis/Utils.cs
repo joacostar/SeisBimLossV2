@@ -1,5 +1,6 @@
 ﻿using CsvHelper;
 using CsvHelper.Configuration;
+using InventoryCreator.PerformanceModel.InventoryClasses;
 using System;
 using System.Collections.Generic;
 using System.Globalization;

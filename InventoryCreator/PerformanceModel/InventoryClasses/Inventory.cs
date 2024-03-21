@@ -1,4 +1,5 @@
 ﻿using CsvHelper;
+using InventoryCreator.PerformanceModel.Functions;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -9,7 +10,7 @@ using Xbim.Ifc4.Interfaces;
 using Xbim.Ifc4.MeasureResource;
 using Xceed.Wpf.Toolkit.PropertyGrid.Attributes;
 
-namespace InventoryCreator.PerformanceModel
+namespace InventoryCreator.PerformanceModel.InventoryClasses
 {
     public class Inventory
     {
@@ -19,7 +20,7 @@ namespace InventoryCreator.PerformanceModel
         public string? ClassificationName { get; set; }
         public string? StorageDbFile { get; set; }
         public List<InventoryItem>? BuildingComponents { get; set; }
-        public List<InventoryItem>? GroupedBuildingComponents { get; set; }        
+        public List<InventoryItem>? GroupedBuildingComponents { get; set; }
         public List<StoreyAlias>? BuildingStoreyAliases { get; set; }
         public string? LengthUnit { get; set; }
         public string? AreaUnit { get; set; }
@@ -76,7 +77,7 @@ namespace InventoryCreator.PerformanceModel
             IEnumerable<InventoryItem>? items = onGroupedInventory
                                                 ? GroupedBuildingComponents
                                                 : BuildingComponents;
-            
+
             if (items is not null)
             {
                 foreach (InventoryItem item in items)
@@ -87,7 +88,7 @@ namespace InventoryCreator.PerformanceModel
                     item.NormalizedQuantityY = item.QuantityY / normConst;
                 }
             }
-            
+
         }
         #endregion
 
@@ -95,7 +96,7 @@ namespace InventoryCreator.PerformanceModel
         public static IEnumerable<StoreyAlias> IfcStoreysToStoreyAlias(IEnumerable<IIfcBuildingStorey> storeys)
         {
             return storeys.Select((storey, index) =>
-                new StoreyAlias(storey.GlobalId, storey.Name.ToString()!, index, storey.Elevation is IfcLengthMeasure? storey.Elevation.Value : 0));
+                new StoreyAlias(storey.GlobalId, storey.Name.ToString()!, index, storey.Elevation is IfcLengthMeasure ? storey.Elevation.Value : 0));
         }
 
         private static double ComputeGroupBoundary(IEnumerable<InventoryItem> items, Func<InventoryItem, double> getItemMin, Func<InventoryItem, double> getItemMax)
@@ -121,7 +122,7 @@ namespace InventoryCreator.PerformanceModel
 
         private static double ComputeGroupCg(IEnumerable<InventoryItem> items, Func<InventoryItem, double> getItemMass, Func<InventoryItem, double> getItemWeightedMass)
         {
-            return (items.Select(getItemMass).Sum() is double q && q > 0)
+            return items.Select(getItemMass).Sum() is double q && q > 0
                 ? items.Select(getItemWeightedMass).Sum() / q
                 : default;
         }
@@ -142,9 +143,9 @@ namespace InventoryCreator.PerformanceModel
             IEnumerable<InventoryItem> singleElementGroups = taggedGroups.Where(grp => grp.Count() <= 1)
                                                                          .Select(grp => grp.FirstOrDefault()!);
 
-            
-            
-            IEnumerable<InventoryItem> multiElementGroups = 
+
+
+            IEnumerable<InventoryItem> multiElementGroups =
                 taggedGroups.Where(grp => grp.Count() > 1)
                             .Select(grp => new InventoryItem
                             {
@@ -169,7 +170,7 @@ namespace InventoryCreator.PerformanceModel
                             });
             return singleElementGroups.Concat(multiElementGroups);
         }
-            
+
         public static IEnumerable<InventoryItem> GroupComponentsByTag(IEnumerable<InventoryItem> buildingComponents,
             Func<InventoryItem, string> groupingFilter)
         {
@@ -185,15 +186,15 @@ namespace InventoryCreator.PerformanceModel
         {
             Func<InventoryItem, string> filter = criterion switch
             {
-                InventoryGroupCriteria.None => (item => $"{item.GlobalId}"),
-                InventoryGroupCriteria.ByStoreyAndClassification => (item => $"{item.Storey}_{item.Classification}"),
-                InventoryGroupCriteria.ByStoreyAndClassificationAndAngle => (item => $"{item.Storey}_{item.Classification}_{item.Angle}"),
-                InventoryGroupCriteria.ByPerformanceGroup => (item => $"{item.Storey}_{item.Classification}_{item.PerformanceGroup}"),
-                _ => (item => $"{item.GlobalId}") // No filter
+                InventoryGroupCriteria.None => item => $"{item.GlobalId}",
+                InventoryGroupCriteria.ByStoreyAndClassification => item => $"{item.Storey}_{item.Classification}",
+                InventoryGroupCriteria.ByStoreyAndClassificationAndAngle => item => $"{item.Storey}_{item.Classification}_{item.Angle}",
+                InventoryGroupCriteria.ByPerformanceGroup => item => $"{item.Storey}_{item.Classification}_{item.PerformanceGroup}",
+                _ => item => $"{item.GlobalId}" // No filter
             };
             return GroupComponentsByTag(buildingComponents, filter);
         }
-        
+
         public static IEnumerable<InventoryItem> ApplyUniformPG(IEnumerable<InventoryItem> items, int? pgNumber = null)
         {
             List<InventoryItem> newItems = new();
@@ -220,7 +221,7 @@ namespace InventoryCreator.PerformanceModel
 
         public static List<InventoryItem> GetAssignedDefaultPG(IEnumerable<InventoryItem> items, Dictionary<string, int>? performanceGroups)
         {
-            List<InventoryItem> newItems = new (items);
+            List<InventoryItem> newItems = new(items);
 
             if (performanceGroups is null)
             {
@@ -247,11 +248,11 @@ namespace InventoryCreator.PerformanceModel
                     {
                         item.PerformanceGroup = i;
                         i++;
-                    }                    
+                    }
                 }
                 return newItems;
             }
-            
+
         }
 
         public static void SaveInventoryToCsv(IEnumerable<InventoryItem> inventoryItems, string fileName)
@@ -270,16 +271,7 @@ namespace InventoryCreator.PerformanceModel
             ByPerformanceGroup
         }
 
-        //TODO: this does not really belong here
-        public enum ObjectColorCriteria
-        {
-            None,
-            ByDamageState,
-            ByRepairCost,
-            ByRepairCostContribution,
-            ByEal,
-            ByEalContribution
-        }
+        
 
         private enum CartesianDimension
         {

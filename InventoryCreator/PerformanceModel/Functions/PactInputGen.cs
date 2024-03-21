@@ -5,10 +5,11 @@ using System.Linq;
 using System.Text;
 using System.Xml.Linq;
 using System.Xml.Serialization;
+using InventoryCreator.PerformanceModel.InventoryClasses;
 using InventoryCreator.PerformanceModel.StructuralAnalysis;
 using PactHelper.Classes;
 //using PactHelper.ResultsClasses;
-using static InventoryCreator.PerformanceModel.FragilityUtils;
+using static InventoryCreator.PerformanceModel.Functions.FragilityUtils;
 
 namespace InventoryCreator.PerformanceModel.Functions
 {

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using InventoryCreator.PerformanceModel.InventoryClasses;
 using InventoryCreator.PerformanceModel.StructuralAnalysis;
 
 namespace InventoryCreator.PerformanceModel

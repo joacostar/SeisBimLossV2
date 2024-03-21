@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace InventoryCreator.PerformanceModel
+namespace InventoryCreator.PerformanceModel.InventoryClasses
 {
     public class StoreyAlias
     {
@@ -33,7 +33,7 @@ namespace InventoryCreator.PerformanceModel
                         StoreyNumberUser = orderedStoreys[0].StoreyNumber,
                         StoreyNumber = orderedStoreys[0].StoreyNumber,
                         BottomLevel = orderedStoreys[0].Elevation,
-                        TopLevel = Double.PositiveInfinity
+                        TopLevel = double.PositiveInfinity
                     }
                 }
             };
@@ -45,16 +45,16 @@ namespace InventoryCreator.PerformanceModel
                     StoreyNumberUser = orderedStoreys[i].StoreyNumber,
                     StoreyNumber = orderedStoreys[i].StoreyNumber,
                     BottomLevel = orderedStoreys[i].Elevation,
-                    TopLevel = orderedStoreys[i-1].Elevation
+                    TopLevel = orderedStoreys[i - 1].Elevation
                 });
             }
 
             //Bottom storey: from -infinity up to bottom of second level
-            outputDict.Add(orderedStoreys[N-1], new AnalysisStorey
+            outputDict.Add(orderedStoreys[N - 1], new AnalysisStorey
             {
                 StoreyNumberUser = orderedStoreys[N - 1].StoreyNumber,
                 StoreyNumber = orderedStoreys[N - 1].StoreyNumber,
-                BottomLevel = Double.NegativeInfinity,
+                BottomLevel = double.NegativeInfinity,
                 TopLevel = orderedStoreys[N - 2].Elevation
             });
 
@@ -69,6 +69,6 @@ namespace InventoryCreator.PerformanceModel
         public double BottomLevel { get; set; }
         public double TopLevel { get; set; }
 
-        public bool IsContainedInStorey(double zCoord) => (zCoord >= BottomLevel) && (zCoord <= TopLevel);
+        public bool IsContainedInStorey(double zCoord) => zCoord >= BottomLevel && zCoord <= TopLevel;
     }
 }

@@ -10,6 +10,7 @@ using System.Windows.Media.Media3D;
 using Xbim.Common.Geometry;
 using Xbim.Presentation;
 using System.Linq;
+using InventoryCreator.PerformanceModel.InventoryClasses;
 
 namespace InventoryCreator.PerformanceModel
 {

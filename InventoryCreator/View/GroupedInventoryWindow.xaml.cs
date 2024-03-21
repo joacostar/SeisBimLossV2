@@ -1,5 +1,4 @@
-﻿using InventoryCreator.PerformanceModel;
-using InventoryCreator.ViewModel;
+﻿using InventoryCreator.ViewModel;
 using CsvHelper;
 using System;
 using System.Collections.Generic;
@@ -16,6 +15,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using InventoryCreator.PerformanceModel.InventoryClasses;
 
 namespace InventoryCreator.View
 {

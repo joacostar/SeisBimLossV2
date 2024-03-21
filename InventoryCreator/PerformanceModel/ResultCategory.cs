@@ -7,6 +7,16 @@ using System.Windows.Media;
 
 namespace InventoryCreator.PerformanceModel
 {
+    public enum ObjectColorCriteria
+    {
+        None,
+        ByDamageState,
+        ByRepairCost,
+        ByRepairCostContribution,
+        ByEal,
+        ByEalContribution
+    }
+
     public class ResultCategory<T> where T : IComparable<T> //TODO: add quantity of elements in category
     {
         public int CategoryNumber { get; set; }

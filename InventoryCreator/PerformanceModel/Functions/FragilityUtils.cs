@@ -1,8 +1,9 @@
 ﻿using System;
+using InventoryCreator.PerformanceModel.InventoryClasses;
 
-namespace InventoryCreator.PerformanceModel
+namespace InventoryCreator.PerformanceModel.Functions
 {
-    public class FragilityUtils
+    public static class FragilityUtils
     {
         public static InventoryItem.QuantityName GetFragilityUnitOfMeasure(string classificationCode)
             => classificationCode switch
@@ -3102,7 +3103,7 @@ namespace InventoryCreator.PerformanceModel
                 FragilityDemandParameter.EffectiveDrift => FragilityDemandParameterUnit.Unitless,
                 FragilityDemandParameter.Unknown => FragilityDemandParameterUnit.UnknownUnit,
                 _ => throw new NotImplementedException(),
-             };
+            };
 
         public static class QuantityNormalizationValueInSI
         {

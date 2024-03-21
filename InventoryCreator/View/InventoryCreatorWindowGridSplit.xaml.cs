@@ -11,7 +11,7 @@ using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using System.Windows.Threading;
 using HelixToolkit.Wpf;
-using InventoryCreator.PerformanceModel;
+using InventoryCreator.PerformanceModel.InventoryClasses;
 using InventoryCreator.ViewModel;
 using PactHelper.Classes;
 using Xbim.Common.Geometry;

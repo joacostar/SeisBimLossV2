@@ -4,7 +4,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Media.Media3D;
-using InventoryCreator.PerformanceModel;
+using InventoryCreator.PerformanceModel.InventoryClasses;
 using MyIfcMethodsLibrary;
 using Xbim.Ifc;
 using Xbim.Ifc4.Interfaces;
@@ -36,7 +36,7 @@ namespace InventoryCreator.PerformanceModel.Functions
         /// Return an Inventory object created from the given Ifc model and listing
         /// the classification code for the given classificationTag.
         /// </summary>
-        public static Inventory GenerateInventoryFromModel(IfcStore model, string classificationTag,            
+        public static InventoryClasses.Inventory GenerateInventoryFromModel(IfcStore model, string classificationTag,            
             bool doAllFromGeom = true,
             List<Type>? excludedTypes = null,
             Dictionary<string, int>? performanceGroups = null,
@@ -46,7 +46,7 @@ namespace InventoryCreator.PerformanceModel.Functions
             
             Dictionary<IIfcElement, IIfcBuildingStorey> entitiesFromStoreys = HelperContainers.GetEntitiesFromStoreysAndInnerSpaces(model, storeys);
 
-            Inventory inventory;
+            InventoryClasses.Inventory inventory;
 
             using (var cache = model.BeginInverseCaching())
             {
@@ -83,12 +83,12 @@ namespace InventoryCreator.PerformanceModel.Functions
                 var itemsWithCorrectedBounds = inventoryItems
                                                 .AsParallel()
                                                 .Select(i => CorrectItemProjections(i, productsAndSolidsDict, defaultUnits));
-                inventory = new Inventory
+                inventory = new InventoryClasses.Inventory
                 {
                     Id = id,
                     IfcModelName = model.FileName,
                     BuildingComponents = new List<InventoryItem>(itemsWithCorrectedBounds.OrderBy(i => i.Classification)),
-                    BuildingStoreyAliases = new List<StoreyAlias>(Inventory.IfcStoreysToStoreyAlias(storeys)),
+                    BuildingStoreyAliases = new List<StoreyAlias>(InventoryClasses.Inventory.IfcStoreysToStoreyAlias(storeys)),
                     ClassificationName = classificationTag,
                     LengthUnit = lengthUnit,
                     AreaUnit = areaUnit,
@@ -103,7 +103,7 @@ namespace InventoryCreator.PerformanceModel.Functions
         }
 
 
-        public static async Task<Inventory> GenerateInventoryFromModelAsync(IfcStore model, string classificationTag,
+        public static async Task<InventoryClasses.Inventory> GenerateInventoryFromModelAsync(IfcStore model, string classificationTag,
             bool doAllFromGeom, List<Type>? excludedTypes, Dictionary<string, int>? performanceGroups)
         {
             return await Task.Run(() => GenerateInventoryFromModel(model, classificationTag, doAllFromGeom, excludedTypes, performanceGroups));

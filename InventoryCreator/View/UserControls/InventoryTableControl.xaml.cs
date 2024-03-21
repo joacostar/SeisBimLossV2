@@ -1,4 +1,4 @@
-﻿using InventoryCreator.PerformanceModel;
+﻿using InventoryCreator.PerformanceModel.InventoryClasses;
 using InventoryCreator.ViewModel;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;

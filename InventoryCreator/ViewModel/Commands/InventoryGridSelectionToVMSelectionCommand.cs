@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Linq;
 using System.Windows.Input;
-using InventoryCreator.PerformanceModel;
+using InventoryCreator.PerformanceModel.InventoryClasses;
 using Xbim.Ifc4.Interfaces;
 using Xbim.Presentation;
 

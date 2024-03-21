@@ -1,6 +1,8 @@
 ﻿using HelixToolkit.Wpf;
 using InventoryCreator.PerformanceModel;
 using InventoryCreator.PerformanceModel.Functions;
+using InventoryCreator.PerformanceModel.InventoryClasses;
+using InventoryCreator.PerformanceModel.SeimicLoss;
 using InventoryCreator.PerformanceModel.SeismicLoss;
 using InventoryCreator.PerformanceModel.StructuralAnalysis;
 using InventoryCreator.Storage;
@@ -227,8 +229,8 @@ namespace InventoryCreator.ViewModel
             => new(Enum.GetNames(typeof(Inventory.InventoryGroupCriteria)));
 
 
-        public static ObservableCollection<Inventory.ObjectColorCriteria> ColorByOptions
-            => new(Enum.GetValues(typeof(Inventory.ObjectColorCriteria)).Cast<Inventory.ObjectColorCriteria>());
+        public static ObservableCollection<ObjectColorCriteria> ColorByOptions
+            => new(Enum.GetValues(typeof(ObjectColorCriteria)).Cast<ObjectColorCriteria>());
 
 
         public static ObservableCollection<ResultPostProcess.PgResultGroupCriterion> PgResultsGroupingCriteria
@@ -248,8 +250,8 @@ namespace InventoryCreator.ViewModel
 
 
 
-        private Inventory.ObjectColorCriteria _colorObjectsBy = Inventory.ObjectColorCriteria.ByDamageState;
-        public Inventory.ObjectColorCriteria ColorObjectsBy
+        private ObjectColorCriteria _colorObjectsBy = ObjectColorCriteria.ByDamageState;
+        public ObjectColorCriteria ColorObjectsBy
         {
             get { return _colorObjectsBy; }
             set
@@ -2098,10 +2100,10 @@ namespace InventoryCreator.ViewModel
             {
                 Func<IPerformanceGroupResultGroup, double>? criteria = ColorObjectsBy switch
                 {
-                    Inventory.ObjectColorCriteria.ByRepairCost => ipgr => (double)ipgr.RepairCost,
-                    Inventory.ObjectColorCriteria.ByRepairCostContribution => ipgr => (double)ipgr.TotalRepairCostContribution,
-                    Inventory.ObjectColorCriteria.ByEal => ipgr => (double)ipgr.Eal,
-                    Inventory.ObjectColorCriteria.ByEalContribution => ipgr => (double)ipgr.EalContribution,
+                    ObjectColorCriteria.ByRepairCost => ipgr => (double)ipgr.RepairCost,
+                    ObjectColorCriteria.ByRepairCostContribution => ipgr => (double)ipgr.TotalRepairCostContribution,
+                    ObjectColorCriteria.ByEal => ipgr => (double)ipgr.Eal,
+                    ObjectColorCriteria.ByEalContribution => ipgr => (double)ipgr.EalContribution,
                     _ => null,
                 };
                 if (criteria is not null)
@@ -2124,10 +2126,10 @@ namespace InventoryCreator.ViewModel
             {
                 Func<IPerformanceGroupResult, double>? criteria = ColorObjectsBy switch
                 {
-                    Inventory.ObjectColorCriteria.ByRepairCost => ipgr => (double)ipgr.RepairCost,
-                    Inventory.ObjectColorCriteria.ByRepairCostContribution => ipgr => (double)ipgr.TotalRepairCostContribution,
-                    Inventory.ObjectColorCriteria.ByEal => ipgr => (double)ipgr.Eal,
-                    Inventory.ObjectColorCriteria.ByEalContribution => ipgr => (double)ipgr.EalContribution,
+                    ObjectColorCriteria.ByRepairCost => ipgr => (double)ipgr.RepairCost,
+                    ObjectColorCriteria.ByRepairCostContribution => ipgr => (double)ipgr.TotalRepairCostContribution,
+                    ObjectColorCriteria.ByEal => ipgr => (double)ipgr.Eal,
+                    ObjectColorCriteria.ByEalContribution => ipgr => (double)ipgr.EalContribution,
                     _ => null,
                 };
 
@@ -2839,12 +2841,12 @@ namespace InventoryCreator.ViewModel
                 {
                     var directionalItems = storeyPzItems.Where(InventoryItem.ItemIsDirectional)
                                                         .OfType<InventoryItem>();
-                    var nonDirectionalItems = storeyPzItems.Where(i => !InventoryItem.ItemIsDirectional(i))
+                    var nonDirectionalItems = storeyPzItems.Where(InventoryItem.ItemIsNonDirectional)
                                                            .OfType<InventoryItem>();
 
                     if (directionalItems is not null)
                     {
-                        var fragilityGroups = directionalItems.GroupBy(i => i.FragilityCode);
+                        var fragilityGroups = directionalItems.GroupBy(i => i.Classification);
                         foreach (var fragilityGroup in fragilityGroups)
                         {
                             var itemsWithSameOrient = fragilityGroup.GroupBy(i => i.Angle);
@@ -2858,7 +2860,7 @@ namespace InventoryCreator.ViewModel
 
                     if (nonDirectionalItems is not null)
                     {
-                        var fragilityGroups = nonDirectionalItems.GroupBy(i => i.FragilityCode);
+                        var fragilityGroups = nonDirectionalItems.GroupBy(i => i.Classification);
                         foreach (var fragilityGroup in fragilityGroups)
                         {
                             nextPgNum++;
@@ -3021,19 +3023,19 @@ namespace InventoryCreator.ViewModel
         {
             switch (ColorObjectsBy)
             {
-                case Inventory.ObjectColorCriteria.ByDamageState:
+                case ObjectColorCriteria.ByDamageState:
                     ColourEntitiesByState();
                     break;
-                case Inventory.ObjectColorCriteria.ByRepairCost:
+                case ObjectColorCriteria.ByRepairCost:
                     ColourEntitiesByPropertyValue(redefineCategories);
                     break;
-                case Inventory.ObjectColorCriteria.ByRepairCostContribution:
+                case ObjectColorCriteria.ByRepairCostContribution:
                     ColourEntitiesByPropertyValue(redefineCategories);
                     break;
-                case Inventory.ObjectColorCriteria.ByEal:
+                case ObjectColorCriteria.ByEal:
                     ColourEntitiesByPropertyValue(redefineCategories);
                     break;
-                case Inventory.ObjectColorCriteria.ByEalContribution:
+                case ObjectColorCriteria.ByEalContribution:
                     ColourEntitiesByPropertyValue(redefineCategories);
                     break;
                 default:

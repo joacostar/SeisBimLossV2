@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace InventoryCreator.PerformanceModel.SeismicLoss
+namespace InventoryCreator.PerformanceModel.SeimicLoss
 {
     public interface ILossQuantity
     {
@@ -36,7 +36,7 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
             {
                 if (other is LossMetric otherLoss)
                 {
-                    return this.Value.CompareTo(otherLoss.Value);
+                    return Value.CompareTo(otherLoss.Value);
                 }
                 else
                 {
@@ -52,7 +52,7 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
         public double Value { get; set; }
         public RelativeFrequency(double Value)
         {
-            this.Value = (Value < 0) ? 0.0 : Value;
+            this.Value = Value < 0 ? 0.0 : Value;
         }
         public static bool operator >(RelativeFrequency r1, RelativeFrequency r2) => r1.Value > r2.Value;
         public static bool operator <(RelativeFrequency r1, RelativeFrequency r2) => r1.Value < r2.Value;
@@ -67,7 +67,7 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
         public double Value { get; set; }
         public CumulativeFrequency(double Value)
         {
-            this.Value = (Value < 0) ? 0.0 : Value;
+            this.Value = Value < 0 ? 0.0 : Value;
         }
         public static bool operator >(CumulativeFrequency r1, CumulativeFrequency r2) => r1.Value > r2.Value;
         public static bool operator <(CumulativeFrequency r1, CumulativeFrequency r2) => r1.Value < r2.Value;
@@ -93,8 +93,8 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
         public static AnnualFrequency operator *(CumulativeFrequency r1, AnnualFrequency f2) => new(r1.Value * f2.Value);
         public static AnnualFrequency operator *(AnnualFrequency r1, double d) => new(r1.Value * d);
         public AnnualFrequency GetMin(AnnualFrequency other)
-            => new(Math.Min(this.Value, other.Value));
+            => new(Math.Min(Value, other.Value));
         public AnnualFrequency GetMax(AnnualFrequency other)
-            => new(Math.Max(this.Value, other.Value));
+            => new(Math.Max(Value, other.Value));
     }
 }

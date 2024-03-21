@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Windows.Input;
-using InventoryCreator.PerformanceModel;
+using InventoryCreator.PerformanceModel.InventoryClasses;
 
 namespace InventoryCreator.ViewModel.Commands
 {

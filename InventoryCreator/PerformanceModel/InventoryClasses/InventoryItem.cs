@@ -1,4 +1,5 @@
-﻿using InventoryCreator.PerformanceModel.StructuralAnalysis;
+﻿using InventoryCreator.PerformanceModel.Functions;
+using InventoryCreator.PerformanceModel.StructuralAnalysis;
 using SQLite;
 using System;
 using System.Collections.Generic;
@@ -7,9 +8,9 @@ using System.Text;
 using Xbim.Ifc4.UtilityResource;
 
 
-namespace InventoryCreator.PerformanceModel
+namespace InventoryCreator.PerformanceModel.InventoryClasses
 {
-    public class InventoryItem : IPerformanceGroup, IIfcEntity
+    public class InventoryItem// : IPerformanceGroup, IIfcEntity
     {
         public int EntityLabel { get; set; }
         //public int InventoryId { get; set; }
@@ -18,12 +19,7 @@ namespace InventoryCreator.PerformanceModel
         public string? Name { get; set; }
         public string? ContainedIn { get; set; }
         public int? Storey { get; set; }
-        public string? Classification { get; set; }
-        public string FragilityCode
-        {
-            get { return Classification; }
-            set { Classification = value; }
-        }
+        public string? Classification { get; set; }        
         public int PerformanceGroup { get; set; }
         public string? GroupingTag { get; set; }
         //Consider renaming and USING these as 'QuantitySI' and keep them in SI units
@@ -40,10 +36,10 @@ namespace InventoryCreator.PerformanceModel
 
         public double QuantityX { get; set; }
         public double QuantityY { get; set; }
-        public string? QuantityUnit { get; set; }        
+        public string? QuantityUnit { get; set; }
         public double NormalizedQuantity { get; set; }
         public double NormalizedQuantityX { get; set; }
-        public double NormalizedQuantityY {  get; set; }
+        public double NormalizedQuantityY { get; set; }
         public FragilityUtils.DemandDirectionality Directionality { get; set; }
         public double LengthX { get; set; }
         public double LengthY { get; set; }
@@ -54,14 +50,12 @@ namespace InventoryCreator.PerformanceModel
         public double[] BBoxLongSideVector { get; set; }
         public double Angle { get; set; }
         public int NodeNumber { get; set; }
-        public NodeResponse? EDP { get; set; }
-        public NodeResponseType EDPType { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
 
         //TODO: this works well only for components that are completely aligned at either X or Y
         //For inclined components, the idea is to take a proportion for each direction.
         public void ComputeDirectionalQuantity()
         {
-            if ((Quantity > 0) && ItemIsDirectional(this) && (LengthX >= 0) && (LengthY >= 0))
+            if (Quantity > 0 && ItemIsDirectional(this) && LengthX >= 0 && LengthY >= 0)
             {
                 QuantityX = LengthX >= LengthY ? Quantity : 0;
                 QuantityY = LengthX >= LengthY ? 0 : Quantity;
@@ -72,7 +66,7 @@ namespace InventoryCreator.PerformanceModel
         //For inclined components, the idea is to take a proportion for each direction.
         public void ComputeDirectionalQuantityFromLength(string lengthUnit)
         {
-            if (ItemIsDirectional(this) && (LengthX >= 0) && (LengthY >= 0))
+            if (ItemIsDirectional(this) && LengthX >= 0 && LengthY >= 0)
             {
                 QuantityX = LengthX >= LengthY ? LengthX : 0;
                 QuantityY = LengthX >= LengthY ? 0 : LengthY;
@@ -99,13 +93,16 @@ namespace InventoryCreator.PerformanceModel
             else
             {
                 Angle = 90.0;
-            }            
+            }
         }
-        
+
         public static bool ItemIsDirectional(InventoryItem item)
             => item.Directionality == FragilityUtils.DemandDirectionality.YES;
 
-        
+        public static bool ItemIsNonDirectional(InventoryItem item)
+            => item.Directionality != FragilityUtils.DemandDirectionality.YES;
+
+
 
         /// <summary>
         /// Return true if the aspect ratio of one of the vertical faces of an item's bounding box
@@ -115,7 +112,7 @@ namespace InventoryCreator.PerformanceModel
         /// <param name="item"></param>
         /// <returns></returns>
         public static bool ItemIsVertical(InventoryItem item)
-            => (item.LengthZ/item.LengthY >= item.LengthX/item.LengthY) || (item.LengthZ/item.LengthX >= item.LengthY/item.LengthX);
+            => item.LengthZ / item.LengthY >= item.LengthX / item.LengthY || item.LengthZ / item.LengthX >= item.LengthY / item.LengthX;
 
 
         /// <summary>
@@ -137,7 +134,7 @@ namespace InventoryCreator.PerformanceModel
             var performanceGroupsItems = items.Where(c => c.Classification is not null && c.PerformanceGroup != unclassifiedItemPgNumIn)
                                               .GroupBy(c => $"{c.PerformanceGroup}_{c.Storey}")
                                               .ToDictionary(grp => grp.Key, grp => grp.ToList());
-            
+
             var pgNumberSwap = performanceGroupsItems.Keys.Select((c, index) => (c, index))
                                                           .ToDictionary(c => c.c, c => c.index + startPgNum + 1);
 
@@ -150,7 +147,6 @@ namespace InventoryCreator.PerformanceModel
             }
         }
 
-
         public enum QuantityName : sbyte
         {
             LENGTH,
@@ -159,7 +155,5 @@ namespace InventoryCreator.PerformanceModel
             VOLUME,
             EACH
         }
-
-
     }
 }

@@ -1,4 +1,5 @@
 ﻿using InventoryCreator.PerformanceModel;
+using InventoryCreator.PerformanceModel.InventoryClasses;
 using InventoryCreator.PerformanceModel.StructuralAnalysis;
 using InventoryCreator.View;
 using InventoryCreator.ViewModel.Commands;
