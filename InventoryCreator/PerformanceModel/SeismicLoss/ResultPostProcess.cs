@@ -1,4 +1,4 @@
-﻿using InventoryCreator.PerformanceModel.SeimicLoss;
+﻿using InventoryCreator.PerformanceModel.SeismicLoss;
 using InventoryCreator.PerformanceModel.SeismicLoss;
 using PactHelper.Classes;
 //using PactHelper.ResultsClasses;
@@ -6,7 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace InventoryCreator.PerformanceModel.SeimicLoss
+namespace InventoryCreator.PerformanceModel.SeismicLoss
 {
     public class IntensityAnalysisRealizations //TODO: finish developing these classes and try using them instead of those long dictionaries there are right now in the VM.
     {

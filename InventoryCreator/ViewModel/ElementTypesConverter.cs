@@ -1,6 +1,6 @@
 ﻿using InventoryCreator.PerformanceModel;
 using InventoryCreator.PerformanceModel.InventoryClasses;
-using InventoryCreator.PerformanceModel.SeimicLoss;
+using InventoryCreator.PerformanceModel.SeismicLoss;
 using InventoryCreator.View.UserControls;
 using System;
 using System.Collections;

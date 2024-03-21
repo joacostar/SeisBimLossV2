@@ -2,7 +2,7 @@
 using InventoryCreator.PerformanceModel;
 using InventoryCreator.PerformanceModel.Functions;
 using InventoryCreator.PerformanceModel.InventoryClasses;
-using InventoryCreator.PerformanceModel.SeimicLoss;
+using InventoryCreator.PerformanceModel.SeismicLoss;
 using InventoryCreator.PerformanceModel.SeismicLoss;
 using InventoryCreator.PerformanceModel.StructuralAnalysis;
 using InventoryCreator.Storage;

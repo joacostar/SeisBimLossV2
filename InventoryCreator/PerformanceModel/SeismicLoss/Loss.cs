@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace InventoryCreator.PerformanceModel.SeimicLoss
+namespace InventoryCreator.PerformanceModel.SeismicLoss
 {
     public interface ILossQuantity
     {
