@@ -1771,7 +1771,7 @@ namespace InventoryCreator.ViewModel
         {
             EntitySelectionToInventoryItems();
             var items = SelectedInventoryItems.ToList();
-            var newItems = Inventory.ApplyUniformPG(SelectedInventoryItems);
+            var newItems = SelectedInventoryItems.ApplyUniformPG();
             foreach (var item in items)
             {
                 BuildingInventory!.BuildingComponents!.Remove(item); //TODO: is this reliable? Am I getting the elements?
@@ -2319,10 +2319,8 @@ namespace InventoryCreator.ViewModel
         {
             var globalIdPerformanceGroups = performanceGroups is null ? GlobalIdPerformanceGroupDict : performanceGroups;
             return (classificationName is null)
-                ? await InventoryFunctions.GenerateInventoryFromModelAsync(
-                    Model!, SelectedClassification!.Name.ToString(), DoAllFromGeom, ExcludedIfcTypes, globalIdPerformanceGroups)
-                : await InventoryFunctions.GenerateInventoryFromModelAsync(
-                    Model!, classificationName, DoAllFromGeom, ExcludedIfcTypes, globalIdPerformanceGroups);
+                ? await Model!.GenerateInventoryFromModelAsync(SelectedClassification!.Name.ToString(), DoAllFromGeom, ExcludedIfcTypes, globalIdPerformanceGroups)
+                : await Model!.GenerateInventoryFromModelAsync(classificationName, DoAllFromGeom, ExcludedIfcTypes, globalIdPerformanceGroups);
         }
 
 
@@ -2338,7 +2336,7 @@ namespace InventoryCreator.ViewModel
             else
             {
                 //BuildingInventory.BuildingStoreyAliases = new List<StoreyAlias>(Inventory.IfcStoreysToStoreyAlias(storeys));
-                StoreyAliases = new List<StoreyAlias>(Inventory.IfcStoreysToStoreyAlias(storeys));
+                StoreyAliases = new List<StoreyAlias>(storeys.IfcStoreysToStoreyAlias());
             }
 
             var oldInventory = BuildingInventory!.BuildingComponents!.ToList();

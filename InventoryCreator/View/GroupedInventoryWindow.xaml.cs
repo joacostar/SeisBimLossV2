@@ -44,7 +44,7 @@ namespace InventoryCreator.View
             
             if (result == true)
             {
-                Inventory.SaveInventoryToCsv(BuildingInventory!.GroupedBuildingComponents!, dialog.FileName);
+                BuildingInventory!.GroupedBuildingComponents!.SaveInventoryToCsv(dialog.FileName);
             }
         }
 

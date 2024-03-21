@@ -1,11 +1,9 @@
-﻿using System;
+﻿using InventoryCreator.PerformanceModel.InventoryClasses;
+using MyIfcMethodsLibrary;
+using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
-using System.Windows.Media.Media3D;
-using InventoryCreator.PerformanceModel.InventoryClasses;
-using MyIfcMethodsLibrary;
 using Xbim.Ifc;
 using Xbim.Ifc4.Interfaces;
 using Xbim.ModelGeometry.Scene;
@@ -29,14 +27,14 @@ namespace InventoryCreator.PerformanceModel.Functions
             Xbim3DModelContext context = new(model);
             context.CreateContext();
 
-            return await GenerateInventoryFromModelAsync(model, classificationName, doAllFromGeometry, excludedIfcTypes, performanceGroups);
+            return await model.GenerateInventoryFromModelAsync(classificationName, doAllFromGeometry, excludedIfcTypes, performanceGroups);
         }
 
         /// <summary>
         /// Return an Inventory object created from the given Ifc model and listing
         /// the classification code for the given classificationTag.
         /// </summary>
-        public static InventoryClasses.Inventory GenerateInventoryFromModel(IfcStore model, string classificationTag,            
+        public static Inventory GenerateInventoryFromModel(this IfcStore model, string classificationTag,            
             bool doAllFromGeom = true,
             List<Type>? excludedTypes = null,
             Dictionary<string, int>? performanceGroups = null,
@@ -46,7 +44,7 @@ namespace InventoryCreator.PerformanceModel.Functions
             
             Dictionary<IIfcElement, IIfcBuildingStorey> entitiesFromStoreys = HelperContainers.GetEntitiesFromStoreysAndInnerSpaces(model, storeys);
 
-            InventoryClasses.Inventory inventory;
+            Inventory inventory;
 
             using (var cache = model.BeginInverseCaching())
             {
@@ -60,21 +58,21 @@ namespace InventoryCreator.PerformanceModel.Functions
                 string lengthUnit = project.GetIfcUnitsAssignment(IfcUnitEnum.LENGTHUNIT);
                 string areaUnit = project.GetIfcUnitsAssignment(IfcUnitEnum.AREAUNIT);
                 string volumeUnit = project.GetIfcUnitsAssignment(IfcUnitEnum.VOLUMEUNIT);
-                Dictionary<string, string> defaultUnits = new ()
+                Dictionary<QuantityType, string> defaultUnits = new ()
                 {
-                    {"LENGTH", lengthUnit},
-                    {"AREA", areaUnit},
-                    {"VOLUME", volumeUnit},
+                    {QuantityType.Length, lengthUnit},
+                    {QuantityType.Area, areaUnit},
+                    {QuantityType.Volume, volumeUnit},
                 };
 
-                List<IIfcElement> subassembliesToExclude = GetSubassembliesWithRedundantClassification(model, classificationTag);
+                List<IIfcElement> subassembliesToExclude = model.GetSubassembliesWithRedundantClassification(classificationTag);
 
                 IEnumerable<InventoryItem> inventoryItems =
                     model.Instances.OfType<IIfcElement>()
                     .Where(e => !subassembliesToExclude.Contains(e))
                     .Where(e => excludedTypes is null || !excludedTypes.Contains(e.ExpressType.Type))
                     .AsParallel()
-                    .Select(i => InventoryItemFromElement(i, classificationTag, defaultUnits, entitiesFromStoreys));
+                    .Select(e => e.InventoryItemFromElement(classificationTag, defaultUnits, entitiesFromStoreys));
 
                 Dictionary<string, BoundingBoxGeometry> productsAndSolidsDict =
                     productsAndSolids.ToDictionary(p => p.Element.GlobalId.ToString(),
@@ -82,13 +80,13 @@ namespace InventoryCreator.PerformanceModel.Functions
 
                 var itemsWithCorrectedBounds = inventoryItems
                                                 .AsParallel()
-                                                .Select(i => CorrectItemProjections(i, productsAndSolidsDict, defaultUnits));
-                inventory = new InventoryClasses.Inventory
+                                                .Select(i => i.CorrectItemProjections(productsAndSolidsDict, defaultUnits));
+                inventory = new Inventory
                 {
                     Id = id,
                     IfcModelName = model.FileName,
                     BuildingComponents = new List<InventoryItem>(itemsWithCorrectedBounds.OrderBy(i => i.Classification)),
-                    BuildingStoreyAliases = new List<StoreyAlias>(InventoryClasses.Inventory.IfcStoreysToStoreyAlias(storeys)),
+                    BuildingStoreyAliases = new List<StoreyAlias>(storeys.IfcStoreysToStoreyAlias()),
                     ClassificationName = classificationTag,
                     LengthUnit = lengthUnit,
                     AreaUnit = areaUnit,
@@ -103,10 +101,10 @@ namespace InventoryCreator.PerformanceModel.Functions
         }
 
 
-        public static async Task<InventoryClasses.Inventory> GenerateInventoryFromModelAsync(IfcStore model, string classificationTag,
+        public static async Task<Inventory> GenerateInventoryFromModelAsync(this IfcStore model, string classificationTag,
             bool doAllFromGeom, List<Type>? excludedTypes, Dictionary<string, int>? performanceGroups)
         {
-            return await Task.Run(() => GenerateInventoryFromModel(model, classificationTag, doAllFromGeom, excludedTypes, performanceGroups));
+            return await Task.Run(() => model.GenerateInventoryFromModel(classificationTag, doAllFromGeom, excludedTypes, performanceGroups));
         }
 
         //public static IEnumerable<IIfcClassification> ModelClassifications(IfcStore model)
@@ -122,12 +120,12 @@ namespace InventoryCreator.PerformanceModel.Functions
         /// </summary>
         public static bool RelAssociatesClassificationTag(IIfcRelAssociates relation, string classificationTag)
             => relation is IIfcRelAssociatesClassification associatesClassification
-                && AssociatesThisClassification(associatesClassification, classificationTag);
+                && associatesClassification.AssociatesThisClassification(classificationTag);
 
         /// <summary>
         /// Return true if the relation associates a classification with the classificationTag as name.
         /// </summary>
-        public static bool AssociatesThisClassification(IIfcRelAssociatesClassification associates, string classificationTag)
+        public static bool AssociatesThisClassification(this IIfcRelAssociatesClassification associates, string classificationTag)
             =>
          ((associates.RelatingClassification as IIfcClassificationReference)!
             .ReferencedSource as IIfcClassification)!
@@ -136,7 +134,7 @@ namespace InventoryCreator.PerformanceModel.Functions
         /// <summary>
         /// Return true if the relation associates a classification code from the source with the classificationTag as name.
         /// </summary>
-        public static bool AssociatesThisClassificationCode(IIfcRelAssociatesClassification associates, string classificationTag, string code)
+        public static bool AssociatesThisClassificationCode(this IIfcRelAssociatesClassification associates, string classificationTag, string code)
         {
             var classificationReference = associates.RelatingClassification as IIfcClassificationReference;
 
@@ -170,7 +168,7 @@ namespace InventoryCreator.PerformanceModel.Functions
 
             return elementCode != null
                     ? model.Instances.OfType<IIfcRelAssociatesClassification>()
-                                     .Where(r => AssociatesThisClassificationCode(r, classificationTag, elementCode))
+                                     .Where(r => r.AssociatesThisClassificationCode(classificationTag, elementCode))
                                      .SelectMany(r => r.RelatedObjects)
                                      .OfType<IIfcElement>()
                     : null;
@@ -179,8 +177,8 @@ namespace InventoryCreator.PerformanceModel.Functions
         /// <summary>
         /// Return an InventoryItem created from the given IIfcElement, classification tag reference, and model.
         /// </summary>
-        public static InventoryItem InventoryItemFromElement(IIfcElement element, string classificationTag,
-            Dictionary<string, string> defaultUnits, Dictionary<IIfcElement, IIfcBuildingStorey> elementStoreysDict)
+        public static InventoryItem InventoryItemFromElement(this IIfcElement element, string classificationTag,
+            Dictionary<QuantityType, string> defaultUnits, Dictionary<IIfcElement, IIfcBuildingStorey> elementStoreysDict)
         {
             string? classificationCode = element.ElementClassificationFacet(classificationTag);
             var (Quantity, Unit) = element.GetItemQuantityTuple(defaultUnits, classificationCode);
@@ -204,8 +202,7 @@ namespace InventoryCreator.PerformanceModel.Functions
 
 
         //TODO: this method modifies the given item. It might be better to return a copy: make copy method for InventoryItem        
-        public static InventoryItem CorrectItemProjections(InventoryItem item,
-            Dictionary<string, BoundingBoxGeometry> elementShapesDict, Dictionary<string, string> defaultUnits)
+        public static InventoryItem CorrectItemProjections(this InventoryItem item, Dictionary<string, BoundingBoxGeometry> elementShapesDict, Dictionary<QuantityType, string> defaultUnits)
         {
             if (elementShapesDict.TryGetValue(item.GlobalId!, out var boundingBox))
             {
@@ -240,7 +237,7 @@ namespace InventoryCreator.PerformanceModel.Functions
             if (FragilityUtils.GetFragilityUnitOfMeasure(item.Classification) == InventoryItem.QuantityName.LENGTH
                 && item.Quantity < 0)
             {
-                string lengthUnitName = defaultUnits["LENGTH"];
+                string lengthUnitName = defaultUnits[QuantityType.Length];
                 item.ComputeDirectionalQuantityFromLength(lengthUnitName);
             }
 
@@ -254,7 +251,7 @@ namespace InventoryCreator.PerformanceModel.Functions
         /// <param name="model"></param>
         /// <param name="classificationTag"></param>
         /// <returns></returns>
-        public static List<IIfcElement> GetSubassembliesWithRedundantClassification(IfcStore model, string classificationTag)
+        public static List<IIfcElement> GetSubassembliesWithRedundantClassification(this IfcStore model, string classificationTag)
         {
             var assemblyAggregations =
                 model.Instances.OfType<IIfcRelAggregates>()
@@ -276,7 +273,5 @@ namespace InventoryCreator.PerformanceModel.Functions
             }
             return assembliesToExclude;
         }
-
-
     }
 }

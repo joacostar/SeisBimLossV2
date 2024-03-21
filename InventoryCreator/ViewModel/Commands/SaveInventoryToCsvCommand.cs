@@ -33,7 +33,7 @@ namespace InventoryCreator.ViewModel.Commands
 
             if (result == true)
             {
-                Inventory.SaveInventoryToCsv(parameter as IEnumerable<InventoryItem>, dialog.FileName);
+                (parameter as IEnumerable<InventoryItem>).SaveInventoryToCsv(dialog.FileName);
             }
             
         }

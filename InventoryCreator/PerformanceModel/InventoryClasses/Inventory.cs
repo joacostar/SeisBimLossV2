@@ -9,6 +9,7 @@ using System.Linq;
 using Xbim.Ifc4.Interfaces;
 using Xbim.Ifc4.MeasureResource;
 using Xceed.Wpf.Toolkit.PropertyGrid.Attributes;
+using static InventoryCreator.PerformanceModel.InventoryClasses.Inventory;
 
 namespace InventoryCreator.PerformanceModel.InventoryClasses
 {
@@ -58,7 +59,8 @@ namespace InventoryCreator.PerformanceModel.InventoryClasses
 
         public void CreateGroupedComponents(InventoryGroupCriteria criterion, int excludingPG = 0)
         {
-            IEnumerable<InventoryItem> groupedInventory = GroupComponentsByCriterion(BuildingComponents!.Where(i => i.PerformanceGroup != excludingPG), criterion);
+            IEnumerable<InventoryItem> groupedInventory = BuildingComponents!.Where(i => i.PerformanceGroup != excludingPG)
+                                                                             .GroupComponentsByCriterion(criterion);
             GroupedBuildingComponents = new List<InventoryItem>(groupedInventory);
             NormalizeQuantities(true);
         }
@@ -68,7 +70,7 @@ namespace InventoryCreator.PerformanceModel.InventoryClasses
             if (BuildingComponents is not null)
             {
                 IEnumerable<InventoryItem> oldItems = BuildingComponents;
-                BuildingComponents = GetAssignedDefaultPG(oldItems, performanceGroups);
+                BuildingComponents = oldItems.GetAssignedDefaultPG(performanceGroups);
             }
         }
 
@@ -92,14 +94,28 @@ namespace InventoryCreator.PerformanceModel.InventoryClasses
         }
         #endregion
 
-        #region Static Methods
-        public static IEnumerable<StoreyAlias> IfcStoreysToStoreyAlias(IEnumerable<IIfcBuildingStorey> storeys)
+        public enum InventoryGroupCriteria
+        {
+            None,
+            ByStoreyAndClassification,
+            ByStoreyAndClassificationAndAngle,
+            ByPerformanceGroup
+        }
+
+        public enum CartesianDimension
+        {
+            X, Y, Z
+        }
+    }
+    public static class InventoryExtensions
+    {
+        public static IEnumerable<StoreyAlias> IfcStoreysToStoreyAlias(this IEnumerable<IIfcBuildingStorey> storeys)
         {
             return storeys.Select((storey, index) =>
                 new StoreyAlias(storey.GlobalId, storey.Name.ToString()!, index, storey.Elevation is IfcLengthMeasure ? storey.Elevation.Value : 0));
         }
 
-        private static double ComputeGroupBoundary(IEnumerable<InventoryItem> items, Func<InventoryItem, double> getItemMin, Func<InventoryItem, double> getItemMax)
+        private static double ComputeGroupBoundary(this IEnumerable<InventoryItem> items, Func<InventoryItem, double> getItemMin, Func<InventoryItem, double> getItemMax)
         {
             double min = double.PositiveInfinity;
             double max = double.NegativeInfinity;
@@ -112,38 +128,36 @@ namespace InventoryCreator.PerformanceModel.InventoryClasses
             return max - min;
         }
 
-        private static double ComputeGroupBoundary(IEnumerable<InventoryItem> items, CartesianDimension dim) => dim switch
+        private static double ComputeGroupBoundary(this IEnumerable<InventoryItem> items, CartesianDimension dim) => dim switch
         {
-            CartesianDimension.X => ComputeGroupBoundary(items, item => item.Xcoord - item.LengthX / 2, item => item.Xcoord + item.LengthX / 2),
-            CartesianDimension.Y => ComputeGroupBoundary(items, item => item.Ycoord - item.LengthY / 2, item => item.Ycoord + item.LengthY / 2),
-            CartesianDimension.Z => ComputeGroupBoundary(items, item => item.Zcoord - item.LengthZ / 2, item => item.Zcoord + item.LengthZ / 2),
+            CartesianDimension.X => items.ComputeGroupBoundary(item => item.Xcoord - item.LengthX / 2, item => item.Xcoord + item.LengthX / 2),
+            CartesianDimension.Y => items.ComputeGroupBoundary(item => item.Ycoord - item.LengthY / 2, item => item.Ycoord + item.LengthY / 2),
+            CartesianDimension.Z => items.ComputeGroupBoundary(item => item.Zcoord - item.LengthZ / 2, item => item.Zcoord + item.LengthZ / 2),
             _ => 0
         };
 
-        private static double ComputeGroupCg(IEnumerable<InventoryItem> items, Func<InventoryItem, double> getItemMass, Func<InventoryItem, double> getItemWeightedMass)
+        private static double ComputeGroupCg(this IEnumerable<InventoryItem> items, Func<InventoryItem, double> getItemMass, Func<InventoryItem, double> getItemWeightedMass)
         {
             return items.Select(getItemMass).Sum() is double q && q > 0
                 ? items.Select(getItemWeightedMass).Sum() / q
                 : default;
         }
 
-        private static double ComputeGroupCg(IEnumerable<InventoryItem> items, CartesianDimension dim) => dim switch
+        private static double ComputeGroupCg(this IEnumerable<InventoryItem> items, CartesianDimension dim) => dim switch
         {
-            CartesianDimension.X => ComputeGroupCg(items, item => item.LengthX, item => item.Xcoord * item.LengthX),
-            CartesianDimension.Y => ComputeGroupCg(items, item => item.LengthY, item => item.Ycoord * item.LengthY),
-            CartesianDimension.Z => ComputeGroupCg(items, item => item.LengthZ, item => item.Zcoord * item.LengthZ),
+            CartesianDimension.X => items.ComputeGroupCg(item => item.LengthX, item => item.Xcoord * item.LengthX),
+            CartesianDimension.Y => items.ComputeGroupCg(item => item.LengthY, item => item.Ycoord * item.LengthY),
+            CartesianDimension.Z => items.ComputeGroupCg(item => item.LengthZ, item => item.Zcoord * item.LengthZ),
             _ => 0
         };
 
-        public static IEnumerable<InventoryItem> GetGroupedInventory(IEnumerable<InventoryItem> buildingComponents)
+        public static IEnumerable<InventoryItem> GetGroupedInventory(this IEnumerable<InventoryItem> buildingComponents)
         {
             var taggedGroups = buildingComponents.Where(component => component.Classification is not null)
                                                  .GroupBy(component => component.GroupingTag);
 
             IEnumerable<InventoryItem> singleElementGroups = taggedGroups.Where(grp => grp.Count() <= 1)
                                                                          .Select(grp => grp.FirstOrDefault()!);
-
-
 
             IEnumerable<InventoryItem> multiElementGroups =
                 taggedGroups.Where(grp => grp.Count() > 1)
@@ -159,29 +173,29 @@ namespace InventoryCreator.PerformanceModel.InventoryClasses
                                 QuantityX = grp.Select(i => i.QuantityX).Sum(),
                                 QuantityY = grp.Select(i => i.QuantityY).Sum(),
                                 Directionality = grp.FirstOrDefault()!.Directionality,
-                                Xcoord = ComputeGroupCg(grp.ToList(), CartesianDimension.X),
-                                Ycoord = ComputeGroupCg(grp.ToList(), CartesianDimension.Y),
-                                Zcoord = ComputeGroupCg(grp.ToList(), CartesianDimension.Z),
-                                LengthX = ComputeGroupBoundary(grp.ToList(), CartesianDimension.X),
-                                LengthY = ComputeGroupBoundary(grp.ToList(), CartesianDimension.Y),
-                                LengthZ = ComputeGroupBoundary(grp.ToList(), CartesianDimension.Z),
+                                Xcoord = grp.ToList().ComputeGroupCg(CartesianDimension.X),
+                                Ycoord = grp.ToList().ComputeGroupCg(CartesianDimension.Y),
+                                Zcoord = grp.ToList().ComputeGroupCg(CartesianDimension.Z),
+                                LengthX = grp.ToList().ComputeGroupBoundary(CartesianDimension.X),
+                                LengthY = grp.ToList().ComputeGroupBoundary(CartesianDimension.Y),
+                                LengthZ = grp.ToList().ComputeGroupBoundary(CartesianDimension.Z),
                                 PerformanceGroup = grp.FirstOrDefault()!.PerformanceGroup,
                                 Angle = grp.Select(i => i.Angle).Sum() / grp.Count(),
                             });
             return singleElementGroups.Concat(multiElementGroups);
         }
 
-        public static IEnumerable<InventoryItem> GroupComponentsByTag(IEnumerable<InventoryItem> buildingComponents,
+        public static IEnumerable<InventoryItem> GroupComponentsByTag(this IEnumerable<InventoryItem> buildingComponents,
             Func<InventoryItem, string> groupingFilter)
         {
             foreach (InventoryItem item in buildingComponents)
             {
                 item.GroupingTag = groupingFilter(item);
             }
-            return GetGroupedInventory(buildingComponents);
+            return buildingComponents.GetGroupedInventory();
         }
 
-        public static IEnumerable<InventoryItem> GroupComponentsByCriterion(IEnumerable<InventoryItem> buildingComponents,
+        public static IEnumerable<InventoryItem> GroupComponentsByCriterion(this IEnumerable<InventoryItem> buildingComponents,
             InventoryGroupCriteria criterion)
         {
             Func<InventoryItem, string> filter = criterion switch
@@ -192,10 +206,10 @@ namespace InventoryCreator.PerformanceModel.InventoryClasses
                 InventoryGroupCriteria.ByPerformanceGroup => item => $"{item.Storey}_{item.Classification}_{item.PerformanceGroup}",
                 _ => item => $"{item.GlobalId}" // No filter
             };
-            return GroupComponentsByTag(buildingComponents, filter);
+            return buildingComponents.GroupComponentsByTag(filter);
         }
 
-        public static IEnumerable<InventoryItem> ApplyUniformPG(IEnumerable<InventoryItem> items, int? pgNumber = null)
+        public static IEnumerable<InventoryItem> ApplyUniformPG(this IEnumerable<InventoryItem> items, int? pgNumber = null)
         {
             List<InventoryItem> newItems = new();
 
@@ -219,7 +233,7 @@ namespace InventoryCreator.PerformanceModel.InventoryClasses
 
         }
 
-        public static List<InventoryItem> GetAssignedDefaultPG(IEnumerable<InventoryItem> items, Dictionary<string, int>? performanceGroups)
+        public static List<InventoryItem> GetAssignedDefaultPG(this IEnumerable<InventoryItem> items, Dictionary<string, int>? performanceGroups)
         {
             List<InventoryItem> newItems = new(items);
 
@@ -252,30 +266,13 @@ namespace InventoryCreator.PerformanceModel.InventoryClasses
                 }
                 return newItems;
             }
-
         }
 
-        public static void SaveInventoryToCsv(IEnumerable<InventoryItem> inventoryItems, string fileName)
+        public static void SaveInventoryToCsv(this IEnumerable<InventoryItem> inventoryItems, string fileName)
         {
             using var writer = new StreamWriter(fileName);
             using var csv = new CsvWriter(writer, CultureInfo.InvariantCulture);
             csv.WriteRecords(inventoryItems);
-        }
-        #endregion
-
-        public enum InventoryGroupCriteria
-        {
-            None,
-            ByStoreyAndClassification,
-            ByStoreyAndClassificationAndAngle,
-            ByPerformanceGroup
-        }
-
-        
-
-        private enum CartesianDimension
-        {
-            X, Y, Z
         }
     }
 }
