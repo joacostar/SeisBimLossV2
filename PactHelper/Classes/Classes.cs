@@ -7,419 +7,421 @@ using System.Xml.Serialization;
 
 namespace PactHelper.Classes
 {
-//    #region Unused Classes
+    /*
+    #region Unused Classes
 
-//    [XmlRoot(ElementName = "Area")]
-//    public class Area
-//    {
+    [XmlRoot(ElementName = "Area")]
+    public class Area
+    {
 
-//        [XmlElement(ElementName = "Unit")]
-//        public string Unit { get; set; }
+        [XmlElement(ElementName = "Unit")]
+        public string Unit { get; set; }
 
-//        [XmlElement(ElementName = "Value")]
-//        public double Value { get; set; }
-        
-//    }
+        [XmlElement(ElementName = "Value")]
+        public double Value { get; set; }
 
-//    [XmlRoot(ElementName = "TypicalFloorArea")]
-//    public class TypicalFloorArea
-//    {
+    }
 
-//        [XmlElement(ElementName = "Area")]
-//        public Area Area { get; set; }
-//    }
+    [XmlRoot(ElementName = "TypicalFloorArea")]
+    public class TypicalFloorArea
+    {
 
-//    [XmlRoot(ElementName = "Length")]
-//    public class Length
-//    {
+        [XmlElement(ElementName = "Area")]
+        public Area Area { get; set; }
+    }
 
-//        [XmlElement(ElementName = "Unit")]
-//        public string Unit { get; set; }
+    [XmlRoot(ElementName = "Length")]
+    public class Length
+    {
 
-//        [XmlElement(ElementName = "Value")]
-//        public double Value { get; set; }
-//    }
+        [XmlElement(ElementName = "Unit")]
+        public string Unit { get; set; }
 
-//    [XmlRoot(ElementName = "TypicalFloorHeight")]
-//    public class TypicalFloorHeight
-//    {
+        [XmlElement(ElementName = "Value")]
+        public double Value { get; set; }
+    }
 
-//        [XmlElement(ElementName = "Length")]
-//        public Length Length { get; set; }
-//    }
+    [XmlRoot(ElementName = "TypicalFloorHeight")]
+    public class TypicalFloorHeight
+    {
 
-//    [XmlRoot(ElementName = "FragilityDefaults")]
-//    public class FragilityDefaults
-//    {
+        [XmlElement(ElementName = "Length")]
+        public Length Length { get; set; }
+    }
 
-//        [XmlElement(ElementName = "TypicalDefaults")]
-//        public TypicalDefaults TypicalDefaults { get; set; }
-//    }
+    [XmlRoot(ElementName = "FragilityDefaults")]
+    public class FragilityDefaults
+    {
 
-//    [XmlRoot(ElementName = "CollapseMode")]
-//    public class CollapseMode
-//    {
+        [XmlElement(ElementName = "TypicalDefaults")]
+        public TypicalDefaults TypicalDefaults { get; set; }
+    }
 
-//        [XmlElement(ElementName = "NumFloors")]
-//        public int NumFloors { get; set; }
+    [XmlRoot(ElementName = "CollapseMode")]
+    public class CollapseMode
+    {
 
-//        [XmlElement(ElementName = "Probability")]
-//        public double Probability { get; set; }
+        [XmlElement(ElementName = "NumFloors")]
+        public int NumFloors { get; set; }
 
-//        [XmlElement(ElementName = "FloorPercentages")]
-//        public DateTime FloorPercentages { get; set; }
+        [XmlElement(ElementName = "Probability")]
+        public double Probability { get; set; }
 
-//        [XmlElement(ElementName = "FloorDeathRates")]
-//        public string FloorDeathRates { get; set; }
+        [XmlElement(ElementName = "FloorPercentages")]
+        public DateTime FloorPercentages { get; set; }
 
-//        [XmlElement(ElementName = "FloorInjuryRates")]
-//        public string FloorInjuryRates { get; set; }
+        [XmlElement(ElementName = "FloorDeathRates")]
+        public string FloorDeathRates { get; set; }
 
-//        [XmlElement(ElementName = "FloorDeathRateBetas")]
-//        public string FloorDeathRateBetas { get; set; }
+        [XmlElement(ElementName = "FloorInjuryRates")]
+        public string FloorInjuryRates { get; set; }
 
-//        [XmlElement(ElementName = "FloorInjuryRateBetas")]
-//        public string FloorInjuryRateBetas { get; set; }
-//    }
+        [XmlElement(ElementName = "FloorDeathRateBetas")]
+        public string FloorDeathRateBetas { get; set; }
 
-//    [XmlRoot(ElementName = "CollapseModes")]
-//    public class CollapseModes
-//    {
+        [XmlElement(ElementName = "FloorInjuryRateBetas")]
+        public string FloorInjuryRateBetas { get; set; }
+    }
 
-//        [XmlElement(ElementName = "UseCollapse")]
-//        public bool UseCollapse { get; set; }
+    [XmlRoot(ElementName = "CollapseModes")]
+    public class CollapseModes
+    {
 
-//        [XmlElement(ElementName = "NumFloors")]
-//        public int NumFloors { get; set; }
+        [XmlElement(ElementName = "UseCollapse")]
+        public bool UseCollapse { get; set; }
 
-//        [XmlElement(ElementName = "Beta")]
-//        public double Beta { get; set; }
+        [XmlElement(ElementName = "NumFloors")]
+        public int NumFloors { get; set; }
 
-//        [XmlElement(ElementName = "Median")]
-//        public DateTime Median { get; set; }
+        [XmlElement(ElementName = "Beta")]
+        public double Beta { get; set; }
 
-//        [XmlElement(ElementName = "CollapseMode")]
-//        public List<CollapseMode> CollapseMode { get; set; }
-//    }
+        [XmlElement(ElementName = "Median")]
+        public DateTime Median { get; set; }
 
-//    [XmlRoot(ElementName = "PopulationModel")]
-//    public class PopulationModel
-//    {
+        [XmlElement(ElementName = "CollapseMode")]
+        public List<CollapseMode> CollapseMode { get; set; }
+    }
 
-//        [XmlElement(ElementName = "Name")]
-//        public string Name { get; set; }
+    [XmlRoot(ElementName = "PopulationModel")]
+    public class PopulationModel
+    {
 
-//        [XmlElement(ElementName = "PeakOccupantsPer1000SF")]
-//        public int PeakOccupantsPer1000SF { get; set; }
+        [XmlElement(ElementName = "Name")]
+        public string Name { get; set; }
 
-//        [XmlElement(ElementName = "PopulationUncertainty")]
-//        public double PopulationUncertainty { get; set; }
+        [XmlElement(ElementName = "PeakOccupantsPer1000SF")]
+        public int PeakOccupantsPer1000SF { get; set; }
 
-//        [XmlElement(ElementName = "FollowingMaster")]
-//        public bool FollowingMaster { get; set; }
+        [XmlElement(ElementName = "PopulationUncertainty")]
+        public double PopulationUncertainty { get; set; }
 
-//        [XmlElement(ElementName = "WeekendOccupantsByMonth")]
-//        public double WeekendOccupantsByMonth { get; set; }
+        [XmlElement(ElementName = "FollowingMaster")]
+        public bool FollowingMaster { get; set; }
 
-//        [XmlElement(ElementName = "WeekendOccupantsByHour")]
-//        public string WeekendOccupantsByHour { get; set; }
+        [XmlElement(ElementName = "WeekendOccupantsByMonth")]
+        public double WeekendOccupantsByMonth { get; set; }
 
-//        [XmlElement(ElementName = "WeekdayOccupantsByMonth")]
-//        public double WeekdayOccupantsByMonth { get; set; }
+        [XmlElement(ElementName = "WeekendOccupantsByHour")]
+        public string WeekendOccupantsByHour { get; set; }
 
-//        [XmlElement(ElementName = "WeekdayOccupantsByHour")]
-//        public string WeekdayOccupantsByHour { get; set; }
-//    }
+        [XmlElement(ElementName = "WeekdayOccupantsByMonth")]
+        public double WeekdayOccupantsByMonth { get; set; }
 
-//    [XmlRoot(ElementName = "OccupancyTemplatePercentage")]
-//    public class OccupancyTemplatePercentage
-//    {
+        [XmlElement(ElementName = "WeekdayOccupantsByHour")]
+        public string WeekdayOccupantsByHour { get; set; }
+    }
 
-//        [XmlElement(ElementName = "ID")]
-//        public string ID { get; set; }
+    [XmlRoot(ElementName = "OccupancyTemplatePercentage")]
+    public class OccupancyTemplatePercentage
+    {
 
-//        [XmlElement(ElementName = "PopulationModel")]
-//        public PopulationModel PopulationModel { get; set; }
+        [XmlElement(ElementName = "ID")]
+        public string ID { get; set; }
 
-//        [XmlElement(ElementName = "FollowingMaster")]
-//        public bool FollowingMaster { get; set; }
+        [XmlElement(ElementName = "PopulationModel")]
+        public PopulationModel PopulationModel { get; set; }
 
-//        [XmlElement(ElementName = "Percent")]
-//        public int Percent { get; set; }
-//    }
+        [XmlElement(ElementName = "FollowingMaster")]
+        public bool FollowingMaster { get; set; }
 
-//    [XmlRoot(ElementName = "TypicalOccupancyTemplates")]
-//    public class TypicalOccupancyTemplates
-//    {
+        [XmlElement(ElementName = "Percent")]
+        public int Percent { get; set; }
+    }
 
-//        [XmlElement(ElementName = "OccupancyTemplatePercentage")]
-//        public OccupancyTemplatePercentage OccupancyTemplatePercentage { get; set; }
-//    }
+    [XmlRoot(ElementName = "TypicalOccupancyTemplates")]
+    public class TypicalOccupancyTemplates
+    {
 
-//    [XmlRoot(ElementName = "Height")]
-//    public class Height
-//    {
+        [XmlElement(ElementName = "OccupancyTemplatePercentage")]
+        public OccupancyTemplatePercentage OccupancyTemplatePercentage { get; set; }
+    }
 
-//        [XmlElement(ElementName = "Length")]
-//        public Length Length { get; set; }
-//    }
+    [XmlRoot(ElementName = "Height")]
+    public class Height
+    {
 
-//    [XmlRoot(ElementName = "LengthDir1")]
-//    public class LengthDir1
-//    {
+        [XmlElement(ElementName = "Length")]
+        public Length Length { get; set; }
+    }
 
-//        [XmlElement(ElementName = "Length")]
-//        public Length Length { get; set; }
-//    }
+    [XmlRoot(ElementName = "LengthDir1")]
+    public class LengthDir1
+    {
 
-//    [XmlRoot(ElementName = "LengthDir2")]
-//    public class LengthDir2
-//    {
+        [XmlElement(ElementName = "Length")]
+        public Length Length { get; set; }
+    }
 
-//        [XmlElement(ElementName = "Length")]
-//        public Length Length { get; set; }
-//    }
+    [XmlRoot(ElementName = "LengthDir2")]
+    public class LengthDir2
+    {
 
-//    [XmlRoot(ElementName = "Item")]
-//    public class Item
-//    {
+        [XmlElement(ElementName = "Length")]
+        public Length Length { get; set; }
+    }
 
-//        [XmlElement(ElementName = "ID")]
-//        public string ID { get; set; }
+    [XmlRoot(ElementName = "Item")]
+    public class Item
+    {
 
-//        [XmlElement(ElementName = "IsInherited")]
-//        public bool IsInherited { get; set; }
+        [XmlElement(ElementName = "ID")]
+        public string ID { get; set; }
 
-//        [XmlElement(ElementName = "PercentageDir1")]
-//        public int PercentageDir1 { get; set; }
+        [XmlElement(ElementName = "IsInherited")]
+        public bool IsInherited { get; set; }
 
-//        [XmlElement(ElementName = "PercentageDir2")]
-//        public int PercentageDir2 { get; set; }
+        [XmlElement(ElementName = "PercentageDir1")]
+        public int PercentageDir1 { get; set; }
 
-//        [XmlElement(ElementName = "FragilityID")]
-//        public string FragilityID { get; set; }
+        [XmlElement(ElementName = "PercentageDir2")]
+        public int PercentageDir2 { get; set; }
 
-//        [XmlElement(ElementName = "Population")]
-//        public string Population { get; set; }
-//    }
+        [XmlElement(ElementName = "FragilityID")]
+        public string FragilityID { get; set; }
 
-//    [XmlRoot(ElementName = "TypicalDefaults")]
-//    public class TypicalDefaults
-//    {
+        [XmlElement(ElementName = "Population")]
+        public string Population { get; set; }
+    }
 
-//        [XmlElement(ElementName = "Item")]
-//        public List<Item> Item { get; set; }
-//    }
+    [XmlRoot(ElementName = "TypicalDefaults")]
+    public class TypicalDefaults
+    {
 
-//    [XmlRoot(ElementName = "OccupancyTemplates")]
-//    public class OccupancyTemplates
-//    {
+        [XmlElement(ElementName = "Item")]
+        public List<Item> Item { get; set; }
+    }
 
-//        [XmlElement(ElementName = "OccupancyTemplatePercentage")]
-//        public OccupancyTemplatePercentage OccupancyTemplatePercentage { get; set; }
-//    }
+    [XmlRoot(ElementName = "OccupancyTemplates")]
+    public class OccupancyTemplates
+    {
 
-//    [XmlRoot(ElementName = "Direction")]
-//    public class Direction
-//    {
+        [XmlElement(ElementName = "OccupancyTemplatePercentage")]
+        public OccupancyTemplatePercentage OccupancyTemplatePercentage { get; set; }
+    }
 
-//        [XmlElement(ElementName = "PerformanceGroup")]
-//        public List<PerformanceGroup> PerformanceGroup { get; set; }
-//    }
+    [XmlRoot(ElementName = "Direction")]
+    public class Direction
+    {
 
-//    [XmlRoot(ElementName = "Floor")]
-//    public class Floor
-//    {
+        [XmlElement(ElementName = "PerformanceGroup")]
+        public List<PerformanceGroup> PerformanceGroup { get; set; }
+    }
 
-//        [XmlElement(ElementName = "Direction")]
-//        public List<object> Direction { get; set; }
-//    }
+    [XmlRoot(ElementName = "Floor")]
+    public class Floor
+    {
 
-//    [XmlRoot(ElementName = "Building")]
-//    public class Building
-//    {
+        [XmlElement(ElementName = "Direction")]
+        public List<object> Direction { get; set; }
+    }
 
-//        [XmlElement(ElementName = "NumStories")]
-//        public int NumStories { get; set; }
+    [XmlRoot(ElementName = "Building")]
+    public class Building
+    {
 
-//        [XmlElement(ElementName = "TypicalFloorArea")]
-//        public TypicalFloorArea TypicalFloorArea { get; set; }
+        [XmlElement(ElementName = "NumStories")]
+        public int NumStories { get; set; }
 
-//        [XmlElement(ElementName = "TypicalFloorHeight")]
-//        public TypicalFloorHeight TypicalFloorHeight { get; set; }
+        [XmlElement(ElementName = "TypicalFloorArea")]
+        public TypicalFloorArea TypicalFloorArea { get; set; }
 
-//        [XmlElement(ElementName = "ReplacementCost")]
-//        public int ReplacementCost { get; set; }
+        [XmlElement(ElementName = "TypicalFloorHeight")]
+        public TypicalFloorHeight TypicalFloorHeight { get; set; }
 
-//        [XmlElement(ElementName = "CoreReplacementCost")]
-//        public int CoreReplacementCost { get; set; }
+        [XmlElement(ElementName = "ReplacementCost")]
+        public int ReplacementCost { get; set; }
 
-//        [XmlElement(ElementName = "PercentLossThreshold")]
-//        public int PercentLossThreshold { get; set; }
+        [XmlElement(ElementName = "CoreReplacementCost")]
+        public int CoreReplacementCost { get; set; }
 
-//        [XmlElement(ElementName = "ReplacementTime")]
-//        public int ReplacementTime { get; set; }
+        [XmlElement(ElementName = "PercentLossThreshold")]
+        public int PercentLossThreshold { get; set; }
 
-//        [XmlElement(ElementName = "ReplacementEnergy")]
-//        public int ReplacementEnergy { get; set; }
+        [XmlElement(ElementName = "ReplacementTime")]
+        public int ReplacementTime { get; set; }
 
-//        [XmlElement(ElementName = "ReplacementCarbon")]
-//        public int ReplacementCarbon { get; set; }
+        [XmlElement(ElementName = "ReplacementEnergy")]
+        public int ReplacementEnergy { get; set; }
 
-//        [XmlElement(ElementName = "MaxWorkersPerSF")]
-//        public double MaxWorkersPerSF { get; set; }
+        [XmlElement(ElementName = "ReplacementCarbon")]
+        public int ReplacementCarbon { get; set; }
 
-//        [XmlElement(ElementName = "UseResidualDrift")]
-//        public bool UseResidualDrift { get; set; }
+        [XmlElement(ElementName = "MaxWorkersPerSF")]
+        public double MaxWorkersPerSF { get; set; }
 
-//        [XmlElement(ElementName = "ResidualDriftMedian")]
-//        public double ResidualDriftMedian { get; set; }
+        [XmlElement(ElementName = "UseResidualDrift")]
+        public bool UseResidualDrift { get; set; }
 
-//        [XmlElement(ElementName = "ResidualDriftDisp")]
-//        public double ResidualDriftDisp { get; set; }
+        [XmlElement(ElementName = "ResidualDriftMedian")]
+        public double ResidualDriftMedian { get; set; }
 
-//        [XmlElement(ElementName = "FragilityDefaults")]
-//        public FragilityDefaults FragilityDefaults { get; set; }
+        [XmlElement(ElementName = "ResidualDriftDisp")]
+        public double ResidualDriftDisp { get; set; }
 
-//        [XmlElement(ElementName = "CollapseModes")]
-//        public CollapseModes CollapseModes { get; set; }
+        [XmlElement(ElementName = "FragilityDefaults")]
+        public FragilityDefaults FragilityDefaults { get; set; }
 
-//        [XmlElement(ElementName = "TypicalOccupancyTemplates")]
-//        public TypicalOccupancyTemplates TypicalOccupancyTemplates { get; set; }
+        [XmlElement(ElementName = "CollapseModes")]
+        public CollapseModes CollapseModes { get; set; }
 
-//        [XmlElement(ElementName = "Floor")]
-//        public List<Floor> Floor { get; set; }
-//    }
+        [XmlElement(ElementName = "TypicalOccupancyTemplates")]
+        public TypicalOccupancyTemplates TypicalOccupancyTemplates { get; set; }
 
-//    [XmlRoot(ElementName = "Analysis")]
-//    public class Analysis
-//    {
+        [XmlElement(ElementName = "Floor")]
+        public List<Floor> Floor { get; set; }
+    }
 
-//        [XmlElement(ElementName = "AnalysisName")]
-//        public string AnalysisName { get; set; }
+    [XmlRoot(ElementName = "Analysis")]
+    public class Analysis
+    {
 
-//        [XmlElement(ElementName = "SA")]
-//        public double SA { get; set; }
+        [XmlElement(ElementName = "AnalysisName")]
+        public string AnalysisName { get; set; }
 
-//        [XmlElement(ElementName = "MAFE")]
-//        public double MAFE { get; set; }
+        [XmlElement(ElementName = "SA")]
+        public double SA { get; set; }
 
-//        [XmlElement(ElementName = "SABeta")]
-//        public int SABeta { get; set; }
+        [XmlElement(ElementName = "MAFE")]
+        public double MAFE { get; set; }
 
-//        [XmlElement(ElementName = "ModelingDispersion")]
-//        public double ModelingDispersion { get; set; }
+        [XmlElement(ElementName = "SABeta")]
+        public int SABeta { get; set; }
 
-//        [XmlElement(ElementName = "NumRealizations")]
-//        public int NumRealizations { get; set; }
+        [XmlElement(ElementName = "ModelingDispersion")]
+        public double ModelingDispersion { get; set; }
 
-//        [XmlElement(ElementName = "NonDirConversionFactor")]
-//        public DateTime NonDirConversionFactor { get; set; }
+        [XmlElement(ElementName = "NumRealizations")]
+        public int NumRealizations { get; set; }
 
-//        [XmlElement(ElementName = "ResidualDriftEDPs")]
-//        public ResidualDriftEDPs ResidualDriftEDPs { get; set; }
+        [XmlElement(ElementName = "NonDirConversionFactor")]
+        public DateTime NonDirConversionFactor { get; set; }
 
-//        [XmlElement(ElementName = "EDP")]
-//        public List<EDP> EDP { get; set; }
-//    }
+        [XmlElement(ElementName = "ResidualDriftEDPs")]
+        public ResidualDriftEDPs ResidualDriftEDPs { get; set; }
 
-//    [XmlRoot(ElementName = "AnalysisCases")]
-//    public class AnalysisCases
-//    {
+        [XmlElement(ElementName = "EDP")]
+        public List<EDP> EDP { get; set; }
+    }
 
-//        [XmlElement(ElementName = "NonDirConversionFactor")]
-//        public DateTime NonDirConversionFactor { get; set; }
+    [XmlRoot(ElementName = "AnalysisCases")]
+    public class AnalysisCases
+    {
 
-//        [XmlElement(ElementName = "MinPointMAFE")]
-//        public double MinPointMAFE { get; set; }
+        [XmlElement(ElementName = "NonDirConversionFactor")]
+        public DateTime NonDirConversionFactor { get; set; }
 
-//        [XmlElement(ElementName = "MaxPointMAFE")]
-//        public double MaxPointMAFE { get; set; }
+        [XmlElement(ElementName = "MinPointMAFE")]
+        public double MinPointMAFE { get; set; }
 
-//        [XmlElement(ElementName = "MinPointSA")]
-//        public double MinPointSA { get; set; }
+        [XmlElement(ElementName = "MaxPointMAFE")]
+        public double MaxPointMAFE { get; set; }
 
-//        [XmlElement(ElementName = "MaxPointSA")]
-//        public DateTime MaxPointSA { get; set; }
+        [XmlElement(ElementName = "MinPointSA")]
+        public double MinPointSA { get; set; }
 
-//        [XmlElement(ElementName = "DefaultNumEqs")]
-//        public int DefaultNumEqs { get; set; }
+        [XmlElement(ElementName = "MaxPointSA")]
+        public DateTime MaxPointSA { get; set; }
 
-//        [XmlElement(ElementName = "NumRealizations")]
-//        public int NumRealizations { get; set; }
+        [XmlElement(ElementName = "DefaultNumEqs")]
+        public int DefaultNumEqs { get; set; }
 
-//        [XmlElement(ElementName = "Analysis")]
-//        public List<Analysis> Analysis { get; set; }
+        [XmlElement(ElementName = "NumRealizations")]
+        public int NumRealizations { get; set; }
 
-//        [XmlAttribute(AttributeName = "RunType")]
-//        public string RunType { get; set; }
+        [XmlElement(ElementName = "Analysis")]
+        public List<Analysis> Analysis { get; set; }
 
-//        [XmlText]
-//        public string Text { get; set; }
-//    }
+        [XmlAttribute(AttributeName = "RunType")]
+        public string RunType { get; set; }
 
-//    [XmlRoot(ElementName = "Project")]
-//    public class Project
-//    {
+        [XmlText]
+        public string Text { get; set; }
+    }
 
-//        [XmlElement(ElementName = "ProjectID")]
-//        public int ProjectID { get; set; }
+    [XmlRoot(ElementName = "Project")]
+    public class Project
+    {
 
-//        [XmlElement(ElementName = "ProjectDescription")]
-//        public string ProjectDescription { get; set; }
+        [XmlElement(ElementName = "ProjectID")]
+        public int ProjectID { get; set; }
 
-//        [XmlElement(ElementName = "Client")]
-//        public string Client { get; set; }
+        [XmlElement(ElementName = "ProjectDescription")]
+        public string ProjectDescription { get; set; }
 
-//        [XmlElement(ElementName = "Engineer")]
-//        public string Engineer { get; set; }
+        [XmlElement(ElementName = "Client")]
+        public string Client { get; set; }
 
-//        [XmlElement(ElementName = "Intensity")]
-//        public bool Intensity { get; set; }
+        [XmlElement(ElementName = "Engineer")]
+        public string Engineer { get; set; }
 
-//        [XmlElement(ElementName = "DateMultiplier")]
-//        public double DateMultiplier { get; set; }
+        [XmlElement(ElementName = "Intensity")]
+        public bool Intensity { get; set; }
 
-//        [XmlElement(ElementName = "RegionMultiplier")]
-//        public int RegionMultiplier { get; set; }
+        [XmlElement(ElementName = "DateMultiplier")]
+        public double DateMultiplier { get; set; }
 
-//        [XmlElement(ElementName = "EngineSeedValue")]
-//        public int EngineSeedValue { get; set; }
+        [XmlElement(ElementName = "RegionMultiplier")]
+        public int RegionMultiplier { get; set; }
 
-//        [XmlElement(ElementName = "Building")]
-//        public Building Building { get; set; }
+        [XmlElement(ElementName = "EngineSeedValue")]
+        public int EngineSeedValue { get; set; }
 
-//        [XmlElement(ElementName = "AnalysisCases")]
-//        public AnalysisCases AnalysisCases { get; set; }
+        [XmlElement(ElementName = "Building")]
+        public Building Building { get; set; }
 
-//        [XmlAttribute(AttributeName = "FileVersion")]
-//        public DateTime FileVersion { get; set; }
+        [XmlElement(ElementName = "AnalysisCases")]
+        public AnalysisCases AnalysisCases { get; set; }
 
-//        [XmlText]
-//        public string Text { get; set; }
-//    }
+        [XmlAttribute(AttributeName = "FileVersion")]
+        public DateTime FileVersion { get; set; }
 
-//    [XmlRoot(ElementName = "EDP")]
-//    public class EDP
-//    {
+        [XmlText]
+        public string Text { get; set; }
+    }
 
-//        [XmlElement(ElementName = "Direction")]
-//        public int Direction { get; set; }
+    [XmlRoot(ElementName = "EDP")]
+    public class EDP
+    {
 
-//        [XmlElement(ElementName = "NumEQs")]
-//        public int NumEQs { get; set; }
+        [XmlElement(ElementName = "Direction")]
+        public int Direction { get; set; }
 
-//        [XmlElement(ElementName = "BetaM")]
-//        public double BetaM { get; set; }
+        [XmlElement(ElementName = "NumEQs")]
+        public int NumEQs { get; set; }
 
-//        [XmlElement(ElementName = "BetaGM")]
-//        public double BetaGM { get; set; }
+        [XmlElement(ElementName = "BetaM")]
+        public double BetaM { get; set; }
 
-//        [XmlElement(ElementName = "EDPArray")]
-//        public List<EDPArray> EDPArray { get; set; } //1 array with drift, 1 array with acc
-//    }
+        [XmlElement(ElementName = "BetaGM")]
+        public double BetaGM { get; set; }
 
-//    #endregion
+        [XmlElement(ElementName = "EDPArray")]
+        public List<EDPArray> EDPArray { get; set; } //1 array with drift, 1 array with acc
+    }
+
+    #endregion
+    */
 
     public enum PlanDirection
     {

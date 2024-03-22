@@ -1,5 +1,5 @@
 ﻿using InventoryCreator.PerformanceModel.InventoryClasses;
-using MyIfcMethodsLibrary;
+using IfcMethodsLibrary;
 using System;
 using System.Collections.Generic;
 using System.Linq;

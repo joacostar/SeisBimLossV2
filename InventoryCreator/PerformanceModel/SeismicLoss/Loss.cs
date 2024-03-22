@@ -24,27 +24,15 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
         public static LossMetric operator /(LossMetric r1, int n) => new(r1.Value / n);
         public static LossMetric operator *(double d, LossMetric r1) => new(r1.Value * d);
         public static LossMetric operator /(double d, LossMetric r1) => new(r1.Value / d);
-        public bool IsNonZero() => Value != 0.0;
-
-        public int CompareTo(object? other) //https://learn.microsoft.com/en-us/dotnet/api/system.icomparable?view=net-8.0
-        {
-            if (other is null)
+        public readonly bool IsNonZero() => Value != 0.0;
+        public readonly int CompareTo(object? other) //https://learn.microsoft.com/en-us/dotnet/api/system.icomparable?view=net-8.0
+            => other switch
             {
-                return 1; //Why?
-            }
-            else
-            {
-                if (other is LossMetric otherLoss)
-                {
-                    return Value.CompareTo(otherLoss.Value);
-                }
-                else
-                {
-                    throw new ArgumentException("Object is not a LossMetric");
-                }
-            }
-        }
-        public override string ToString() => Value.ToString();
+                null => 1, //Why?
+                LossMetric otherLoss => Value.CompareTo(otherLoss.Value),
+                _ => throw new ArgumentException("Object is not a LossMetric")
+            };
+        public override readonly string ToString() => Value.ToString();
     }
 
     public record struct RelativeFrequency : ILossQuantity
@@ -92,9 +80,9 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
         public static AnnualFrequency operator -(AnnualFrequency r1, AnnualFrequency r2) => new(r1.Value - r2.Value);
         public static AnnualFrequency operator *(CumulativeFrequency r1, AnnualFrequency f2) => new(r1.Value * f2.Value);
         public static AnnualFrequency operator *(AnnualFrequency r1, double d) => new(r1.Value * d);
-        public AnnualFrequency GetMin(AnnualFrequency other)
+        public readonly AnnualFrequency GetMin(AnnualFrequency other)
             => new(Math.Min(Value, other.Value));
-        public AnnualFrequency GetMax(AnnualFrequency other)
+        public readonly AnnualFrequency GetMax(AnnualFrequency other)
             => new(Math.Max(Value, other.Value));
     }
 }

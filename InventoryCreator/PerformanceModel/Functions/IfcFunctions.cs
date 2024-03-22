@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using InventoryCreator.PerformanceModel.InventoryClasses;
-using MyIfcMethodsLibrary;
+using IfcMethodsLibrary;
 using Xbim.Ifc4.Interfaces;
 using static InventoryCreator.PerformanceModel.InventoryClasses.InventoryItem;
 

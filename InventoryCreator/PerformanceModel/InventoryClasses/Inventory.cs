@@ -1,15 +1,15 @@
 ﻿using CsvHelper;
 using InventoryCreator.PerformanceModel.Functions;
+using IfcMethodsLibrary;
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using Xbim.Common;
 using Xbim.Ifc4.Interfaces;
 using Xbim.Ifc4.MeasureResource;
-using Xceed.Wpf.Toolkit.PropertyGrid.Attributes;
-using static InventoryCreator.PerformanceModel.InventoryClasses.Inventory;
+//using static InventoryCreator.PerformanceModel.InventoryClasses.Inventory;
 
 namespace InventoryCreator.PerformanceModel.InventoryClasses
 {
@@ -93,22 +93,58 @@ namespace InventoryCreator.PerformanceModel.InventoryClasses
 
         }
         #endregion
-
-        public enum InventoryGroupCriteria
-        {
-            None,
-            ByStoreyAndClassification,
-            ByStoreyAndClassificationAndAngle,
-            ByPerformanceGroup
-        }
-
-        public enum CartesianDimension
-        {
-            X, Y, Z
-        }
     }
+
+    public enum InventoryGroupCriteria
+    {
+        None,
+        ByStoreyAndClassification,
+        ByStoreyAndClassificationAndAngle,
+        ByPerformanceGroup
+    }
+
+    public enum CartesianDimension
+    {
+        X, Y, Z
+    }
+
     public static class InventoryExtensions
     {
+        public static List<IPersistEntity> GetEntitiesFromInventoryItems(this List<InventoryItem> items, Dictionary<string, IIfcElement> guidToIfcElementDict)
+        {
+            List<IPersistEntity> matchingEntities = new();
+
+            var curtainWallItems = items.Where(i => i.ExpressType == "IfcCurtainWall");
+
+            if (!curtainWallItems.Any())
+            {
+                matchingEntities.AddRange(items.Select(i => guidToIfcElementDict[i.GlobalId!] as IPersistEntity));
+            }
+            else
+            {
+                foreach (var item in curtainWallItems)
+                {
+                    var singleCurtainWall = guidToIfcElementDict[item.GlobalId!] as IIfcCurtainWall;
+                    if (singleCurtainWall is not null)
+                    {
+                        var plates = ElementGeometry.GetIfcCurtainWallPlates(singleCurtainWall);
+                        if (plates is not null)
+                        {
+                            matchingEntities.AddRange(plates);
+                        }
+                    }
+                }
+                if (curtainWallItems.Count() < items.Count())
+                {
+                    foreach (var item in items.Where(i => i.ExpressType != "IfcCurtainWall"))
+                    {
+                        matchingEntities.Add(guidToIfcElementDict[item.GlobalId!] as IPersistEntity);
+                    }
+                }
+            }
+            return matchingEntities;
+        }
+
         public static IEnumerable<StoreyAlias> IfcStoreysToStoreyAlias(this IEnumerable<IIfcBuildingStorey> storeys)
         {
             return storeys.Select((storey, index) =>

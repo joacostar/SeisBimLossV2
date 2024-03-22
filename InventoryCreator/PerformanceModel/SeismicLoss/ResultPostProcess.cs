@@ -1,7 +1,5 @@
 ﻿using InventoryCreator.PerformanceModel.SeismicLoss;
-using InventoryCreator.PerformanceModel.SeismicLoss;
 using PactHelper.Classes;
-//using PactHelper.ResultsClasses;
 using System;
 using System.Collections.Generic;
 using System.Linq;

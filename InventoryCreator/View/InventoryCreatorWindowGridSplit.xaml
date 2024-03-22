@@ -957,17 +957,17 @@
                                             <StackPanel Orientation="Horizontal">
                                                 <Label Content="Summed Repair cost = "
                                                        VerticalAlignment="Center"/>
-                                                <TextBlock Text="{Binding RealizationRepairCost, StringFormat={}{0:C}}"
+                                                <TextBlock Text="{Binding RealizationRepairCost, Converter={StaticResource lossQuantityConverter}, StringFormat={}{0:C}}"
                                                            VerticalAlignment="Center"/>
                                                 <Label Content=" Adjusted = "
                                                        VerticalAlignment="Center"/>
-                                                <TextBlock Text="{Binding RealizationRepairCostAdjusted, StringFormat={}{0:C}}"
+                                                <TextBlock Text="{Binding RealizationRepairCostAdjusted, Converter={StaticResource lossQuantityConverter}, StringFormat={}{0:C}}"
                                                            VerticalAlignment="Center"/>
                                             </StackPanel>
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Stretch">
                                                 <Label Content="Realization Repair cost = "
                                                        VerticalAlignment="Center"/>
-                                                <TextBlock Text="{Binding RealizationRepairCostIncludingCollapseOrResDrift, StringFormat={}{0:C}}"
+                                                <TextBlock Text="{Binding RealizationRepairCostIncludingCollapseOrResDrift, Converter={StaticResource lossQuantityConverter}, StringFormat={}{0:C}}"
                                                            VerticalAlignment="Center"/>
                                                 
                                                 <CheckBox IsChecked="{Binding SelectedRealizationCollapsed}"

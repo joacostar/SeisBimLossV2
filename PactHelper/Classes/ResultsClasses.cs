@@ -7,13 +7,7 @@ using System.Xml.Serialization;
 
 namespace PactHelper.ResultsClasses
 {
-    // using System.Xml.Serialization;
-    // XmlSerializer serializer = new XmlSerializer(typeof(ResultSet));
-    // using (StringReader reader = new StringReader(xml))
-    // {
-    //    var test = (ResultSet)serializer.Deserialize(reader);
-    // }
-
+    /*
     [XmlRoot(ElementName = "EDPType")]
     public class EDPType
     {
@@ -1168,5 +1162,5 @@ namespace PactHelper.ResultsClasses
         public List<Analysis> Analysis { get; set; }
     }
 
-
+*/
 }

@@ -5,6 +5,7 @@ using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
+using Xbim.Common.Configuration;
 
 namespace InventoryCreator
 {
@@ -13,9 +14,9 @@ namespace InventoryCreator
     /// </summary>
     public partial class App : Application
     {
-        //protected override void OnStartup(StartupEventArgs e)
-        //{
-        //    this.StartupUri = new Uri("View/InventoryCreatorWindow.xaml", UriKind.Relative);
-        //}
+        protected override void OnStartup(StartupEventArgs e)
+        {
+            XbimServices.Current.ConfigureServices(s => s.AddXbimToolkit(opt => opt.AddHeuristicModel()));
+        }
     }
 }

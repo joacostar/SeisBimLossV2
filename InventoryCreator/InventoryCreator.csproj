@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net7.0-windows</TargetFramework>
+    <TargetFramework>net8.0-windows7.0</TargetFramework>
     <Nullable>enable</Nullable>
     <UseWPF>true</UseWPF>
     <StartupObject>InventoryCreator.App</StartupObject>
@@ -27,13 +27,13 @@
     <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.77" />
     <PackageReference Include="OxyPlot.Wpf" Version="2.1.2" />
     <PackageReference Include="sqlite-net-pcl" Version="1.9.141-beta" />
-    <PackageReference Include="Xbim.Essentials" Version="5.1.341" />
+    <PackageReference Include="Xbim.Essentials" Version="6.0.445" />
     <PackageReference Include="Xbim.Geometry" Version="5.1.437" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\xBIM\MyIfcMethodsLibrary\MyIfcMethodsLibrary.csproj" />
     <ProjectReference Include="..\..\..\xBIM\XbimXplorerModified\Xbim.Presentation\Xbim.Presentation.csproj" />
+    <ProjectReference Include="..\..\IfcMethodsLibrary\IfcMethodsLibrary.csproj" />
     <ProjectReference Include="..\PactHelper\PactHelper.csproj" />
   </ItemGroup>
 

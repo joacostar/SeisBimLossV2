@@ -3,18 +3,16 @@ using InventoryCreator.PerformanceModel;
 using InventoryCreator.PerformanceModel.Functions;
 using InventoryCreator.PerformanceModel.InventoryClasses;
 using InventoryCreator.PerformanceModel.SeismicLoss;
-using InventoryCreator.PerformanceModel.SeismicLoss;
 using InventoryCreator.PerformanceModel.StructuralAnalysis;
 using InventoryCreator.Storage;
 using InventoryCreator.View;
 using InventoryCreator.ViewModel.Commands;
-using MyIfcMethodsLibrary;
+using IfcMethodsLibrary;
 using OxyPlot;
 using OxyPlot.Axes;
 using OxyPlot.Legends;
 using OxyPlot.Series;
 using PactHelper.Classes;
-//using PactHelper.ResultsClasses;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -38,6 +36,7 @@ using Xbim.ModelGeometry.Scene;
 using Xbim.Presentation;
 using Xbim.Presentation.LayerStyling;
 using Xbim.Presentation.Overlay;
+using Xbim.Common.Configuration;
 
 namespace InventoryCreator.ViewModel
 {
@@ -226,7 +225,7 @@ namespace InventoryCreator.ViewModel
 
 
         public static ObservableCollection<string> ItemsGroupingCriteria
-            => new(Enum.GetNames(typeof(Inventory.InventoryGroupCriteria)));
+            => new(Enum.GetNames(typeof(InventoryGroupCriteria)));
 
 
         public static ObservableCollection<ObjectColorCriteria> ColorByOptions
@@ -263,16 +262,16 @@ namespace InventoryCreator.ViewModel
 
 
 
-        private Inventory.InventoryGroupCriteria _selectedInventoryGroupingCriterion;
+        private InventoryGroupCriteria _selectedInventoryGroupingCriterion;
         public string SelectedInventoryGroupingCriterion
         {
             get
             {
-                return Enum.GetName(typeof(Inventory.InventoryGroupCriteria), _selectedInventoryGroupingCriterion)!;
+                return Enum.GetName(typeof(InventoryGroupCriteria), _selectedInventoryGroupingCriterion)!;
             }
             set
             {
-                _selectedInventoryGroupingCriterion = (Inventory.InventoryGroupCriteria)Enum.Parse(typeof(Inventory.InventoryGroupCriteria), value);
+                _selectedInventoryGroupingCriterion = (InventoryGroupCriteria)Enum.Parse(typeof(InventoryGroupCriteria), value);
                 if (BuildingComponents.Count > 0)
                 {
                     CreateGroupedInventory();
@@ -727,7 +726,7 @@ namespace InventoryCreator.ViewModel
             {
                 _timeRegionalCostFactor = value;
                 OnPropertyChanged();
-                RealizationRepairCostAdjusted = RealizationRepairCost * _timeRegionalCostFactor;
+                RealizationRepairCostAdjusted = _timeRegionalCostFactor * RealizationRepairCost;
             }
         }
 
@@ -778,10 +777,8 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-
-
-        private double _realizationRepairCost;
-        public double RealizationRepairCost
+        private LossMetric _realizationRepairCost;
+        public LossMetric RealizationRepairCost
         {
             get { return _realizationRepairCost; }
             set
@@ -791,8 +788,8 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private double _realizationRepairCostAdjusted;
-        public double RealizationRepairCostAdjusted
+        private LossMetric _realizationRepairCostAdjusted;
+        public LossMetric RealizationRepairCostAdjusted
         {
             get { return _realizationRepairCostAdjusted; }
             set
@@ -802,8 +799,8 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private double _realizationRepairCostIncludingCollapseOrResDrift;
-        public double RealizationRepairCostIncludingCollapseOrResDrift
+        private LossMetric _realizationRepairCostIncludingCollapseOrResDrift;
+        public LossMetric RealizationRepairCostIncludingCollapseOrResDrift
         {
             get { return _realizationRepairCostIncludingCollapseOrResDrift; }
             set
@@ -1371,7 +1368,7 @@ namespace InventoryCreator.ViewModel
                                 obj => true);
 
         public ICommand SelectCurtainWallCommand
-            => new RelayCommand(obj => SelectGeometry3DFromElements(GetCurtainWallFromPlate(DrawingControl.SelectedEntity)),
+            => new RelayCommand(obj => SelectGeometry3DFromElements(DrawingControl.SelectedEntity.GetCurtainWallFromPlate()),
                                 obj => true);
 
         public ICommand SelectElementsInSelectedStoreyCommand
@@ -1795,16 +1792,16 @@ namespace InventoryCreator.ViewModel
 
         public void UpdateGroupedComponents()
         {
-            BuildingInventory!.CreateGroupedComponents(Inventory.InventoryGroupCriteria.ByPerformanceGroup);
+            BuildingInventory!.CreateGroupedComponents(InventoryGroupCriteria.ByPerformanceGroup);
             ComputeDistanceFromNodes();
         }
 
         public void CreateGroupedInventory(bool groupByPerformanceGroup = true)
         {
-            Inventory.InventoryGroupCriteria criterion =
+            InventoryGroupCriteria criterion =
                 groupByPerformanceGroup
-                ? Inventory.InventoryGroupCriteria.ByPerformanceGroup
-                : Inventory.InventoryGroupCriteria.ByStoreyAndClassification;
+                ? InventoryGroupCriteria.ByPerformanceGroup
+                : InventoryGroupCriteria.ByStoreyAndClassification;
             
             BuildingInventory!.CreateGroupedComponents(criterion);
             UpdateObservableBuildingComponents();
@@ -1813,12 +1810,12 @@ namespace InventoryCreator.ViewModel
 
         public void CreateGroupedInventory()
         {
-            Inventory.InventoryGroupCriteria criterion = SelectedInventoryGroupingCriterion switch
+            InventoryGroupCriteria criterion = SelectedInventoryGroupingCriterion switch
             {
-                nameof(Inventory.InventoryGroupCriteria.ByPerformanceGroup) => Inventory.InventoryGroupCriteria.ByPerformanceGroup,
-                nameof(Inventory.InventoryGroupCriteria.ByStoreyAndClassification) => Inventory.InventoryGroupCriteria.ByStoreyAndClassification,
-                nameof(Inventory.InventoryGroupCriteria.ByStoreyAndClassificationAndAngle) => Inventory.InventoryGroupCriteria.ByStoreyAndClassificationAndAngle,
-                _ => Inventory.InventoryGroupCriteria.None
+                nameof(InventoryGroupCriteria.ByPerformanceGroup) => InventoryGroupCriteria.ByPerformanceGroup,
+                nameof(InventoryGroupCriteria.ByStoreyAndClassification) => InventoryGroupCriteria.ByStoreyAndClassification,
+                nameof(InventoryGroupCriteria.ByStoreyAndClassificationAndAngle) => InventoryGroupCriteria.ByStoreyAndClassificationAndAngle,
+                _ => InventoryGroupCriteria.None
             };                
 
             BuildingInventory!.CreateGroupedComponents(criterion);
@@ -2053,10 +2050,10 @@ namespace InventoryCreator.ViewModel
 
         public void ComputeTotalRepairCost()
         {
-            RealizationRepairCost = SelectedAnalysisPgResults.Select(r => r.RepairCost).Sum();
-            RealizationRepairCostAdjusted = RealizationRepairCost * TimeRegionCostFactor;
-            double collapsedRepairCost = SelectedAnalysisRun!.TotalRepairCost[_selectedRealizationNumberIndex];
-            RealizationRepairCostIncludingCollapseOrResDrift = (collapsedRepairCost > 0.0) ? collapsedRepairCost : RealizationRepairCostAdjusted;
+            RealizationRepairCost = new(SelectedAnalysisPgResults.Select(r => r.RepairCost).Sum());
+            RealizationRepairCostAdjusted = TimeRegionCostFactor * RealizationRepairCost;
+            LossMetric collapsedRepairCost = new(SelectedAnalysisRun!.TotalRepairCost[_selectedRealizationNumberIndex]);
+            RealizationRepairCostIncludingCollapseOrResDrift = (collapsedRepairCost.IsNonZero()) ? collapsedRepairCost : RealizationRepairCostAdjusted;
         }
 
         public void UpdateSelectedPerformanceGroupsDamageStates()
@@ -2240,6 +2237,7 @@ namespace InventoryCreator.ViewModel
                 //besides taking too long, it caused an error about different threads using the same object
 
                 //IfcStore.ModelProviderFactory.UseHeuristicModelProvider();
+                //XbimServices.Current.ConfigureServices(s => s.AddXbimToolkit(opt => opt.AddHeuristicModel()));
 
 
                 await Task.Run(() =>
@@ -2650,7 +2648,7 @@ namespace InventoryCreator.ViewModel
                 {
                     item.PerformanceGroup = newPgNumb;
                 }
-                BuildingInventory!.CreateGroupedComponents(Inventory.InventoryGroupCriteria.ByPerformanceGroup);
+                BuildingInventory!.CreateGroupedComponents(InventoryGroupCriteria.ByPerformanceGroup);
                 UpdateObservableBuildingComponents();
             }            
         }
@@ -3065,7 +3063,7 @@ namespace InventoryCreator.ViewModel
                     {
                         if (items is not null && items.Any())
                         {
-                            currentPgEntities.AddRange(GetEntitiesFromInventoryItems(items, GlobalIdIfcElements));
+                            currentPgEntities.AddRange(items.GetEntitiesFromInventoryItems(GlobalIdIfcElements));
 
                             foreach (IPersistEntity entity in currentPgEntities)
                             {
@@ -3085,7 +3083,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        public void ColourEntitiesByPropertyValue(bool redefineCategories = true) //TODO: Extend this to colour components by percentage of cost.
+        public void ColourEntitiesByPropertyValue(bool redefineCategories = true)
         {
             Dictionary<IPersistEntity, double> entitiesValue = new();
             List<IPersistEntity> currentPgEntities = new();
@@ -3104,7 +3102,7 @@ namespace InventoryCreator.ViewModel
                     {
                         if (items is not null && items.Any())
                         {
-                            currentPgEntities.AddRange(GetEntitiesFromInventoryItems(items, GlobalIdIfcElements));
+                            currentPgEntities.AddRange(items.GetEntitiesFromInventoryItems(GlobalIdIfcElements));
 
                             foreach (IPersistEntity entity in currentPgEntities)
                             {
@@ -3147,14 +3145,18 @@ namespace InventoryCreator.ViewModel
             double max = propRange.Max();
             double min = propRange.Min();
             double interval = max - min;
-
+            double noInfoUpperThreshold = min switch
+            {
+                double d when d >= 0.0 => -0.001,
+                _ => 1.001 * min
+            };
             List<ResultCategory<double>> categories = new()
             {
-                new ResultCategory<double>(0, Colors.White, double.NegativeInfinity, min >= 0 ? -0.99*min : 1.01*min), //for ifcelements without PG number
-                new ResultCategory<double>(1, Colors.Aqua, min, min + 0.25*interval),
-                new ResultCategory<double>(2, Colors.LimeGreen, min + 0.25*interval, min + 0.50*interval),
-                new ResultCategory<double>(3, Colors.Yellow, min + 0.50*interval, min + 0.75*interval),
-                new ResultCategory<double>(4, Colors.Red, min + 0.75*interval, max),
+                new ResultCategory<double>(0, Colors.White, double.NegativeInfinity, noInfoUpperThreshold), //for ifcelements without PG number, the plotting method uses the first category for those. The limites ensure that no other elements gets assign here
+                new ResultCategory<double>(1, Colors.Aqua, min, min + 0.25 * interval),
+                new ResultCategory<double>(2, Colors.LimeGreen, min + 0.25 * interval, min + 0.50 * interval),
+                new ResultCategory<double>(3, Colors.Yellow, min + 0.50 * interval, min + 0.75 * interval),
+                new ResultCategory<double>(4, Colors.Red, min + 0.75 * interval, max * 1.05),
             };
             
             return categories;
@@ -3170,42 +3172,6 @@ namespace InventoryCreator.ViewModel
             {
                 ColoringCategories.Add(cat);
             };
-        }
-
-
-        private static List<IPersistEntity> GetEntitiesFromInventoryItems(List<InventoryItem> items, Dictionary<string, IIfcElement> guidToIfcElementDict)
-        {
-            List<IPersistEntity> matchingEntities = new();
-
-            var curtainWallItems = items.Where(i => i.ExpressType == "IfcCurtainWall");
-
-            if (!curtainWallItems.Any())
-            {
-                matchingEntities.AddRange(items.Select(i => guidToIfcElementDict[i.GlobalId!] as IPersistEntity));
-            }
-            else
-            {
-                foreach (var item in curtainWallItems)
-                {
-                    var singleCurtainWall = guidToIfcElementDict[item.GlobalId!] as IIfcCurtainWall;
-                    if (singleCurtainWall is not null)
-                    {
-                        var plates = ElementGeometry.GetIfcCurtainWallPlates(singleCurtainWall);
-                        if (plates is not null)
-                        {
-                            matchingEntities.AddRange(plates);
-                        }
-                    }
-                }
-                if (curtainWallItems.Count() < items.Count)
-                {
-                    foreach (var item in items.Where(i => i.ExpressType != "IfcCurtainWall"))
-                    {
-                        matchingEntities.Add(guidToIfcElementDict[item.GlobalId!] as IPersistEntity);
-                    }
-                }
-            }
-            return matchingEntities;
         }
 
 
@@ -3361,14 +3327,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        public IEnumerable<IIfcElement>? GetCurtainWallFromPlate(IPersistEntity? entity)
-        {
-            if (entity is IIfcPlate plate)
-            {
-                return new List<IIfcElement> { ElementGeometry.GetIfcCurtainWallFromIfcPlate(plate) };
-            }
-            return null;
-        }
+        
 
 
         public IEnumerable<IIfcElement>? GetElementsWithSamePGNumber(IPersistEntity? entity)
