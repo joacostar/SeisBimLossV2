@@ -42,7 +42,7 @@ namespace InventoryCreator.PerformanceModel.Functions
         {
             IEnumerable<IIfcBuildingStorey> storeys = model.Instances.OfType<IIfcBuildingStorey>();
             
-            Dictionary<IIfcElement, IIfcBuildingStorey> entitiesFromStoreys = HelperContainers.GetEntitiesFromStoreysAndInnerSpaces(model, storeys);
+            Dictionary<IIfcElement, IIfcBuildingStorey> entitiesFromStoreys = model.GetEntitiesFromStoreysAndInnerSpaces(storeys);
 
             Inventory inventory;
 

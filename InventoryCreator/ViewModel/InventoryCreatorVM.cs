@@ -3150,14 +3150,14 @@ namespace InventoryCreator.ViewModel
                 double d when d >= 0.0 => -0.001,
                 _ => 1.001 * min
             };
-            List<ResultCategory<double>> categories = new()
-            {
+            List<ResultCategory<double>> categories =
+            [
                 new ResultCategory<double>(0, Colors.White, double.NegativeInfinity, noInfoUpperThreshold), //for ifcelements without PG number, the plotting method uses the first category for those. The limites ensure that no other elements gets assign here
                 new ResultCategory<double>(1, Colors.Aqua, min, min + 0.25 * interval),
                 new ResultCategory<double>(2, Colors.LimeGreen, min + 0.25 * interval, min + 0.50 * interval),
                 new ResultCategory<double>(3, Colors.Yellow, min + 0.50 * interval, min + 0.75 * interval),
                 new ResultCategory<double>(4, Colors.Red, min + 0.75 * interval, max * 1.05),
-            };
+            ];
             
             return categories;
         }
@@ -3340,21 +3340,25 @@ namespace InventoryCreator.ViewModel
                 {
                     int pg = matchingItem.PerformanceGroup;
                     var itemsWithSamePg = BuildingInventory.BuildingComponents!.Where(item => item.PerformanceGroup == pg);
-                    List<IIfcElement> elementsWithSamePg = new();
+                    List<IIfcElement> elementsWithSamePg = [];
                     foreach (var item in itemsWithSamePg)
                     {
                         if (item.ExpressType == "IfcCurtainWall")
                         {
-                            var curtainWall = Model!.Instances.OfType<IIfcElement>().FirstOrDefault(e => e.GlobalId == item.GlobalId)! as IIfcCurtainWall;
-                            var plates = ElementGeometry.GetIfcCurtainWallPlates(curtainWall);
-                            foreach (var plate in plates)
+                            //var curtainWall = Model!.Instances.OfType<IIfcElement>().FirstOrDefault(e => e.GlobalId == item.GlobalId)! as IIfcCurtainWall;
+                            var curtainWall = GlobalIdIfcElements[item.GlobalId!] as IIfcCurtainWall;
+                            var plates = curtainWall?.GetIfcCurtainWallPlates();
+                            if (plates is not null)
                             {
-                                elementsWithSamePg.Add(plate as IIfcElement);
+                                foreach (var plate in plates)
+                                {
+                                    elementsWithSamePg.Add(plate as IIfcElement);
+                                }
                             }
                         }
                         else
                         {
-                            elementsWithSamePg.Add(Model!.Instances.OfType<IIfcElement>().FirstOrDefault(e => e.GlobalId == item.GlobalId)!);
+                            elementsWithSamePg.Add(GlobalIdIfcElements[item.GlobalId!]);
                         }
                     }
                     return elementsWithSamePg;
@@ -3363,7 +3367,7 @@ namespace InventoryCreator.ViewModel
                 {
                     if (SelectedItem is IIfcPlate plate)
                     {
-                        var curtainWall = ElementGeometry.GetIfcCurtainWallFromIfcPlate(plate);
+                        var curtainWall = plate.GetIfcCurtainWallFromIfcPlate();
                         if (curtainWall is not null)
                         {
                             return GetElementsWithSamePGNumber(curtainWall as IPersistEntity);
@@ -3396,19 +3400,19 @@ namespace InventoryCreator.ViewModel
         /// Return all the elements contained in storeys other than the selected element's storey.
         /// </summary>
         /// <returns></returns>
-        public IEnumerable<IIfcElement> GetElementsInOtherStoreys()
+        public IEnumerable<IIfcElement>? GetElementsInOtherStoreys()
         {
             SelectedItem = DrawingControl.SelectedEntity;
-            return HelperContainers.GetAllElementsInOtherStoreys(Model, SelectedItem as IIfcElement);
+            return Model?.GetAllElementsInOtherStoreys(SelectedItem as IIfcElement);
         }
 
         /// <summary>
         /// Return all the elements contained in storeys other than the selected IfcBuildingStorey.
         /// </summary>
         /// <returns></returns>
-        public IEnumerable<IIfcElement> GetElementsInStoreysOtherThanSelected()
+        public IEnumerable<IIfcElement>? GetElementsInStoreysOtherThanSelected()
         {
-            return HelperContainers.GetAllElementsInOtherStoreys(Model, SelectedStorey);
+            return Model?.GetAllElementsInOtherStoreys(SelectedStorey);
         }
 
         /// <summary>
@@ -3419,8 +3423,8 @@ namespace InventoryCreator.ViewModel
         {
             if (SelectedStorey is not null)
             {
-                var storeyDict = HelperContainers.GetEntitiesFromStoreysAndInnerSpaces(Model, new List<IIfcBuildingStorey> { SelectedStorey });
-                if (storeyDict != null)
+                var storeyDict = Model!.GetEntitiesFromStoreysAndInnerSpaces([SelectedStorey]);
+                if (storeyDict is not null)
                 {
                     return storeyDict.Keys.ToList();
                 }

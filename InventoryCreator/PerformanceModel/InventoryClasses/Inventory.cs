@@ -112,7 +112,7 @@ namespace InventoryCreator.PerformanceModel.InventoryClasses
     {
         public static List<IPersistEntity> GetEntitiesFromInventoryItems(this List<InventoryItem> items, Dictionary<string, IIfcElement> guidToIfcElementDict)
         {
-            List<IPersistEntity> matchingEntities = new();
+            List<IPersistEntity> matchingEntities = [];
 
             var curtainWallItems = items.Where(i => i.ExpressType == "IfcCurtainWall");
 
@@ -127,14 +127,14 @@ namespace InventoryCreator.PerformanceModel.InventoryClasses
                     var singleCurtainWall = guidToIfcElementDict[item.GlobalId!] as IIfcCurtainWall;
                     if (singleCurtainWall is not null)
                     {
-                        var plates = ElementGeometry.GetIfcCurtainWallPlates(singleCurtainWall);
+                        var plates = singleCurtainWall.GetIfcCurtainWallPlates();
                         if (plates is not null)
                         {
                             matchingEntities.AddRange(plates);
                         }
                     }
                 }
-                if (curtainWallItems.Count() < items.Count())
+                if (curtainWallItems.Count() < items.Count)
                 {
                     foreach (var item in items.Where(i => i.ExpressType != "IfcCurtainWall"))
                     {
