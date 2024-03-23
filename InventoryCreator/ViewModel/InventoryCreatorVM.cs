@@ -37,6 +37,7 @@ using Xbim.Presentation;
 using Xbim.Presentation.LayerStyling;
 using Xbim.Presentation.Overlay;
 using Xbim.Common.Configuration;
+using System.Windows.Threading;
 
 namespace InventoryCreator.ViewModel
 {
@@ -972,12 +973,12 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        public Dictionary<AnalysisRunResult, AnnualFrequency> MafeIntervals { get; set; } = new();
+        public Dictionary<AnalysisRunResult, AnnualFrequency> MafeIntervals { get; set; } = [];
 
         //public LossRangeCdf SelectedAnalysisLossCdfs { get; set; }
 
-        private LossRangeCdf _selectedAnalysisLossCdfs;
-        public LossRangeCdf SelectedAnalysisLossCdfs
+        private LossRangeCdf? _selectedAnalysisLossCdfs;
+        public LossRangeCdf? SelectedAnalysisLossCdfs
         {
             get { return _selectedAnalysisLossCdfs; }
             set
@@ -1094,7 +1095,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private Dictionary<string, IIfcElement> _globalIdIfcElements;
+        private Dictionary<string, IIfcElement> _globalIdIfcElements = [];
         public Dictionary<string, IIfcElement> GlobalIdIfcElements
         {
             get { return _globalIdIfcElements; }
@@ -1184,13 +1185,13 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        public PlotModel LossCdfPlotModel { get; private set; }
+        public PlotModel? LossCdfPlotModel { get; private set; }
 
-        public PlotModel LossMafePlotModel { get; private set; }
+        public PlotModel? LossMafePlotModel { get; private set; }
 
 
-        private double _expectedAnnualLoss;
-        public double ExpectedAnnualLoss
+        private LossMetric _expectedAnnualLoss;
+        public LossMetric ExpectedAnnualLoss
         {
             get { return _expectedAnnualLoss; }
             set
@@ -1467,10 +1468,7 @@ namespace InventoryCreator.ViewModel
 
         public ICommand GroupPgResultObjectsCommand
             => new RelayCommand(obj => GroupPgResultObjects(), obj => !ResultsAreAggregated);
-
-        //public ICommand GetPactXmlResultsCommand
-        //    => new RelayCommand(obj => LoadPactXmlResults(), obj => true);
-
+        
 
         public ICommand GetPactXmlResultsMatrixCommand
             => new RelayCommand(async obj => await LoadPactXmlResultsMatrixAsync(new Progress<int>(e => PactResultProgress = e), PactFileType.BimAnalysis),
@@ -1478,10 +1476,6 @@ namespace InventoryCreator.ViewModel
         public ICommand GetPactXmlResultsMatrixStandardCommand
             => new RelayCommand(async obj => await LoadPactXmlResultsMatrixAsync(new Progress<int>(e => PactResultProgress = e), PactFileType.Standard),
                                 obj => true);
-
-        //public ICommand GetPactXmlResultsMatrixCommand
-        //    => new RelayCommand(async obj => await LoadPactXmlResultsMatrixAsync(new Progress<int>(i => Application.Current.Dispatcher.Invoke(() => PactResultProgress = i))),
-        //                        obj => true);
 
         public ICommand ColourEntitiesCommand
             => new RelayCommand(obj => ColourEntitiesByState(), obj => true);
@@ -1588,12 +1582,12 @@ namespace InventoryCreator.ViewModel
         {
             FilePath = String.Empty;
             ModelOverview = new IfcModelOverview();
-            BuildingComponents = new ObservableCollection<InventoryItem>();
-            GroupedBuildingComponents = new ObservableCollection<InventoryItem>();
-            SelectedInventoryItems = new ObservableCollection<InventoryItem>();
-            PerformanceGroups = new ObservableCollection<PerformanceGroup>();
-            EdpArrays = new ObservableCollection<EdpArray>();
-            RealizationNumber = new ObservableCollection<int>();
+            BuildingComponents = [];
+            GroupedBuildingComponents = [];
+            SelectedInventoryItems = [];
+            PerformanceGroups = [];
+            EdpArrays = [];
+            RealizationNumber = [];
             UpdatingGUI = false;
             TagsShown = false;
             StructuralModelShown = false;
@@ -1660,7 +1654,7 @@ namespace InventoryCreator.ViewModel
                 List<AnnualFrequency[]> mafesStacked = LossMafesStacked.Select(l => l.LossStackedMafe).ToList();
                 (double area, double xAtFraction) = LossComputation.ComputeCurveAreaAndFraction(lossRange, mafesStacked.First(), EalFractionInPlot);
                 double[] intensityAreas = LossMafes.Select(ll => LossComputation.ComputeCurveArea(ll.LossRange, ll.LossMafe)).ToArray();
-                ExpectedAnnualLoss = area;
+                ExpectedAnnualLoss = new(area);
                 ExpectedAnnualLossInCurrency = area * RepairCostNormalizationConstant;
                 PlotLossMafe(lossRange.ToDouble(), mafesStacked.ToDouble(), intensityAreas, xAtFraction);
             }
@@ -1947,18 +1941,15 @@ namespace InventoryCreator.ViewModel
                 MeanRepairCost = lossCdf.MeanRepairCost;
                 NormalizedMedianRepairCost = MedianRepairCost / RepairCostNormalizationConstant;
                 NormalizedMeanRepairCost = MeanRepairCost / RepairCostNormalizationConstant;
-                PlotLossCdf();
+                PlotLossCdf(SelectedAnalysisLossCdfs);
             }
         }
 
 
-        public void PlotLossCdf()
+        public void PlotLossCdf(LossRangeCdf analysisLossCdfs)
         {
-            LossCdfPlotModel = new PlotModel
-            {
-                Title = "Loss CDF"
-            };
-            
+            LossCdfPlotModel = new PlotModel { Title = "Loss CDF" };
+
             var scatterSeries = new ScatterSeries
             {
                 MarkerType = MarkerType.Circle,
@@ -1967,9 +1958,9 @@ namespace InventoryCreator.ViewModel
                 MarkerSize = 3
             };
             
-            for (int i = 0; i < SelectedAnalysisLossCdfs.LossRange.Length; i++)
+            for (int i = 0; i < analysisLossCdfs.LossRange.Length; i++)
             {
-                scatterSeries.Points.Add(new ScatterPoint(SelectedAnalysisLossCdfs.LossRange[i].Value, SelectedAnalysisLossCdfs.LossCdf[i].Value));
+                scatterSeries.Points.Add(new ScatterPoint(analysisLossCdfs.LossRange[i].Value, analysisLossCdfs.LossCdf[i].Value));
             }
             LossCdfPlotModel.Series.Add(scatterSeries);
 
@@ -1977,7 +1968,7 @@ namespace InventoryCreator.ViewModel
             {
                 Position = AxisPosition.Bottom,
                 Minimum = 0,
-                Maximum = SelectedAnalysisLossCdfs.LossRange.Last().Value,
+                Maximum = analysisLossCdfs.LossRange.Last().Value,
                 Title = "C [$] / RC"
             });
             LossCdfPlotModel.Axes.Add(new LinearAxis
@@ -2007,7 +1998,7 @@ namespace InventoryCreator.ViewModel
             for (int j = 0; j < mafesStackedArray.Length; j++)
             {
                 int ind = mafesStackedArray.Length - 1 - j;
-                double areaFraction = intensityAreas[ind] / ExpectedAnnualLoss;
+                double areaFraction = intensityAreas[ind] / ExpectedAnnualLoss.Value;
                 var areaSeries = new AreaSeries
                 {
                     Title = $"{PactResultMatrix!.AnalysisSeries[ind].AnalysisName} ({areaFraction:P1})",
@@ -2223,8 +2214,12 @@ namespace InventoryCreator.ViewModel
             await Application.Current.Dispatcher.InvokeAsync(() =>
             {
                 PactResultProgress = progress;
-            });
+            }, DispatcherPriority.Send);
+        }
 
+        public async void ProgressReporting2(int progress)
+        {
+            await Application.Current.Dispatcher.InvokeAsync(() => PactResultProgress = progress);
         }
 
         public async Task GetModelOverviewAsync()
@@ -2884,8 +2879,8 @@ namespace InventoryCreator.ViewModel
             if (resultFile is not null)
             {
                 PactResultsFilePath = resultFile;
-                await Task.Yield();//It seems to help with the progress bar
-                Stopwatch timer = new ();
+                //await Task.Yield();//It seems to help with the progress bar
+                Stopwatch timer = new();
                 timer.Start();
                 PactResultMatrix = await GetPactXmlResultsMatrixAsync(resultFile, progress, pactFileType);
                 timer.Stop();

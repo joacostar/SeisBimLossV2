@@ -166,6 +166,7 @@ namespace PactHelper.Classes
         public static PerformanceGroupResultMatrix ReadFromXmlFile(string filePath, IProgress<int> progress, PactFileType pactFileType)
         {
             progress.Report(0);
+            //progress(0);
             double dateMultiplier = 1.0;
             double regionMultiplier = 1.0;
             double replacementCost;
@@ -344,9 +345,10 @@ namespace PactHelper.Classes
                                 }
                                 Id = string.Empty;
                                 recordCount++;
-                                recordCountUpdate = (int)Math.Floor((double)recordCount / (double)totalRecordNum * 100.0);
+                                recordCountUpdate = (int)Math.Floor(recordCount / ((double)totalRecordNum) * 100.0);
                                 progress.Report(recordCountUpdate);
-                                
+                                //progress(recordCountUpdate);
+
                                 thisRealizationPgCount++;
                                 if (thisRealizationPgCount == pgCount)
                                 {
