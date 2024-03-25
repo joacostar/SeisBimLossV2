@@ -3115,7 +3115,7 @@ namespace InventoryCreator.ViewModel
 
                     if (PeformanceGroupToInventoryItemDict!.TryGetValue(pgIdNum, out List<InventoryItem>? items))
                     {
-                        if (items is not null && items.Count != 0)
+                        if (items is not null && items.Count > 0)
                         {
                             currentPgEntities.AddRange(items.GetEntitiesFromInventoryItems(GlobalIdIfcElements));
 
@@ -3155,33 +3155,13 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        public static List<ResultCategory<double>> GetCategories(double[] propRange) //TODO: more automation here
-        {
-            double max = propRange.Max();
-            double min = propRange.Min();
-            double interval = max - min;
-            double noInfoUpperThreshold = min switch
-            {
-                double d when d >= 0.0 => -0.001,
-                _ => 1.001 * min
-            };
-            List<ResultCategory<double>> categories =
-            [
-                new ResultCategory<double>(0, Colors.White, double.NegativeInfinity, noInfoUpperThreshold), //for ifcelements without PG number, the plotting method uses the first category for those. The limites ensure that no other elements gets assign here
-                new ResultCategory<double>(1, Colors.Aqua, min, min + 0.25 * interval),
-                new ResultCategory<double>(2, Colors.LimeGreen, min + 0.25 * interval, min + 0.50 * interval),
-                new ResultCategory<double>(3, Colors.Yellow, min + 0.50 * interval, min + 0.75 * interval),
-                new ResultCategory<double>(4, Colors.Red, min + 0.75 * interval, max * 1.05),
-            ];
-            
-            return categories;
-        }
+        
 
         public void CreateCategories(double[] propRange)
         {
             ColoringCategories.Clear(); //TODO: make categories interactive
 
-            List<ResultCategory<double>> categories = GetCategories(propRange);
+            List<ResultCategory<double>> categories = propRange.GetCategories(IsPactLossInPercentage);
 
             foreach (var cat in categories)
             {
@@ -3189,14 +3169,6 @@ namespace InventoryCreator.ViewModel
             };
 
             ColoringCategories[0].CategoryAlias = "No Data";
-
-            if (IsPactLossInPercentage)
-            {
-                foreach (var cat in ColoringCategories)
-                {
-                    cat.RangeIsPercentage = true;
-                }
-            }
 
             OnPropertyChanged(nameof(ColoringCategories)); //TODO: make legend movable or locate it based on 3dViewport location.
         }
