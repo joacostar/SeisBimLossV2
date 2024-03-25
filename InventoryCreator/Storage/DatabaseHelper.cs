@@ -10,7 +10,7 @@ namespace InventoryCreator.Storage
 {
     public static class DatabaseHelper
     {
-        public static bool DatabaseConnect<T>(T item, string dbFile, Func<SQLiteConnection, T, int> dbAction)
+        public static bool DatabaseConnect<T>(this T item, string dbFile, Func<SQLiteConnection, T, int> dbAction)
         {
             using (SQLiteConnection conn = new (dbFile))
             {
@@ -20,16 +20,16 @@ namespace InventoryCreator.Storage
             }
         }
 
-        public static bool Insert<T>(T item, string dbFile)
+        public static bool Insert<T>(this T item, string dbFile)
             => DatabaseConnect(item, dbFile, (c, item) => c.Insert(item));
 
-        public static bool Update<T>(T item, string dbFile)
+        public static bool Update<T>(this T item, string dbFile)
             => DatabaseConnect(item, dbFile, (c, item) => c.Update(item));
 
-        public static bool Delete<T>(T item, string dbFile)
+        public static bool Delete<T>(this T item, string dbFile)
             => DatabaseConnect(item, dbFile, (c, item) => c.Delete(item));
 
-        public static List<T> Read<T>(string dbFile) where T : new() //T has a paramterless constructor
+        public static List<T> Read<T>(this string dbFile) where T : new() //T has a paramterless constructor
         {
             using (SQLiteConnection conn = new (dbFile))
             {
@@ -38,7 +38,7 @@ namespace InventoryCreator.Storage
             }
         }
 
-        public static void SaveItems<T>(IEnumerable<T> itemsToSave, string dbFile, Func<T, bool> itemsFilter, Func<T, string> itemsTag)
+        public static void SaveItems<T>(this IEnumerable<T> itemsToSave, string dbFile, Func<T, bool> itemsFilter, Func<T, string> itemsTag)
             where T : RecordMarker, new()
         {
             Dictionary<string, T> itemsInStore = Read<T>(dbFile)
@@ -61,7 +61,7 @@ namespace InventoryCreator.Storage
             }
         }
 
-        public static void SaveItem<T>(T itemToSave, string dbFile, Func<T, bool> itemsFilter)
+        public static void SaveItem<T>(this T itemToSave, string dbFile, Func<T, bool> itemsFilter)
             where T : RecordMarker, new()
         {
             T? itemInStore = Read<T>(dbFile)
@@ -80,5 +80,11 @@ namespace InventoryCreator.Storage
                 Insert(itemToSave, dbFile);
             }
         }
+    }
+
+    public enum InventoryStorageVersion
+    {
+        VersionOne = 1,
+        VersionTwo = 2,
     }
 }

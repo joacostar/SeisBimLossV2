@@ -1502,13 +1502,13 @@ namespace InventoryCreator.ViewModel
             => new RelayCommand(obj => LoadInventoryFromStorage(), obj => true);
 
         public ICommand LoadSavedInventory2Command
-            => new RelayCommand(obj => LoadInventoryFromStorage(2), obj => true);
+            => new RelayCommand(obj => LoadInventoryFromStorage(InventoryStorageVersion.VersionTwo), obj => true);
 
         public ICommand LoadThisSavedInventoryCommand
             => new RelayCommand(async obj => await LoadInventoryFromStorage(SelectedMasterInventoryInventory!.StorageDbFile!), obj => SelectedMasterInventoryInventory is not null);
 
         public ICommand LoadThisSavedInventory2Command
-            => new RelayCommand(async obj => await LoadInventoryFromStorage(SelectedMasterInventoryInventory!.StorageDbFile!, 2), obj => SelectedMasterInventoryInventory is not null);
+            => new RelayCommand(async obj => await LoadInventoryFromStorage(SelectedMasterInventoryInventory!.StorageDbFile!, InventoryStorageVersion.VersionTwo), obj => SelectedMasterInventoryInventory is not null);
 
         public ICommand RenamePerformanceGroupsCommand
             => new RelayCommand(obj => RenamePerformanceGroups(), obj => true);
@@ -1559,7 +1559,7 @@ namespace InventoryCreator.ViewModel
                                 obj => true);
 
         public ICommand CreateNewMasterInventoryFromInventories2Command
-            => new RelayCommand(async obj => await CreateMasterInventoryFromInventories(2),
+            => new RelayCommand(async obj => await CreateMasterInventoryFromInventories(InventoryStorageVersion.VersionTwo),
                                 obj => true);
 
         public ICommand AddCurrentInventoryToMasterCommand
@@ -2495,7 +2495,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        public async void LoadInventoryFromStorage(int version = 1)
+        public async void LoadInventoryFromStorage(InventoryStorageVersion version = InventoryStorageVersion.VersionOne)
         {
             string? fileName = LoadFileName("db3", "(.db3)|*.db3");
 
@@ -2516,7 +2516,7 @@ namespace InventoryCreator.ViewModel
         /// <param name="version"></param>
         /// <param name="defaultClassificationName"></param>
         /// <returns></returns>
-        public async Task LoadInventoryFromStorage(string fileName, int version = 1, string defaultClassificationName = "FEMAP58")
+        public async Task LoadInventoryFromStorage(string fileName, InventoryStorageVersion version = InventoryStorageVersion.VersionOne, string defaultClassificationName = "FEMAP58")
         {
             if (fileName is not null)
             {
@@ -2565,57 +2565,61 @@ namespace InventoryCreator.ViewModel
         /// <param name="version"></param>
         /// <param name="defaultClassificationName"></param>
         /// <returns></returns>
-        public static async Task<Inventory?> GetInventoryFromStorage(string fileDbName, List<Type> excludedIfcTypes, bool doAllFromGeometry, int version = 1, string defaultClassificationName = "FEMAP58")
+        public static async Task<Inventory?> GetInventoryFromStorage(string fileDbName, List<Type> excludedIfcTypes, bool doAllFromGeometry, InventoryStorageVersion version = InventoryStorageVersion.VersionOne, string defaultClassificationName = "FEMAP58")
         {
             if (fileDbName is not null)
             {
-                InventoryStorage? inventoryInStore = DatabaseHelper.Read<InventoryStorage>(fileDbName)
-                                                                   .FirstOrDefault(); // Assumes just one inventory per db file
+                InventoryStorage? inventoryInStore = fileDbName.Read<InventoryStorage>()
+                                                               .FirstOrDefault(); // Assumes just one inventory per db file
 
-                if (inventoryInStore != null)
+                if (inventoryInStore is not null)
                 {
-                    Dictionary<string, int> itemsInStoreDict;
-
-                    if (version == 1)
+                    Dictionary<string, int>? itemsInStoreDict = version switch
                     {
-                        itemsInStoreDict = DatabaseHelper.Read<InventoryItemStorage>(fileDbName)
-                                                         .Where(i => i.InventoryId == inventoryInStore.Id)
-                                                         .ToDictionary(i => i.GlobalId!, i => i.PerformanceGroup);
-                    }
-                    else
-                    {
-                        itemsInStoreDict = DatabaseHelper.Read<InventoryItemStorage2>(fileDbName)
-                                                         .Where(i => i.InventoryId == inventoryInStore.Id)
-                                                         .ToDictionary(i => i.GlobalId!, i => i.PerformanceGroup);
-                    }
-
+                        InventoryStorageVersion.VersionOne => fileDbName.Read<InventoryItemStorage>()
+                                                            .Where(i => i.InventoryId == inventoryInStore.Id)
+                                                            .ToDictionary(i => i.GlobalId!, i => i.PerformanceGroup),
+                        InventoryStorageVersion.VersionTwo => fileDbName.Read<InventoryItemStorage2>()
+                                                            .Where(i => i.InventoryId == inventoryInStore.Id)
+                                                            .ToDictionary(i => i.GlobalId!, i => i.PerformanceGroup),
+                        _ => null,
+                    };
                     string? ifcFilePath = inventoryInStore.IfcModelFilePath;
                     string classificationName = inventoryInStore.ClassificationName ?? defaultClassificationName;
 
-                    Inventory? inventory = await InventoryFunctions.ComputeModelInventorySilentAsync(ifcFilePath!, classificationName, itemsInStoreDict, excludedIfcTypes, doAllFromGeometry);
+                    Inventory? inventory = itemsInStoreDict is not null
+                        ? await InventoryFunctions.ComputeModelInventorySilentAsync(ifcFilePath!, classificationName, itemsInStoreDict, excludedIfcTypes, doAllFromGeometry)
+                        : null;
 
-                    inventory!.Id = inventoryInStore.Id;
-                    inventory!.Description = inventoryInStore.Description;
-                    inventory!.StorageDbFile = fileDbName;
+                    if (inventory is not null)
+                    {
+                        inventory!.Id = inventoryInStore.Id;
+                        inventory!.Description = inventoryInStore.Description;
+                        inventory!.StorageDbFile = fileDbName;
 
-                    var aliases = DatabaseHelper.Read<StoreyAliasStorage>(fileDbName)
+                        var aliases = fileDbName.Read<StoreyAliasStorage>()
                                                 .Where(i => i.InventoryId == inventoryInStore.Id)
                                                 .Select(s => new StoreyAlias(s.GlobalId, s.IfcStoreyName, s.StoreyNumber, s.Elevation is null ? 0.0 : (double)s.Elevation))
                                                 .ToList();
 
-                    inventory.BuildingStoreyAliases = aliases;
-                    
-                    foreach (var item in inventory.BuildingComponents!)
-                    {
-                        string storeyName = item.ContainedIn!;
-                        item.Storey = aliases.Where(s => s.IfcStoreyName == storeyName)
-                                             .Select(s => s.StoreyNumber)
-                                             .FirstOrDefault();
+                        inventory.BuildingStoreyAliases = aliases;
+
+                        foreach (var item in inventory.BuildingComponents!)
+                        {
+                            string storeyName = item.ContainedIn!;
+                            item.Storey = aliases.Where(s => s.IfcStoreyName == storeyName)
+                                                 .Select(s => s.StoreyNumber)
+                                                 .FirstOrDefault();
+                        }
+
+                        AssignStoreyNumberFromItemZcg(inventory.BuildingComponents!, aliases);
+
+                        return inventory;
                     }
-
-                    AssignStoreyNumberFromItemZcg(inventory.BuildingComponents!, aliases);
-
-                    return inventory;
+                    else
+                    {
+                        return null;
+                    }
                 }
                 else
                 {
@@ -3569,18 +3573,18 @@ namespace InventoryCreator.ViewModel
             AddStructuralAnalysisModelToMaster();
         }
 
-        public async Task CreateMasterInventoryFromInventories(int version = 1, string defaultClassificationName = "FEMAP58")
+        public async Task CreateMasterInventoryFromInventories(InventoryStorageVersion version = InventoryStorageVersion.VersionOne, string defaultClassificationName = "FEMAP58")
         {
             List<string>? inventoryDbFileNames = LoadFileNames("db3", "(.db3)|*.db3");
 
-            if (inventoryDbFileNames != null)
+            if (inventoryDbFileNames is not null)
             {
-                List<Inventory> inventories = new();
+                List<Inventory> inventories = [];
 
                 foreach (string inventoryDbFile in  inventoryDbFileNames)
                 {
                     Inventory? inventory = await GetInventoryFromStorage(inventoryDbFile, ExcludedIfcTypes, DoAllFromGeom, version, defaultClassificationName);
-                    if (inventory != null)
+                    if (inventory is not null)
                     {
                         inventories.Add(inventory);
                     }
