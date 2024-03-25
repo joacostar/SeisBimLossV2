@@ -23,6 +23,8 @@ namespace InventoryCreator.PerformanceModel
         public Color CategoryColor { get; set; }
         public T RangeStart { get; set; }
         public T RangeEnd { get; set; }
+        public string? CategoryAlias { get; set; }
+        public bool RangeIsPercentage { get; set; } = false;
 
         public ResultCategory(int number, Color color, T rangeStart, T rangeEnd)
         {
@@ -58,6 +60,12 @@ namespace InventoryCreator.PerformanceModel
                 false => RangeStart.CompareTo(value) <= 0 && RangeEnd.CompareTo(value) >= 0,
             };
         }
+
+        public override string ToString() => CategoryAlias switch
+        {
+            string alias => alias,
+            _ => !RangeIsPercentage ? $"{RangeStart:F3} - {RangeEnd:F3}" : $"{RangeStart:P1} - {RangeEnd:P1}",
+        };
 
     }
 }

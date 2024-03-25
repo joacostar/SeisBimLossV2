@@ -7,6 +7,7 @@
         xmlns:vm="clr-namespace:InventoryCreator.ViewModel"
         xmlns:uc="clr-namespace:InventoryCreator.View.UserControls"
         xmlns:xbim="http://schemas.Xbim.com/Presentation"
+        xmlns:hx="http://helix-toolkit.org/wpf"
         xmlns:xctk="http://schemas.xceed.com/wpf/xaml/toolkit"
         xmlns:oxy="http://oxyplot.org/wpf"
         mc:Ignorable="d"        
@@ -26,6 +27,8 @@
             <vm:NumberOfSelectedInventoryItemsConverter x:Key="selectedInventoryItemsNumbToText"/>
             <vm:TextDoubleConverter x:Key="textDoubleConverter"/>
             <vm:LossQuantityConverter x:Key="lossQuantityConverter"/>
+            <vm:ColorCategoriesConverter x:Key="colorCategoriesConverter"/>
+            <vm:ColorCategoriesToBrushConverter x:Key="colorCategoriesToBrushConverter"/>
         </ResourceDictionary>
     </Window.Resources>
 
@@ -229,7 +232,7 @@
 
 
 
-            <Grid Grid.Column="0">                
+            <Grid Grid.Column="0">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
@@ -354,9 +357,9 @@
                                         Command="{Binding AssignStoreyNumberFromItemZcgCommand}"
                                         CommandParameter="{Binding BuildingInventory}"/>
                             </StackPanel>
-                            
+
                         </TabItem>
-                                 
+
                     </TabControl>
                 </GroupBox>
 
@@ -403,8 +406,10 @@
                                 CommandParameter="{Binding ElementName=inventoryTableControl, Path=ChildGrid.SelectedItems}"
                                 Command="{Binding DataGridSelectionToVMCommand}"/>
                         <Separator/>
-                        --><!--<Button Content="Draw Performance Zone"
-                                Click="Draw_PZ_Click"/>--><!--
+                        -->
+            <!--<Button Content="Draw Performance Zone"
+                                Click="Draw_PZ_Click"/>-->
+            <!--
                         <Button Content="New Performance Zone"
                                 Command="{Binding CreatePerformanceZoneCommand}"/>
                         <Button Content="PZ2PG"
@@ -616,8 +621,10 @@
                                     <TextBlock Text="{Binding RealizationRepairCostAdjusted, StringFormat={}{0:C}}"
                                                VerticalAlignment="Center"/>
                                 </StackPanel>
-                                --><!--<DataGrid Grid.Row="2" Grid.ColumnSpan="2"
-                                          ItemsSource="{Binding SelectedAnalysisPerformanceGroupResult}"/>--><!--
+                                -->
+            <!--<DataGrid Grid.Row="2" Grid.ColumnSpan="2"
+                                          ItemsSource="{Binding SelectedAnalysisPerformanceGroupResult}"/>-->
+            <!--
                                 <DataGrid Grid.Row="3" Grid.ColumnSpan="2"
                                           ItemsSource="{Binding SelectedAnalysisPgResults}"/>
                             </Grid>
@@ -639,7 +646,7 @@
 
             <TabControl Grid.Column="1">
                 <TabItem Header="3D View">
-                    <Grid Grid.Column="0">
+                    <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="5*"/>
@@ -647,7 +654,8 @@
                             <RowDefinition Height="3*"/>
                         </Grid.RowDefinitions>
 
-                        <ToolBarTray Grid.Row="0" Grid.ColumnSpan="2" x:Name="thridimensionalViewToolBar">
+                        <ToolBarTray Grid.Row="0"
+                                     x:Name="thridimensionalViewToolBar">
                             <ToolBar>
                                 <Button Content="Isolate" Click="IsolateSelected"/>
                                 <Button Content="Hide" Click="HideSelected"/>
@@ -658,8 +666,6 @@
                                         CommandParameter="{Binding ElementName=inventoryTableControl, Path=ChildGrid.SelectedItems}"
                                         Command="{Binding DataGridSelectionToVMCommand}"/>
                                 <Separator/>
-                                <!--<Button Content="Draw Performance Zone"
-                    Click="Draw_PZ_Click"/>-->
                                 <Button Content="New Performance Zone"
                                         Command="{Binding CreatePerformanceZoneCommand}"/>
                                 <Button Content="PZ2PG"
@@ -716,7 +722,7 @@
                                                Background="White"
                                                Width="Auto"
                                                WcsAdjusted="True"
-                                               ContextMenuOpening="DrawingControl_ContextMenuOpening" Grid.ColumnSpan="2" Margin="0,0,0,1" Grid.RowSpan="2">
+                                               ContextMenuOpening="DrawingControl_ContextMenuOpening">
                             <xbim:DrawingControl3D.ContextMenu>
                                 <ContextMenu>
                                     <MenuItem Header="Select by Ifc class"
@@ -756,6 +762,19 @@
                                 </ContextMenu>
                             </xbim:DrawingControl3D.ContextMenu>
                         </xbim:DrawingControl3D>
+                        <hx:CategorizedColorAxis Grid.Row="1"
+                                                 x:Name="colorCategoriesLegend"
+                                                 Margin="20,26,858,223"
+                                                 Categories="{Binding ColoringCategories, Converter={StaticResource colorCategoriesConverter}}"
+                                                 ColorScheme="{Binding ColoringCategories, Converter={StaticResource colorCategoriesToBrushConverter}}"
+                                                 Position="Left"
+                                                 BorderBrush="Gray"
+                                                 Background="#F7F4F4"
+                                                 Opacity="0.8"
+                                                 BorderThickness="1"
+                                                 Width="140"
+                                                 Height="150"
+                                                 Visibility="Collapsed"/>
 
                         <GridSplitter Grid.Row="2" Height="1" HorizontalAlignment="Stretch"/>
 
@@ -883,8 +902,14 @@
                                                          Minimum="0"
                                                          Maximum="100"
                                                          Width="120"/>
+                                            <Button Content="Legend"
+                                                    Click="ShowLegend"
+                                                    Background="Purple"/>
+                                            <Button Content="Legend"
+                                                    Click="HideLegend"
+                                                    Background="#E190E1"/>
                                         </StackPanel>
-                                        
+
                                         <StackPanel Grid.Row="1" Grid.Column="0"
                                                     Orientation="Horizontal">
                                             <Label Content="Intensity: "/>
@@ -925,8 +950,12 @@
                                                       Width="100"
                                                       ItemsSource="{Binding RealizationNumber}"
                                                       SelectedItem="{Binding SelectedRealizationNumber}"/>
+                                            <CheckBox x:Name="pactLossIsPercentageCheckBox"
+                                                      IsChecked="{Binding IsPactLossInPercentage}"
+                                                      Content="Plot loss is percentage."
+                                                      VerticalAlignment="Center"/>
                                         </StackPanel>
-                                        
+
                                         <StackPanel Grid.Row="2" Grid.Column="0">
                                             <StackPanel Orientation="Horizontal">
                                                 <Label Content="Mean repair cost = "/>
@@ -952,7 +981,7 @@
                                                       x:Name="lossMafePlotView"
                                                       Model="{Binding LossMafePlotModel}"
                                                       Height="350"/>-->
-                                        
+
                                         <StackPanel Grid.Row="2" Grid.Column="1">
                                             <StackPanel Orientation="Horizontal">
                                                 <Label Content="Summed Repair cost = "
@@ -969,12 +998,12 @@
                                                        VerticalAlignment="Center"/>
                                                 <TextBlock Text="{Binding RealizationRepairCostIncludingCollapseOrResDrift, Converter={StaticResource lossQuantityConverter}, StringFormat={}{0:C}}"
                                                            VerticalAlignment="Center"/>
-                                                
+
                                                 <CheckBox IsChecked="{Binding SelectedRealizationCollapsed}"
                                                           IsEnabled="False"
                                                           VerticalAlignment="Center"
                                                           Content="Collapsed?" Margin="5"/>
-                                                
+
                                                 <CheckBox IsChecked="{Binding SelectedRealizationResDriftFailed}"
                                                           IsEnabled="False"
                                                           VerticalAlignment="Center"
@@ -982,7 +1011,7 @@
 
 
                                             </StackPanel>
-                                            
+
                                         </StackPanel>
                                         <!--<DataGrid Grid.Row="2" Grid.ColumnSpan="2"
                               ItemsSource="{Binding SelectedAnalysisPerformanceGroupResult}"/>-->
@@ -1127,7 +1156,7 @@
                                                                     Binding="{Binding RangeEnd, StringFormat={}{0:F4}}"/>
                                             </DataGrid.Columns>
                                         </DataGrid>
-                                       
+
                                     </Grid>
 
 
@@ -1162,7 +1191,7 @@
                                     <TextBox Text="{Binding PopultationName}" Width="200" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </StackPanel>
-                            
+
 
                         </GroupBox>
                         <GroupBox Header="Structural Analysis Model"
@@ -1196,14 +1225,14 @@
                         <GroupBox Header="Structural Analysis Results"
                                   BorderThickness="1">
                             <StackPanel>
-                                
+
                                 <StackPanel Orientation="Horizontal">
                                     <Label Content="Node output (CSV): " Width="120" VerticalAlignment="Center"/>
                                     <TextBox Text="{Binding NodeOutputFile}" Width="600" VerticalAlignment="Center"/>
                                     <Button Content="Load"
                                             Command="{Binding LoadStructuralAnalysisResultsNodesCommand}"/>
                                 </StackPanel>
-                                
+
                                 <StackPanel Orientation="Horizontal">
                                     <Label Content="Drift output (CSV): " Width="120" VerticalAlignment="Center"/>
                                     <TextBox Text="{Binding DriftOutputFile}" Width="600" VerticalAlignment="Center"/>
@@ -1223,7 +1252,7 @@
                                     </ListView.ItemTemplate>
                                 </ListView>
                             </StackPanel>
-                            
+
 
                         </GroupBox>
                     </StackPanel>
@@ -1302,7 +1331,7 @@
                                     <TextBox Text="{Binding EalFractionInPlot}" VerticalAlignment="Center"/>
                                     <Label Content=")"/>
                                 </StackPanel>
-                                
+
                                 <oxy:PlotView x:Name="lossMafePlotView"
                                               Model="{Binding LossMafePlotModel}"
                                               Height="450"/>
@@ -1316,7 +1345,7 @@
                                     </DataGrid.Columns>
                                 </DataGrid>
                             </StackPanel>
-                            
+
                         </GroupBox>
                         <GroupBox Grid.Row="1" Grid.Column="1"
                                   Header="Intensity-Based Assessment"
@@ -1355,9 +1384,9 @@
                                               SelectedItem="{Binding SelectedAnalysisRun}"
                                               MinWidth="150"/>
                                 </StackPanel>
-                                
+
                             </StackPanel>
-                            
+
                         </GroupBox>
                     </Grid>
                 </TabItem>

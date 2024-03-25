@@ -38,6 +38,7 @@ using Xbim.Presentation.LayerStyling;
 using Xbim.Presentation.Overlay;
 using Xbim.Common.Configuration;
 using System.Windows.Threading;
+using System.DirectoryServices.ActiveDirectory;
 
 namespace InventoryCreator.ViewModel
 {
@@ -258,6 +259,12 @@ namespace InventoryCreator.ViewModel
             {
                 _colorObjectsBy = value;
                 OnPropertyChanged();
+                IsPactLossInPercentage = value switch
+                {
+                    ObjectColorCriteria.ByRepairCostContribution => true,
+                    ObjectColorCriteria.ByEalContribution => true,
+                    _ => false
+                };
             }
         }
 
@@ -901,7 +908,7 @@ namespace InventoryCreator.ViewModel
         }
 
         //TODO: the idea was to make this general to store discrete categories or ranges
-        public ObservableCollection<ResultCategory<double>> ColoringCategories { get; set; } = new();
+        public ObservableCollection<ResultCategory<double>> ColoringCategories { get; set; } = [];
 
 
         private int _pactResultProgress;
@@ -1280,7 +1287,16 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-
+        private bool _isPactLossInPercentage = false;
+        public bool IsPactLossInPercentage
+        {
+            get { return _isPactLossInPercentage; }
+            set
+            {
+                _isPactLossInPercentage = value;
+                OnPropertyChanged();
+            }
+        }
 
 
 
@@ -3084,8 +3100,8 @@ namespace InventoryCreator.ViewModel
 
         public void ColourEntitiesByPropertyValue(bool redefineCategories = true)
         {
-            Dictionary<IPersistEntity, double> entitiesValue = new();
-            List<IPersistEntity> currentPgEntities = new();
+            Dictionary<IPersistEntity, double> entitiesValue = [];
+            List<IPersistEntity> currentPgEntities = [];
 
             if (AnalysisStatsPerformanceGroupValue is not null && PeformanceGroupToInventoryItemDict is not null)
             {
@@ -3099,7 +3115,7 @@ namespace InventoryCreator.ViewModel
 
                     if (PeformanceGroupToInventoryItemDict!.TryGetValue(pgIdNum, out List<InventoryItem>? items))
                     {
-                        if (items is not null && items.Any())
+                        if (items is not null && items.Count != 0)
                         {
                             currentPgEntities.AddRange(items.GetEntitiesFromInventoryItems(GlobalIdIfcElements));
 
@@ -3123,7 +3139,7 @@ namespace InventoryCreator.ViewModel
                     CreateCategories(propRange);
                 }
 
-                Dictionary<IPersistEntity, int> entitiesCategories = new();
+                Dictionary<IPersistEntity, int> entitiesCategories = [];
                 foreach (var entVal in entitiesValue)
                 {
                     foreach (var cat in ColoringCategories)
@@ -3171,6 +3187,18 @@ namespace InventoryCreator.ViewModel
             {
                 ColoringCategories.Add(cat);
             };
+
+            ColoringCategories[0].CategoryAlias = "No Data";
+
+            if (IsPactLossInPercentage)
+            {
+                foreach (var cat in ColoringCategories)
+                {
+                    cat.RangeIsPercentage = true;
+                }
+            }
+
+            OnPropertyChanged(nameof(ColoringCategories)); //TODO: make legend movable or locate it based on 3dViewport location.
         }
 
 

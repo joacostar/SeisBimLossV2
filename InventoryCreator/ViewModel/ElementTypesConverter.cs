@@ -1,4 +1,5 @@
-﻿using InventoryCreator.PerformanceModel;
+﻿using HelixToolkit.Wpf;
+using InventoryCreator.PerformanceModel;
 using InventoryCreator.PerformanceModel.InventoryClasses;
 using InventoryCreator.PerformanceModel.SeismicLoss;
 using InventoryCreator.View.UserControls;
@@ -96,7 +97,7 @@ namespace InventoryCreator.ViewModel
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            return value!.ToString();
+            return value?.ToString();
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
@@ -129,6 +130,49 @@ namespace InventoryCreator.ViewModel
             {
                 return DependencyProperty.UnsetValue;
             }
+        }
+    }
+
+    public class ColorCategoriesConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            var categories = value as IList<ResultCategory<double>>;
+            if (categories is null)
+            {
+                throw new NotImplementedException();
+            }
+            else
+            {
+                return categories.Select(c => c.ToString())
+                                 .ToList();
+            }
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            throw new NotImplementedException();
+        }
+    }
+
+    public class ColorCategoriesToBrushConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            var categories = value as IList<ResultCategory<double>>;
+            if (categories is null)
+            {
+                throw new NotImplementedException();
+            }
+            else
+            {
+                return BrushHelper.CreateSteppedGradientBrush(categories.Select(c => c.CategoryColor).ToList(), false);
+            }
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            throw new NotImplementedException();
         }
     }
 }

@@ -317,5 +317,21 @@ namespace InventoryCreator.View
             DrawingControl.DrawingRectangle.InitialColour = colour;
             DrawingControl.Canvas.MouseDown += DrawingControl.DrawingRectangle.ViewPort_MouseDown;
         }
+
+        private void ShowLegend(object sender, RoutedEventArgs e)
+        {
+            if (colorCategoriesLegend.Categories.Count > 0)
+            {
+                colorCategoriesLegend.Visibility = Visibility.Visible;
+            }
+        }
+
+        private void HideLegend(object sender, RoutedEventArgs e)
+        {
+            if (colorCategoriesLegend.Visibility == Visibility.Visible)
+            {
+                colorCategoriesLegend.Visibility = Visibility.Hidden;
+            }
+        }
     }
 }
