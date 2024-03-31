@@ -893,21 +893,23 @@
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Orientation="Horizontal">
                                             <Button Content="Load Xml"
-                                                    Command="{Binding GetPactXmlResultsMatrixCommand}"/>
+                                                    Command="{Binding GetPactXmlResultsMatrixCommand}"
+                                                    Width="80"/>
                                             <Button Content="Load Xml (Std)"
                                                     Command="{Binding GetPactXmlResultsMatrixStandardCommand}"
-                                                    Background="Red"/>
+                                                    Background="Orange"
+                                                    Width="80"/>
+                                            <Button Content="Legend On"
+                                                    Click="ShowLegend"
+                                                    Background="Purple"/>
+                                            <Button Content="Legend Off"
+                                                    Click="HideLegend"
+                                                    Background="#E190E1"/>
                                             <ProgressBar Value="{Binding PactResultProgress, Mode=OneWay}"
                                                          MaxHeight="10"
                                                          Minimum="0"
                                                          Maximum="100"
                                                          Width="120"/>
-                                            <Button Content="Legend"
-                                                    Click="ShowLegend"
-                                                    Background="Purple"/>
-                                            <Button Content="Legend"
-                                                    Click="HideLegend"
-                                                    Background="#E190E1"/>
                                         </StackPanel>
 
                                         <StackPanel Grid.Row="1" Grid.Column="0"
@@ -1093,6 +1095,8 @@
                                                                     Binding="{Binding AnalysisStorey}"/>
                                                 <DataGridTextColumn Header="Dir"
                                                                     Binding="{Binding Direction}"/>
+                                                <DataGridTextColumn Header="NumUnits"
+                                                                    Binding="{Binding NumUnits, StringFormat={}{0:F2}}"/>
                                                 <DataGridTextColumn Header="DS"
                                                                     Binding="{Binding DamageState}"/>
                                                 <DataGridTextColumn Header="Unit Repair Cost"

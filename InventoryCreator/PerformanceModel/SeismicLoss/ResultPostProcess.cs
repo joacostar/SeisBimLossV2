@@ -109,6 +109,7 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
                                 FragilityId = pgFragility,
                                 AnalysisStorey = Storey,
                                 Direction = PerformanceGroupResultMatrix.NumberToDirection(Dir),
+                                NumUnits = quantity,
                                 DamageState = damageStates[pgIndex, j],
                                 UnitRepairCost = repairCosts[pgIndex, j] / quantity,
                                 RepairCost = repairCosts[pgIndex, j],
@@ -181,6 +182,7 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
                         FragilityId = pgFragility,
                         AnalysisStorey = Storey,
                         Direction = PerformanceGroupResultMatrix.NumberToDirection(Dir),
+                        NumUnits = quantity,
                         DamageState = mostFrequentDamageState,
                         UnitRepairCost = meanRepairCost / quantity,
                         RepairCost = meanRepairCost,
@@ -230,6 +232,7 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
                     FragilityId = pgr.FragilityId,
                     AnalysisStorey = pgr.AnalysisStorey,
                     Direction = pgr.Direction,
+                    NumUnits = pgr.NumUnits,
                     Eal = (float)pgEal[pgr.Id],
                     EalContribution = (float)(pgEal[pgr.Id] / totalEal)
                 });
@@ -426,6 +429,7 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
                 FragilityId = results.GetMostCommonValue(p => p.FragilityId),
                 AnalysisStorey = results.GetMostCommonValue(p => p.AnalysisStorey),
                 Direction = results.GetMostCommonValue(p => p.Direction),
+                NumUnits = results.Select(p => p.NumUnits).Sum(),
                 DamageState = results.GetMostCommonValue(p => p.DamageState),
                 UnitRepairCost = (float)results.ComputeMean(p => p.UnitRepairCost),
                 RepairCost = results.Select(p => p.RepairCost).Sum(),
@@ -443,6 +447,7 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
                 FragilityId = results.GetMostCommonValue(p => p.FragilityId),
                 AnalysisStorey = results.GetMostCommonValue(p => p.AnalysisStorey),
                 Direction = results.GetMostCommonValue(p => p.Direction),
+                NumUnits = results.Select(p => p.NumUnits).Sum(),
                 DamageState = results.GetMostCommonValue(p => p.DamageState),
                 UnitRepairCost = (float)results.ComputeMean(p => p.UnitRepairCost),
                 RepairCost = results.Select(p => p.RepairCost).Sum(),
@@ -460,6 +465,7 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
                 FragilityId = results.GetMostCommonValue(p => p.FragilityId),
                 AnalysisStorey = results.GetMostCommonValue(p => p.AnalysisStorey),
                 Direction = results.GetMostCommonValue(p => p.Direction),
+                NumUnits = results.Select(p => p.NumUnits).Sum(),
                 Eal = results.Select(p => p.Eal).Sum(),
                 EalContribution = results.Select(p => p.EalContribution).Sum(),
                 Ids = results.Select(i => i.Id).ToList()
