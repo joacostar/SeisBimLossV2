@@ -89,6 +89,10 @@
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
 
+        <Style TargetType="Label">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
         <!--<Style x:Key="userControlStyle" TargetType="{x:Type UserControl}">
             <Style.Resources>
                 <Style TargetType="ListView">

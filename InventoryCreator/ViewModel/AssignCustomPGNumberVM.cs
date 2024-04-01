@@ -93,7 +93,7 @@ namespace InventoryCreator.ViewModel
 
         #region COMMANDS
         public ICommand GetPGNumbToAssignCommand =>
-            new RelayCommand(obj => AssignPGNumber(), obj => obj is int);
+            new RelayCommandLocal(obj => AssignPGNumber(), obj => obj is int);
         #endregion
 
     }

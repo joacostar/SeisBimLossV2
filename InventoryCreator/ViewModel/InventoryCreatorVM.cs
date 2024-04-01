@@ -958,11 +958,11 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        public ObservableCollection<AnalysisRunResult> AnalysisSeries { get; set; } = new();
+        public ObservableCollection<AnalysisRunResult> AnalysisSeries { get; set; } = [];
 
-        private Dictionary<AnalysisRunResult, Dictionary<int, List<IPerformanceGroupResult>>> PactPerformanceGroupsResults { get; set; } = new();
+        private Dictionary<AnalysisRunResult, Dictionary<int, IPerformanceGroupResult[]>> PactPerformanceGroupsResults { get; set; } = new();
 
-        private Dictionary<int, List<IPerformanceGroupResult>> PactSelectedAnalysisRunAllRealizationsResults { get; set; } = new();
+        private Dictionary<int, IPerformanceGroupResult[]> PactSelectedAnalysisRunAllRealizationsResults { get; set; } = new();
 
         public ObservableCollection<IPerformanceGroupResult> SelectedAnalysisPgResults { get; set; } = new();
 
@@ -1306,288 +1306,288 @@ namespace InventoryCreator.ViewModel
 
 
         public ICommand SelectClassificationCommand
-            => new RelayCommand(async obj => await GetModelInventoryAsync(),
+            => new RelayCommandLocal(async obj => await GetModelInventoryAsync(),
                                       obj => obj is IIfcClassification);
 
         
         public ICommand SelectGroupCommand
-            => new RelayCommand(obj => SelectElementsFromSelectedGroup(),
+            => new RelayCommandLocal(obj => SelectElementsFromSelectedGroup(),
                                 obj => obj is IfcGroupOverview);
 
         
         public ICommand HideGroupCommand
-            => new RelayCommand(obj => HideElementsFromSelectedGroup(),
+            => new RelayCommandLocal(obj => HideElementsFromSelectedGroup(),
                                 obj => obj is IfcGroupOverview);
         public ICommand HideElementsInSelectedStoreyCommand
-            => new RelayCommand(obj => HideEntities(GetElementsInSelectedStorey()),
+            => new RelayCommandLocal(obj => HideEntities(GetElementsInSelectedStorey()),
                                 obj => SelectedStorey is IIfcBuildingStorey);
         public ICommand HideByIfcClassCommand
-            => new RelayCommand(obj => HideEntities(GetElementsOfSelectedIfcClass()),
+            => new RelayCommandLocal(obj => HideEntities(GetElementsOfSelectedIfcClass()),
                                 obj => true);
         public ICommand HideByIfcTypeCommand
-            => new RelayCommand(obj => HideEntities(GetElementsOfSelectedIfcType()),
+            => new RelayCommandLocal(obj => HideEntities(GetElementsOfSelectedIfcType()),
                                 obj => true);
 
 
 
         public ICommand IsolateByClassificationCodeCommand
-            => new RelayCommand(obj => IsolateEntities(GetClassifiedElementsBySelectedClassification()),
+            => new RelayCommandLocal(obj => IsolateEntities(GetClassifiedElementsBySelectedClassification()),
                                 obj => obj is IIfcClassification);
         public ICommand IsolateByIfcClassCommand
-            => new RelayCommand(obj => IsolateEntities(GetElementsOfSelectedIfcClass()),
+            => new RelayCommandLocal(obj => IsolateEntities(GetElementsOfSelectedIfcClass()),
                                 obj => true);
         public ICommand IsolateByIfcTypeCommand
-            => new RelayCommand(obj => IsolateEntities(GetElementsOfSelectedIfcType()),
+            => new RelayCommandLocal(obj => IsolateEntities(GetElementsOfSelectedIfcType()),
                                 obj => true);
         public ICommand IsolateByIfcGroupOfElementCommand
-            => new RelayCommand(obj => IsolateEntities(GetElementsInElementSameGroup()),
+            => new RelayCommandLocal(obj => IsolateEntities(GetElementsInElementSameGroup()),
                                 obj => true);
         public ICommand IsolateGroupCommand
-            => new RelayCommand(obj => IsolateElementsFromSelectedGroup(),
+            => new RelayCommandLocal(obj => IsolateElementsFromSelectedGroup(),
                                 obj => obj is IfcGroupOverview);
         public ICommand IsolateByStoreyCommand
-            => new RelayCommand(obj => HideEntities(GetElementsInOtherStoreys()),
+            => new RelayCommandLocal(obj => HideEntities(GetElementsInOtherStoreys()),
                                 obj => true);
         public ICommand IsolateByAnalysisStoreyCommand
-            => new RelayCommand(obj => IsolateEntities(GetElementsOfSelectedElementAnalysisStorey()),
+            => new RelayCommandLocal(obj => IsolateEntities(GetElementsOfSelectedElementAnalysisStorey()),
                                 obj => true);
         public ICommand IsolateElementsInSelectedStoreyCommand
-            => new RelayCommand(obj => IsolateEntities(GetElementsInSelectedStorey()),
+            => new RelayCommandLocal(obj => IsolateEntities(GetElementsInSelectedStorey()),
                                 obj => obj is IIfcBuildingStorey);
         public ICommand IsolateUnclassifiedElementsCommand
-            => new RelayCommand(obj => IsolateEntities(GetUnclassifiedElements()),
+            => new RelayCommandLocal(obj => IsolateEntities(GetUnclassifiedElements()),
                                 obj => obj is IIfcClassification);
 
 
 
         public ICommand GroupInventoryByStoreyAndClassificationCommand
-            => new RelayCommand(obj => CreateGroupedInventory(false),
+            => new RelayCommandLocal(obj => CreateGroupedInventory(false),
                                 buildingComponents => buildingComponents is not null);
 
         public ICommand ComputeGroupedInventoryCommand
-            => new RelayCommand(obj => CreateGroupedInventory(),
+            => new RelayCommandLocal(obj => CreateGroupedInventory(),
                                 buildingComponents => buildingComponents is not null);
 
         public ICommand GroupInventoryByPerformanceGroupCommand
-            => new RelayCommand(obj => CreateGroupedInventory(true),
+            => new RelayCommandLocal(obj => CreateGroupedInventory(true),
                                 buildingComponents => buildingComponents is not null);
 
         public ICommand SelectByIfcEntityCommand
-            => new RelayCommand(obj => SelectGeometry3DFromElements(GetElementsOfSelectedIfcClass()),
+            => new RelayCommandLocal(obj => SelectGeometry3DFromElements(GetElementsOfSelectedIfcClass()),
                                 obj => obj is IIfcElement);
 
         public ICommand SelectByIfcTypeCommand
-            => new RelayCommand(obj => SelectGeometry3DFromElements(GetElementsOfSelectedIfcType()),
+            => new RelayCommandLocal(obj => SelectGeometry3DFromElements(GetElementsOfSelectedIfcType()),
                                 obj => obj is IIfcElement);
 
         public ICommand SelectByPerformanceGroupCommand
-            => new RelayCommand(obj => SelectGeometry3DFromElements(GetElementsWithSamePGNumber(DrawingControl.SelectedEntity)),
+            => new RelayCommandLocal(obj => SelectGeometry3DFromElements(GetElementsWithSamePGNumber(DrawingControl.SelectedEntity)),
                                 obj => true);
 
         public ICommand SelectCurtainWallCommand
-            => new RelayCommand(obj => SelectGeometry3DFromElements(DrawingControl.SelectedEntity.GetCurtainWallFromPlate()),
+            => new RelayCommandLocal(obj => SelectGeometry3DFromElements(DrawingControl.SelectedEntity.GetCurtainWallFromPlate()),
                                 obj => true);
 
         public ICommand SelectElementsInSelectedStoreyCommand
-            => new RelayCommand(obj => SelectGeometry3DFromElements(GetElementsInSelectedStorey()),
+            => new RelayCommandLocal(obj => SelectGeometry3DFromElements(GetElementsInSelectedStorey()),
                                 obj => true);
         
 
         
 
         public ICommand AddStructuralAnalysisModelCommand
-            => new RelayCommand(obj => AddStructuralAnalysisModel(),
+            => new RelayCommandLocal(obj => AddStructuralAnalysisModel(),
                                 obj => obj is IfcStore);
 
         public ICommand DisplayStructuralAnalysisNodeTagsCommand
-            => new RelayCommand(obj => DisplayStructuralAnalysisNodeTags(),
+            => new RelayCommandLocal(obj => DisplayStructuralAnalysisNodeTags(),
                                 obj => obj is StructuralAnalysisModel);
 
         public ICommand HideStructuralAnalysisCommand
-            => new RelayCommand(obj => HideStructuralAnalysisModel(),
+            => new RelayCommandLocal(obj => HideStructuralAnalysisModel(),
                                 obj => obj is true);
 
         public ICommand DisplayPerformanceGroupTags3DCommand
-            => new RelayCommand(obj => DisplayPerformanceGroupTags3D(),
+            => new RelayCommandLocal(obj => DisplayPerformanceGroupTags3D(),
                                 obj => BuildingComponents is not null);
 
         public ICommand DisplayPerformanceGroupTags3DHorizontalCommand
-            => new RelayCommand(obj => DisplayPerformanceGroupTags3D(true),
+            => new RelayCommandLocal(obj => DisplayPerformanceGroupTags3D(true),
                                 obj => BuildingComponents is not null);
 
         public ICommand ClearOverlaysCommand
-            => new RelayCommand(obj => ClearOverlays(),
+            => new RelayCommandLocal(obj => ClearOverlays(),
                                 obj => obj is true);
 
         public ICommand AddCuttingPlaneCommand
-            => new RelayCommand(obj => AddCuttingPlane(),
+            => new RelayCommandLocal(obj => AddCuttingPlane(),
                                 obj => obj is not null);
 
         public ICommand ComputeDistanceFromAnalysisNodesCommand
-            => new RelayCommand(obj => ComputeDistanceFromNodes(),
+            => new RelayCommandLocal(obj => ComputeDistanceFromNodes(),
                                 obj => obj is StructuralAnalysisResults);
 
         public ICommand AssignCommonPGNumberCommand
-            => new RelayCommand(obj => AssignCommonPGNumber(),
+            => new RelayCommandLocal(obj => AssignCommonPGNumber(),
                                 obj => obj is IEnumerable<InventoryItem>);
 
         public ICommand AssignPerformanceGroupFromPerformanceZoneCommand
-            => new RelayCommand(obj => AssignPerformanceGroupsFromPerformanceZones(),
+            => new RelayCommandLocal(obj => AssignPerformanceGroupsFromPerformanceZones(),
                                 obj => true);
 
         public ICommand WritePerformanceGroupsToFileCommand
-            => new RelayCommand(obj => PactInputGen.WritePerformanceGroupsToPactFile(PerformanceGroups, PactBaseInputFile),
+            => new RelayCommandLocal(obj => PactInputGen.WritePerformanceGroupsToPactFile(PerformanceGroups, PactBaseInputFile),
                                 obj => obj is not null && PerformanceGroups.Count > 0);
 
         public ICommand WriteEdpArraysToFileCommand
-            => new RelayCommand(obj => PactInputGen.WriteEdpArraysToPactFile(EdpArrays, PactBaseInputFile),
+            => new RelayCommandLocal(obj => PactInputGen.WriteEdpArraysToPactFile(EdpArrays, PactBaseInputFile),
                                 obj => obj is not null && EdpArrays.Count > 0);
 
         public ICommand WriteToPactInputFileCommand
-            => new RelayCommand(obj => PactInputGen.WriteToPactFile(PerformanceGroups.Where(pg => pg.EdpGroupName != "None"), EdpArrays, PactBaseInputFile),
+            => new RelayCommandLocal(obj => PactInputGen.WriteToPactFile(PerformanceGroups.Where(pg => pg.EdpGroupName != "None"), EdpArrays, PactBaseInputFile),
                                 obj => obj is not null && EdpArrays.Count > 0);
 
         
         public ICommand LoadModelCommand
-            => new RelayCommand(obj => LoadModel(), obj => true);
+            => new RelayCommandLocal(obj => LoadModel(), obj => true);
         public ICommand LoadPactInputXmlCommand
-            => new RelayCommand(obj => LoadFileInput(InputFileType.PactBaseXml), obj => true);
+            => new RelayCommandLocal(obj => LoadFileInput(InputFileType.PactBaseXml), obj => true);
         public ICommand LoadStructuralAnalysisNodesCommand
-            => new RelayCommand(obj => LoadFileInput(InputFileType.StructuralAnalysisNodes), obj => true);
+            => new RelayCommandLocal(obj => LoadFileInput(InputFileType.StructuralAnalysisNodes), obj => true);
         public ICommand LoadStructuralAnalysisElementsCommand
-            => new RelayCommand(obj => LoadFileInput(InputFileType.StructuralAnalysisElements), obj => true);
+            => new RelayCommandLocal(obj => LoadFileInput(InputFileType.StructuralAnalysisElements), obj => true);
         public ICommand LoadStructuralAnalysisResultsNodesCommand
-            => new RelayCommand(obj => LoadFileInput(InputFileType.StructuralAnalysisResultsNodes), obj => true);
+            => new RelayCommandLocal(obj => LoadFileInput(InputFileType.StructuralAnalysisResultsNodes), obj => true);
         public ICommand LoadStructuralAnalysisResultsDriftsCommand
-            => new RelayCommand(obj => LoadFileInput(InputFileType.StructuralAnalysisResultsDrifts), obj => true);
+            => new RelayCommandLocal(obj => LoadFileInput(InputFileType.StructuralAnalysisResultsDrifts), obj => true);
 
         public InventoryGridSelectionToVMSelectionCommand DataGridSelectionToVMCommand => new(this);
         public SaveInventoryToCsvCommand SaveInventoryToCsvCommand => new(this);
         
         public ICommand LoadStructuralAnalysisResultsCommand
-            => new RelayCommand(obj => LoadStructuralAnalysisResults(), obj => obj is StructuralAnalysisModel);
+            => new RelayCommandLocal(obj => LoadStructuralAnalysisResults(), obj => obj is StructuralAnalysisModel);
 
         public ICommand CreatePerformanceGroupsCommand
-            => new RelayCommand(obj => CreatePerformanceGroups(), obj => GroupedBuildingComponents.Count > 0);
+            => new RelayCommandLocal(obj => CreatePerformanceGroups(), obj => GroupedBuildingComponents.Count > 0);
 
         public ICommand CreateEDPArraysCommand
-            => new RelayCommand(obj => CreateEdpArrays(), obj => GroupedBuildingComponents.Count > 0);
+            => new RelayCommandLocal(obj => CreateEdpArrays(), obj => GroupedBuildingComponents.Count > 0);
 
         public ICommand ModifyFragilitiesCommand
-            => new RelayCommand(obj => ModifyFragilities(), obj => true);
+            => new RelayCommandLocal(obj => ModifyFragilities(), obj => true);
 
         public ICommand ComputeAnalysisMeanPgResultsCommand
-            => new RelayCommand(obj => ComputeAnalysisMeanPgResults(), obj => obj is not null);
+            => new RelayCommandLocal(obj => ComputeAnalysisMeanPgResults(), obj => obj is not null);
 
         public ICommand ComputeTimeBasedPgResultsCommand
-            => new RelayCommand(obj => ComputeTimeBasedPgResults(), obj => obj is not null);
+            => new RelayCommandLocal(obj => ComputeTimeBasedPgResults(), obj => obj is not null);
 
         public ICommand GroupPgResultObjectsCommand
-            => new RelayCommand(obj => GroupPgResultObjects(), obj => !ResultsAreAggregated);
-        
+            => new RelayCommandLocal(obj => GroupPgResultObjects(), obj => !ResultsAreAggregated);
 
+        
         public ICommand GetPactXmlResultsMatrixCommand
-            => new RelayCommand(async obj => await LoadPactXmlResultsMatrixAsync(new Progress<int>(e => PactResultProgress = e), PactFileType.BimAnalysis),
+            => new RelayCommandLocal(async obj => await LoadPactXmlResultsMatrixAsync(new Progress<int>(e => PactResultProgress = e), PactFileType.BimAnalysis),
                                 obj => true);
         public ICommand GetPactXmlResultsMatrixStandardCommand
-            => new RelayCommand(async obj => await LoadPactXmlResultsMatrixAsync(new Progress<int>(e => PactResultProgress = e), PactFileType.Standard),
+            => new RelayCommandLocal(async obj => await LoadPactXmlResultsMatrixAsync(new Progress<int>(e => PactResultProgress = e), PactFileType.Standard),
                                 obj => true);
 
         public ICommand ColourEntitiesCommand
-            => new RelayCommand(obj => ColourEntitiesByState(), obj => true);
+            => new RelayCommandLocal(obj => ColourEntitiesByState(), obj => true);
 
         public ICommand ColourEntitiesByCommand
-            => new RelayCommand(obj => ColourEntitiesBy(), obj => true);
+            => new RelayCommandLocal(obj => ColourEntitiesBy(), obj => true);
 
         public ICommand ReColourByCommand
-            => new RelayCommand(obj => ReColour(), obj => true);
+            => new RelayCommandLocal(obj => ReColour(), obj => true);
 
         public ICommand ReColourReDoCategoriesCommand
-            => new RelayCommand(obj => ReColour(true), obj => true);
+            => new RelayCommandLocal(obj => ReColour(true), obj => true);
 
         public ICommand ColourEntitiesByPerformanceGroupCommand
-            => new RelayCommand(obj => ColourEntitiesByPerformanceGroup(), obj => true);
+            => new RelayCommandLocal(obj => ColourEntitiesByPerformanceGroup(), obj => true);
 
         public ICommand LaunchTestingChainCommand
-            => new RelayCommand(obj => TestingChain(), obj => true);
+            => new RelayCommandLocal(obj => TestingChain(), obj => true);
 
         public ICommand CreateNewInventoryCommand
-            => new RelayCommand(obj => CreateNewInventory(), obj => true);
+            => new RelayCommandLocal(obj => CreateNewInventory(), obj => true);
 
         public ICommand LoadSavedInventoryCommand
-            => new RelayCommand(obj => LoadInventoryFromStorage(), obj => true);
+            => new RelayCommandLocal(obj => LoadInventoryFromStorage(), obj => true);
 
         public ICommand LoadSavedInventory2Command
-            => new RelayCommand(obj => LoadInventoryFromStorage(InventoryStorageVersion.VersionTwo), obj => true);
+            => new RelayCommandLocal(obj => LoadInventoryFromStorage(InventoryStorageVersion.VersionTwo), obj => true);
 
         public ICommand LoadThisSavedInventoryCommand
-            => new RelayCommand(async obj => await LoadInventoryFromStorage(SelectedMasterInventoryInventory!.StorageDbFile!), obj => SelectedMasterInventoryInventory is not null);
+            => new RelayCommandLocal(async obj => await LoadInventoryFromStorage(SelectedMasterInventoryInventory!.StorageDbFile!), obj => SelectedMasterInventoryInventory is not null);
 
         public ICommand LoadThisSavedInventory2Command
-            => new RelayCommand(async obj => await LoadInventoryFromStorage(SelectedMasterInventoryInventory!.StorageDbFile!, InventoryStorageVersion.VersionTwo), obj => SelectedMasterInventoryInventory is not null);
+            => new RelayCommandLocal(async obj => await LoadInventoryFromStorage(SelectedMasterInventoryInventory!.StorageDbFile!, InventoryStorageVersion.VersionTwo), obj => SelectedMasterInventoryInventory is not null);
 
         public ICommand RenamePerformanceGroupsCommand
-            => new RelayCommand(obj => RenamePerformanceGroups(), obj => true);
+            => new RelayCommandLocal(obj => RenamePerformanceGroups(), obj => true);
 
         public ICommand SaveInventoryChangesCommand
-            => new RelayCommand(obj => SaveInventoryChanges(), obj => obj is IEnumerable<InventoryItem>);
+            => new RelayCommandLocal(obj => SaveInventoryChanges(), obj => obj is IEnumerable<InventoryItem>);
 
         public ICommand SaveInventory2ChangesCommand
-            => new RelayCommand(obj => SaveInventoryChanges(2), obj => obj is IEnumerable<InventoryItem>);
+            => new RelayCommandLocal(obj => SaveInventoryChanges(2), obj => obj is IEnumerable<InventoryItem>);
 
         public ICommand SaveThisInventoryChangesCommand
-            => new RelayCommand(obj => SaveInventoryChanges(SelectedMasterInventoryInventory!), obj => SelectedMasterInventoryInventory is not null);
+            => new RelayCommandLocal(obj => SaveInventoryChanges(SelectedMasterInventoryInventory!), obj => SelectedMasterInventoryInventory is not null);
 
         public ICommand SaveThisInventory2ChangesCommand
-            => new RelayCommand(obj => SaveInventoryChanges(SelectedMasterInventoryInventory!, 2), obj => SelectedMasterInventoryInventory is not null);
+            => new RelayCommandLocal(obj => SaveInventoryChanges(SelectedMasterInventoryInventory!, 2), obj => SelectedMasterInventoryInventory is not null);
 
         public ICommand SaveInventoryAsCommand
-            => new RelayCommand(obj => SaveInventoryAs(), obj => obj is IEnumerable<InventoryItem>);
+            => new RelayCommandLocal(obj => SaveInventoryAs(), obj => obj is IEnumerable<InventoryItem>);
 
         public ICommand SaveInventory2AsCommand
-            => new RelayCommand(obj => SaveInventoryAs(2), obj => obj is IEnumerable<InventoryItem>);
+            => new RelayCommandLocal(obj => SaveInventoryAs(2), obj => obj is IEnumerable<InventoryItem>);
 
         public ICommand RestoreViewCommand
-            => new RelayCommand(obj => RestoreDrawingView(),
+            => new RelayCommandLocal(obj => RestoreDrawingView(),
                                 obj => obj is DrawingControl3D);
         public ICommand OpenAssignPGNumberWindowCommand
-            => new RelayCommand(obj => OpenAssignCustomPGNumberWindow(),
+            => new RelayCommandLocal(obj => OpenAssignCustomPGNumberWindow(),
                                 obj => true);
 
         public ICommand CreatePerformanceZoneCommand
-            => new RelayCommand(obj => CreatePerformanceZone(),
+            => new RelayCommandLocal(obj => CreatePerformanceZone(),
                                 obj => true);
 
         public ICommand GetPerformanceZoneFromDrawingCommand
-            => new RelayCommand(obj => GetZoneFromDrawing(),
+            => new RelayCommandLocal(obj => GetZoneFromDrawing(),
                                 obj => true);
 
         public ICommand DrawPerformanceZoneCommand
-            => new RelayCommand(obj => Draw3DRectangle(),
+            => new RelayCommandLocal(obj => Draw3DRectangle(),
                                 obj => obj is PerformanceZone);
 
         public ICommand CreateNewMasterInventoryCommand
-            => new RelayCommand(obj => CreateMasterInventory(),
+            => new RelayCommandLocal(obj => CreateMasterInventory(),
                                 obj => true);
 
         public ICommand CreateNewMasterInventoryFromInventoriesCommand
-            => new RelayCommand(async obj => await CreateMasterInventoryFromInventories(),
+            => new RelayCommandLocal(async obj => await CreateMasterInventoryFromInventories(),
                                 obj => true);
 
         public ICommand CreateNewMasterInventoryFromInventories2Command
-            => new RelayCommand(async obj => await CreateMasterInventoryFromInventories(InventoryStorageVersion.VersionTwo),
+            => new RelayCommandLocal(async obj => await CreateMasterInventoryFromInventories(InventoryStorageVersion.VersionTwo),
                                 obj => true);
 
         public ICommand AddCurrentInventoryToMasterCommand
-            => new RelayCommand(obj =>  AddCurrentInventoryToMaster(),
+            => new RelayCommandLocal(obj =>  AddCurrentInventoryToMaster(),
                                 obj => true);
 
         public ICommand SubstituteConsolidatedMasterComponents
-            => new RelayCommand(obj => SubstituteConsolidateMasterComponents(),
+            => new RelayCommandLocal(obj => SubstituteConsolidateMasterComponents(),
                                 obj => obj is MasterInventory);
 
         public ICommand AssignStoreyNumberFromItemZcgCommand
-            => new RelayCommand(obj => AssignStoreyNumberFromItemZcg(),
+            => new RelayCommandLocal(obj => AssignStoreyNumberFromItemZcg(),
                                 obj => obj is Inventory inv && inv.BuildingComponents is not null);
 
 
@@ -1941,7 +1941,7 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        private void UpdateAnalysisLossStatistics(Dictionary<int, List<IPerformanceGroupResult>> pgsAndRealizationResults)
+        private void UpdateAnalysisLossStatistics(Dictionary<int, IPerformanceGroupResult[]> pgsAndRealizationResults)
         {
             if (SelectedAnalysisRun is not null)
             {
@@ -2082,7 +2082,7 @@ namespace InventoryCreator.ViewModel
             {
                 if (PactSelectedAnalysisRunAllRealizationsResults is not null)
                 {
-                    PactSelectedAnalysisRunAllRealizationsResults.TryGetValue(SelectedRealizationNumber, out List<IPerformanceGroupResult>? pgResults);
+                    PactSelectedAnalysisRunAllRealizationsResults.TryGetValue(SelectedRealizationNumber, out IPerformanceGroupResult[]? pgResults);
                     if (pgResults is not null)
                     {
                         SelectedAnalysisPgResults.Clear();
@@ -2899,7 +2899,7 @@ namespace InventoryCreator.ViewModel
             if (resultFile is not null)
             {
                 PactResultsFilePath = resultFile;
-                //await Task.Yield();//It seems to help with the progress bar
+                await Task.Yield();//It seems to help with the progress bar
                 Stopwatch timer = new();
                 timer.Start();
                 PactResultMatrix = await GetPactXmlResultsMatrixAsync(resultFile, progress, pactFileType);
@@ -2907,7 +2907,8 @@ namespace InventoryCreator.ViewModel
                 ComputationTime = (timer.ElapsedMilliseconds / 1000).ToString();
             }
         }
-
+        
+        
         public static async Task<PactResultMatrix> GetPactXmlResultsMatrixAsync(string resultFile, IProgress<int> progress, PactFileType pactFileType)
         {
             return await Task.Run(() => PactResultMatrix.ReadResultsFromXmlFile(resultFile, progress, pactFileType));

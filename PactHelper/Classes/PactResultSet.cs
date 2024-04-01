@@ -161,28 +161,27 @@ namespace PactHelper.Classes
         public double ReplacementCost { get; set; }
         public double MaxMafe { get; set; }
         public double MinMafe { get; set; }
-        public Dictionary<string, int> PerformanceGroupIdIndexes { get; set; } = new();
-        public Dictionary<string, string> PerformanceGroupFragilityIds { get; set; } = new();
-        public Dictionary<string, (int Storey, int Dir)> PerformanceGroupStoreyDirection { get; set; } = new();
-        public Dictionary<string, float> PerformanceGroupQuantities { get; set; } = new();
-        public Dictionary<AnalysisRunResult, DamageState[,]> DamageStates { get; set; } = new();
-        public Dictionary<AnalysisRunResult, float[,]> RepairCosts { get; set; } = new();
+        public Dictionary<string, int> PerformanceGroupIdIndexes { get; set; } = [];
+        public Dictionary<string, string> PerformanceGroupFragilityIds { get; set; } = [];
+        public Dictionary<string, (int Storey, int Dir)> PerformanceGroupStoreyDirection { get; set; } = [];
+        public Dictionary<string, float> PerformanceGroupQuantities { get; set; } = [];
+        public Dictionary<AnalysisRunResult, DamageState[,]> DamageStates { get; set; } = [];
+        public Dictionary<AnalysisRunResult, float[,]> RepairCosts { get; set; } = [];
         public static PerformanceGroupResultMatrix ReadFromXmlFile(string filePath, IProgress<int> progress, PactFileType pactFileType)
         {
             progress.Report(0);
-            //progress(0);
             double dateMultiplier = 1.0;
             double regionMultiplier = 1.0;
             double replacementCost;
             double startMAFE;
             double endMAFE;
-            Dictionary<string, int> pgIdIndexes = new();
-            Dictionary<string, string> pgFragilities = new();
-            Dictionary<string, (int,int)> pgStoreyDirection = new();
-            Dictionary<string, float> pgQuantities = new();
-            Dictionary<AnalysisRunResult, DamageState[,]> damageStates = new();
-            Dictionary<AnalysisRunResult, float[,]> repairCosts = new();
-            List<AnalysisRunResult> analysisResults = new();
+            Dictionary<string, int> pgIdIndexes = [];
+            Dictionary<string, string> pgFragilities = [];
+            Dictionary<string, (int,int)> pgStoreyDirection = [];
+            Dictionary<string, float> pgQuantities = [];
+            Dictionary<AnalysisRunResult, DamageState[,]> damageStates = [];
+            Dictionary<AnalysisRunResult, float[,]> repairCosts = [];
+            List<AnalysisRunResult> analysisResults = [];
             int totalRecordNum;
             int recordCount;
             int recordCountUpdate;
@@ -420,8 +419,8 @@ namespace PactHelper.Classes
 
     public enum DamageState : sbyte
     {
-        Unknown = -1,
         NoDamage = -2,
+        Unknown = -1,        
         DS1 = 1,
         DS2 = 2,
         DS3 = 3,

@@ -897,19 +897,24 @@
                                                     Width="80"/>
                                             <Button Content="Load Xml (Std)"
                                                     Command="{Binding GetPactXmlResultsMatrixStandardCommand}"
-                                                    Background="Orange"
+                                                    Background="#954A1B"
                                                     Width="80"/>
-                                            <Button Content="Legend On"
-                                                    Click="ShowLegend"
-                                                    Background="Purple"/>
-                                            <Button Content="Legend Off"
-                                                    Click="HideLegend"
-                                                    Background="#E190E1"/>
+                                            
                                             <ProgressBar Value="{Binding PactResultProgress, Mode=OneWay}"
                                                          MaxHeight="10"
                                                          Minimum="0"
                                                          Maximum="100"
-                                                         Width="120"/>
+                                                         Width="120"
+                                                         Margin="2"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Label Content="Legend"/>
+                                                <Button Content="On"
+                                                        Click="ShowLegend"
+                                                        Background="Green" Margin="5 5 0 5"/>
+                                                <Button Content="Off"
+                                                        Click="HideLegend"
+                                                        Background="Red" Margin="0 5 5 5"/>
+                                            </StackPanel>
                                         </StackPanel>
 
                                         <StackPanel Grid.Row="1" Grid.Column="0"
@@ -1279,11 +1284,11 @@
                                   BorderThickness="1">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal">
-                                    <Button Content="Load PACT XML results file"
+                                    <Button Content="Load PACT XML"
                                             Command="{Binding GetPactXmlResultsMatrixCommand}"/>
                                     <Button Content="Load PACT XML (Std)"
                                             Command="{Binding GetPactXmlResultsMatrixStandardCommand}"
-                                            Background="Red"/>
+                                            Background="#954A1B"/>
                                     <ProgressBar Value="{Binding PactResultProgress, Mode=OneWay}"
                                                  MaxHeight="10"
                                                  Minimum="0"

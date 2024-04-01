@@ -77,13 +77,13 @@ namespace InventoryCreator.ViewModel
         #region Commands
 
         public ICommand CreateNewProjectCommand
-            => new RelayCommand(obj => CreateNewProject(), obj => true);
+            => new RelayCommandLocal(obj => CreateNewProject(), obj => true);
 
         public ICommand CreateNewInventoryFromIfcCommand
-            => new RelayCommand(obj => CreateNewInventoryFromIfc(), obj => true);
+            => new RelayCommandLocal(obj => CreateNewInventoryFromIfc(), obj => true);
 
         public ICommand GetNewInventoryFromIfcCommand
-            => new RelayCommand(obj => GetInventoryFromIfc(), obj => obj is Inventory); //change to obj => obj is Inventory
+            => new RelayCommandLocal(obj => GetInventoryFromIfc(), obj => obj is Inventory); //change to obj => obj is Inventory
         #endregion
 
         #region Methods

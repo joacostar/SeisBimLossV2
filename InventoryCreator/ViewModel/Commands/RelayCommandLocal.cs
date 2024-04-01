@@ -7,7 +7,7 @@ using System.Windows.Input;
 
 namespace InventoryCreator.ViewModel.Commands
 {
-    public class RelayCommand : ICommand
+    public class RelayCommandLocal : ICommand
     {
         readonly Action<object?> _execute;
         readonly Func<object?, bool> _canExecute;
@@ -18,7 +18,7 @@ namespace InventoryCreator.ViewModel.Commands
             remove { CommandManager.RequerySuggested -= value; }
         }
 
-        public RelayCommand(Action<object?> execute, Func<object?, bool> canExecute)
+        public RelayCommandLocal(Action<object?> execute, Func<object?, bool> canExecute)
         {
             _execute = execute;
             _canExecute = canExecute;
