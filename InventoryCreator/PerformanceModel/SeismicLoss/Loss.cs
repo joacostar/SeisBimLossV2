@@ -4,12 +4,12 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
 {
     public interface ILossQuantity
     {
-        double Value { get; set; }
+        double Value { get; init; }
     }
 
-    public record struct LossMetric : IComparable, ILossQuantity
+    public readonly record struct LossMetric : IComparable, ILossQuantity
     {
-        public double Value { get; set; }
+        public double Value { get; init; }
         public LossMetric(double Value)
         {
             this.Value = Value;
@@ -35,9 +35,9 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
         public override readonly string ToString() => Value.ToString();
     }
 
-    public record struct RelativeFrequency : ILossQuantity
+    public readonly record struct RelativeFrequency : ILossQuantity
     {
-        public double Value { get; set; }
+        public double Value { get; init; }
         public RelativeFrequency(double Value)
         {
             this.Value = Value < 0 ? 0.0 : Value;
@@ -50,9 +50,9 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
         public static RelativeFrequency operator -(RelativeFrequency r1, RelativeFrequency r2) => new(r1.Value - r2.Value);
     }
 
-    public record struct CumulativeFrequency : ILossQuantity
+    public readonly record struct CumulativeFrequency : ILossQuantity
     {
-        public double Value { get; set; }
+        public double Value { get; init; }
         public CumulativeFrequency(double Value)
         {
             this.Value = Value < 0 ? 0.0 : Value;
@@ -65,9 +65,9 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
         public static CumulativeFrequency operator -(CumulativeFrequency r1, CumulativeFrequency r2) => new(r1.Value - r2.Value);
     }
 
-    public record struct AnnualFrequency : ILossQuantity
+    public readonly record struct AnnualFrequency : ILossQuantity
     {
-        public double Value { get; set; }
+        public double Value { get; init; }
         public AnnualFrequency(double Value)
         {
             this.Value = Value;
