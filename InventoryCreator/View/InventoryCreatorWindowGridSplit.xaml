@@ -771,7 +771,6 @@
                                                  Position="Left"
                                                  Background="#F7F4F4"
                                                  Opacity="0.75"
-                                                 Height="150"
                                                  MinWidth="100"
                                                  MaxWidth="170"
                                                  Visibility="Collapsed"/>
@@ -892,20 +891,20 @@
                                             <ColumnDefinition Width="2*"/>
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Orientation="Horizontal">
-                                            <Button Content="Load Xml"
+                                            <!--<Button Content="Load Xml"
                                                     Command="{Binding GetPactXmlResultsMatrixCommand}"
+                                                    Width="80"/>-->
+                                            <Button Content="Load Xml"
+                                                    Click="LoadPactXmlResults"
                                                     Width="80"/>
-                                            <Button Content="Load Xml (Std)"
+                                            <!--<Button Content="Load Xml (Std)"
                                                     Command="{Binding GetPactXmlResultsMatrixStandardCommand}"
                                                     Background="#954A1B"
+                                                    Width="80"/>-->
+                                            <Button Content="Load Xml (Std)"
+                                                    Click="LoadPactXmlResultsStd"
+                                                    Background="#954A1B"
                                                     Width="80"/>
-                                            
-                                            <ProgressBar Value="{Binding PactResultProgress, Mode=OneWay}"
-                                                         MaxHeight="10"
-                                                         Minimum="0"
-                                                         Maximum="100"
-                                                         Width="120"
-                                                         Margin="2"/>
                                             <StackPanel Orientation="Horizontal">
                                                 <Label Content="Legend"/>
                                                 <Button Content="On"
@@ -915,6 +914,13 @@
                                                         Click="HideLegend"
                                                         Background="Red" Margin="0 5 5 5"/>
                                             </StackPanel>
+                                            <ProgressBar x:Name="loadPactResultsProgressBar"
+                                                         MaxHeight="10"
+                                                         Minimum="0"
+                                                         Maximum="100"
+                                                         Width="120"
+                                                         Margin="2"
+                                                         Visibility="Hidden"/>
                                         </StackPanel>
 
                                         <StackPanel Grid.Row="1" Grid.Column="0"
@@ -1284,16 +1290,23 @@
                                   BorderThickness="1">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal">
-                                    <Button Content="Load PACT XML"
+                                    <!--<Button Content="Load PACT XML"
                                             Command="{Binding GetPactXmlResultsMatrixCommand}"/>
                                     <Button Content="Load PACT XML (Std)"
                                             Command="{Binding GetPactXmlResultsMatrixStandardCommand}"
+                                            Background="#954A1B"/>-->
+                                    <Button Content="Load PACT XML"
+                                            Click="LoadPactXmlResults"/>
+                                    <Button Content="Load PACT XML (Std)"
+                                            Click="LoadPactXmlResultsStd"
                                             Background="#954A1B"/>
-                                    <ProgressBar Value="{Binding PactResultProgress, Mode=OneWay}"
+                                    <ProgressBar x:Name="loadPactResultsTabProgressBar"
                                                  MaxHeight="10"
                                                  Minimum="0"
                                                  Maximum="100"
-                                                 Width="120"/>
+                                                 Width="120"
+                                                 Margin="5"
+                                                 Visibility="Collapsed"/>
                                     <TextBlock Text="{Binding PactResultsFilePath}"
                                                VerticalAlignment="Center"/>
                                 </StackPanel>

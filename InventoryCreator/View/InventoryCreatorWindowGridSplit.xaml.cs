@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -332,6 +333,37 @@ namespace InventoryCreator.View
             {
                 colorCategoriesLegend.Visibility = Visibility.Hidden;
             }
+        }
+
+        private async Task LoadPactXmlResults(PactFileType pactFileType)
+        {
+            loadPactResultsProgressBar.Visibility = Visibility.Visible;
+            loadPactResultsTabProgressBar.Visibility = Visibility.Visible;
+
+            Progress<int> progress = new(e
+                => Dispatcher.CurrentDispatcher.Invoke(() =>
+                {
+                    loadPactResultsProgressBar.Value = e;
+                    loadPactResultsTabProgressBar.Value = e;
+                }));
+
+            await InventoryCreatorVM.LoadPactXmlResultsMatrixAsync(progress, pactFileType);
+
+            if (loadPactResultsProgressBar.Value == 100)
+            {
+                loadPactResultsProgressBar.Visibility = Visibility.Hidden;
+                loadPactResultsTabProgressBar.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private async void LoadPactXmlResults(object sender, RoutedEventArgs e)
+        {
+            await LoadPactXmlResults(PactFileType.BimAnalysis);
+        }
+
+        private async void LoadPactXmlResultsStd(object sender, RoutedEventArgs e)
+        {
+            await LoadPactXmlResults(PactFileType.Standard);
         }
     }
 }
