@@ -980,7 +980,7 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        public Dictionary<AnalysisRunResult, AnnualFrequency> MafeIntervals { get; set; } = [];
+        public Dictionary<AnalysisRunResult, AnnualFrequencyInterval> MafeIntervals { get; set; } = [];
 
         //public LossRangeCdf SelectedAnalysisLossCdfs { get; set; }
 
@@ -1685,7 +1685,7 @@ namespace InventoryCreator.ViewModel
                 PactResultMatrix.AddMafeIntervalsToAnalysisRunResult();
                 foreach (var analysis in PactResultMatrix.AnalysisSeries)
                 {
-                    AnnualFrequency deltaLambda = new(analysis.MafeInterval);
+                    AnnualFrequencyInterval deltaLambda = new(analysis.MafeInterval);
                     MafeIntervals.Add(analysis, deltaLambda);
                 }
             }

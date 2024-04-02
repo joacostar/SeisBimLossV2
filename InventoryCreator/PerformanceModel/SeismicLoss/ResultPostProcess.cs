@@ -226,7 +226,7 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
                 foreach (AnalysisRunResult analysis in pactResultMatrix.AnalysisSeries)
                 {
                     var pgResultsDict = meanResults[analysis];
-                    AnnualFrequency mafeInterval = analysisMafe[analysis];
+                    AnnualFrequencyInterval mafeInterval = analysisMafe[analysis];
                     eal += pgResultsDict[pg].RepairCost * mafeInterval.Value;
                 }
                 pgEal.Add(pg, eal);
@@ -304,7 +304,7 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
         public static LossRangeMafes ComputeLossMafe(
             Dictionary<AnalysisRunResult, Dictionary<int, IPerformanceGroupResult[]>> analysisRuns,
             double adjustmentFactor,
-            Dictionary<AnalysisRunResult, AnnualFrequency> mafeIntervals,
+            Dictionary<AnalysisRunResult, AnnualFrequencyInterval> mafeIntervals,
             int numBins,
             double r,
             LossMetric normalizingConstant)
@@ -335,7 +335,7 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
                     realizationRepairCosts = realizationRepairCosts.Select(c => c / normalizingConstant).ToArray();
                 }
                 lossCdf = realizationRepairCosts.ComputeCdf(ranges);
-                mafeIntervals.TryGetValue(analysisRunResult.Key, out AnnualFrequency deltaMafe);
+                mafeIntervals.TryGetValue(analysisRunResult.Key, out AnnualFrequencyInterval deltaMafe);
                 lossMafe = lossCdf.ComputeLossMafe(deltaMafe);
                 lossMafes.Add(lossMafe);
             }
@@ -359,30 +359,30 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
             return lossMafesStacked;
         }
 
-        public static List<AnnualFrequency> ComputeMafeIntervals(List<AnnualFrequency> analysisMafe, AnnualFrequency startMafe, AnnualFrequency endMafe)
+        public static List<AnnualFrequencyInterval> ComputeMafeIntervals(List<AnnualFrequency> analysisMafe, AnnualFrequency startMafe, AnnualFrequency endMafe)
         {
-            List<AnnualFrequency> mafeIntervals = [];
+            List<AnnualFrequencyInterval> mafeIntervals = [];
 
-            AnnualFrequency dMafe = (analysisMafe[0] - analysisMafe[1]) * 0.5;
-            AnnualFrequency lastMidPoint = startMafe.GetMin(analysisMafe[0] + dMafe);
+            AnnualFrequency mafeStep = (analysisMafe[0] - analysisMafe[1]) * 0.5;
+            AnnualFrequency lastMidPoint = AnnualFrequency.GetMin(startMafe, analysisMafe[0] + mafeStep);
             AnnualFrequency nextMidPoint;
-            AnnualFrequency interval;
+            AnnualFrequencyInterval interval;
             for (int i = 0; i < analysisMafe.Count - 1; i++)
             {
                 nextMidPoint = (analysisMafe[i] + analysisMafe[i + 1]) * 0.5;
-                interval = new AnnualFrequency(Math.Abs((nextMidPoint - lastMidPoint).Value));
+                interval = new AnnualFrequencyInterval(nextMidPoint, lastMidPoint);
                 mafeIntervals.Add(interval);
                 lastMidPoint = nextMidPoint;
             }
-            dMafe = lastMidPoint - analysisMafe.Last();
-            nextMidPoint = endMafe.GetMax(analysisMafe.Last() - dMafe);
-            interval = new AnnualFrequency(Math.Abs((nextMidPoint - lastMidPoint).Value));
+            mafeStep = lastMidPoint - analysisMafe.Last();
+            nextMidPoint = AnnualFrequency.GetMax(endMafe, analysisMafe.Last() - mafeStep);
+            interval = new AnnualFrequencyInterval(nextMidPoint, lastMidPoint);
             mafeIntervals.Add(interval);
 
             return mafeIntervals;
         }
 
-        public static List<AnnualFrequency> ComputeMafeIntervals(this PactResultMatrix pactResultMatrix)
+        public static List<AnnualFrequencyInterval> ComputeMafeIntervals(this PactResultMatrix pactResultMatrix)
         {
             AnnualFrequency startMafe = new(pactResultMatrix!.PerformanceGroupResultMatrix.MaxMafe);
             AnnualFrequency endMafe = new(pactResultMatrix!.PerformanceGroupResultMatrix.MinMafe);
@@ -392,19 +392,19 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
             return ComputeMafeIntervals(analysisMafe, startMafe, endMafe);
         }
 
-        public static Dictionary<AnalysisRunResult, AnnualFrequency> ComputeMafeIntervalsDict(PactResultMatrix pactResultMatrix)
+        public static Dictionary<AnalysisRunResult, AnnualFrequencyInterval> ComputeMafeIntervalsDict(PactResultMatrix pactResultMatrix)
             => pactResultMatrix.AnalysisSeries.Zip(pactResultMatrix.ComputeMafeIntervals(), (a, i) => (a, i))
                                               .ToDictionary(t => t.a, t => t.i);
 
         public static T GetMostCommonValue<T>(this IEnumerable<IPerformanceGroupResult> results, Func<IPerformanceGroupResult, T> getProp)
-        {
-            return results.GroupBy(getProp).OrderByDescending(grp => grp.Count()).First().Key;
-        }
+            => results.GroupBy(getProp)
+                      .OrderByDescending(grp => grp.Count())
+                      .First()
+                      .Key;
 
         public static double ComputeMean(this IEnumerable<IPerformanceGroupResult> results, Func<IPerformanceGroupResult, double> getProp)
-        {
-            return results.Select(getProp).Sum() / results.Count();
-        }
+            => results.Select(getProp)
+                      .Sum() / results.Count();
 
         public static IEnumerable<IPerformanceGroupResult> GroupPgResultObjects(this IEnumerable<IPerformanceGroupResult> results, PgResultGroupCriterion criterion)
         {
