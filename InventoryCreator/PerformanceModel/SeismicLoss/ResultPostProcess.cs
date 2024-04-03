@@ -267,7 +267,7 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
         }
 
         public static LossStatistics ComputeRepairCostCdf(
-            AnalysisRunResult analysisRunResult,
+            this AnalysisRunResult analysisRunResult,
             Dictionary<int, IPerformanceGroupResult[]> realDict,
             double adjustmentFactor,
             double r,

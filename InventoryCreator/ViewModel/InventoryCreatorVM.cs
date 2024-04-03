@@ -1907,8 +1907,6 @@ namespace InventoryCreator.ViewModel
             {
                 _selectedAnalysisDamageStatesMatrix = PactResultMatrix.PerformanceGroupResultMatrix.DamageStates[SelectedAnalysisRun];
 
-                //PactPerformanceGroupsResults.TryGetValue(SelectedAnalysisRun,out Dictionary<int, List<IPerformanceGroupResult>>? pgsAndRealizationResults);
-
                 var pgsAndRealizationResults = PactPerformanceGroupsResults.GetValueOrDefault(SelectedAnalysisRun);
 
                 if (pgsAndRealizationResults is not null)
@@ -1945,8 +1943,7 @@ namespace InventoryCreator.ViewModel
         {
             if (SelectedAnalysisRun is not null)
             {
-                LossStatistics lossCdf = ResultPostProcess.ComputeRepairCostCdf(
-                    SelectedAnalysisRun,
+                LossStatistics lossCdf = SelectedAnalysisRun.ComputeRepairCostCdf(
                     pgsAndRealizationResults,
                     TimeRegionCostFactor,
                     GeometricRatio,
@@ -2069,7 +2066,8 @@ namespace InventoryCreator.ViewModel
             {
                 if (SelectedRealizationNumber != 0)
                 {
-                    int realIndex = RealizationNumber.ToList().FindIndex(n => n == SelectedRealizationNumber);
+                    int realIndex = RealizationNumber.ToList()
+                                                     .FindIndex(n => n == SelectedRealizationNumber);
                     SelectedAnalysisPerformanceGroupResult = SelectedAnalysisPgResults.ToDictionary(p => p.Id, p => p.DamageState);
                 }
             }
@@ -2086,10 +2084,12 @@ namespace InventoryCreator.ViewModel
                     if (pgResults is not null)
                     {
                         SelectedAnalysisPgResults.Clear();
+
                         foreach (IPerformanceGroupResult singlePgResult in pgResults)
                         {
                             SelectedAnalysisPgResults.Add(singlePgResult);
                         }
+
                         SelectedRealizationCollapsed = SelectedAnalysisRun.CollapseFailed[_selectedRealizationNumberIndex];
                         SelectedRealizationResDriftFailed = SelectedAnalysisRun.ResidualDriftFailed[_selectedRealizationNumberIndex];
                         ComputeTotalRepairCost();
@@ -2115,7 +2115,7 @@ namespace InventoryCreator.ViewModel
                     Dictionary<List<string>, double> aggregatedResultsDict = SelectedAnalysisPgResults.Cast<IPerformanceGroupResultGroup>()
                                                                                                       .ToDictionary(ipgr => ipgr.Ids, criteria);
 
-                    AnalysisStatsPerformanceGroupValue = new Dictionary<string, double>();
+                    AnalysisStatsPerformanceGroupValue = [];
 
                     foreach ((List<string> ids, double result) in aggregatedResultsDict)
                     {
@@ -2150,14 +2150,17 @@ namespace InventoryCreator.ViewModel
         {
             if (PactResultMatrix is not null && SelectedAnalysisRun is not null)
             {
-                var pgResults = ResultPostProcess.GetPactMeanAnalysisResultObjects(PactResultMatrix, SelectedAnalysisRun);
+                var pgResults = PactResultMatrix.GetPactMeanAnalysisResultObjects(SelectedAnalysisRun);
+
                 if (pgResults is not null)
                 {
                     SelectedAnalysisPgResults.Clear();
+
                     foreach (IPerformanceGroupResult real in pgResults)
                     {
                         SelectedAnalysisPgResults.Add(real);
                     }
+
                     SelectedRealizationCollapsed = false;
                     SelectedRealizationResDriftFailed = false;
                     ComputeTotalRepairCost();
@@ -2174,16 +2177,19 @@ namespace InventoryCreator.ViewModel
             {
                 if (!TimeBasedAnalysisPgResults.Any())
                 {
-                    var pgResults = ResultPostProcess.GetPactTimeBasedAnalysisResultsObjects(PactResultMatrix);
+                    var pgResults = PactResultMatrix.GetPactTimeBasedAnalysisResultsObjects();
+
                     if (pgResults is not null)
                     {
                         SelectedAnalysisPgResults.Clear();
                         TimeBasedAnalysisPgResults.Clear();
+
                         foreach (IPerformanceGroupResult real in pgResults)
                         {
                             SelectedAnalysisPgResults.Add(real);
                             TimeBasedAnalysisPgResults.Add(real);
                         }
+
                         SelectedRealizationCollapsed = false;
                         SelectedRealizationResDriftFailed = false;
                         ComputeTotalRepairCost();
@@ -2195,10 +2201,12 @@ namespace InventoryCreator.ViewModel
                 else
                 {
                     SelectedAnalysisPgResults.Clear();
+
                     foreach (IPerformanceGroupResult real in TimeBasedAnalysisPgResults)
                     {
                         SelectedAnalysisPgResults.Add(real);
                     }
+
                     ResultsAreAggregated = false;
                 }
             }
@@ -2206,12 +2214,15 @@ namespace InventoryCreator.ViewModel
 
         public void GroupPgResultObjects()
         {
-            var groupedResults = SelectedAnalysisPgResults.ToList().GroupPgResultObjects(SelectedPgResultGroupCriterion);
+            var groupedResults = SelectedAnalysisPgResults.ToList()
+                                                          .GroupPgResultObjects(SelectedPgResultGroupCriterion);
             SelectedAnalysisPgResults.Clear();
+
             foreach (var groupedResult in groupedResults)
             {
                 SelectedAnalysisPgResults.Add(groupedResult);
             }
+
             ResultsAreAggregated = true;
         }
 
@@ -2222,35 +2233,18 @@ namespace InventoryCreator.ViewModel
                 OpeningIfcProgressPercent = progress;
                 OpeningIfcProgressStatus = (string)status;
             });
-
         }
 
-        public async void ProgressReporting(int progress)
-        {
-            await Application.Current.Dispatcher.InvokeAsync(() =>
-            {
-                PactResultProgress = progress;
-            }, DispatcherPriority.Send);
-        }
 
-        public async void ProgressReporting2(int progress)
+        public async void ProgressReportingPactResults(int progress)
         {
             await Application.Current.Dispatcher.InvokeAsync(() => PactResultProgress = progress);
         }
 
         public async Task GetModelOverviewAsync()
         {
-            
             if (_filePath != null)
             {
-                //The instruction below is recommended by the Xbim Team for performance,
-                //but in here it caused the process to take longer, and for the Clinic MEP _model
-                //besides taking too long, it caused an error about different threads using the same object
-
-                //IfcStore.ModelProviderFactory.UseHeuristicModelProvider();
-                //XbimServices.Current.ConfigureServices(s => s.AddXbimToolkit(opt => opt.AddHeuristicModel()));
-
-
                 await Task.Run(() =>
                 {
                     var model = IfcStore.Open(_filePath, null, null, ProgressReporting);
