@@ -15,6 +15,15 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
         {
             this.Value = Value;
         }
+        public readonly bool IsNonZero() => Value != 0.0;
+        public readonly int CompareTo(object? other) //https://learn.microsoft.com/en-us/dotnet/api/system.icomparable?view=net-8.0
+            => other switch
+            {
+                null => 1, //Why?
+                LossMetric otherLoss => Value.CompareTo(otherLoss.Value),
+                _ => throw new ArgumentException("Object is not a LossMetric")
+            };
+        public override readonly string ToString() => Value.ToString();
         public static bool operator >(LossMetric r1, LossMetric r2) => r1.Value > r2.Value;
         public static bool operator <(LossMetric r1, LossMetric r2) => r1.Value < r2.Value;
         public static bool operator >=(LossMetric r1, LossMetric r2) => r1.Value >= r2.Value;
@@ -25,30 +34,28 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
         public static LossMetric operator /(LossMetric r1, int n) => new(r1.Value / n);
         public static LossMetric operator *(double d, LossMetric r1) => new(r1.Value * d);
         public static LossMetric operator /(double d, LossMetric r1) => new(r1.Value / d);
-        public readonly bool IsNonZero() => Value != 0.0;
-        public readonly int CompareTo(object? other) //https://learn.microsoft.com/en-us/dotnet/api/system.icomparable?view=net-8.0
-            => other switch
-            {
-                null => 1, //Why?
-                LossMetric otherLoss => Value.CompareTo(otherLoss.Value),
-                _ => throw new ArgumentException("Object is not a LossMetric")
-            };
-        public override readonly string ToString() => Value.ToString();
     }
 
     public readonly record struct RelativeFrequency : ILossQuantity
     {
         public double Value { get; init; }
-        public RelativeFrequency(double Value)
+        public RelativeFrequency(double value)
         {
-            this.Value = Value < 0 ? 0.0 : Value;
+            if (!IsValid(value))
+            {
+                throw new ArgumentException($"{value} is not a valid relative frequency");
+            }
+            Value = value;
         }
+        
         public static bool operator >(RelativeFrequency r1, RelativeFrequency r2) => r1.Value > r2.Value;
         public static bool operator <(RelativeFrequency r1, RelativeFrequency r2) => r1.Value < r2.Value;
         public static bool operator >=(RelativeFrequency r1, RelativeFrequency r2) => r1.Value >= r2.Value;
         public static bool operator <=(RelativeFrequency r1, RelativeFrequency r2) => r1.Value <= r2.Value;
         public static RelativeFrequency operator +(RelativeFrequency r1, RelativeFrequency r2) => new(r1.Value + r2.Value);
         public static RelativeFrequency operator -(RelativeFrequency r1, RelativeFrequency r2) => new(r1.Value - r2.Value);
+        public static bool IsValid(double value)
+            => value >= 0.0;
     }
 
     public readonly record struct CumulativeFrequency : ILossQuantity
@@ -109,7 +116,7 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
 
         public AnnualFrequencyInterval(AnnualFrequency l, AnnualFrequency r)
         {
-            this = new AnnualFrequencyInterval(l.Value - r.Value);
+            Value = Math.Abs(l.Value - r.Value);
         }
 
         public override string ToString() => $"{Value:F5}";
