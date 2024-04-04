@@ -252,13 +252,13 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
 
         public static LossMetric[] ComputeRealizationsTotalRepairCost(this AnalysisRunResult analysisRunResult, Dictionary<int, IPerformanceGroupResult[]> realDict, double adjustmentFactor)
         {
-            LossMetric[] realizationRepairCosts = realDict.Select(e => e.Value.Select(pg => pg.RepairCost).Sum() * adjustmentFactor)
+            LossMetric[] realizationRepairCosts = realDict.Select(e => e.Value.RepairCostSum(adjustmentFactor))
                                                           .Take(analysisRunResult.NumberOfRealizations)
                                                           .ToLossMetric();
 
             for (int i = 0; i < analysisRunResult.NumberOfRealizations; i++)
             {
-                if (analysisRunResult.TotalRepairCost[i] > 0)
+                if (analysisRunResult.TotalRepairCost[i] > 0) //Replace by Replacement Cost in cases where collapse was determined
                 {
                     realizationRepairCosts[i] = new(analysisRunResult.TotalRepairCost[i]);
                 }
@@ -290,6 +290,9 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
         }
 
         public static LossMetric Sum(this IEnumerable<LossMetric> losses) => new(losses.Select(l => l.Value).Sum());
+
+        public static double RepairCostSum(this IEnumerable<IPerformanceGroupResult> results, double adjustmentFactor)
+            => results.Select(pg => pg.RepairCost).Sum() * adjustmentFactor;
 
         /// <summary>
         /// Compute the mean annual rate of exceedance of repair cost.
