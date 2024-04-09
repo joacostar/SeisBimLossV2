@@ -1,6 +1,7 @@
 ﻿using InventoryCreator.PerformanceModel.SeismicLoss;
 using PactHelper.Classes;
 using System;
+using System.CodeDom.Compiler;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -414,20 +415,20 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
             Func<IPerformanceGroupResult, string> selector = criterion switch
             {
                 PgResultGroupCriterion.ByFragilityId => p => p.FragilityId,
-                PgResultGroupCriterion.ByFragilityIdAndDir => p => p.FragilityId + "_" + p.Direction,
-                PgResultGroupCriterion.ByFragilityIdAndStorey => p => p.FragilityId + "_" + p.AnalysisStorey,
-                PgResultGroupCriterion.ByFragilityIdAndDirAndStorey => p => p.FragilityId + "_" + p.Direction + "_" + p.AnalysisStorey,
+                PgResultGroupCriterion.ByFragilityIdAndDir => p => $"{p.FragilityId}_{p.Direction}",
+                PgResultGroupCriterion.ByFragilityIdAndStorey => p => $"{p.FragilityId}_{p.AnalysisStorey}",
+                PgResultGroupCriterion.ByFragilityIdAndDirAndStorey => p => $"{p.FragilityId}_{p.Direction}_{p.AnalysisStorey}",
                 PgResultGroupCriterion.ByStorey => p => $"{p.AnalysisStorey}",
                 _ => p => p.Id
             };
             return results.First() switch
             {
-                PerformanceGroupRealizationResult
-                => results.GroupBy(selector).Select(grp => grp.Cast<PerformanceGroupRealizationResult>().ToList().AggregateResults()),
-                PerformanceGroupAnalysisMeanResult
-                => results.GroupBy(selector).Select(grp => grp.Cast<PerformanceGroupAnalysisMeanResult>().ToList().AggregateResults()),
-                PerformanceGroupTimeBasedResult
-                => results.GroupBy(selector).Select(grp => grp.Cast<PerformanceGroupTimeBasedResult>().ToList().AggregateResults()),
+                PerformanceGroupRealizationResult => results.GroupBy(selector)
+                                                            .Select(grp => grp.ToList().Cast<PerformanceGroupRealizationResult>().AggregateResults()),
+                PerformanceGroupAnalysisMeanResult => results.GroupBy(selector)
+                                                             .Select(grp => grp.ToList().Cast<PerformanceGroupAnalysisMeanResult>().AggregateResults()),
+                PerformanceGroupTimeBasedResult => results.GroupBy(selector)
+                                                          .Select(grp => grp.ToList().Cast<PerformanceGroupTimeBasedResult>().AggregateResults()),
                 _ => throw new NotImplementedException("IPerformanceGroupResult type not recognized.")
             };
         }
@@ -438,7 +439,7 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
             return new PerformanceGroupRealizationResultGroup
             {
                 RealizationNumber = results.First().RealizationNumber,
-                Id = results.Select(i => i.Id).Aggregate("", (s, t) => s + " " + t),
+                Id = results.Select(i => i.Id).Aggregate("", (s, t) => $"{s} {t}"),
                 FragilityId = results.GetMostCommonValue(p => p.FragilityId),
                 AnalysisStorey = results.GetMostCommonValue(p => p.AnalysisStorey),
                 Direction = results.GetMostCommonValue(p => p.Direction),
@@ -456,7 +457,7 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
         {
             return new PerformanceGroupAnalysisMeanResultGroup
             {
-                Id = results.Select(i => i.Id).Aggregate("", (s, t) => s + " " + t),
+                Id = results.Select(i => i.Id).Aggregate("", (s, t) => $"{s} {t}"),
                 FragilityId = results.GetMostCommonValue(p => p.FragilityId),
                 AnalysisStorey = results.GetMostCommonValue(p => p.AnalysisStorey),
                 Direction = results.GetMostCommonValue(p => p.Direction),
@@ -474,7 +475,7 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
         {
             return new PerformanceGroupTimeBasedResultGroup
             {
-                Id = results.Select(i => i.Id).Aggregate("", (s, t) => s + " " + t),
+                Id = results.Select(i => i.Id).Aggregate("", (s, t) => $"{s} {t}"),
                 FragilityId = results.GetMostCommonValue(p => p.FragilityId),
                 AnalysisStorey = results.GetMostCommonValue(p => p.AnalysisStorey),
                 Direction = results.GetMostCommonValue(p => p.Direction),
