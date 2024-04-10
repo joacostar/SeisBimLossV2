@@ -2269,10 +2269,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        async Task<IfcModelOverview> ComputeModelOverviewAsync()
-        {
-            return await Task.Run(() => new IfcModelOverview(Model!));
-        }
+        async Task<IfcModelOverview> ComputeModelOverviewAsync() => await Task.Run(() => new IfcModelOverview(Model!));
 
         public void DoAfterLoadingInventory(List<StoreyAlias>? savedAliases = null)
         {
@@ -2425,20 +2422,17 @@ namespace InventoryCreator.ViewModel
             StructuralAnalysisResultsDrifts
         }
 
-        public static string? LoadFileName(string ext, string filter)
+        public static string? LoadFileName(string ext, string filter, string fileName = "File")
         {
             var dialog = new Microsoft.Win32.OpenFileDialog
             {
-                FileName = "File", // Default file name
-                DefaultExt = $".{ext}", // Default file extension
-                Filter = filter
+                FileName = fileName,
+                DefaultExt = $".{ext}",
+                Filter = filter,
+                InitialDirectory = Environment.CurrentDirectory,
             };
-
-            // Show open file dialog box
-            bool? result = dialog.ShowDialog();
-
-            // Process open file dialog box results
-            if (result == true)
+            
+            if (dialog.ShowDialog() is true)
             {
                 return dialog.FileName;                
             }
@@ -2455,36 +2449,27 @@ namespace InventoryCreator.ViewModel
                 Multiselect = true
             };
 
-            // Show open file dialog box
-            bool? result = dialog.ShowDialog();
-
-            // Process open file dialog box results
-            if (result == true)
+            if (dialog.ShowDialog() is true)
             {
                 return dialog.FileNames.ToList();
             }
             return null;
         }
 
-        public static string? SaveFileName(string ext, string filter)
+        public static string? SaveFileName(string ext, string filter, string fileName = "File")
         {
-            // Configure save file dialog box
-            Microsoft.Win32.SaveFileDialog dlg = new()
+            Microsoft.Win32.SaveFileDialog dialog = new()
             {
-                FileName = "Document", // Default file name
-                DefaultExt = ext, // Default file extension
-                Filter = filter, // Filter files by extension
+                FileName = fileName,
+                DefaultExt = ext,
+                Filter = filter,
                 InitialDirectory = Environment.CurrentDirectory
             };
 
-            // Show save file dialog box
-            bool? result = dlg.ShowDialog();
-
             // Process save file dialog box results
-            if (result == true)
+            if (dialog.ShowDialog() is true)
             {
-                // Save document
-                return dlg.FileName;
+                return dialog.FileName;
             }
             else
             {
@@ -2494,7 +2479,7 @@ namespace InventoryCreator.ViewModel
 
         public void CreateNewInventory(bool silent = false)
         {
-            var fileName = SaveFileName("db3", "(.db3)|*.db3");
+            var fileName = SaveFileName("db3", "(.db3)|*.db3", "Inventory");
             
             if (!silent)
             {
