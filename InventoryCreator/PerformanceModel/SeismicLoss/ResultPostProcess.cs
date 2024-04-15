@@ -143,7 +143,6 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
             pactResultMatrix.PerformanceGroupResultMatrix.DamageStates.TryGetValue(analysis, out DamageState[,]? damageStates);
             pactResultMatrix.PerformanceGroupResultMatrix.RepairCosts.TryGetValue(analysis, out float[,]? repairCosts);
 
-
             IPerformanceGroupResult[] pgMeanResults = new IPerformanceGroupResult[pgIds.Count];
             DamageState[] currentPgDamageStates = new DamageState[analysis.NumberOfRealizations];
 
@@ -206,7 +205,7 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
             return null;
         }
 
-        //TODO: this is slow. Consider computing this from the matrix repr of the results. Maybe array[pg][analysis][real]
+        
         static Dictionary<string, IPerformanceGroupResult> PgResultListToDict(this List<IPerformanceGroupResult> list)
             => list.ToDictionary(pgr => pgr.Id, pgr => pgr);
 
@@ -216,7 +215,8 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
         public static List<IPerformanceGroupResult>? GetPactTimeBasedAnalysisResultsObjects(this PactResultMatrix pactResultMatrix)
         {
             Dictionary<AnalysisRunResult, Dictionary<string, IPerformanceGroupResult>> meanResultsDict = new(pactResultMatrix.AnalysisSeries.Count);
-            List<string> pgs = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupIdIndexes.Select(e => e.Key).ToList();
+            List<string> pgs = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupIdIndexes.Select(e => e.Key)
+                                                                                                      .ToList();
             Dictionary<string, double> pgEal = new(pgs.Count);
 
             foreach (AnalysisRunResult analysis in pactResultMatrix.AnalysisSeries)
@@ -227,10 +227,11 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
             }
 
             Dictionary<AnalysisRunResult, AnnualFrequencyInterval>  analysisMafeDict = ComputeMafeIntervalsDict(pactResultMatrix);
+            double eal;
 
             foreach (string pg in pgs)
             {
-                double eal = 0.0;
+                eal = 0.0;
 
                 foreach (AnalysisRunResult analysis in pactResultMatrix.AnalysisSeries)
                 {
@@ -239,7 +240,8 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
                 pgEal.Add(pg, eal);
             }
 
-            float totalEal = (float)pgEal.Select(e => e.Value).Sum();
+            float totalEal = (float)pgEal.Select(e => e.Value)
+                                         .Sum();
 
             List<IPerformanceGroupResult> output = new(pgs.Count);
             float thisEal;

@@ -2430,6 +2430,7 @@ namespace InventoryCreator.ViewModel
                 DefaultExt = $".{ext}",
                 Filter = filter,
                 InitialDirectory = Environment.CurrentDirectory,
+                RestoreDirectory = true
             };
             
             if (dialog.ShowDialog() is true)
