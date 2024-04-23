@@ -169,6 +169,8 @@
                           CommandParameter="{Binding StructuralAnalysisResults}"/>
                 <MenuItem Header="Modify fragility EDP type"
                           Command="{Binding ModifyFragilitiesCommand}"/>
+                <MenuItem Header="Compute assessments stats (mean and stdDev)"
+                          Command="{Binding ComputeMeanCostAndStdCommand}"/>
             </MenuItem>
         </Menu>
 

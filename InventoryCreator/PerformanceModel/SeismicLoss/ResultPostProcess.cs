@@ -68,7 +68,7 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
 
     public static class ResultPostProcess
     {
-        public static Dictionary<AnalysisRunResult, Dictionary<int, IPerformanceGroupResult[]>> GetPactResultObjects(PactResultMatrix pactResultMatrix, bool includeMean = false)
+        public static Dictionary<AnalysisRunResult, Dictionary<int, IPerformanceGroupResult[]>> GetPactResultObjects(this PactResultMatrix pactResultMatrix, bool includeMean = false)
         {
             List<string> pgIds = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupIdIndexes.Select(id => id.Key).ToList();
 
@@ -264,20 +264,26 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
             return output;
         }
 
-        public static LossMetric[] ComputeRealizationsTotalRepairCost(this AnalysisRunResult analysisRunResult, Dictionary<int, IPerformanceGroupResult[]> realDict, double adjustmentFactor)
+        public static LossMetric[] ComputeRealizationsTotalRepairCost(this AnalysisRunResult analysisRunResult, Dictionary<int, IPerformanceGroupResult[]> realDict, double adjustmentFactor, bool ignoreReplacementCostWhenCollapsed = false)
         {
             LossMetric[] realizationRepairCosts = realDict.Select(e => e.Value.RepairCostSum(adjustmentFactor))
                                                           .Take(analysisRunResult.NumberOfRealizations)
                                                           .ToLossMetric();
-
-            for (int i = 0; i < analysisRunResult.NumberOfRealizations; i++)
+            if (ignoreReplacementCostWhenCollapsed)
             {
-                if (analysisRunResult.TotalRepairCost[i] > 0) //Replace by Replacement Cost in cases where collapse was determined
-                {
-                    realizationRepairCosts[i] = new(analysisRunResult.TotalRepairCost[i]);
-                }
+                return realizationRepairCosts;
             }
-            return realizationRepairCosts;
+            else
+            {
+                for (int i = 0; i < analysisRunResult.NumberOfRealizations; i++)
+                {
+                    if (analysisRunResult.TotalRepairCost[i] > 0) //Replace by Replacement Cost in cases where collapse was determined
+                    {
+                        realizationRepairCosts[i] = new(analysisRunResult.TotalRepairCost[i]);
+                    }
+                }
+                return realizationRepairCosts;
+            }
         }
 
         public static LossStatistics ComputeRepairCostCdf(
@@ -422,6 +428,17 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
         public static double ComputeMean(this IEnumerable<IPerformanceGroupResult> results, Func<IPerformanceGroupResult, double> getProp)
             => results.Select(getProp)
                       .Sum() / results.Count();
+
+        public static (LossMetric Mean, LossMetric StdDev) ComputeMeanAndStdDev(this IEnumerable<LossMetric> costs)
+        {
+            int N = costs.Count();
+            var sum = costs.Sum();
+            LossMetric mean = sum / N;
+            var squareDiffs = costs.Select(c => (c - mean) * (c - mean));
+            var stdDevSquare = squareDiffs.Sum() / (N - 1);
+            LossMetric stdDev = new (Math.Sqrt(stdDevSquare.Value));
+            return (mean, stdDev);
+        }
 
         public static IEnumerable<IPerformanceGroupResult> GroupPgResultObjects(this IEnumerable<IPerformanceGroupResult> results, PgResultGroupCriterion criterion)
         {

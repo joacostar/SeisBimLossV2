@@ -167,9 +167,9 @@ namespace PactHelper.Classes
         public Dictionary<string, float> PerformanceGroupQuantities { get; set; } = [];
         public Dictionary<AnalysisRunResult, DamageState[,]> DamageStates { get; set; } = [];
         public Dictionary<AnalysisRunResult, float[,]> RepairCosts { get; set; } = [];
-        public static PerformanceGroupResultMatrix ReadFromXmlFile(string filePath, IProgress<int> progress, PactFileType pactFileType)
+        public static PerformanceGroupResultMatrix ReadFromXmlFile(string filePath, IProgress<int>? progress, PactFileType pactFileType)
         {
-            progress.Report(0);
+            progress?.Report(0);
             double dateMultiplier = 1.0;
             double regionMultiplier = 1.0;
             double replacementCost;
@@ -349,7 +349,7 @@ namespace PactHelper.Classes
                                 Id = string.Empty;
                                 recordCount++;
                                 recordCountUpdate = (int)Math.Floor(recordCount / ((double)totalRecordNum) * 100.0);
-                                progress.Report(recordCountUpdate);
+                                progress?.Report(recordCountUpdate);
                                 //progress(recordCountUpdate);
 
                                 thisRealizationPgCount++;

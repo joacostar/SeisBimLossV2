@@ -1697,7 +1697,7 @@ namespace InventoryCreator.ViewModel
 
             if (PactResultMatrix is not null)
             {
-                PactPerformanceGroupsResults = ResultPostProcess.GetPactResultObjects(PactResultMatrix);
+                PactPerformanceGroupsResults = PactResultMatrix.GetPactResultObjects();
             }
         }
 
@@ -3873,6 +3873,45 @@ namespace InventoryCreator.ViewModel
         {
             AdaptFragilityLibrary.Main();
         }
+
+        public static async void ComputeMeanCostAndStdDev()
+        {
+            var resultsFileNames = LoadAssessmentSeries();
+
+            if (resultsFileNames is not null)
+            {
+                List<(int RealizationCount, string AnalysisName, double MeanCost, double StdDev)> results = new();
+
+                foreach (string resultFile in resultsFileNames)
+                {
+                    var pactMatrix = await GetPactXmlResultsMatrixAsync(resultFile, null, PactFileType.BimAnalysis);
+
+                    var resultObjs = pactMatrix.GetPactResultObjects();
+                    double adjustmentFactor = pactMatrix.PerformanceGroupResultMatrix.RegionMultiplier * pactMatrix.PerformanceGroupResultMatrix.DateMultiplier;
+
+                    foreach (var analysis in pactMatrix.AnalysisSeries)
+                    {
+                        if (resultObjs.TryGetValue(analysis, out var pgResultsDict))
+                        {
+                            LossMetric[] realizationRepairCosts = analysis.ComputeRealizationsTotalRepairCost(pgResultsDict, adjustmentFactor);
+                            var stats = realizationRepairCosts.ComputeMeanAndStdDev();
+                            results.Add((analysis.NumberOfRealizations, analysis.AnalysisName!, stats.Mean.Value, stats.StdDev.Value));
+                        }
+                    }
+                }
+                ;
+            }
+        }
+
+        public static List<string>? LoadAssessmentSeries()
+        {
+            List<string>? resultsFileNames = LoadFileNames("xml", "(.xml)|*.xml");
+
+            return resultsFileNames;
+        }
+
+        public ICommand ComputeMeanCostAndStdCommand => new RelayCommandLocal(obj => ComputeMeanCostAndStdDev(), obj => true);
+
         #endregion
     }
 }

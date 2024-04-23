@@ -28,6 +28,8 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
         public static bool operator <(LossMetric r1, LossMetric r2) => r1.Value < r2.Value;
         public static bool operator >=(LossMetric r1, LossMetric r2) => r1.Value >= r2.Value;
         public static bool operator <=(LossMetric r1, LossMetric r2) => r1.Value <= r2.Value;
+        public static LossMetric operator +(LossMetric r1, LossMetric r2) => new(r1.Value + r2.Value);
+        public static LossMetric operator -(LossMetric r1, LossMetric r2) => new(r1.Value - r2.Value);
         public static LossMetric operator *(LossMetric r1, LossMetric r2) => new(r1.Value * r2.Value);
         public static LossMetric operator /(LossMetric r1, LossMetric r2) => new(r1.Value / r2.Value);
         public static LossMetric operator *(LossMetric r1, int n) => new(r1.Value * n);
