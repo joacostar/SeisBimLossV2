@@ -2889,7 +2889,7 @@ namespace InventoryCreator.ViewModel
         }
         
         
-        public static async Task<PactResultMatrix> GetPactXmlResultsMatrixAsync(string resultFile, IProgress<int> progress, PactFileType pactFileType)
+        public static async Task<PactResultMatrix> GetPactXmlResultsMatrixAsync(string resultFile, IProgress<int>? progress, PactFileType pactFileType)
         {
             return await Task.Run(() => PactResultMatrix.ReadResultsFromXmlFile(resultFile, progress, pactFileType));
         }
@@ -2897,7 +2897,6 @@ namespace InventoryCreator.ViewModel
 
         public void CloseModel()
         {
-            
             Model?.Dispose();
             Model = null;
         }

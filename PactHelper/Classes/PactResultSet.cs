@@ -7,7 +7,7 @@ namespace PactHelper.Classes
     {
         public List<AnalysisRunResult> AnalysisSeries { get; set; } = [];
         public PerformanceGroupResultMatrix PerformanceGroupResultMatrix { get; set; } = new();
-        public static PactResultMatrix ReadResultsFromXmlFile(string xmlFilePath, IProgress<int> progress, PactFileType pactFileType)
+        public static PactResultMatrix ReadResultsFromXmlFile(string xmlFilePath, IProgress<int>? progress, PactFileType pactFileType)
         {
             var matrix = PerformanceGroupResultMatrix.ReadFromXmlFile(xmlFilePath, progress, pactFileType);
             return new PactResultMatrix
