@@ -147,6 +147,7 @@
                 <MenuItem Header="Colour entities" Command="{Binding ColourEntitiesCommand}"/>
                 <MenuItem Header="Turn them red" Click="MenuItem_Click"/>
                 <MenuItem Header="Testing chain" Command="{Binding LaunchTestingChainCommand}"/>
+                <MenuItem Header="Clear PG assignment" Command="{Binding ClearAllPerformanceGroupsAndAssignDefaultCommand}"/>
             </MenuItem>
             <MenuItem Header="_Selection">
                 <MenuItem Header="Select unclassified" Click="SelectUnclassifiedElements"/>

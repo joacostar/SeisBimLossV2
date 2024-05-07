@@ -1529,6 +1529,9 @@ namespace InventoryCreator.ViewModel
         public ICommand RenamePerformanceGroupsCommand
             => new RelayCommandLocal(obj => RenamePerformanceGroups(), obj => true);
 
+        public ICommand ClearAllPerformanceGroupsAndAssignDefaultCommand
+            => new RelayCommandLocal(obj => ClearAllPerformanceGroupsAndAssignDefault(), obj => BuildingComponents is not null);
+
         public ICommand SaveInventoryChangesCommand
             => new RelayCommandLocal(obj => SaveInventoryChanges(), obj => obj is IEnumerable<InventoryItem>);
 
@@ -2657,6 +2660,14 @@ namespace InventoryCreator.ViewModel
                 OnPropertyChanged(nameof(BuildingInventory));
                 ComputeDistanceFromNodes();
             }
+        }
+
+        public void ClearAllPerformanceGroupsAndAssignDefault()
+        {
+            BuildingInventory?.AssignDefaultPG(null);
+            UpdateObservableBuildingComponents();
+            OnPropertyChanged(nameof(BuildingInventory));
+            ComputeDistanceFromNodes();
         }
                 
                 
