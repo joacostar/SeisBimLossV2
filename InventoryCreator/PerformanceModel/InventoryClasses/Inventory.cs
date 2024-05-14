@@ -9,6 +9,7 @@ using System.Linq;
 using Xbim.Common;
 using Xbim.Ifc4.Interfaces;
 using Xbim.Ifc4.MeasureResource;
+using Xceed.Wpf.Toolkit.PropertyGrid.Attributes;
 //using static InventoryCreator.PerformanceModel.InventoryClasses.Inventory;
 
 namespace InventoryCreator.PerformanceModel.InventoryClasses
@@ -98,6 +99,7 @@ namespace InventoryCreator.PerformanceModel.InventoryClasses
     public enum InventoryGroupCriteria
     {
         None,
+        ByClassification,
         ByStoreyAndClassification,
         ByStoreyAndClassificationAndAngle,
         ByPerformanceGroup
@@ -237,6 +239,7 @@ namespace InventoryCreator.PerformanceModel.InventoryClasses
             Func<InventoryItem, string> filter = criterion switch
             {
                 InventoryGroupCriteria.None => item => $"{item.GlobalId}",
+                InventoryGroupCriteria.ByClassification => item => $"{item.Classification}",
                 InventoryGroupCriteria.ByStoreyAndClassification => item => $"{item.Storey}_{item.Classification}",
                 InventoryGroupCriteria.ByStoreyAndClassificationAndAngle => item => $"{item.Storey}_{item.Classification}_{item.Angle}",
                 InventoryGroupCriteria.ByPerformanceGroup => item => $"{item.Storey}_{item.Classification}_{item.PerformanceGroup}",

@@ -1825,6 +1825,7 @@ namespace InventoryCreator.ViewModel
         {
             InventoryGroupCriteria criterion = SelectedInventoryGroupingCriterion switch
             {
+                nameof(InventoryGroupCriteria.ByClassification) => InventoryGroupCriteria.ByClassification,
                 nameof(InventoryGroupCriteria.ByPerformanceGroup) => InventoryGroupCriteria.ByPerformanceGroup,
                 nameof(InventoryGroupCriteria.ByStoreyAndClassification) => InventoryGroupCriteria.ByStoreyAndClassification,
                 nameof(InventoryGroupCriteria.ByStoreyAndClassificationAndAngle) => InventoryGroupCriteria.ByStoreyAndClassificationAndAngle,
