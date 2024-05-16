@@ -252,7 +252,7 @@ namespace InventoryCreator.PerformanceModel.InventoryClasses
         {
             List<InventoryItem> newItems = new();
 
-            if (items is not null && items.Any())
+            if (items is not null && items.OfType<InventoryItem>().Any())
             {
                 int mostCommonPGnumb = items.GroupBy(i => i.PerformanceGroup)
                                             .OrderBy(grp => grp.Key)

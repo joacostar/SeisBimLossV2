@@ -2643,7 +2643,7 @@ namespace InventoryCreator.ViewModel
         {
             if (items is not null)
             {
-                foreach (InventoryItem item in items)
+                foreach (InventoryItem item in items.OfType<InventoryItem>())
                 {
                     item.PerformanceGroup = newPgNumb;
                 }
@@ -2840,6 +2840,7 @@ namespace InventoryCreator.ViewModel
             foreach (PerformanceZone pz in PerformanceZones)
             {
                 var itemsPerStorey = pz.ContainedInventoryItems.GroupBy(i => i.Storey);
+
                 foreach (var storeyPzItems in itemsPerStorey)
                 {
                     var directionalItems = storeyPzItems.Where(InventoryItem.ItemIsDirectional)
@@ -2850,9 +2851,11 @@ namespace InventoryCreator.ViewModel
                     if (directionalItems is not null)
                     {
                         var fragilityGroups = directionalItems.GroupBy(i => i.Classification);
+
                         foreach (var fragilityGroup in fragilityGroups)
                         {
                             var itemsWithSameOrient = fragilityGroup.GroupBy(i => i.Angle);
+
                             foreach (var items in itemsWithSameOrient)
                             {
                                 nextPgNum++;
@@ -2864,6 +2867,7 @@ namespace InventoryCreator.ViewModel
                     if (nonDirectionalItems is not null)
                     {
                         var fragilityGroups = nonDirectionalItems.GroupBy(i => i.Classification);
+
                         foreach (var fragilityGroup in fragilityGroups)
                         {
                             nextPgNum++;
