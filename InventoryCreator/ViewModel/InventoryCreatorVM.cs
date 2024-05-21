@@ -2593,11 +2593,11 @@ namespace InventoryCreator.ViewModel
                     Dictionary<string, int>? itemsInStoreDict = version switch
                     {
                         InventoryStorageVersion.VersionOne => fileDbName.Read<InventoryItemStorage>()
-                                                            .Where(i => i.InventoryId == inventoryInStore.Id)
-                                                            .ToDictionary(i => i.GlobalId!, i => i.PerformanceGroup),
+                                                                        .Where(i => i.InventoryId == inventoryInStore.Id)
+                                                                        .ToDictionary(i => i.GlobalId!, i => i.PerformanceGroup),
                         InventoryStorageVersion.VersionTwo => fileDbName.Read<InventoryItemStorage2>()
-                                                            .Where(i => i.InventoryId == inventoryInStore.Id)
-                                                            .ToDictionary(i => i.GlobalId!, i => i.PerformanceGroup),
+                                                                        .Where(i => i.InventoryId == inventoryInStore.Id)
+                                                                        .ToDictionary(i => i.GlobalId!, i => i.PerformanceGroup),
                         _ => null,
                     };
                     string? ifcFilePath = inventoryInStore.IfcModelFilePath;
