@@ -2062,11 +2062,11 @@ namespace InventoryCreator.ViewModel
         {
             string? fileName = SaveFileName("svg", "(.svg)|*.svg", "Mafe");
 
-            if (fileName is not null)
+            if (fileName is not null && LossMafePlotModel is not null)
             {
                 using (var stream = File.Create(fileName))
                 {
-                    var exporter = new SvgExporter { Width = 600, Height = 400 };
+                    var exporter = new SvgExporter { Width = LossMafePlotModel.Width, Height = LossMafePlotModel.Height };
                     exporter.Export(LossMafePlotModel, stream);
                 }
             }            
