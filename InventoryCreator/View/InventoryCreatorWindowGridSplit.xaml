@@ -650,6 +650,10 @@
             <TabControl Grid.Column="1">
                 <TabItem Header="3D View">
                     <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="211*"/>
+                            <ColumnDefinition Width="808*"/>
+                        </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="5*"/>
@@ -658,7 +662,7 @@
                         </Grid.RowDefinitions>
 
                         <ToolBarTray Grid.Row="0"
-                                     x:Name="thridimensionalViewToolBar">
+                                     x:Name="thridimensionalViewToolBar" Grid.ColumnSpan="2">
                             <ToolBar>
                                 <Button Content="Isolate" Click="IsolateSelected"/>
                                 <Button Content="Hide" Click="HideSelected"/>
@@ -725,7 +729,7 @@
                                                Background="White"
                                                Width="Auto"
                                                WcsAdjusted="True"
-                                               ContextMenuOpening="DrawingControl_ContextMenuOpening">
+                                               ContextMenuOpening="DrawingControl_ContextMenuOpening" Grid.ColumnSpan="2">
                             <xbim:DrawingControl3D.ContextMenu>
                                 <ContextMenu>
                                     <MenuItem Header="Select by Ifc class"
@@ -767,7 +771,7 @@
                         </xbim:DrawingControl3D>
                         <hx:CategorizedColorAxis Grid.Row="1"
                                                  x:Name="colorCategoriesLegend"
-                                                 Margin="20,36,858,213"
+                                                 Margin="20,36,50,213"
                                                  Padding="4"
                                                  Categories="{Binding ColoringCategories, Converter={StaticResource colorCategoriesConverter}}"
                                                  ColorScheme="{Binding ColoringCategories, Converter={StaticResource colorCategoriesToBrushConverter}}"
@@ -778,9 +782,9 @@
                                                  MaxWidth="170"
                                                  Visibility="Collapsed"/>
 
-                        <GridSplitter Grid.Row="2" Height="2" HorizontalAlignment="Stretch"/>
+                        <GridSplitter Grid.Row="1" Height="2" HorizontalAlignment="Stretch" Grid.ColumnSpan="2" Margin="0,398,0,0" Grid.RowSpan="2"/>
 
-                        <GroupBox Header="Performance Model" Grid.Row="3">
+                        <GroupBox Header="Performance Model" Grid.Row="3" Grid.ColumnSpan="2" Margin="4,4,4,4">
                             <TabControl x:Name="tabsControl">
                                 <TabItem Header="Detailed inventory">
                                     <uc:InventoryTableControl x:Name="inventoryTableControl"
@@ -1359,7 +1363,15 @@
 
                                 <oxy:PlotView x:Name="lossMafePlotView"
                                               Model="{Binding LossMafePlotModel}"
-                                              Height="450"/>
+                                              Height="450">
+                                    <oxy:PlotView.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="Save figure"
+                                                      Command="{Binding ExportPlotMafeToSvgCommand}"/>
+                                        </ContextMenu>
+                                    </oxy:PlotView.ContextMenu>
+
+                                </oxy:PlotView>
                                 <DataGrid ItemsSource="{Binding AnalysisSeries}"
                                           AutoGenerateColumns="False">
                                     <DataGrid.Columns>

@@ -1593,6 +1593,9 @@ namespace InventoryCreator.ViewModel
             => new RelayCommandLocal(obj => AssignStoreyNumberFromItemZcg(),
                                 obj => obj is Inventory inv && inv.BuildingComponents is not null);
 
+        public ICommand ExportPlotMafeToSvgCommand
+            => new RelayCommandLocal(obj => ExportPlotMafeToSvg(), obj => LossMafePlotModel is not null);
+
 
         #endregion
 
@@ -2055,6 +2058,19 @@ namespace InventoryCreator.ViewModel
             OnPropertyChanged(nameof(LossMafePlotModel));
         }
 
+        public void ExportPlotMafeToSvg()
+        {
+            string? fileName = SaveFileName("svg", "(.svg)|*.svg", "Mafe");
+
+            if (fileName is not null)
+            {
+                using (var stream = File.Create(fileName))
+                {
+                    var exporter = new SvgExporter { Width = 600, Height = 400 };
+                    exporter.Export(LossMafePlotModel, stream);
+                }
+            }            
+        }
 
         public void ComputeTotalRepairCost()
         {
