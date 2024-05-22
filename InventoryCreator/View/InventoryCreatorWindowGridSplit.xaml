@@ -1366,8 +1366,10 @@
                                               Height="450">
                                     <oxy:PlotView.ContextMenu>
                                         <ContextMenu>
-                                            <MenuItem Header="Save figure"
+                                            <MenuItem Header="Save figure to SVG"
                                                       Command="{Binding ExportPlotMafeToSvgCommand}"/>
+                                            <MenuItem Header="Save figure to PDF"
+                                                      Command="{Binding ExportPlotMafeToPdfCommand}"/>
                                         </ContextMenu>
                                     </oxy:PlotView.ContextMenu>
 

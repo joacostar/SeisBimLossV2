@@ -1596,6 +1596,9 @@ namespace InventoryCreator.ViewModel
         public ICommand ExportPlotMafeToSvgCommand
             => new RelayCommandLocal(obj => ExportPlotMafeToSvg(), obj => LossMafePlotModel is not null);
 
+        public ICommand ExportPlotMafeToPdfCommand
+            => new RelayCommandLocal(obj => ExportPlotMafeToPdf(), obj => LossMafePlotModel is not null);
+
 
         #endregion
 
@@ -2070,6 +2073,20 @@ namespace InventoryCreator.ViewModel
                     exporter.Export(LossMafePlotModel, stream);
                 }
             }            
+        }
+
+        public void ExportPlotMafeToPdf()
+        {
+            string? fileName = SaveFileName("pdf", "(.pdf)|*.pdf", "Mafe");
+
+            if (fileName is not null && LossMafePlotModel is not null)
+            {
+                using (var stream = File.Create(fileName))
+                {
+                    var exporter = new OxyPlot.SkiaSharp.PdfExporter { Width = (float)LossMafePlotModel.Width, Height = (float)LossMafePlotModel.Height };
+                    exporter.Export(LossMafePlotModel, stream);
+                }
+            }
         }
 
         public void ComputeTotalRepairCost()
