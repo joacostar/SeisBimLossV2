@@ -19,9 +19,9 @@ namespace InventoryCreator.PerformanceModel.Functions
         /// <param name="classificationName"></param>
         /// <param name="performanceGroups"></param>
         /// <returns></returns>
-        public static async Task<Inventory> ComputeModelInventorySilentAsync(string modelFilePath, string classificationName, Dictionary<string, int> performanceGroups, List<Type> excludedIfcTypes, bool doAllFromGeometry = true)
+        public static async Task<Inventory> ComputeModelInventorySilentAsync(string modelFilePath, string classificationName, Dictionary<string, int> performanceGroups, List<Type> excludedIfcTypes, bool doAllFromGeometry = true, XbimEditorCredentials? xbimEditorCredentials = null, double xbimMemoryModelThreshold = -1)
         {
-            IfcStore model = IfcStore.Open(modelFilePath);
+            IfcStore model = IfcStore.Open(modelFilePath, xbimEditorCredentials, xbimMemoryModelThreshold);
 
             //Creating the mesh geometry (in XbimXplorer this is done in a try-catch...)
             Xbim3DModelContext context = new(model);
@@ -73,6 +73,18 @@ namespace InventoryCreator.PerformanceModel.Functions
                     .Where(e => excludedTypes is null || !excludedTypes.Contains(e.ExpressType.Type))
                     .AsParallel()
                     .Select(e => e.InventoryItemFromElement(classificationTag, defaultUnits, entitiesFromStoreys));
+                //var inventoryItems = model.Instances.OfType<IIfcElement>().ToList();
+                //var inventoryItemsIncluded = inventoryItems.Where(e => !subassembliesToExclude.Contains(e)).ToList();
+                //var inventoryItemsIncludedTypes = inventoryItemsIncluded.Where(e => excludedTypes is null || !excludedTypes.Contains(e.ExpressType.Type)).ToList();
+                //var inventoryItems2 = inventoryItemsIncludedTypes.Select(e => e.InventoryItemFromElement(classificationTag, defaultUnits, entitiesFromStoreys)).ToList();
+
+                //List<InventoryItem> inventoryItems2 = [];
+
+                //foreach (var x in inventoryItemsIncludedTypes)
+                //{
+                //    var y = x.InventoryItemFromElement(classificationTag, defaultUnits, entitiesFromStoreys);
+                //    inventoryItems2.Add(y);
+                //}
 
                 Dictionary<string, BoundingBoxGeometry> productsAndSolidsDict =
                     productsAndSolids.ToDictionary(p => p.Element.GlobalId.ToString(),
@@ -80,12 +92,14 @@ namespace InventoryCreator.PerformanceModel.Functions
 
                 var itemsWithCorrectedBounds = inventoryItems
                                                 .AsParallel()
-                                                .Select(i => i.CorrectItemProjections(productsAndSolidsDict, defaultUnits));
+                                                .Select(i => i.CorrectItemProjections(productsAndSolidsDict, defaultUnits))
+                                                .OrderBy(i => i.Classification)
+                                                .ToList();
                 inventory = new Inventory
                 {
                     Id = id,
                     IfcModelName = model.FileName,
-                    BuildingComponents = new List<InventoryItem>(itemsWithCorrectedBounds.OrderBy(i => i.Classification)),
+                    BuildingComponents = itemsWithCorrectedBounds,
                     BuildingStoreyAliases = new List<StoreyAlias>(storeys.IfcStoreysToStoreyAlias()),
                     ClassificationName = classificationTag,
                     LengthUnit = lengthUnit,

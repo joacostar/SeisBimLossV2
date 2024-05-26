@@ -54,7 +54,10 @@ namespace InventoryCreator.ViewModel
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
 
-        
+        private const double _xbimMemoryModelThreshold = -1; //Use MemoryModel always, otherwise inventory creation takes too long
+
+        public XbimEditorCredentials? XbimEditorCredentials { get; set; } = null;
+
         private string _nodeOutputFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\python\node_output_df.csv";
         public string NodeOutputFile
         {
@@ -2284,7 +2287,7 @@ namespace InventoryCreator.ViewModel
             {
                 await Task.Run(() =>
                 {
-                    var model = IfcStore.Open(_filePath, null, null, ProgressReporting);
+                    var model = IfcStore.Open(_filePath, XbimEditorCredentials, _xbimMemoryModelThreshold, ProgressReporting);
 
                     //Creating the mesh geometry (in XbimXplorer this is done in a try-catch...)
                     var context = new Xbim3DModelContext(model);
@@ -2555,7 +2558,7 @@ namespace InventoryCreator.ViewModel
             {
                 InventoryStorageDbFile = fileName;
 
-                Inventory? inventory = await GetInventoryFromStorage(fileName, ExcludedIfcTypes, DoAllFromGeom, version, defaultClassificationName);
+                Inventory? inventory = await GetInventoryFromStorage(fileName, ExcludedIfcTypes, DoAllFromGeom, version, defaultClassificationName, XbimEditorCredentials, _xbimMemoryModelThreshold);
 
                 if (inventory is not null)
                 {
@@ -2598,7 +2601,7 @@ namespace InventoryCreator.ViewModel
         /// <param name="version"></param>
         /// <param name="defaultClassificationName"></param>
         /// <returns></returns>
-        public static async Task<Inventory?> GetInventoryFromStorage(string fileDbName, List<Type> excludedIfcTypes, bool doAllFromGeometry, InventoryStorageVersion version = InventoryStorageVersion.VersionOne, string defaultClassificationName = "FEMAP58")
+        public static async Task<Inventory?> GetInventoryFromStorage(string fileDbName, List<Type> excludedIfcTypes, bool doAllFromGeometry, InventoryStorageVersion version = InventoryStorageVersion.VersionOne, string defaultClassificationName = "FEMAP58", XbimEditorCredentials? xbimEditorCredentials = null, double xbimMemoryModelThreshold = -1)
         {
             if (fileDbName is not null)
             {
@@ -2621,7 +2624,7 @@ namespace InventoryCreator.ViewModel
                     string classificationName = inventoryInStore.ClassificationName ?? defaultClassificationName;
 
                     Inventory? inventory = itemsInStoreDict is not null
-                        ? await InventoryFunctions.ComputeModelInventorySilentAsync(ifcFilePath!, classificationName, itemsInStoreDict, excludedIfcTypes, doAllFromGeometry)
+                        ? await InventoryFunctions.ComputeModelInventorySilentAsync(ifcFilePath!, classificationName, itemsInStoreDict, excludedIfcTypes, doAllFromGeometry, xbimEditorCredentials, xbimMemoryModelThreshold)
                         : null;
 
                     if (inventory is not null)
@@ -3612,7 +3615,7 @@ namespace InventoryCreator.ViewModel
 
                 foreach (string inventoryDbFile in  inventoryDbFileNames)
                 {
-                    Inventory? inventory = await GetInventoryFromStorage(inventoryDbFile, ExcludedIfcTypes, DoAllFromGeom, version, defaultClassificationName);
+                    Inventory? inventory = await GetInventoryFromStorage(inventoryDbFile, ExcludedIfcTypes, DoAllFromGeom, version, defaultClassificationName, XbimEditorCredentials, _xbimMemoryModelThreshold);
                     if (inventory is not null)
                     {
                         inventories.Add(inventory);
@@ -3959,6 +3962,8 @@ namespace InventoryCreator.ViewModel
         }
 
         public ICommand ComputeMeanCostAndStdCommand => new RelayCommandLocal(obj => ComputeMeanCostAndStdDev(), obj => true);
+
+        public static double XbimMemoryModelThreshold => _xbimMemoryModelThreshold;
 
         #endregion
     }
