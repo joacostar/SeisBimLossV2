@@ -40,7 +40,10 @@
                                            HideElementsFromSelectedGroup="{Binding Path=HideElementsFromSelectedGroup, ElementName=uc}"/>
             </TabItem>
             <TabItem Header="Types">
-                <local:IfcTypesViewControl IfcElementTypes="{Binding Path=BuildingModelOverview.IfcTypes, ElementName=uc}"/>
+                <!--<local:IfcTypesViewControl IfcElementTypes="{Binding Path=BuildingModelOverview.IfcTypes, ElementName=uc}"/>-->
+                <DataGrid ItemsSource="{Binding BuildingModelOverview.IfcTypes, ElementName=uc}">
+                    
+                </DataGrid>
 
             </TabItem>
         </TabControl>

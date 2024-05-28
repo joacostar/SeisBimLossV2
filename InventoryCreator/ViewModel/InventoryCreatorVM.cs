@@ -312,7 +312,7 @@ namespace InventoryCreator.ViewModel
             set
             {
                 _model = value;
-                ModelOverview = _model is not null
+                ModelOverview = (_model is not null)
                                 ? new IfcModelOverview(_model)
                                 : null;
                 OnPropertyChanged();

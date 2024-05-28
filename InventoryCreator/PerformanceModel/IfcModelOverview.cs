@@ -59,7 +59,7 @@ namespace InventoryCreator.PerformanceModel
             return model.Instances.OfType<IIfcRelDefinesByType>()
                                   .Where(r => r.RelatingType is IIfcElementType && r.RelatingType is not IIfcSpatialStructureElementType)
                                   .Select(r => new IfcElementTypeOverview((IIfcElementType)r.RelatingType, r.RelatedObjects.Count))
-                                  .OrderByDescending(r => r.TypedElementCount)
+                                  .OrderByDescending(r => r.TypeName)
                                   .ToList();
         }
     }
