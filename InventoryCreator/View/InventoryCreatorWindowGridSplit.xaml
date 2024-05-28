@@ -355,7 +355,21 @@
                         </TabItem>
                         <TabItem Header="Analysis storeys">
                             <StackPanel>
-                                <DataGrid ItemsSource="{Binding AnalysisStoreys, Mode=TwoWay}"/>
+                                <DataGrid ItemsSource="{Binding AnalysisStoreys, Mode=TwoWay}"
+                                          AutoGenerateColumns="False">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="User Number"
+                                                            Binding="{Binding StoreyNumberUser}"/>
+                                        <DataGridTextColumn Header="Number"
+                                                            Binding="{Binding StoreyNumber}"/>
+                                        <DataGridTextColumn Header="Bottom Level"
+                                                            Binding="{Binding BottomLevel, StringFormat={}{0:F2}}"/>
+                                        <DataGridTextColumn Header="Top Level"
+                                                            Binding="{Binding TopLevel, StringFormat={}{0:F2}}"/>
+                                        <DataGridTextColumn Header="Storey Height"
+                                                            Binding="{Binding StoreyHeight, StringFormat={}{0:F2}}"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
                                 <Button Content="Assign analysis storeys"
                                         Command="{Binding AssignStoreyNumberFromItemZcgCommand}"
                                         CommandParameter="{Binding BuildingInventory}"/>

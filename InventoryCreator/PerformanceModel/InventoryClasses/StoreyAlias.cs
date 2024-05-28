@@ -66,9 +66,35 @@ namespace InventoryCreator.PerformanceModel.InventoryClasses
     {
         public int StoreyNumberUser { get; set; }
         public int StoreyNumber { get; set; }
-        public double BottomLevel { get; set; }
-        public double TopLevel { get; set; }
+        
+        private double _bottomLevel;
+        public double BottomLevel
+        {
+            get { return _bottomLevel; }
+            set
+            {
+                _bottomLevel = value;
+                ComputeStoreyHeight();
+            }
+        }
+
+        private double _topLevel;
+        public double TopLevel
+        {
+            get { return _topLevel; }
+            set
+            {
+                _topLevel = value;
+                ComputeStoreyHeight();
+            }
+        }
+
+        public double StoreyHeight { get; set; }
 
         public bool IsContainedInStorey(double zCoord) => zCoord >= BottomLevel && zCoord <= TopLevel;
+        public void ComputeStoreyHeight()
+        {
+            StoreyHeight = TopLevel - BottomLevel;
+        }
     }
 }
