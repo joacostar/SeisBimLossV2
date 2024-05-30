@@ -2,6 +2,7 @@
 using InventoryCreator.View.UserControls;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -62,6 +63,17 @@ namespace InventoryCreator.View.UserControls
         public static readonly DependencyProperty SelectedGroupProperty =
             DependencyProperty.Register("SelectedGroup", typeof(IfcGroupOverview), typeof(BuildingOverviewControl), new PropertyMetadata(null));
 
+
+        public ObservableCollection<IfcElementTypeOverview> SelectedIfcElementTypes
+        {
+            get { return (ObservableCollection<IfcElementTypeOverview>)GetValue(SelectedIfcElementTypesProperty); }
+            set { SetValue(SelectedIfcElementTypesProperty, value); }
+        }
+
+        // Using a DependencyProperty as the backing store for SelectedElementTypes.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty SelectedIfcElementTypesProperty =
+            DependencyProperty.Register("SelectedIfcElementTypes", typeof(ObservableCollection<IfcElementTypeOverview>), typeof(BuildingOverviewControl), new PropertyMetadata(null));
+
         //public IIfcClassification SelectedClassification { get; set; }
 
         //public IIfcClassification SelectedClassification
@@ -116,5 +128,16 @@ namespace InventoryCreator.View.UserControls
         // Using a DependencyProperty as the backing store for IsolateSelectedGroup.  This enables animation, styling, binding, etc...
         public static readonly DependencyProperty IsolateSelectedGroupProperty =
             DependencyProperty.Register("IsolateSelectedGroup", typeof(ICommand), typeof(BuildingOverviewControl), new PropertyMetadata(null));
+
+
+        public ICommand SelectElementsFromSelectedElementTypes
+        {
+            get { return (ICommand)GetValue(SelectElementsFromSelectedElementTypesProperty); }
+            set { SetValue(SelectElementsFromSelectedElementTypesProperty, value); }
+        }
+
+        // Using a DependencyProperty as the backing store for SelectElementsFromSelectedElementTypes.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty SelectElementsFromSelectedElementTypesProperty =
+            DependencyProperty.Register("SelectElementsFromSelectedElementTypes", typeof(ICommand), typeof(BuildingOverviewControl), new PropertyMetadata(null));
     }
 }

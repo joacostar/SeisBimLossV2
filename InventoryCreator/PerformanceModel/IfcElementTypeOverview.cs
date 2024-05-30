@@ -13,12 +13,16 @@ namespace InventoryCreator.PerformanceModel
         public string ExpressType { get; set; }
         public string? TypeName { get; set; }
         public int TypedElementCount { get; set; }
+        public IIfcElementType IfcElementType { get; set; }
+        public bool Visible { get; set; }
 
         public IfcElementTypeOverview(IIfcElementType ifcType, int count)
         {
             ExpressType = ifcType.ExpressType.ExpressName;
             TypeName = ifcType.Name;
             TypedElementCount = count;
+            IfcElementType = ifcType;
+            Visible = true;
         }
     }
 }

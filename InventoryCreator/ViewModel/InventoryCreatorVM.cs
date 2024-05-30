@@ -596,6 +596,19 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        //private List<IfcElementTypeOverview> _selectedIfcElementTypes;
+        //public List<IfcElementTypeOverview> SelectedIfcElementTypes
+        //{
+        //    get { return _selectedIfcElementTypes; }
+        //    set
+        //    {
+        //        _selectedIfcElementTypes = value;
+        //        OnPropertyChanged();
+        //    }
+        //}
+        public ObservableCollection<IfcElementTypeOverview> SelectedIfcElementTypes { get; set; } = [];
+
+
 
         private int _selectedItemsNumber;
         public int SelectedItemsNumber
@@ -1317,7 +1330,11 @@ namespace InventoryCreator.ViewModel
             => new RelayCommandLocal(obj => SelectElementsFromSelectedGroup(),
                                 obj => obj is IfcGroupOverview);
 
-        
+        public ICommand SelectTypesCommand
+            => new RelayCommandLocal(obj => SelectElementsFromSelectedTypes(),
+                                     obj => true);
+
+
         public ICommand HideGroupCommand
             => new RelayCommandLocal(obj => HideElementsFromSelectedGroup(),
                                 obj => obj is IfcGroupOverview);
@@ -3303,6 +3320,24 @@ namespace InventoryCreator.ViewModel
             }
             
             return null;
+        }
+
+
+        public IEnumerable<IIfcElement>? GetElementsFromSelectedTypes()
+        {
+            return SelectedIfcElementTypes.SelectMany(t => t.IfcElementType.Types.SelectMany(r => r.RelatedObjects)).Cast<IIfcElement>();
+        }
+
+        public void SelectElementsFromSelectedTypes()
+        {
+            if (SelectedIfcElementTypes.Count > 0)
+            {
+                var elementsFromTypes = GetElementsFromSelectedTypes();
+                if (elementsFromTypes != null)
+                {
+                    SelectGeometry3DFromElements(elementsFromTypes);
+                }
+            }
         }
 
         public IEnumerable<IIfcElement>? GetElementsFromSelectedGroup()

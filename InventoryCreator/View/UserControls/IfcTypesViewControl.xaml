@@ -5,7 +5,10 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:InventoryCreator.View.UserControls"
              mc:Ignorable="d"
-             x:Name="uc">
+             x:Name="uc"
+             xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+             DataContext="{Binding RelativeSource={RelativeSource Mode=Self}}">
+    
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -13,6 +16,7 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
+    
     <!--<UserControl.Style>
     <StaticResource ResourceKey="userControlStyle"/>
 </UserControl.Style>-->
@@ -20,30 +24,75 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Grid.Row="0"
-                   Text="List of IfcElementType entities"/>
-        <!--Style="{DynamicResource headingTextBlock}"/>-->
-        <ListView Grid.Row="1"
-              x:Name="IfcTypesListView"
-              HorizontalContentAlignment="Stretch"
-              ItemsSource="{Binding Path=IfcElementTypes, ElementName=uc}"
-              SelectedValue="{Binding Path=SelectedIfcElementType, ElementName=uc}">
-            <ListView.ItemTemplate>
-                <DataTemplate>
-                    <TextBlock>
-                        <Run Text="{Binding Path=ExpressType}"
-                             Foreground="DodgerBlue"/>
-                        <Run Text="{Binding Path=TypeName, StringFormat={} - {0}}"/>
-                        <Run Text="{Binding Path=TypedElementCount, StringFormat={} ({0})}"
-                             Foreground="DodgerBlue"/>
-                    </TextBlock>
-                </DataTemplate>
-            </ListView.ItemTemplate>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
 
-        </ListView>
+        <TextBlock Grid.Row="0"
+                   Grid.ColumnSpan="4"
+                   Text="List of IfcElementType entities"/>
+        
+        <Button Grid.Row="1"
+                Content="Select"
+                Command="{Binding Path=SelectElementsFromSelectedElementTypes, ElementName=uc}"/>
+        
+        <Button Grid.Row="1" Grid.Column="1"
+                Content="Check2Selection"
+                Command="{Binding Path=CheckStatusToSelectionCommand, ElementName=uc}">
+            <i:Interaction.Triggers>
+                <i:EventTrigger EventName="Click">
+                    <i:InvokeCommandAction Command="{Binding SelectElementsFromSelectedElementTypes, ElementName=uc}"/>
+                </i:EventTrigger>
+            </i:Interaction.Triggers>
+        </Button>
+
+        <Button Grid.Row="1" Grid.Column="2"
+                Content="Check Selected"
+                Command="{Binding Path=CheckSelectedItemsCommand, ElementName=uc}"/>
+
+        <Button Grid.Row="1" Grid.Column="3"
+                Content="Uncheck Selected"
+                Command="{Binding Path=UncheckSelectedItemsCommand, ElementName=uc}"/>
+
+        <DataGrid Grid.Row="2"
+                  Grid.ColumnSpan="4"
+                  x:Name="thisDataGrid"
+                  ItemsSource="{Binding Path=IfcElementTypes, ElementName=uc}"
+                  SelectedValue="{Binding Path=SelectedIfcElementType, ElementName=uc}"
+                  AutoGenerateColumns="False">
+            
+            <i:Interaction.Triggers>
+                <i:EventTrigger EventName="SelectionChanged">
+                    <i:InvokeCommandAction Command="{Binding OnSelectionChangedCommand}"/>
+                </i:EventTrigger>
+            </i:Interaction.Triggers>
+
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Express Class"
+                                    Binding="{Binding ExpressType}"/>
+                <DataGridTextColumn Header="Name"
+                                    Binding="{Binding TypeName}"/>
+                <DataGridTextColumn Header="Count"
+                                    Binding="{Binding TypedElementCount}"/>
+                <DataGridCheckBoxColumn Header="Visible"
+                                        Binding="{Binding Visible, Mode=TwoWay}"/>
+            </DataGrid.Columns>
+            
+            <DataGrid.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="Select elements from selected types"
+                              CommandParameter="{Binding PlacementTarget.DataContext.SelectedIfcElementTypes, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=ContextMenu}}"
+                              Command="{Binding PlacementTarget.DataContext.SelectElementsFromSelectedElementTypes, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=ContextMenu}}"/>
+                </ContextMenu>
+            </DataGrid.ContextMenu>
+        </DataGrid>
 
     </Grid>
 </UserControl>

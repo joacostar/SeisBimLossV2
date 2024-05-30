@@ -1,6 +1,8 @@
 ﻿using InventoryCreator.PerformanceModel;
+using InventoryCreator.ViewModel.Commands;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -29,9 +31,9 @@ namespace InventoryCreator.View.UserControls
 
 
 
-        public List<IfcElementTypeOverview>? IfcElementTypes
+        public IEnumerable<IfcElementTypeOverview>? IfcElementTypes
         {
-            get { return (List<IfcElementTypeOverview>?)GetValue(IfcElementTypesProperty); }
+            get { return (IEnumerable<IfcElementTypeOverview>?)GetValue(IfcElementTypesProperty); }
             set { SetValue(IfcElementTypesProperty, value); }
         }
 
@@ -39,7 +41,7 @@ namespace InventoryCreator.View.UserControls
         public static readonly DependencyProperty IfcElementTypesProperty =
             DependencyProperty.Register(
                 "IfcElementTypes",
-                typeof(List<IfcElementTypeOverview>),
+                typeof(IEnumerable<IfcElementTypeOverview>),
                 typeof(IfcTypesViewControl),
                 new PropertyMetadata(null));
 
@@ -54,6 +56,87 @@ namespace InventoryCreator.View.UserControls
         // Using a DependencyProperty as the backing store for SelectedIfcElementType.  This enables animation, styling, binding, etc...
         public static readonly DependencyProperty SelectedIfcElementTypeProperty =
             DependencyProperty.Register("SelectedIfcElementType", typeof(IfcElementTypeOverview), typeof(IfcTypesViewControl), new PropertyMetadata(null));
+
+
+
+
+        public ObservableCollection<IfcElementTypeOverview> SelectedIfcElementTypes
+        {
+            get { return (ObservableCollection<IfcElementTypeOverview>)GetValue(SelectedIfcElementTypesProperty); }
+            set { SetValue(SelectedIfcElementTypesProperty, value); }
+        }
+
+        // Using a DependencyProperty as the backing store for SelectedElementTypes.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty SelectedIfcElementTypesProperty =
+            DependencyProperty.Register("SelectedIfcElementTypes", typeof(ObservableCollection<IfcElementTypeOverview>), typeof(IfcTypesViewControl), new PropertyMetadata(null));
+
+
+
+        public ICommand SelectElementsFromSelectedElementTypes
+        {
+            get { return (ICommand)GetValue(SelectElementsFromSelectedElementTypesProperty); }
+            set { SetValue(SelectElementsFromSelectedElementTypesProperty, value); }
+        }
+
+        // Using a DependencyProperty as the backing store for SelectElementsFromSelectedElementTypes.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty SelectElementsFromSelectedElementTypesProperty =
+            DependencyProperty.Register("SelectElementsFromSelectedElementTypes", typeof(ICommand), typeof(IfcTypesViewControl), new PropertyMetadata(null));
+
+
+        public void OnSelectionChanged()
+        {
+            SelectedIfcElementTypes.Clear();
+
+            foreach (var etype in thisDataGrid.SelectedItems)
+            {
+                SelectedIfcElementTypes.Add((IfcElementTypeOverview)etype);
+            }
+        }
+        
+
+        public void CheckStatusToSelection()
+        {
+            SelectedIfcElementTypes.Clear();
+
+            foreach(var eType in IfcElementTypes)
+            {
+                if (!eType.Visible)
+                {
+                    SelectedIfcElementTypes.Add(eType);
+                }
+            }
+        }
+
+        public void UncheckSelectedItems()
+        {
+            foreach (IfcElementTypeOverview etype in thisDataGrid.SelectedItems)
+            {
+                etype.Visible = false;
+            }
+        }
+
+        public void CheckSelectedItems()
+        {
+            foreach (IfcElementTypeOverview etype in thisDataGrid.SelectedItems)
+            {
+                etype.Visible = true;
+            }
+        }
+
+
+        public ICommand OnSelectionChangedCommand
+            => new RelayCommandLocal(obj => OnSelectionChanged(), obj => true);
+
+        public ICommand CheckStatusToSelectionCommand
+            => new RelayCommandLocal(obj => CheckStatusToSelection(), obj => true);
+
+        public ICommand UncheckSelectedItemsCommand
+            => new RelayCommandLocal(obj => UncheckSelectedItems(), obj => true);
+
+        public ICommand CheckSelectedItemsCommand
+            => new RelayCommandLocal(obj => CheckSelectedItems(), obj => true);
+
+
 
 
 

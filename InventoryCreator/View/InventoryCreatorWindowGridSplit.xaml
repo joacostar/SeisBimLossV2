@@ -394,7 +394,9 @@
                                                 SelectedGroup="{Binding SelectedGroup, Mode=TwoWay}"
                                                 SelectElementsFromSelectedGroup="{Binding SelectGroupCommand}"
                                                 IsolateSelectedGroup="{Binding IsolateGroupCommand}"
-                                                HideElementsFromSelectedGroup="{Binding HideGroupCommand}"/>
+                                                HideElementsFromSelectedGroup="{Binding HideGroupCommand}"
+                                                SelectedIfcElementTypes="{Binding SelectedIfcElementTypes}"
+                                                SelectElementsFromSelectedElementTypes="{Binding SelectTypesCommand}"/>
                 </GroupBox>
 
 
@@ -409,7 +411,7 @@
                 </GroupBox>
             </Grid>
 
-            <GridSplitter Grid.Column="1" Width="3" VerticalAlignment="Stretch" ShowsPreview="True"/>
+            <GridSplitter Grid.Column="1" Width="3" VerticalAlignment="Stretch" ShowsPreview="True" ResizeBehavior="PreviousAndNext"/>
 
 
             <TabControl x:Name="visualAndInventoryTabControl" Grid.Column="2">
@@ -544,7 +546,7 @@
                                                  MaxWidth="170"
                                                  Visibility="Collapsed"/>
 
-                        <GridSplitter Grid.Row="2" Height="3" HorizontalAlignment="Stretch"/>
+                        <GridSplitter Grid.Row="2" Height="3" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext"/>
 
                         <GroupBox Header="Performance Model" Grid.Row="3" Margin="4,4,4,4">
                             <TabControl x:Name="tabsControl">
