@@ -2383,7 +2383,8 @@ namespace InventoryCreator.ViewModel
 
         public void AddBuildingStoreysAlias(IEnumerable<StoreyAlias>? storeyAlias)
         {
-            var storeys = Model!.Instances.OfType<IIfcBuildingStorey>();
+            var storeys = Model!.Instances.OfType<IIfcBuildingStorey>()
+                                          .OrderBy(s => s.Elevation?.Value);
 
             if (storeyAlias is not null)
             {

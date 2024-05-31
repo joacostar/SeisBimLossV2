@@ -360,6 +360,9 @@
                         </TabItem>
                         <TabItem Header="Analysis storeys">
                             <StackPanel>
+                                <Button Content="Assign analysis storeys"
+                                        Command="{Binding AssignStoreyNumberFromItemZcgCommand}"
+                                        CommandParameter="{Binding BuildingInventory}"/>
                                 <DataGrid ItemsSource="{Binding AnalysisStoreys, Mode=TwoWay}"
                                           AutoGenerateColumns="False">
                                     <DataGrid.Columns>
@@ -375,9 +378,7 @@
                                                             Binding="{Binding StoreyHeight, StringFormat={}{0:F2}}"/>
                                     </DataGrid.Columns>
                                 </DataGrid>
-                                <Button Content="Assign analysis storeys"
-                                        Command="{Binding AssignStoreyNumberFromItemZcgCommand}"
-                                        CommandParameter="{Binding BuildingInventory}"/>
+                                
                             </StackPanel>
 
                         </TabItem>
