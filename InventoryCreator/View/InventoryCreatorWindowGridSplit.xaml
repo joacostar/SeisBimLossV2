@@ -77,6 +77,7 @@
                           Command="{Binding SubstituteConsolidatedMasterComponents}"
                           CommandParameter="{Binding MasterInventory}"/>
                 <Separator />
+                <MenuItem Header="Save screenshot" Click="SaveScreenShot_Click"/>
                 <MenuItem Header="_Exit" />
             </MenuItem>
             <!--Menu copied from XbimXplorer-->

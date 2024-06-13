@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
@@ -9,11 +10,13 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Media3D;
+using System.Windows.Media.Imaging;
+using System.Windows.Markup;
 using System.Windows.Threading;
 using HelixToolkit.Wpf;
 using InventoryCreator.PerformanceModel.InventoryClasses;
 using InventoryCreator.ViewModel;
+using Microsoft.Win32;
 using PactHelper.Classes;
 using Xbim.Common.Geometry;
 using Xbim.Presentation;
@@ -365,5 +368,48 @@ namespace InventoryCreator.View
         {
             await LoadPactXmlResults(PactFileType.Standard);
         }
-    }
+
+        /// <summary>
+        /// From https://www.infragistics.com/help/wpf/creating-a-graphical-image-from-a-visual-in-wpf
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void SaveScreenShot_Click(object sender, RoutedEventArgs e)
+        {
+            int dpi = 300;
+            RenderTargetBitmap bitmap = new((int)(ActualWidth/96*dpi), (int)(ActualHeight/96*dpi), dpi, dpi, PixelFormats.Pbgra32);
+            
+            bitmap.Render(this);
+
+            SaveFileDialog dlg = new()
+            {
+                DefaultExt = "png",
+                Filter = "Png Files|*.png"
+            };
+
+            if (dlg.ShowDialog() is true)
+            {
+                using (FileStream stream = File.Create($"{dlg.FileName}"))
+                {
+                    //JpegBitmapEncoder encoder = new JpegBitmapEncoder();
+                    //encoder.QualityLevel = (int)this.qualitySlider.Value;
+                    //encoder.Frames.Add(BitmapFrame.Create(bitmap));
+                    //encoder.Save(stream);
+                    // If you want to export the xamDataChart to a PNG
+                    // instead of JPEG, use this code block:
+                    PngBitmapEncoder encoder = new();
+                    encoder.Frames.Add(BitmapFrame.Create(bitmap));
+                    encoder.Save(stream);
+                }
+
+                //TODO: see how this could work
+                //using (StreamWriter stream = File.CreateText($"{dlg.FileName}.xaml"))
+                //{
+                //    string s = XamlWriter.Save(this);
+                //    stream.WriteLine(s);
+
+                //}
+            }                
+        }
+    } 
 }
