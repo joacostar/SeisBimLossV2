@@ -1,7 +1,9 @@
-﻿using System;
-using System.Collections;
+﻿using InventoryCreator.PerformanceModel.InventoryClasses;
+using InventoryCreator.ViewModel;
+using Microsoft.Win32;
+using PactHelper.Classes;
+using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -11,14 +13,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Markup;
 using System.Windows.Threading;
-using HelixToolkit.Wpf;
-using InventoryCreator.PerformanceModel.InventoryClasses;
-using InventoryCreator.ViewModel;
-using Microsoft.Win32;
-using PactHelper.Classes;
-using Xbim.Common.Geometry;
 using Xbim.Presentation;
 
 
