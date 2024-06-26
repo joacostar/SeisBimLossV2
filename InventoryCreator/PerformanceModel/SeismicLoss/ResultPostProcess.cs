@@ -1,4 +1,5 @@
-﻿using InventoryCreator.PerformanceModel.SeismicLoss;
+﻿using InventoryCreator.PerformanceModel.Functions;
+using InventoryCreator.PerformanceModel.SeismicLoss;
 using PactHelper.Classes;
 using System;
 using System.CodeDom.Compiler;
@@ -444,11 +445,12 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
         {
             Func<IPerformanceGroupResult, string> selector = criterion switch
             {
-                PgResultGroupCriterion.ByFragilityId => p => p.FragilityId,
-                PgResultGroupCriterion.ByFragilityIdAndDir => p => $"{p.FragilityId}_{p.Direction}",
-                PgResultGroupCriterion.ByFragilityIdAndStorey => p => $"{p.FragilityId}_{p.AnalysisStorey}",
-                PgResultGroupCriterion.ByFragilityIdAndDirAndStorey => p => $"{p.FragilityId}_{p.Direction}_{p.AnalysisStorey}",
-                PgResultGroupCriterion.ByStorey => p => $"{p.AnalysisStorey}",
+                PgResultGroupCriterion.ByFragilityId => (p => p.FragilityId),
+                PgResultGroupCriterion.ByFragilityIdAndDir => (p => $"{p.FragilityId}_{p.Direction}"),
+                PgResultGroupCriterion.ByFragilityIdAndStorey => (p => $"{p.FragilityId}_{p.AnalysisStorey}"),
+                PgResultGroupCriterion.ByFragilityIdAndDirAndStorey => (p => $"{p.FragilityId}_{p.Direction}_{p.AnalysisStorey}"),
+                PgResultGroupCriterion.ByStorey => (p => $"{p.AnalysisStorey}"),
+                PgResultGroupCriterion.ByEdpSensitivity => (p => $"{FragilityUtils.GetFragilityDemandDirectionality(p.FragilityId)}"),
                 _ => p => p.Id
             };
             return results.First() switch
@@ -537,7 +539,8 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
             ByFragilityIdAndDir,
             ByFragilityIdAndStorey,
             ByFragilityIdAndDirAndStorey,
-            ByStorey
+            ByStorey,
+            ByEdpSensitivity
         }
     }
 }
