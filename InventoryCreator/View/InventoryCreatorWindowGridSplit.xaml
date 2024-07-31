@@ -153,6 +153,9 @@
             <MenuItem Header="_Selection">
                 <MenuItem Header="Select unclassified" Click="SelectUnclassifiedElements"/>
                 <MenuItem Header="Isolate unclassified" Command="{Binding IsolateUnclassifiedElementsCommand}" CommandParameter="{Binding SelectedClassification}"/>
+                <MenuItem Header="Select elements in groups" Command="{Binding SelectElementsInAnyGroupCommand}"/>
+                <MenuItem Header="Isolate elements in groups" Command="{Binding IsolateElementsInAnyGroupCommand}"/>
+                <MenuItem Header="Select elements not in groups" Command="{Binding SelectElementsNotInAnyGroupCommand}"/>
             </MenuItem>
             <MenuItem Header="_Tests">
                 <MenuItem Header="Show project's origin" Click="ShowProjectOrigin"/>

@@ -1334,6 +1334,14 @@ namespace InventoryCreator.ViewModel
             => new RelayCommandLocal(obj => SelectElementsFromSelectedTypes(),
                                      obj => true);
 
+        public ICommand SelectElementsInAnyGroupCommand
+            => new RelayCommandLocal(obj => SelectElementsInAnyGroup(), obj => true);
+
+        public ICommand SelectElementsNotInAnyGroupCommand
+            => new RelayCommandLocal(obj => SelectElementsNotInAnyGroup(), obj => true);
+
+        public ICommand IsolateElementsInAnyGroupCommand
+            => new RelayCommandLocal(obj => IsolateElementsNotInAnyGroup(), obj => true);
 
         public ICommand HideGroupCommand
             => new RelayCommandLocal(obj => HideElementsFromSelectedGroup(),
@@ -3370,7 +3378,58 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        
+        public IEnumerable<IIfcElement>? GetElementsInAnyGroup()
+        {
+            return Model?.Instances.OfType<IIfcGroup>()
+                                   .Select(g => g.IsGroupedBy.FirstOrDefault())
+                                   .OfType<IIfcRelAssignsToGroup>()
+                                   .SelectMany(r => r.RelatedObjects.OfType<IIfcElement>())
+                                   .Distinct();
+        }
+
+        public List<IIfcElement>? GetElementsNotInAnyGroup()
+        {
+            var groupedElements = GetElementsInAnyGroup();
+
+            List<IIfcElement>? elementsNotInGroups;
+
+            if (groupedElements is not null)
+            {
+                //var groupedElementsDict = groupedElements.ToDictionary(ge => ge.GlobalId, ge => ge);
+                //var allElementsDict = Model?.Instances.OfType<IIfcElement>().ToDictionary(e => e.GlobalId, e => e);
+                var allElements = Model?.Instances.OfType<IIfcElement>().ToList();
+                elementsNotInGroups = allElements?.Except(groupedElements).ToList();
+                return elementsNotInGroups;
+            }
+            return null;            
+        }
+
+        public void SelectElementsInAnyGroup()
+        {
+            var groupedElements = GetElementsInAnyGroup();
+            if (groupedElements is not null)
+            {
+                SelectGeometry3DFromElements(groupedElements);
+            }
+        }
+
+        public void SelectElementsNotInAnyGroup()
+        {
+            var ungroupedElements = GetElementsNotInAnyGroup();
+            if (ungroupedElements is not null)
+            {
+                SelectGeometry3DFromElements(ungroupedElements);
+            }
+        }
+
+        public void IsolateElementsNotInAnyGroup()
+        {
+            var groupedElements = GetElementsInAnyGroup();
+            if (groupedElements is not null)
+            {
+                IsolateEntities(groupedElements);
+            }
+        }
 
         public IEnumerable<IIfcElement> GetElementsOfSelectedIfcClass()
         {
