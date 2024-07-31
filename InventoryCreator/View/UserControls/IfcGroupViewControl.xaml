@@ -40,6 +40,7 @@
                         <Run Text="{Binding Path=GroupName, StringFormat={} - {0}}"/>
                         <Run Text="{Binding Path=GroupElementCount, StringFormat={} ({0})}"
                              Foreground="DodgerBlue"/>
+                        <Run Text="{Binding Path=PredefinedType, StringFormat={} - {0}}"/>
                         <TextBlock.ContextMenu>
                             <ContextMenu>
                                 <MenuItem Header="Select elements in this group"

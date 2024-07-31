@@ -13,6 +13,7 @@ namespace InventoryCreator.PerformanceModel
         public string? GroupName { get; set; }
         public int GroupElementCount { get; set; }
         public IIfcGroup IfcGroupEntity { get; set; }
+        public string? PredefinedType { get; set; }
 
         public IfcGroupOverview(IIfcGroup group, int elementCount)
         {
@@ -20,6 +21,7 @@ namespace InventoryCreator.PerformanceModel
             GroupName = group.Name;
             GroupElementCount = elementCount;
             IfcGroupEntity = group;
+            PredefinedType = (group is IIfcDistributionSystem distSys) ? distSys.PredefinedType?.ToString() : null;
         }
     }
 }
