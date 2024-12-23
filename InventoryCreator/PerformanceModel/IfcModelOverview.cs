@@ -50,7 +50,7 @@ namespace InventoryCreator.PerformanceModel
             //return model.Instances.OfType<IIfcGroup>();
             return model.Instances.OfType<IIfcRelAssignsToGroup>()
                 .Where(r => r.RelatingGroup is IIfcGroup)
-                .Select(r => new IfcGroupOverview(r.RelatingGroup, r.RelatedObjects.Count))
+                .Select(r => new IfcGroupOverview(r.RelatingGroup, r.RelatedObjects.OfType<IIfcElement>().Count()))
                 .OrderByDescending(r => r.GroupElementCount);
         }
 
