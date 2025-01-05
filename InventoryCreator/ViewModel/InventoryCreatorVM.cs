@@ -3228,7 +3228,7 @@ namespace InventoryCreator.ViewModel
 
             ColoringCategories[0].CategoryAlias = "No Data";
 
-            OnPropertyChanged(nameof(ColoringCategories)); //TODO: make legend movable or locate it based on 3dViewport location.
+            OnPropertyChanged(nameof(ColoringCategories));
         }
 
 

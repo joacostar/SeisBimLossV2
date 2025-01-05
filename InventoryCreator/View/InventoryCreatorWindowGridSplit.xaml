@@ -540,7 +540,6 @@
                         </xbim:DrawingControl3D>
                         <hx:CategorizedColorAxis Grid.Row="1"
                                                  x:Name="colorCategoriesLegend"
-                                                 Margin="20,36,50,213"
                                                  Padding="4"
                                                  Categories="{Binding ColoringCategories, Converter={StaticResource colorCategoriesConverter}}"
                                                  ColorScheme="{Binding ColoringCategories, Converter={StaticResource colorCategoriesToBrushConverter}}"
@@ -549,7 +548,12 @@
                                                  Opacity="0.75"
                                                  MinWidth="100"
                                                  MaxWidth="170"
-                                                 Visibility="Collapsed"/>
+                                                 MinHeight="120"
+                                                 Visibility="Collapsed"
+                                                 HorizontalAlignment="Left"
+                                                 VerticalAlignment="Top"
+                                                 VerticalContentAlignment="Stretch"
+                                                 Margin="4"/>
 
                         <GridSplitter Grid.Row="2" Height="3" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext"/>
 
