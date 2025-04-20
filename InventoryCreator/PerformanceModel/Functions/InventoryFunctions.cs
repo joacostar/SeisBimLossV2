@@ -55,10 +55,15 @@ namespace InventoryCreator.PerformanceModel.Functions
                 //This assumes there is only one project in the IFC file, which should be true.
                 IIfcProject project = model.Instances.OfType<IIfcProject>().FirstOrDefault()!;
 
-                string lengthUnit = project.GetIfcUnitsAssignment(IfcUnitEnum.LENGTHUNIT);
-                string areaUnit = project.GetIfcUnitsAssignment(IfcUnitEnum.AREAUNIT);
-                string volumeUnit = project.GetIfcUnitsAssignment(IfcUnitEnum.VOLUMEUNIT);
-                Dictionary<QuantityType, string> defaultUnits = new ()
+                string lengthUnit = project.GetIfcUnitsAssignment(IfcUnitEnum.LENGTHUNIT)
+                    ?? throw new ArgumentException("No default length unit found.");
+
+                string areaUnit = project.GetIfcUnitsAssignment(IfcUnitEnum.AREAUNIT)
+                    ?? throw new ArgumentException("No default area unit found");
+
+                string? volumeUnit = project.GetIfcUnitsAssignment(IfcUnitEnum.VOLUMEUNIT); //We only care when length or area units are missing.
+
+                Dictionary<QuantityType, string?> defaultUnits = new ()
                 {
                     {QuantityType.Length, lengthUnit},
                     {QuantityType.Area, areaUnit},
@@ -71,7 +76,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                     model.Instances.OfType<IIfcElement>()
                     .Where(e => !subassembliesToExclude.Contains(e))
                     .Where(e => excludedTypes is null || !excludedTypes.Contains(e.ExpressType.Type))
-                    .AsParallel()
+                    //.AsParallel()
                     .Select(e => e.InventoryItemFromElement(classificationTag, defaultUnits, entitiesFromStoreys));
                 //var inventoryItems = model.Instances.OfType<IIfcElement>().ToList();
                 //var inventoryItemsIncluded = inventoryItems.Where(e => !subassembliesToExclude.Contains(e)).ToList();
@@ -91,7 +96,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                                                    p => p.BoundingBox);
 
                 var itemsWithCorrectedBounds = inventoryItems
-                                                .AsParallel()
+                                                //.AsParallel()
                                                 .Select(i => i.CorrectItemProjections(productsAndSolidsDict, defaultUnits))
                                                 .OrderBy(i => i.Classification)
                                                 .ToList();
@@ -195,7 +200,7 @@ namespace InventoryCreator.PerformanceModel.Functions
             Dictionary<QuantityType, string> defaultUnits, Dictionary<IIfcElement, IIfcBuildingStorey> elementStoreysDict)
         {
             string? classificationCode = element.ElementClassificationFacet(classificationTag);
-            var (Quantity, Unit) = element.GetItemQuantityTuple(defaultUnits, classificationCode);
+            var (Quantity, Unit) = element.GetItemQuantityWithUnit(defaultUnits, classificationCode);
 
             return new InventoryItem
             {
