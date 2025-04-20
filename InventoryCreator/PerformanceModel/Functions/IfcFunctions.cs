@@ -15,11 +15,11 @@ namespace InventoryCreator.PerformanceModel.Functions
         //    string quantityName = Enum.GetName(typeof(InventoryItem.QuantityName), quantityType);
         //    var quantities = (quantityType is InventoryItem.QuantityName.EACH)
         //        ? (1,"each")
-        //        : HelperQuantities.GetIfcQuantityWithName<IIfcPhysicalSimpleQuantity>(defaultUnits, element, quantityName);
+        //        : HelperQuantities.GetIfcQuantityWithName1<IIfcPhysicalSimpleQuantity>(defaultUnits, element, quantityName);
         //    return $"{quantities.Item1:0.###} ({quantities.Item2})";
         //}
 
-        public static (double Quantity, string Unit) GetItemQuantityTuple(this IIfcElement element, Dictionary<QuantityType, string> defaultUnits, string? classificationCode)
+        public static (double Quantity, string Unit) GetItemQuantityWithUnit(this IIfcElement element, Dictionary<QuantityType, string> defaultUnits, string? classificationCode)
         {
             //var quantityType = InventoryItem.GetPactUnit(element.ExpressType.ToString());
             QuantityName quantityType = FragilityUtils.GetFragilityUnitOfMeasure(classificationCode);
@@ -28,14 +28,14 @@ namespace InventoryCreator.PerformanceModel.Functions
             {
                 QuantityName.LENGTH => QuantityType.Length,
                 QuantityName.AREA => QuantityType.Area,
-                QuantityName.NETSIDEAREA => QuantityType.Area,
+                QuantityName.NETSIDEAREA => QuantityType.NetSideArea,
                 QuantityName.VOLUME => QuantityType.Volume,
                 QuantityName.EACH => QuantityType.Each,
                 _ => QuantityType.Each
             };
             return quantityType is QuantityName.EACH
                 ? (1, "EACH")
-                : element.GetIfcQuantityWithName2<IIfcPhysicalSimpleQuantity>(defaultUnits, quantityName);
+                : element.GetIfcQuantityWithName(defaultUnits, quantityName);
         }
     }
 }
