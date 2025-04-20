@@ -64,6 +64,13 @@
                 <MenuItem Header="_Save inventory to CSV"
                           Command="{Binding SaveInventoryToCsvCommand}"
                           CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
+                <MenuItem Header="_Save group inventory to CSV"
+                          Command="{Binding SaveInventoryToCsvCommand}"
+                          CommandParameter="{Binding BuildingInventory.GroupedBuildingComponents}"/>
+                <Separator />
+                <MenuItem Header="_Export inventory to Excel"
+                          Command="{Binding ExportGroupInventoryCommand}"
+                          CommandParameter="{Binding GroupedBuildingComponents}"/>
                 <Separator />
                 <MenuItem Header="_New master inventory"
                           Command="{Binding CreateNewMasterInventoryCommand}"/>
@@ -230,8 +237,8 @@
             </StatusBarItem>
         </StatusBar>
 
-        <Grid x:Name="mainFrameGrid">            
-            
+        <Grid x:Name="mainFrameGrid">
+
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
@@ -241,7 +248,7 @@
 
             <Grid Grid.Column="0"
                   x:Name="sideBarGrid">
-                
+
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
@@ -250,10 +257,10 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="2*" />
                 </Grid.RowDefinitions>
-                
+
 
                 <GroupBox Header="Master Inventory - Inventories" Grid.Row="0">
-                    
+
                     <ListView ItemsSource="{Binding MasterInventoryInventories}"
                               SelectedItem="{Binding SelectedMasterInventoryInventory}">
                         <ListView.ItemTemplate>
@@ -285,7 +292,7 @@
                         </ListView.ItemTemplate>
                     </ListView>
                 </GroupBox>
-                
+
 
                 <GroupBox Header="Inventory Control" Grid.Row="1">
                     <TabControl>
@@ -382,7 +389,7 @@
                                                             Binding="{Binding StoreyHeight, StringFormat={}{0:F2}}"/>
                                     </DataGrid.Columns>
                                 </DataGrid>
-                                
+
                             </StackPanel>
 
                         </TabItem>
@@ -392,7 +399,7 @@
 
 
                 <GridSplitter Grid.Row="2" Height="3" HorizontalAlignment="Stretch" ShowsPreview="True"/>
-                
+
 
                 <GroupBox Header="Building Overview" Grid.Row="3">
                     <uc:BuildingOverviewControl BuildingModelOverview="{Binding ModelOverview}"
@@ -406,10 +413,10 @@
 
 
                 <GridSplitter Grid.Row="4" Height="3" HorizontalAlignment="Stretch" ShowsPreview="True"/>
-                
+
 
                 <GroupBox Header="Selected Element Properties" Grid.Row="5">
-                    
+
                     <xbim:IfcMetaDataControl x:Name="propertiesControl"
                                              SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay}"
                                              Model="{Binding Path=Model}"/>
@@ -420,9 +427,13 @@
 
 
             <TabControl x:Name="visualAndInventoryTabControl" Grid.Column="2">
-                
+
                 <TabItem Header="3D View">
-                    <Grid>                        
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="89*"/>
+                            <ColumnDefinition Width="419*"/>
+                        </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="5*"/>
@@ -431,7 +442,7 @@
                         </Grid.RowDefinitions>
 
                         <ToolBarTray Grid.Row="0"
-                                     x:Name="thridimensionalViewToolBar">
+                                     x:Name="thridimensionalViewToolBar" Grid.ColumnSpan="2">
                             <ToolBar>
                                 <Button Content="Isolate" Click="IsolateSelected"/>
                                 <Button Content="Hide" Click="HideSelected"/>
@@ -498,7 +509,7 @@
                                                Background="White"
                                                Width="Auto"
                                                WcsAdjusted="True"
-                                               ContextMenuOpening="DrawingControl_ContextMenuOpening" Grid.ColumnSpan="2">
+                                               ContextMenuOpening="DrawingControl_ContextMenuOpening" Grid.ColumnSpan="2" Margin="0,0,0,3" Grid.RowSpan="2">
                             <xbim:DrawingControl3D.ContextMenu>
                                 <ContextMenu>
                                     <MenuItem Header="Select by Ifc class"
@@ -553,11 +564,11 @@
                                                  HorizontalAlignment="Left"
                                                  VerticalAlignment="Top"
                                                  VerticalContentAlignment="Stretch"
-                                                 Margin="4"/>
+                                                 Margin="4,4,0,0"/>
 
-                        <GridSplitter Grid.Row="2" Height="3" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext"/>
+                        <GridSplitter Grid.Row="2" Height="3" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext" Grid.ColumnSpan="2" Margin="0,0,0,238" Grid.RowSpan="2"/>
 
-                        <GroupBox Header="Performance Model" Grid.Row="3" Margin="4,4,4,4">
+                        <GroupBox Header="Performance Model" Grid.Row="3" Margin="4,4,4,4" Grid.ColumnSpan="2">
                             <TabControl x:Name="tabsControl">
                                 <TabItem Header="Detailed inventory">
                                     <uc:InventoryTableControl x:Name="inventoryTableControl"
@@ -969,7 +980,7 @@
 
                     </Grid>
                 </TabItem>
-                
+
                 <TabItem Header="External Input Data">
                     <StackPanel>
                         <GroupBox Header="PACT Base XML File"
@@ -1053,7 +1064,7 @@
                         </GroupBox>
                     </StackPanel>
                 </TabItem>
-                
+
                 <TabItem Header="PACT Results Overview">
                     <Grid>
                         <Grid.RowDefinitions>
@@ -1189,7 +1200,16 @@
                                 </StackPanel>
                                 <oxy:PlotView x:Name="lossCdfPlotView"
                                               Model="{Binding LossCdfPlotModel}"
-                                              Height="450"/>
+                                              Height="450">
+                                    <oxy:PlotView.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="Export to CSV"
+                                                      Command="{Binding ExportLossCdfToCsvCommand}"
+                                                      CommandParameter="{Binding SelectedAnalysisLossCdfs}"/>
+                                        </ContextMenu>
+                                    </oxy:PlotView.ContextMenu>
+
+                                </oxy:PlotView>
                                 <StackPanel x:Name="intensityConfigStackPanel"
                                             Orientation="Horizontal">
                                     <Label Content="Intensity: "/>
@@ -1204,9 +1224,9 @@
                         </GroupBox>
                     </Grid>
                 </TabItem>
-                
+
             </TabControl>
-            
+
         </Grid>
 
 

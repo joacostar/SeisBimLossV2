@@ -131,9 +131,10 @@ namespace InventoryCreator.PerformanceModel.InventoryClasses
                 item.PerformanceGroup = unclassifiedItemPgNumOut;
             }
 
-            var performanceGroupsItems = items.Where(c => c.Classification is not null && c.PerformanceGroup != unclassifiedItemPgNumIn)
-                                              .GroupBy(c => $"{c.PerformanceGroup}_{c.Storey}")
-                                              .ToDictionary(grp => grp.Key, grp => grp.ToList());
+            var performanceGroupsItems
+                = items.Where(c => c.Classification is not null && c.PerformanceGroup != unclassifiedItemPgNumIn)
+                       .GroupBy(c => $"{c.PerformanceGroup}_{c.Storey}")
+                       .ToDictionary(grp => grp.Key, grp => grp.ToList());
 
             var pgNumberSwap = performanceGroupsItems.Keys.Select((c, index) => (c, index))
                                                           .ToDictionary(c => c.c, c => c.index + startPgNum + 1);

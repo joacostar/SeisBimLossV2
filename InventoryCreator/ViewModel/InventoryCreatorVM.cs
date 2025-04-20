@@ -39,6 +39,13 @@ using Xbim.Presentation.Overlay;
 using Xbim.Common.Configuration;
 using System.Windows.Threading;
 using System.DirectoryServices.ActiveDirectory;
+using NPOI.XSSF.UserModel;
+using NPOI.SS.Util;
+using System.Reflection;
+using Microsoft.Win32;
+using CsvHelper;
+using NPOI.HPSF;
+using System.Globalization;
 
 namespace InventoryCreator.ViewModel
 {
@@ -1627,6 +1634,12 @@ namespace InventoryCreator.ViewModel
         public ICommand ExportPlotMafeToPdfCommand
             => new RelayCommandLocal(obj => ExportPlotMafeToPdf(), obj => LossMafePlotModel is not null);
 
+        public ICommand ExportGroupInventoryCommand
+            => new RelayCommandLocal(obj => ExportGroupInventory(), obj => GroupedBuildingComponents.Count > 1);
+
+        public ICommand ExportLossCdfToCsvCommand
+            => new RelayCommandLocal(obj => ExportLossCdfToCsv(), obj => SelectedAnalysisLossCdfs is not null);
+
 
         #endregion
 
@@ -1871,6 +1884,63 @@ namespace InventoryCreator.ViewModel
             OnPropertyChanged(nameof(BuildingInventory));
         }
 
+        public void ExportGroupInventory()
+        {
+            var workbook = new XSSFWorkbook();
+            var sheet = workbook.GetSheet("Inventory");
+
+            var cellStart = new CellReference("A1");
+
+            int rowCount = cellStart.Row;
+            
+            foreach (InventoryItem item in GroupedBuildingComponents)
+            {
+                var existingRow = sheet.GetRow(rowCount);
+                var row = existingRow is null ? sheet.CreateRow(rowCount) : existingRow;
+                var rotCell = row.CreateCell(cellStart.Col);
+                
+                
+                rowCount++;
+                int colCount = 0;
+                foreach (PropertyInfo prop in item.GetType().GetProperties())
+                {
+                    var type = Nullable.GetUnderlyingType(prop.PropertyType) ?? prop.PropertyType;
+                    //if (type == typeof(DateTime))
+                    //{
+                    //    Console.WriteLine(prop.GetValue(car, null).ToString());
+                    //}
+                    var currentCell = row.CreateCell(colCount);
+                    //var currentVal = prop.GetValue(item);
+                    //switch (type)
+                    //{
+                    //    case TypeCode.String:
+                    //        currentCell.SetCellValue(prop.GetValue(item).ToString());
+
+                    //}
+                    currentCell.SetCellValue(prop.GetValue(item).ToString());
+                    colCount++;
+                }
+            }
+
+            SaveFileDialog saveFileDialog = new()
+            {
+                Filter = "Excel file|*.xlsx",
+                Title = $"Save results to Excel file",
+                FileName = $"GroupedInventory_{DateTime.Now:yyyy_MM_dd_hh_mm_ss}.xlsx"
+            };
+            saveFileDialog.ShowDialog();
+
+            if (saveFileDialog.FileName != "")
+            {
+                using FileStream stream = File.Create(saveFileDialog.FileName);
+                {
+                    workbook.Write(stream);
+                    stream.Close();
+                }
+            }
+        }
+
+
         public void ShowSelectedItemOnInventory()
         {
             if (SelectedItem is IIfcElement selectedElement && BuildingInventory is not null)
@@ -1996,6 +2066,34 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        private void ExportLossCdfToCsv()
+        {
+            if (SelectedAnalysisLossCdfs is not null)
+            {
+                var dialog = new Microsoft.Win32.SaveFileDialog
+                {
+                    Filter = "Csv file (*.csv)|*.csv",
+                    DefaultExt = "csv"
+                };
+
+                bool? result = dialog.ShowDialog();
+
+                if (result == true)
+                {
+                    using var writer = new StreamWriter(dialog.FileName);
+                    using var csv = new CsvWriter(writer, CultureInfo.InvariantCulture);
+                    var (loss, range) = SelectedAnalysisLossCdfs;
+                    for (int i = 0; i < SelectedAnalysisLossCdfs.LossRange.Length; i++)
+                    {
+                        //csv.WriteRecord($"{loss[i].Value},{range[i].Value}");
+                        csv.WriteRecord(loss[i].Value);
+                        csv.WriteRecord(range[i].Value);
+                        csv.NextRecord();
+                    }
+                }
+            }
+            
+        }
 
         public void PlotLossCdf(LossRangeCdf analysisLossCdfs)
         {
@@ -2495,7 +2593,7 @@ namespace InventoryCreator.ViewModel
                 FileName = fileName,
                 DefaultExt = $".{ext}",
                 Filter = filter,
-                InitialDirectory = Environment.CurrentDirectory,
+                
                 RestoreDirectory = true
             };
             
@@ -4035,17 +4133,48 @@ namespace InventoryCreator.ViewModel
                     var resultObjs = pactMatrix.GetPactResultObjects();
                     double adjustmentFactor = pactMatrix.PerformanceGroupResultMatrix.RegionMultiplier * pactMatrix.PerformanceGroupResultMatrix.DateMultiplier;
 
+                    int rows = pactMatrix.AnalysisSeries.First().NumberOfRealizations;
+                    int cols = pactMatrix.AnalysisSeries.Count();
+                    double[,] costs = new double[rows,cols];
+
+                    int colCount = 0;
                     foreach (var analysis in pactMatrix.AnalysisSeries)
-                    {
+                    {                        
                         if (resultObjs.TryGetValue(analysis, out var pgResultsDict))
                         {
                             LossMetric[] realizationRepairCosts = analysis.ComputeRealizationsTotalRepairCost(pgResultsDict, adjustmentFactor);
+                            for (int i = 0; i < rows; i++)
+                            {
+                                costs[i,colCount] = realizationRepairCosts[i].Value;
+                            }
                             var stats = realizationRepairCosts.ComputeMeanAndStdDev();
                             results.Add((analysis.NumberOfRealizations, analysis.AnalysisName!, stats.Mean.Value, stats.StdDev.Value));
                         }
+                        colCount++;
+                    }
+
+                    var dialog = new Microsoft.Win32.SaveFileDialog
+                    {
+                        Filter = "Csv file (*.csv)|*.csv",
+                        DefaultExt = "csv"
+                    };
+
+                    bool? result = dialog.ShowDialog();
+
+                    if (result == true)
+                    {
+                        string fileName = dialog.FileName;
+                        using var writer = new StreamWriter(fileName);
+                        for (int i = 0; i < rows; i++)
+                        {
+                            for (int j = 0; j < colCount - 1; j++)
+                            {
+                                writer.Write($"{costs[i, j]},");                                
+                            }
+                            writer.Write($"{costs[i, colCount - 1]}\n");
+                        }
                     }
                 }
-                ;
             }
         }
 
