@@ -508,7 +508,7 @@
                                                Focusable="True"
                                                Background="White"
                                                Width="Auto"
-                                               WcsAdjusted="True"
+                                               WcsAdjusted="True"                                               
                                                ContextMenuOpening="DrawingControl_ContextMenuOpening" Grid.ColumnSpan="2" Margin="0,0,0,3" Grid.RowSpan="2">
                             <xbim:DrawingControl3D.ContextMenu>
                                 <ContextMenu>
@@ -546,6 +546,9 @@
                                     <MenuItem Header="Show on inventory grid" Click="ShowSelectedItemsOnInventoryGrid"/>
                                     <MenuItem Header="Show on grouped inventory grid" Click="ShowSelectedItemsOnGroupedInventoryGrid"/>
                                     <MenuItem Header="Show on Pact results data grid" Click="ShowSelectedItemsOnPactResultsGrid"/>
+                                    <MenuItem Header="Show gridlines">
+                                        <CheckBox IsChecked="{Binding DrawingControl.ShowGridLines}"/>
+                                    </MenuItem>
                                 </ContextMenu>
                             </xbim:DrawingControl3D.ContextMenu>
                         </xbim:DrawingControl3D>
