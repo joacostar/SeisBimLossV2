@@ -405,6 +405,7 @@
                     <uc:BuildingOverviewControl BuildingModelOverview="{Binding ModelOverview}"
                                                 SelectedGroup="{Binding SelectedGroup, Mode=TwoWay}"
                                                 SelectElementsFromSelectedGroup="{Binding SelectGroupCommand}"
+                                                AddSelectElementsFromSelectedGroup="{Binding AddSelectGroupCommand}"
                                                 IsolateSelectedGroup="{Binding IsolateGroupCommand}"
                                                 HideElementsFromSelectedGroup="{Binding HideGroupCommand}"
                                                 SelectedIfcElementTypes="{Binding SelectedIfcElementTypes}"

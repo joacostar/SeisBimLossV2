@@ -1331,10 +1331,13 @@ namespace InventoryCreator.ViewModel
         public ICommand SelectClassificationCommand
             => new RelayCommandLocal(async obj => await GetModelInventoryAsync(),
                                       obj => obj is IIfcClassification);
-
         
         public ICommand SelectGroupCommand
             => new RelayCommandLocal(obj => SelectElementsFromSelectedGroup(),
+                                obj => obj is IfcGroupOverview);
+
+        public ICommand AddSelectGroupCommand
+            => new RelayCommandLocal(obj => AddSelectElementsFromSelectedGroup(),
                                 obj => obj is IfcGroupOverview);
 
         public ICommand SelectTypesCommand
@@ -3461,6 +3464,26 @@ namespace InventoryCreator.ViewModel
                 {
                     SelectGeometry3DFromElements(elementsFromGroup);
                 }                
+            }
+        }
+
+        public void AddSelectElementsFromSelectedGroup()
+        {
+            if (SelectedGroup != null)
+            {
+                var elementsFromCurrentGroup = GetElementsFromSelectedGroup();
+                IEnumerable<IIfcElement> elementsFromGroup;
+                if (SelectedItems is not null)
+                {
+                    elementsFromGroup = elementsFromCurrentGroup.Concat(SelectedItems).Distinct().Cast<IIfcElement>();
+                    SelectGeometry3DFromElements(elementsFromGroup);
+                    return;
+                }
+                
+                if (elementsFromCurrentGroup != null)
+                {
+                    SelectGeometry3DFromElements(elementsFromCurrentGroup);
+                }
             }
         }
 

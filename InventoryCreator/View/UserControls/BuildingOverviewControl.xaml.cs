@@ -109,6 +109,16 @@ namespace InventoryCreator.View.UserControls
         public static readonly DependencyProperty SelectElementsFromSelectedGroupProperty =
             DependencyProperty.Register("SelectElementsFromSelectedGroup", typeof(ICommand), typeof(BuildingOverviewControl), new PropertyMetadata(null));
 
+        public ICommand AddSelectElementsFromSelectedGroup
+        {
+            get { return (ICommand)GetValue(AddSelectElementsFromSelectedGroupProperty); }
+            set { SetValue(AddSelectElementsFromSelectedGroupProperty, value); }
+        }
+
+        // Using a DependencyProperty as the backing store for SelectElementsFromSelectedGroup.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty AddSelectElementsFromSelectedGroupProperty =
+            DependencyProperty.Register("AddSelectElementsFromSelectedGroup", typeof(ICommand), typeof(BuildingOverviewControl), new PropertyMetadata(null));
+
         public ICommand HideElementsFromSelectedGroup
         {
             get { return (ICommand)GetValue(HideElementsFromSelectedGroupProperty); }

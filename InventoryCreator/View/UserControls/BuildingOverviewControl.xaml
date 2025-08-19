@@ -36,6 +36,7 @@
                 <local:IfcGroupViewControl SelectedGroup="{Binding Path=SelectedGroup, ElementName=uc, Mode=TwoWay}"
                                            ModelGroups="{Binding Path=BuildingModelOverview.Groups, ElementName=uc}"
                                            SelectElementsFromSelectedGroup="{Binding Path=SelectElementsFromSelectedGroup, ElementName=uc}"
+                                           AddSelectElementsFromSelectedGroup="{Binding Path=AddSelectElementsFromSelectedGroup, ElementName=uc}"
                                            IsolateSelectedGroup="{Binding Path=IsolateSelectedGroup, ElementName=uc}"
                                            HideElementsFromSelectedGroup="{Binding Path=HideElementsFromSelectedGroup, ElementName=uc}"/>
             </TabItem>
