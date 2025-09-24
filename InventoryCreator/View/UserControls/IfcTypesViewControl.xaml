@@ -16,6 +16,7 @@
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
+
     
     <!--<UserControl.Style>
     <StaticResource ResourceKey="userControlStyle"/>
@@ -29,9 +30,9 @@
         </Grid.RowDefinitions>
 
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
 
@@ -67,7 +68,31 @@
                   ItemsSource="{Binding Path=IfcElementTypes, ElementName=uc}"
                   SelectedValue="{Binding Path=SelectedIfcElementType, ElementName=uc}"
                   AutoGenerateColumns="False">
-            
+
+            <DataGrid.Resources>
+                <Style TargetType="DataGridColumnHeader">
+                    <Setter Property="ContentTemplate">
+                        <Setter.Value>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                            </DataTemplate>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter Property="FontSize" Value="10"/>
+                    <Setter Property="Foreground" Value="#58196A"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                </Style>
+
+                <Style TargetType="DataGridCell">
+                    <Setter Property="FontSize" Value="12"/>
+                    <Setter Property="Foreground" Value="#11283E"/>                    
+                    <Setter Property="HorizontalContentAlignment" Value="Left"/>                   
+                    <Setter Property="MinHeight" Value="15"/>
+                </Style>
+                
+            </DataGrid.Resources>
+
             <i:Interaction.Triggers>
                 <i:EventTrigger EventName="SelectionChanged">
                     <i:InvokeCommandAction Command="{Binding OnSelectionChangedCommand}"/>
@@ -76,13 +101,17 @@
 
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Express Class"
-                                    Binding="{Binding ExpressType}"/>
+                                    Binding="{Binding ExpressType}"
+                                    Width="SizeToHeader"/>
                 <DataGridTextColumn Header="Name"
-                                    Binding="{Binding TypeName}"/>
+                                    Binding="{Binding TypeName}"
+                                    Width="SizeToHeader"/>
                 <DataGridTextColumn Header="Count"
-                                    Binding="{Binding TypedElementCount}"/>
+                                    Binding="{Binding TypedElementCount}"
+                                    Width="SizeToHeader"/>
                 <DataGridCheckBoxColumn Header="Visible"
-                                        Binding="{Binding Visible, Mode=TwoWay}"/>
+                                        Binding="{Binding Visible, Mode=TwoWay}"
+                                    Width="SizeToHeader"/>
             </DataGrid.Columns>
             
             <DataGrid.ContextMenu>

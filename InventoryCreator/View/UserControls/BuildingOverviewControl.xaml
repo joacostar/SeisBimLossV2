@@ -20,15 +20,14 @@
 
     <Grid>
         <Grid.RowDefinitions>            
-            <RowDefinition Height="Auto"/>            
-            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         
         <!--<local:ClassificationViewControl Grid.Row="0"
                                          ClassificationSchemes="{Binding Path=BuildingModelOverview.ClassificationSchemes, ElementName=uc}"
                                          SelectedClassification="{Binding Path=SelectedClassification, ElementName=uc, Mode=TwoWay}"
                                          SelectClassificationAndRun="{Binding Path=SelectClassificationAndRun, ElementName=uc}"/>-->
-        <TabControl Grid.Row="1">
+        <TabControl Grid.Row="0">
             <TabItem Header="Elements">
                 <local:ElementTypesViewControl ElementTypes="{Binding Path=BuildingModelOverview.ElementClasses, ElementName=uc}"/>
             </TabItem>

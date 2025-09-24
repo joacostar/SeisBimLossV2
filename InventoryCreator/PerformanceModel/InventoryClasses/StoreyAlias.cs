@@ -21,9 +21,13 @@ namespace InventoryCreator.PerformanceModel.InventoryClasses
             Elevation = elevation;
         }
 
-        public static Dictionary<StoreyAlias, AnalysisStorey> GetStoreyElevationRange(IEnumerable<StoreyAlias> storeys)
+        public static Dictionary<StoreyAlias, AnalysisStorey>? GetStoreyElevationRange(IEnumerable<StoreyAlias> storeys)
         {
-            var orderedStoreys = storeys.OrderByDescending(s => s.Elevation).ToList();
+            if (storeys is null || (storeys is not null && !storeys.Any()))
+            {
+                return null;
+            }
+            var orderedStoreys = storeys!.OrderByDescending(s => s.Elevation).ToList();
             int N = orderedStoreys.Count;
             //Top storey
             var outputDict = new Dictionary<StoreyAlias, AnalysisStorey>

@@ -1,4 +1,25 @@
-﻿using HelixToolkit.Wpf;
+﻿using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.DirectoryServices.ActiveDirectory;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Media3D;
+using System.Windows.Threading;
+using System.Xml;
+using CsvHelper;
+using HelixToolkit.Wpf;
+using IfcMethodsLibrary;
 using InventoryCreator.PerformanceModel;
 using InventoryCreator.PerformanceModel.Functions;
 using InventoryCreator.PerformanceModel.InventoryClasses;
@@ -7,27 +28,17 @@ using InventoryCreator.PerformanceModel.StructuralAnalysis;
 using InventoryCreator.Storage;
 using InventoryCreator.View;
 using InventoryCreator.ViewModel.Commands;
-using IfcMethodsLibrary;
+using Microsoft.Win32;
+using NPOI.HPSF;
+using NPOI.SS.Util;
+using NPOI.XSSF.UserModel;
 using OxyPlot;
 using OxyPlot.Axes;
 using OxyPlot.Legends;
 using OxyPlot.Series;
 using PactHelper.Classes;
-using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Diagnostics;
-using System.IO;
-using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Media3D;
-using System.Xml;
 using Xbim.Common;
+using Xbim.Common.Configuration;
 using Xbim.Common.Geometry;
 using Xbim.Common.Metadata;
 using Xbim.Ifc;
@@ -36,16 +47,6 @@ using Xbim.ModelGeometry.Scene;
 using Xbim.Presentation;
 using Xbim.Presentation.LayerStyling;
 using Xbim.Presentation.Overlay;
-using Xbim.Common.Configuration;
-using System.Windows.Threading;
-using System.DirectoryServices.ActiveDirectory;
-using NPOI.XSSF.UserModel;
-using NPOI.SS.Util;
-using System.Reflection;
-using Microsoft.Win32;
-using CsvHelper;
-using NPOI.HPSF;
-using System.Globalization;
 
 namespace InventoryCreator.ViewModel
 {
@@ -2415,10 +2416,28 @@ namespace InventoryCreator.ViewModel
                 {
                     var model = IfcStore.Open(_filePath, XbimEditorCredentials, _xbimMemoryModelThreshold, ProgressReporting);
 
+                    
+
                     //Creating the mesh geometry (in XbimXplorer this is done in a try-catch...)
                     var context = new Xbim3DModelContext(model);
                     context.CreateContext(ProgressReporting);
+
+                    // mesh references
+                    foreach (var modelReference in model.ReferencedModels)
+                    {
+                        // creates federation geometry contexts if needed                        
+                        if (modelReference.Model == null)
+                            continue;
+                        if (!modelReference.Model.GeometryStore.IsEmpty)
+                            continue;
+                        var refContext = new Xbim3DModelContext(modelReference.Model);
+                       
+                        //upgrade to new geometry representation, uses the default 3D model
+                        refContext.CreateContext(ProgressReporting);
+                    }
+
                     DrawingControl.ProgressReport = ProgressReporting;
+
                     Model = model;
                     GlobalIdIfcElements = Model.Instances
                                                .OfType<IIfcElement>()
@@ -2458,14 +2477,25 @@ namespace InventoryCreator.ViewModel
                 if (StoreyAliases is not null)
                 {
                     AnalysisStoreyAliases = StoreyAlias.GetStoreyElevationRange(StoreyAliases);
-                    AnalysisStoreys = AnalysisStoreyAliases.Select(e => e.Value).Distinct().ToList();
+                    if (AnalysisStoreyAliases is not null)
+                    {
+                        AnalysisStoreys = AnalysisStoreyAliases.Select(e => e.Value).Distinct().ToList();
+                    }
                 }
 
                 UpdateObservableBuildingComponents();
 
                 XbimPoint3D graphicalOffset = DrawingControl.ModelPositions.GetPointInverse(new XbimPoint3D(0, 0, 0));
-                MaxModelHeight = BuildingComponents.Select(c => c.Zcoord + c.LengthZ / 2).OrderBy(c => c).Last();// - graphicalOffset.Z;
-                MinModelHeight = BuildingComponents.Select(c => c.Zcoord - c.LengthZ / 2).OrderBy(c => c).First();// - graphicalOffset.Z;
+
+                if (BuildingComponents.Any())
+                {
+                    MaxModelHeight = BuildingComponents.Select(c => c.Zcoord + c.LengthZ / 2)
+                                                       .OrderBy(c => c)
+                                                       .Last();// - graphicalOffset.Z;
+                    MinModelHeight = BuildingComponents.Select(c => c.Zcoord - c.LengthZ / 2)
+                                                       .OrderBy(c => c)
+                                                       .First();// - graphicalOffset.Z;
+                }
             }
         }
 
@@ -2523,7 +2553,10 @@ namespace InventoryCreator.ViewModel
             //Analysis storeys
             AnalysisStoreyAliases = StoreyAlias.GetStoreyElevationRange(StoreyAliases);
 
-            AnalysisStoreys = AnalysisStoreyAliases.Select(e => e.Value).Distinct().ToList();
+            if (AnalysisStoreyAliases is not null)
+            {
+                AnalysisStoreys = AnalysisStoreyAliases.Select(e => e.Value).Distinct().ToList();
+            }
         }
 
         public async void LoadModel()

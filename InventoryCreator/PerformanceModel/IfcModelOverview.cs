@@ -36,7 +36,13 @@ namespace InventoryCreator.PerformanceModel
         // Static functions to get the required properties from a _model
         public static IEnumerable<IIfcClassification> GetClassificationSchemes(IfcStore model)
         {
-            return model.Instances.OfType<IIfcClassification>();
+            IEnumerable<IIfcClassification> classifications = model.Instances.OfType<IIfcClassification>();
+
+            foreach (var refModel in model.ReferencedModels)
+            {
+                classifications = classifications.Concat(((IfcStore)refModel.Model).Instances.OfType<IIfcClassification>());
+            }
+            return classifications.Distinct();
         }
         public static IEnumerable<IfcElementOverview> GetElementTypes(IfcStore model)
         {
