@@ -1070,19 +1070,8 @@
                 </TabItem>
 
                 <TabItem Header="PACT Results Overview">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-
-                        <GroupBox Grid.Row="0"
-                                  Grid.ColumnSpan="2"
+                    <DockPanel>
+                        <GroupBox DockPanel.Dock="Top"
                                   Header="Building Results"
                                   BorderThickness="1">
                             <StackPanel>
@@ -1129,14 +1118,24 @@
                                 </StackPanel>
                             </StackPanel>
                         </GroupBox>
-                        <GroupBox Grid.Row="1" Grid.Column="0"
+                        <GroupBox DockPanel.Dock="Left"
                                   Header="Time-Based Assessment"
                                   BorderThickness="1"
-                                  VerticalAlignment="Top">
-                            <StackPanel HorizontalAlignment="Stretch">
-                                <StackPanel x:Name="ealTextBlock"
+                                  VerticalAlignment="Top"
+                                  ScrollViewer.VerticalScrollBarVisibility="Visible">
+                            <Grid VerticalAlignment="Stretch">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="3*"/>
+                                </Grid.RowDefinitions>
+
+                                <StackPanel Grid.Row="0"
+                                            x:Name="ealTextBlock"
                                             Orientation="Horizontal"
-                                            HorizontalAlignment="Center" Height="30">
+                                            HorizontalAlignment="Center"
+                                            Height="30">
                                     <TextBlock x:Name="expectedAnnualLossTextBlock"
                                                FontSize="14">
                                         <Run Text="Expected Annual Loss, EAL = "/>
@@ -1151,20 +1150,25 @@
                                     <Label Content=")"/>
                                 </StackPanel>
 
-                                <oxy:PlotView x:Name="lossMafePlotView"
+                                <oxy:PlotView Grid.Row="1"
+                                              x:Name="lossMafePlotView"
                                               Model="{Binding LossMafePlotModel}"
                                               Height="450">
                                     <oxy:PlotView.ContextMenu>
                                         <ContextMenu>
                                             <MenuItem Header="Save figure to SVG"
-                                                      Command="{Binding ExportPlotMafeToSvgCommand}"/>
+                      Command="{Binding ExportPlotMafeToSvgCommand}"/>
                                             <MenuItem Header="Save figure to PDF"
-                                                      Command="{Binding ExportPlotMafeToPdfCommand}"/>
+                      Command="{Binding ExportPlotMafeToPdfCommand}"/>
                                         </ContextMenu>
                                     </oxy:PlotView.ContextMenu>
 
                                 </oxy:PlotView>
-                                <DataGrid ItemsSource="{Binding AnalysisSeries}"
+                                
+                                <GridSplitter Grid.Row="2" Height="3" HorizontalAlignment="Stretch" ShowsPreview="True"/>
+                                
+                                <DataGrid Grid.Row="3"
+                                          ItemsSource="{Binding AnalysisSeries}"
                                           AutoGenerateColumns="False">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="Intensity"
@@ -1173,7 +1177,183 @@
                                                             Binding="{Binding MafeInterval, StringFormat={}{0:F5}}"/>
                                     </DataGrid.Columns>
                                 </DataGrid>
+
+                            </Grid>
+                            <!--<StackPanel HorizontalAlignment="Stretch">
+                                
+                            </StackPanel>-->
+
+                        </GroupBox>
+                        <GroupBox DockPanel.Dock="Right"
+                                  Header="Intensity-Based Assessment"
+                                  BorderThickness="1"
+                                  VerticalAlignment="Top">
+                            <StackPanel>
+                                <StackPanel x:Name="cdfStatsTextBlock"
+                                            Orientation="Horizontal"
+                                            HorizontalAlignment="Center"
+                                            Height="30">
+                                    <TextBlock FontSize="14">
+                                        <Run Text="Mean C = "/>
+                                        <Run Text="{Binding MeanRepairCost, Converter={StaticResource lossQuantityConverter}, StringFormat={}{0:C}}"/>
+                                    </TextBlock>
+                                    <TextBlock FontSize="14"
+                                               Foreground="DodgerBlue">
+                                        <Run Text=" (" /><Run Text="{Binding NormalizedMeanRepairCost, Converter={StaticResource lossQuantityConverter}, StringFormat={}{0:P2}}"/><Run Text=" RC)"/>
+                                    </TextBlock>
+                                    <TextBlock FontSize="14">
+                                        <Run Text=", Median C = "/>
+                                        <Run Text="{Binding MedianRepairCost, Converter={StaticResource lossQuantityConverter}, StringFormat={}{0:C}}"/>
+                                    </TextBlock>
+                                    <TextBlock FontSize="14"
+                                               Foreground="DodgerBlue">
+                                        <Run Text=" (" /><Run Text="{Binding NormalizedMedianRepairCost, Converter={StaticResource lossQuantityConverter}, StringFormat={}{0:P2}}"/><Run Text=" RC)"/>
+                                    </TextBlock>
+                                </StackPanel>
+                                <oxy:PlotView x:Name="lossCdfPlotView"
+                                              Model="{Binding LossCdfPlotModel}"
+                                              Height="450">
+                                    <oxy:PlotView.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="Export to CSV"
+                                                      Command="{Binding ExportLossCdfToCsvCommand}"
+                                                      CommandParameter="{Binding SelectedAnalysisLossCdfs}"/>
+                                        </ContextMenu>
+                                    </oxy:PlotView.ContextMenu>
+
+                                </oxy:PlotView>
+                                <StackPanel x:Name="intensityConfigStackPanel"
+                                            Orientation="Horizontal">
+                                    <Label Content="Intensity: "/>
+                                    <ComboBox x:Name="analysisResultComboBox2"
+                                              ItemsSource="{Binding AnalysisSeries}"
+                                              SelectedItem="{Binding SelectedAnalysisRun}"
+                                              MinWidth="150"/>
+                                </StackPanel>
+
                             </StackPanel>
+
+                        </GroupBox>
+                    </DockPanel>
+                    <!--<Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <GroupBox Grid.Row="0"
+                                  Grid.ColumnSpan="2"
+                                  Header="Building Results"
+                                  BorderThickness="1">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    --><!--<Button Content="Load PACT XML"
+                                            Command="{Binding GetPactXmlResultsMatrixCommand}"/>
+                                    <Button Content="Load PACT XML (Std)"
+                                            Command="{Binding GetPactXmlResultsMatrixStandardCommand}"
+                                            Background="#954A1B"/>--><!--
+                                    <Button Content="Load PACT XML"
+                                            Click="LoadPactXmlResults"/>
+                                    <Button Content="Load PACT XML (Std)"
+                                            Click="LoadPactXmlResultsStd"
+                                            Background="#954A1B"/>
+                                    <ProgressBar x:Name="loadPactResultsTabProgressBar"
+                                                 MaxHeight="10"
+                                                 Minimum="0"
+                                                 Maximum="100"
+                                                 Width="120"
+                                                 Margin="5"
+                                                 Visibility="Collapsed"/>
+                                    <TextBlock Text="{Binding PactResultsFilePath}"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Label Content="Building Replacement Cost (RC) = "/>
+                                    <TextBlock Text="{Binding RepairCostNormalizationConstant, Converter={StaticResource lossQuantityConverter}, StringFormat={}{0:C0}}"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Label Content="Time-Regional factor = "
+                                           VerticalAlignment="Center"/>
+                                    <TextBox Text="{Binding TimeRegionCostFactor, StringFormat={}{0:F2}}"
+                                             VerticalAlignment="Center"/>
+                                    <Separator/>
+                                    <Label Content=" Bins"/>
+                                    <TextBox Text="{Binding NumberOfBins}"
+                                             Width="40"
+                                             VerticalAlignment="Center"/>
+                                    <Label Content=" Geom. parameter"/>
+                                    <TextBox Text="{Binding GeometricRatio}"
+                                             Width="40"
+                                             VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </GroupBox>
+                        <GroupBox Grid.Row="1" Grid.Column="0"
+                                  Header="Time-Based Assessment"
+                                  BorderThickness="1"
+                                  VerticalAlignment="Top">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <StackPanel Grid.Row="0"
+                                            x:Name="ealTextBlock"
+                                            Orientation="Horizontal"
+                                            HorizontalAlignment="Center"
+                                            Height="30">
+                                    <TextBlock x:Name="expectedAnnualLossTextBlock"
+                                               FontSize="14">
+                                        <Run Text="Expected Annual Loss, EAL = "/>
+                                        <Run Text="{Binding ExpectedAnnualLossInCurrency, Converter={StaticResource lossQuantityConverter}, StringFormat={}{0:C}}"/>
+                                    </TextBlock>
+                                    <TextBlock Foreground="DodgerBlue"
+                                               FontSize="14">
+                                        <Run Text=" (" /><Run Text="{Binding ExpectedAnnualLoss, Converter={StaticResource lossQuantityConverter}, StringFormat={}{0:P2}}"/><Run Text=" RC)"/>
+                                    </TextBlock>
+                                    <Label Content="(EAL fraction displayed = "/>
+                                    <TextBox Text="{Binding EalFractionInPlot}" VerticalAlignment="Center"/>
+                                    <Label Content=")"/>
+                                </StackPanel>
+
+                                <oxy:PlotView Grid.Row="1
+                                              " x:Name="lossMafePlotView"
+              Model="{Binding LossMafePlotModel}"
+              Height="450">
+                                    <oxy:PlotView.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="Save figure to SVG"
+                      Command="{Binding ExportPlotMafeToSvgCommand}"/>
+                                            <MenuItem Header="Save figure to PDF"
+                      Command="{Binding ExportPlotMafeToPdfCommand}"/>
+                                        </ContextMenu>
+                                    </oxy:PlotView.ContextMenu>
+
+                                </oxy:PlotView>
+                                
+                                <DataGrid Grid.Row="2"
+                                          ItemsSource="{Binding AnalysisSeries}"
+                                          AutoGenerateColumns="False">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Intensity"
+                                                            Binding="{Binding AnalysisName}"/>
+                                        <DataGridTextColumn Header="MAFE Interval"
+                                                            Binding="{Binding MafeInterval, StringFormat={}{0:F5}}"/>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                
+                            </Grid>
+                            --><!--<StackPanel HorizontalAlignment="Stretch">
+                                
+                            </StackPanel>--><!--
 
                         </GroupBox>
                         <GroupBox Grid.Row="1" Grid.Column="1"
@@ -1226,7 +1406,7 @@
                             </StackPanel>
 
                         </GroupBox>
-                    </Grid>
+                    </Grid>-->
                 </TabItem>
 
             </TabControl>

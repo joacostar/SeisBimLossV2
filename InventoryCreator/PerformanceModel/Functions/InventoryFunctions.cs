@@ -223,7 +223,7 @@ namespace InventoryCreator.PerformanceModel.Functions
         //TODO: this method modifies the given item. It might be better to return a copy: make copy method for InventoryItem        
         public static InventoryItem CorrectItemProjections(this InventoryItem item, Dictionary<string, BoundingBoxGeometry> elementShapesDict, Dictionary<QuantityType, string> defaultUnits)
         {
-            if (elementShapesDict.TryGetValue(item.GlobalId!, out var boundingBox))
+            if (elementShapesDict.TryGetValue(item.GlobalId!, out var boundingBox) && boundingBox is not null)
             {
                 item.LengthX = boundingBox.LengthX;
                 item.LengthY = boundingBox.LengthY;

@@ -18,16 +18,16 @@
         <StaticResource ResourceKey="userControlStyle"/>
     </UserControl.Style>-->
 
-    <Grid>
+    <!--<Grid>
         <Grid.RowDefinitions>            
             <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
+        </Grid.RowDefinitions>-->
         
         <!--<local:ClassificationViewControl Grid.Row="0"
                                          ClassificationSchemes="{Binding Path=BuildingModelOverview.ClassificationSchemes, ElementName=uc}"
                                          SelectedClassification="{Binding Path=SelectedClassification, ElementName=uc, Mode=TwoWay}"
                                          SelectClassificationAndRun="{Binding Path=SelectClassificationAndRun, ElementName=uc}"/>-->
-        <TabControl Grid.Row="0">
+        <TabControl >
             <TabItem Header="Elements">
                 <local:ElementTypesViewControl ElementTypes="{Binding Path=BuildingModelOverview.ElementClasses, ElementName=uc}"/>
             </TabItem>
@@ -40,9 +40,12 @@
                                            HideElementsFromSelectedGroup="{Binding Path=HideElementsFromSelectedGroup, ElementName=uc}"/>
             </TabItem>
             <TabItem Header="Types">
+            <Grid>
                 <local:IfcTypesViewControl IfcElementTypes="{Binding Path=BuildingModelOverview.IfcTypes, ElementName=uc}"
-                                           SelectedIfcElementTypes="{Binding Path=SelectedIfcElementTypes, ElementName=uc}"
-                                           SelectElementsFromSelectedElementTypes="{Binding ElementName=uc, Path=SelectElementsFromSelectedElementTypes}"/>
+                           SelectedIfcElementTypes="{Binding Path=SelectedIfcElementTypes, ElementName=uc}"
+                           SelectElementsFromSelectedElementTypes="{Binding ElementName=uc, Path=SelectElementsFromSelectedElementTypes}"/>
+            </Grid>
+                
                 
                 <!--<DataGrid ItemsSource="{Binding BuildingModelOverview.IfcTypes, ElementName=uc}">-->
                     
@@ -52,6 +55,6 @@
         </TabControl>
         
         
-    </Grid>
+    <!--</Grid>-->
 
 </UserControl>
