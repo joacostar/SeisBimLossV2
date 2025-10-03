@@ -176,8 +176,8 @@ namespace InventoryCreator.PerformanceModel.Functions
                 element.HasAssociations.Where(r => RelAssociatesClassificationTag(r, classificationTag));
 
             return classificationRel.Any()
-            ? ((classificationRel.FirstOrDefault() as IIfcRelAssociatesClassification)!
-                .RelatingClassification as IIfcClassificationReference)!.Identification.ToString()
+            ? ((classificationRel.FirstOrDefault() as IIfcRelAssociatesClassification)?
+                .RelatingClassification as IIfcClassificationReference)?.Identification.ToString()
             : null;
         }
 

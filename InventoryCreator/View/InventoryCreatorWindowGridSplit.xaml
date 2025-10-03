@@ -15,6 +15,7 @@
         Title="{Binding FilePath, StringFormat=Inventory Creator - {0}}"
         Height="768" Width="1366"
         x:Name="cvw2"
+        Background="#F0F0F0"
         Icon="/View/Icon/icontest.png">
 
     <!--<Window.Style>
@@ -38,7 +39,7 @@
 
 
     <DockPanel>
-        <Menu DockPanel.Dock="Top">
+        <Menu DockPanel.Dock="Top" Background="#D0D0D0">
             <MenuItem Header="_File">
                 <MenuItem Header="_Open IFC model"
                           Command="{Binding LoadModelCommand}"/>
@@ -185,7 +186,7 @@
                           Command="{Binding ComputeMeanCostAndStdCommand}"/>
             </MenuItem>
         </Menu>
-
+        
         <StatusBar DockPanel.Dock="Bottom">
             <StatusBarItem Width="Auto">
                 <TextBlock Name="selectedItemsNumberTextBlock"><Run Text="Selected items: "/>
@@ -431,10 +432,6 @@
 
                 <TabItem Header="3D View">
                     <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="89*"/>
-                            <ColumnDefinition Width="419*"/>
-                        </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="5*"/>
@@ -443,7 +440,8 @@
                         </Grid.RowDefinitions>
 
                         <ToolBarTray Grid.Row="0"
-                                     x:Name="thridimensionalViewToolBar" Grid.ColumnSpan="2">
+                                     x:Name="thridimensionalViewToolBar"
+                                     Background="#F0F0F0">
                             <ToolBar>
                                 <Button Content="Isolate" Click="IsolateSelected"/>
                                 <Button Content="Hide" Click="HideSelected"/>
@@ -510,7 +508,7 @@
                                                Background="White"
                                                Width="Auto"
                                                WcsAdjusted="True"                                               
-                                               ContextMenuOpening="DrawingControl_ContextMenuOpening" Grid.ColumnSpan="2" Margin="0,0,0,3" Grid.RowSpan="2">
+                                               ContextMenuOpening="DrawingControl_ContextMenuOpening">
                             <xbim:DrawingControl3D.ContextMenu>
                                 <ContextMenu>
                                     <MenuItem Header="Select by Ifc class"
@@ -570,23 +568,48 @@
                                                  VerticalContentAlignment="Stretch"
                                                  Margin="4,4,0,0"/>
 
-                        <GridSplitter Grid.Row="2" Height="3" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext" Grid.ColumnSpan="2" Margin="0,0,0,238" Grid.RowSpan="2"/>
+                        <GridSplitter Grid.Row="2" Height="3" HorizontalAlignment="Stretch" ResizeBehavior="PreviousAndNext"/>
 
-                        <GroupBox Header="Performance Model" Grid.Row="3" Margin="4,4,4,4" Grid.ColumnSpan="2">
+                        <GroupBox Header="Performance Model" Grid.Row="3">
                             <TabControl x:Name="tabsControl">
-                                <TabItem Header="Detailed inventory">
-                                    <uc:InventoryTableControl x:Name="inventoryTableControl"
-                                                              BuildingComponents="{Binding Path=BuildingComponents, Mode=TwoWay, NotifyOnSourceUpdated=True}"
-                                                              SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                              SelectedInventoryItem="{Binding Path=SelectedInventoryItem, Mode=TwoWay}"
-                                                              Width="Auto"/>
+                                <TabItem Header="Detailed Inv.">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        
+                                        <Border Background="Navy" Padding="2" Margin="2">
+                                            <TextBlock Text="Detailed Inventory Table View" Foreground="#DAF7F7" FontSize="14" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <uc:InventoryTableControl Grid.Row="1"
+                                                                  x:Name="inventoryTableControl"
+                                                                  BuildingComponents="{Binding Path=BuildingComponents, Mode=TwoWay, NotifyOnSourceUpdated=True}"
+                                                                  SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                  SelectedInventoryItem="{Binding Path=SelectedInventoryItem, Mode=TwoWay}"
+                                                                  Width="Auto"
+                                                                  Margin="2"/>
+                                    </Grid>
+
                                 </TabItem>
-                                <TabItem Header="Grouped inventory">
-                                    <uc:InventoryTableControl x:Name="groupedInventoryTableControl"
-                                                              BuildingComponents="{Binding Path=GroupedBuildingComponents, Mode=TwoWay, NotifyOnSourceUpdated=True}"
-                                                              SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                              SelectedInventoryItem="{Binding Path=SelectedInventoryItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                              Width="Auto"/>
+                                <TabItem Header="Grouped Inv.">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <Border Background="#DCA31C" Padding="2" Margin="2">
+                                            <TextBlock Text="Grouped Inventory Table View" Foreground="White" FontSize="14" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <uc:InventoryTableControl Grid.Row="1"
+                                                                  x:Name="groupedInventoryTableControl"
+                                                                  BuildingComponents="{Binding Path=GroupedBuildingComponents, Mode=TwoWay, NotifyOnSourceUpdated=True}"
+                                                                  SelectedEntity="{Binding Path=SelectedItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                  SelectedInventoryItem="{Binding Path=SelectedInventoryItem, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                  Width="Auto"
+                                                                  Margin="2"/>
+                                    </Grid>
+
                                 </TabItem>
                                 <TabItem Header="Structural Analysis Results - Nodes">
                                     <DataGrid ItemsSource="{Binding StructuralAnalysisResults.NodesOutput}"/>
@@ -1164,9 +1187,9 @@
                                     </oxy:PlotView.ContextMenu>
 
                                 </oxy:PlotView>
-                                
+
                                 <GridSplitter Grid.Row="2" Height="3" HorizontalAlignment="Stretch" ShowsPreview="True"/>
-                                
+
                                 <DataGrid Grid.Row="3"
                                           ItemsSource="{Binding AnalysisSeries}"
                                           AutoGenerateColumns="False">
@@ -1252,11 +1275,13 @@
                                   BorderThickness="1">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal">
-                                    --><!--<Button Content="Load PACT XML"
+                                    -->
+                    <!--<Button Content="Load PACT XML"
                                             Command="{Binding GetPactXmlResultsMatrixCommand}"/>
                                     <Button Content="Load PACT XML (Std)"
                                             Command="{Binding GetPactXmlResultsMatrixStandardCommand}"
-                                            Background="#954A1B"/>--><!--
+                                            Background="#954A1B"/>-->
+                    <!--
                                     <Button Content="Load PACT XML"
                                             Click="LoadPactXmlResults"/>
                                     <Button Content="Load PACT XML (Std)"
@@ -1351,9 +1376,11 @@
                                 </DataGrid>
                                 
                             </Grid>
-                            --><!--<StackPanel HorizontalAlignment="Stretch">
+                            -->
+                    <!--<StackPanel HorizontalAlignment="Stretch">
                                 
-                            </StackPanel>--><!--
+                            </StackPanel>-->
+                    <!--
 
                         </GroupBox>
                         <GroupBox Grid.Row="1" Grid.Column="1"
