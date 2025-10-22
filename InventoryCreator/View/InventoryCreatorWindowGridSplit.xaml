@@ -399,7 +399,7 @@
                 </GroupBox>
 
 
-                <GridSplitter Grid.Row="2" Height="3" HorizontalAlignment="Stretch" ShowsPreview="True"/>
+                <GridSplitter Grid.Row="2" Height="1" HorizontalAlignment="Stretch" ShowsPreview="True" Background="#D0D0D0"/>
 
 
                 <GroupBox Header="Building Overview" Grid.Row="3">
@@ -414,7 +414,7 @@
                 </GroupBox>
 
 
-                <GridSplitter Grid.Row="4" Height="3" HorizontalAlignment="Stretch" ShowsPreview="True"/>
+                <GridSplitter Grid.Row="4" Height="1" HorizontalAlignment="Stretch" ShowsPreview="True" Background="#D0D0D0"/>
 
 
                 <GroupBox Header="Selected Element Properties" Grid.Row="5">
@@ -425,7 +425,7 @@
                 </GroupBox>
             </Grid>
 
-            <GridSplitter Grid.Column="1" Width="3" VerticalAlignment="Stretch" ShowsPreview="True" ResizeBehavior="PreviousAndNext"/>
+            <GridSplitter Grid.Column="1" Width="1" VerticalAlignment="Stretch" ShowsPreview="True" ResizeBehavior="PreviousAndNext" Background="#D0D0D0"/>
 
 
             <TabControl x:Name="visualAndInventoryTabControl" Grid.Column="2">
