@@ -298,7 +298,7 @@
                 <GroupBox Header="Inventory Control" Grid.Row="1">
                     <TabControl>
                         <TabItem Header="Model">
-                            <StackPanel x:Name="modelLoaderStackPanel">
+                            <StackPanel x:Name="modelLoaderStackPanel" Margin="5">
                                 <uc:ClassificationViewControl ClassificationSchemes="{Binding Path=ModelOverview.ClassificationSchemes}"
                                                               SelectedClassification="{Binding SelectedClassification, Mode=TwoWay}"
                                                               SelectClassificationAndRun="{Binding SelectClassificationCommand}"/>

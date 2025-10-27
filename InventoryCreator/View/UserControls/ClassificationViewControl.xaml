@@ -19,7 +19,7 @@
         <StaticResource ResourceKey="userControlStyle"/>
     </UserControl.Style>-->
 
-    <Grid Margin="2">
+    <Grid>
         <Grid.RowDefinitions>            
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -65,7 +65,7 @@
         <ComboBox Grid.Row="1"
                   Grid.Column="0"
                   x:Name="classificationsListView"
-                  HorizontalContentAlignment="Stretch"
+                  HorizontalContentAlignment="Left"
                   ItemsSource="{Binding Path=ClassificationSchemes, ElementName=cuc}"
                   SelectedValue="{Binding Path=SelectedClassification, ElementName=cuc, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
             
