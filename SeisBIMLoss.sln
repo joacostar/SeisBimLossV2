@@ -11,6 +11,10 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PactHelper", "PactHelper\Pa
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IfcMethodsLibrary", "..\IfcMethodsLibrary\IfcMethodsLibrary.csproj", "{E96A0A28-CB65-48C7-AEA0-CB604E1C9E5F}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SeisBimClass", "SeisBimClass\SeisBimClass.csproj", "{904B4C3E-22A2-484A-AD0B-E002940B50ED}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OntologyMethods", "..\..\OntologyClassificationTests\OntologyMethods.csproj", "{C38F0A49-A91C-11FC-93A7-8FE10E75ED0C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -69,6 +73,30 @@ Global
 		{E96A0A28-CB65-48C7-AEA0-CB604E1C9E5F}.Release|x64.Build.0 = Release|Any CPU
 		{E96A0A28-CB65-48C7-AEA0-CB604E1C9E5F}.Release|x86.ActiveCfg = Release|Any CPU
 		{E96A0A28-CB65-48C7-AEA0-CB604E1C9E5F}.Release|x86.Build.0 = Release|Any CPU
+		{904B4C3E-22A2-484A-AD0B-E002940B50ED}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{904B4C3E-22A2-484A-AD0B-E002940B50ED}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{904B4C3E-22A2-484A-AD0B-E002940B50ED}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{904B4C3E-22A2-484A-AD0B-E002940B50ED}.Debug|x64.Build.0 = Debug|Any CPU
+		{904B4C3E-22A2-484A-AD0B-E002940B50ED}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{904B4C3E-22A2-484A-AD0B-E002940B50ED}.Debug|x86.Build.0 = Debug|Any CPU
+		{904B4C3E-22A2-484A-AD0B-E002940B50ED}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{904B4C3E-22A2-484A-AD0B-E002940B50ED}.Release|Any CPU.Build.0 = Release|Any CPU
+		{904B4C3E-22A2-484A-AD0B-E002940B50ED}.Release|x64.ActiveCfg = Release|Any CPU
+		{904B4C3E-22A2-484A-AD0B-E002940B50ED}.Release|x64.Build.0 = Release|Any CPU
+		{904B4C3E-22A2-484A-AD0B-E002940B50ED}.Release|x86.ActiveCfg = Release|Any CPU
+		{904B4C3E-22A2-484A-AD0B-E002940B50ED}.Release|x86.Build.0 = Release|Any CPU
+		{C38F0A49-A91C-11FC-93A7-8FE10E75ED0C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C38F0A49-A91C-11FC-93A7-8FE10E75ED0C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C38F0A49-A91C-11FC-93A7-8FE10E75ED0C}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{C38F0A49-A91C-11FC-93A7-8FE10E75ED0C}.Debug|x64.Build.0 = Debug|Any CPU
+		{C38F0A49-A91C-11FC-93A7-8FE10E75ED0C}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{C38F0A49-A91C-11FC-93A7-8FE10E75ED0C}.Debug|x86.Build.0 = Debug|Any CPU
+		{C38F0A49-A91C-11FC-93A7-8FE10E75ED0C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C38F0A49-A91C-11FC-93A7-8FE10E75ED0C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C38F0A49-A91C-11FC-93A7-8FE10E75ED0C}.Release|x64.ActiveCfg = Release|Any CPU
+		{C38F0A49-A91C-11FC-93A7-8FE10E75ED0C}.Release|x64.Build.0 = Release|Any CPU
+		{C38F0A49-A91C-11FC-93A7-8FE10E75ED0C}.Release|x86.ActiveCfg = Release|Any CPU
+		{C38F0A49-A91C-11FC-93A7-8FE10E75ED0C}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

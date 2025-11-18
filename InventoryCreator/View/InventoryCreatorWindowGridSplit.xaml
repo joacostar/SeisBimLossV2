@@ -228,10 +228,10 @@
 
                     <TextBlock x:Name="statusMessageTextBlock"
                                Grid.Column="0"
-                               Text="{Binding OpeningIfcProgressStatus}"/>
+                               Text="{Binding OpeningIfcProgressStatus}" Margin="5"/>
                     <ProgressBar Grid.Column="1" Height="5" Width="100" x:Name="progressBar"
                                  Value="{Binding OpeningIfcProgressPercent}"
-                                 Minimum="0" Maximum="100"/>
+                                 Minimum="0" Maximum="100" Margin="5"/>
                 </Grid>
 
 
@@ -241,9 +241,9 @@
         <Grid x:Name="mainFrameGrid">
 
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="2*"/>
                 <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="3*"/>
+                <ColumnDefinition Width="5*"/>
             </Grid.ColumnDefinitions>
 
 
