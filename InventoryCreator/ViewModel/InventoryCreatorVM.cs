@@ -1880,6 +1880,8 @@ namespace InventoryCreator.ViewModel
                 nameof(InventoryGroupCriteria.ByPerformanceGroup) => InventoryGroupCriteria.ByPerformanceGroup,
                 nameof(InventoryGroupCriteria.ByStoreyAndClassification) => InventoryGroupCriteria.ByStoreyAndClassification,
                 nameof(InventoryGroupCriteria.ByStoreyAndClassificationAndAngle) => InventoryGroupCriteria.ByStoreyAndClassificationAndAngle,
+                nameof(InventoryGroupCriteria.ByIfcType) => InventoryGroupCriteria.ByIfcType,
+                nameof(InventoryGroupCriteria.ByClassificationAndIfcType) => InventoryGroupCriteria.ByClassificationAndIfcType,
                 _ => InventoryGroupCriteria.None
             };                
 

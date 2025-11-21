@@ -12,4 +12,8 @@
     <ProjectReference Include="..\..\..\OntologyClassificationTests\OntologyMethods.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Model\Functions\" />
+  </ItemGroup>
+
 </Project>

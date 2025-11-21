@@ -1,11 +1,27 @@
 ﻿using System;
 using InventoryCreator.PerformanceModel.InventoryClasses;
+using Xbim.Ifc4.Interfaces;
 
 namespace InventoryCreator.PerformanceModel.Functions
 {
     public static class FragilityUtils
     {
-        public static InventoryItem.QuantityName GetFragilityUnitOfMeasure(string classificationCode)
+        public static InventoryItem.QuantityName GetFragilityUnitOfMeasureFromIfcType(IIfcElement element)
+            => element switch
+            {
+                IIfcPipeSegment => InventoryItem.QuantityName.LENGTH,
+                IIfcPipeFitting => InventoryItem.QuantityName.LENGTH,
+                IIfcDuctSegment => InventoryItem.QuantityName.LENGTH,
+                IIfcDuctFitting => InventoryItem.QuantityName.LENGTH,
+                IIfcCurtainWall => InventoryItem.QuantityName.AREA,
+                IIfcRoof => InventoryItem.QuantityName.AREA,
+                IIfcWindow => InventoryItem.QuantityName.AREA,
+                IIfcWall => InventoryItem.QuantityName.NETSIDEAREA,                
+                IIfcPlate => InventoryItem.QuantityName.AREA,
+                IIfcSlab => InventoryItem.QuantityName.AREA,
+                _ => InventoryItem.QuantityName.EACH
+            };
+        public static InventoryItem.QuantityName GetFragilityUnitOfMeasure(string classificationCode, IIfcElement? element = null)
             => classificationCode switch
             {
                 string code when code.ToUpper().Contains("B1031.001".ToUpper()) => InventoryItem.QuantityName.EACH,
@@ -772,7 +788,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                 string code when code.ToUpper().Contains("E2022.125a".ToUpper()) => InventoryItem.QuantityName.EACH,
                 string code when code.ToUpper().Contains("E2022.125b".ToUpper()) => InventoryItem.QuantityName.EACH,
                 string code when code.ToUpper().Contains("F1012.001".ToUpper()) => InventoryItem.QuantityName.LENGTH,
-                _ => InventoryItem.QuantityName.EACH,
+                _ => (element is null) ? InventoryItem.QuantityName.EACH : GetFragilityUnitOfMeasureFromIfcType(element),
             };
 
         /// <summary>
@@ -2319,7 +2335,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                 string code when code.ToUpper().Contains("E2022.125a".ToUpper()) => DemandDirectionality.NO,
                 string code when code.ToUpper().Contains("E2022.125b".ToUpper()) => DemandDirectionality.NO,
                 string code when code.ToUpper().Contains("F1012.001".ToUpper()) => DemandDirectionality.NO,
-                _ => DemandDirectionality.UNKNOWN,
+                _ => DemandDirectionality.NO,
             };
 
         public static FragilityDemandParameter GetFragilityDemandParameter(string classificationCode)

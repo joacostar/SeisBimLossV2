@@ -22,7 +22,7 @@ namespace InventoryCreator.PerformanceModel.Functions
         public static (double Quantity, string Unit) GetItemQuantityWithUnit(this IIfcElement element, Dictionary<QuantityType, string> defaultUnits, string? classificationCode)
         {
             //var quantityType = InventoryItem.GetPactUnit(element.ExpressType.ToString());
-            QuantityName quantityType = FragilityUtils.GetFragilityUnitOfMeasure(classificationCode);
+            QuantityName quantityType = FragilityUtils.GetFragilityUnitOfMeasure(classificationCode, element);
             //string quantityName = Enum.GetName(typeof(QuantityName), quantityType)!;
             QuantityType quantityName = quantityType switch
             {

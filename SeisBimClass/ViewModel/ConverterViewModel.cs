@@ -52,6 +52,17 @@ namespace SeisBimClass.ViewModel
             }
         }
 
+        private bool _modelsAreifcOWL = false;
+        public bool ModelsAreIfcOwl
+        {
+            get { return _modelsAreifcOWL; }
+            set
+            {
+                _modelsAreifcOWL = value;
+                OnPropertyChanged();
+            }
+        }
+
 
         private string? _baseUri;
         public string? BaseUri
@@ -60,7 +71,7 @@ namespace SeisBimClass.ViewModel
             set { _baseUri = value; }
         }
 
-        private string _currentModel;
+        private string _currentModel = "";
         public string CurrentModel
         {
             get { return _currentModel; }
@@ -72,7 +83,7 @@ namespace SeisBimClass.ViewModel
         }
 
 
-        private double _elevationZero;
+        private double _elevationZero = 0.0;
         public double ElevationZero
         {
             get { return _elevationZero; }
@@ -144,6 +155,33 @@ namespace SeisBimClass.ViewModel
                 {
                     BuildingModels.Add(model);
                 }
+            }
+        }
+
+        public void GetIfcOwlModels()
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                FileName = "ifcOWL Model", // Default file name
+                DefaultExt = ".ttl", // Default file extension
+                Filter = "ifcOWL files (.ttl)|*.ttl", // Filter files by extension
+                Multiselect = true
+            };
+
+            // Show open file dialog box
+            bool? result = dialog.ShowDialog();
+
+            // Process open file dialog box results
+            if (result == true)
+            {
+                // Open document
+                string[] filePaths = dialog.FileNames;
+
+                foreach (var model in filePaths)
+                {
+                    BuildingModels.Add(model);
+                }
+                ModelsAreIfcOwl = true;
             }
         }
 
@@ -271,6 +309,63 @@ namespace SeisBimClass.ViewModel
                 }
             }
         }
+
+        public void ClassifyModels()
+        {
+            if (BuildingModels.Count > 0 & ModelsAreIfcOwl)
+            {//TODO: return most specialized class or the longest one, but not null
+                foreach (string model in BuildingModels)
+                {
+                    var classification = Classifier.Classify(model, returnMostSpecializedClass: false);
+
+                    StringBuilder sb = new();
+                    foreach (var (individual, (guid, codes)) in classification)
+                    {
+                        sb.AppendLine($"{individual}, {guid.ToString().Split("^^")[0]}, {codes.ListToString()}");
+                    }
+                    string? dir = Path.GetDirectoryName(model);
+                    string modelName = Path.GetFileNameWithoutExtension(model);
+                    string filePath = Path.Combine(dir, $"{modelName}_Classification.txt");
+                    File.WriteAllText(filePath, sb.ToString());
+                }
+            }
+        }
+
+        public void AddClassifications()
+        {
+            if (BuildingModels.Any() & !ModelsAreIfcOwl)
+            {
+                var dialog = new Microsoft.Win32.OpenFileDialog
+                {
+                    FileName = "Classification file", // Default file name
+                    DefaultExt = ".txt", // Default file extension
+                    Filter = "classification files (.txt)|*.txt", // Filter files by extension
+                    Multiselect = true
+                };
+
+                // Show open file dialog box
+                bool? result = dialog.ShowDialog();
+
+                // Process open file dialog box results
+                if (result == true)
+                {
+                    // Open document
+                    string[] filePaths = dialog.FileNames;
+
+                    foreach (string model in BuildingModels)
+                    {
+                        foreach (string classificationFile in filePaths)
+                        {
+                            string modelName = Path.GetFileNameWithoutExtension(model);
+                            if (classificationFile.Contains(modelName))
+                            {
+                                ClassificationReferencer.AddReferencesToIfcModel(model, classificationFile);
+                            }
+                        }
+                    }
+                }
+            }
+        }
         #endregion
 
         #region Commands
@@ -279,6 +374,9 @@ namespace SeisBimClass.ViewModel
                                      obj => true);
         public ICommand GetModelsCommand
             => new RelayCommandLocal(obj => GetModels(),
+                                     obj => true);
+        public ICommand GetIfcOwlModelsCommand
+            => new RelayCommandLocal(obj => GetIfcOwlModels(),
                                      obj => true);
         public ICommand EnrichModelsCommand
             => new RelayCommandLocal(obj => EnrichModels(),
@@ -290,6 +388,12 @@ namespace SeisBimClass.ViewModel
         public ICommand ReassignUserReferencesCommand
             => new RelayCommandLocal(obj => ReassignUserMaterialReferences(),
                                      obj => EnrichedBuildingModels.Any());
+        public ICommand ClassifyModelsCommand
+            => new RelayCommandLocal(obj => ClassifyModels(),
+                                     obj => ModelsAreIfcOwl);
+        public ICommand AddClassificationsModelsCommand
+            => new RelayCommandLocal(obj => AddClassifications(),
+                                     obj => !ModelsAreIfcOwl);
 
         #endregion
     }

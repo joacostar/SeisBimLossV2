@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:SeisBimClass.View"
         xmlns:vm="clr-namespace:SeisBimClass.ViewModel"
         mc:Ignorable="d"
-        Title="ConverterWindow" Height="450" Width="1000"
+        Title="SeisBimClass" Height="450" Width="1200"
         x:Name="ConverterW">
 
     <Window.DataContext>
@@ -25,32 +25,34 @@
             </Grid.RowDefinitions>
 
             
-            <StackPanel Orientation="Horizontal" Grid.Column="0" Grid.Row="0">
-                <Button Grid.Column="0" Grid.Row="0"
-                        Content="Bring Models"
-                        Command="{Binding GetModelsCommand}"
-                        Margin="5"/>
-                <Button Grid.Column="0" Grid.Row="0"
-                        Content="Bring BCP Project"
-                        Command="{Binding GetModelsFromBcpProjectCommand}"
-                        Margin="5"/>
+            <StackPanel Orientation="Horizontal"
+                        Grid.Column="0" Grid.Row="0"
+                        HorizontalAlignment="Center">
+                <Button Content="Bring Models"
+                        Command="{Binding GetModelsCommand}"/>
+                <Button Content="Bring BCP Project"
+                        Command="{Binding GetModelsFromBcpProjectCommand}"/>
+                <Button Content="Bring ifcOWL models"
+                        Command="{Binding GetIfcOwlModelsCommand}"/>
+                <Button Content="Load Classifications"
+                        Command="{Binding AddClassificationsModelsCommand}"/>
             </StackPanel>
-            <StackPanel Orientation="Horizontal" Grid.Column="1" Grid.Row="0">
-                <Button Grid.Column="1" Grid.Row="0"
-                        Content="Enrich Models"
-                        Command="{Binding EnrichModelsCommand}"
-                        Margin="5"/>
-                <Button Grid.Column="1" Grid.Row="0"
-                        Content="Assign User References"
-                        Command="{Binding ReassignUserReferencesCommand}"
-                        Margin="5"/>
-                <Button Grid.Column="1" Grid.Row="0"
-                        Content="Convert Models"
-                        Command="{Binding ConvertModelsCommand}"
-                        Margin="5"/>
+            
+            <StackPanel Orientation="Horizontal"
+                        Grid.Column="1" Grid.Row="0"
+                        HorizontalAlignment="Center">
+                <Button Content="Enrich Models"
+                        Command="{Binding EnrichModelsCommand}"/>
+                <Button Content="Assign User References"
+                        Command="{Binding ReassignUserReferencesCommand}"/>
+                <Button Content="Convert Models"
+                        Command="{Binding ConvertModelsCommand}"/>
                 <CheckBox IsChecked="{Binding ConvertEnrichedModels}"
                           Content="Convert enriched models?"
+                          ToolTip="Convert the models loaded on the left if unchecked."
                           VerticalContentAlignment="Center"/>
+                <Button Content="Classify Models"
+                        Command="{Binding ClassifyModelsCommand}"/>
             </StackPanel>
 
             <ListView Grid.Column="0" Grid.Row="1"
@@ -63,19 +65,22 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <StackPanel Grid.Row="0">
+                <StackPanel Grid.Row="0" Orientation="Horizontal">
                     <StackPanel Orientation="Horizontal">
-                        <Label Content="Base URI: "/>
+                        <Label Content="Base URI: " Width="100"/>
                         <TextBox Text="{Binding BaseUri}" MinWidth="120"/>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal">
                         <Label Content="Elevation zero [m]: "></Label>
-                        <TextBox Text="{Binding ElevationZero}" MinWidth="60" HorizontalContentAlignment="Stretch"/>
+                        <TextBox Text="{Binding ElevationZero}"
+                                 MinWidth="60"
+                                 HorizontalContentAlignment="Stretch"
+                                 VerticalContentAlignment="Center"/>
                     </StackPanel>
                 </StackPanel>
 
                 <StackPanel Grid.Row="1" Orientation="Horizontal">
-                    <Label Content="Current model: "/>
+                    <Label Content="Current model: " Width="100"/>
                     <TextBox Text="{Binding CurrentModel}" MinWidth="120"/>
                 </StackPanel>
 

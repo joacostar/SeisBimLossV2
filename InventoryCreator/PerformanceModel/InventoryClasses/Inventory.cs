@@ -102,7 +102,9 @@ namespace InventoryCreator.PerformanceModel.InventoryClasses
         ByClassification,
         ByStoreyAndClassification,
         ByStoreyAndClassificationAndAngle,
-        ByPerformanceGroup
+        ByPerformanceGroup,
+        ByIfcType,
+        ByClassificationAndIfcType
     }
 
     public enum CartesianDimension
@@ -243,6 +245,8 @@ namespace InventoryCreator.PerformanceModel.InventoryClasses
                 InventoryGroupCriteria.ByStoreyAndClassification => item => $"{item.Storey}_{item.Classification}",
                 InventoryGroupCriteria.ByStoreyAndClassificationAndAngle => item => $"{item.Storey}_{item.Classification}_{item.Angle}",
                 InventoryGroupCriteria.ByPerformanceGroup => item => $"{item.Storey}_{item.Classification}_{item.PerformanceGroup}",
+                InventoryGroupCriteria.ByIfcType => item => $"{item.ExpressType}",
+                InventoryGroupCriteria.ByClassificationAndIfcType => item => $"{item.ExpressType}_{item.Classification}",
                 _ => item => $"{item.GlobalId}" // No filter
             };
             return buildingComponents.GroupComponentsByTag(filter);
