@@ -63,6 +63,18 @@ namespace SeisBimClass.ViewModel
             }
         }
 
+        private string _selectedModel = "";
+        public string SelectedModel
+        {
+            get { return _selectedModel; }
+            set
+            {
+                _selectedModel = value;
+                OnPropertyChanged();
+                CurrentModel = value;
+            }
+        }
+
 
         private string? _baseUri;
         public string? BaseUri
@@ -104,6 +116,23 @@ namespace SeisBimClass.ViewModel
         #endregion
 
         #region Methods
+        public void ClearModels()
+        {
+            BuildingModels.Clear();
+            SelectedModel = "";
+        }
+
+        public void ClearMaterials()
+        {
+            ModelsUnreferencedMaterials.Clear();
+            DicmMaterials.Clear();
+        }
+
+        public void ClearAll()
+        {
+            ClearModels();
+            ClearMaterials();
+        }
         public void GetModelsFromBcpProject()
         {
             //string filePath = @"C:\Users\Joaquin\Dropbox\BuildingProjects\2024 - Construcción Cesfam Coyhaique Con Sar Adosado\2_Modelos\all_models_2025-1-24_23.4.48\project.bcp";
@@ -120,10 +149,12 @@ namespace SeisBimClass.ViewModel
             // Process open file dialog box results
             if (result == true)
             {
+                ModelsAreIfcOwl = false;
                 // Open document
                 string filePath = dialog.FileName;
 
                 var models = BcpProject.GetModelsFromBcpProjectXml(filePath);
+                BuildingModels.Clear();
                 foreach (var model in models)
                 {
                     string modelName = Path.GetFileName(model);
@@ -148,9 +179,11 @@ namespace SeisBimClass.ViewModel
             // Process open file dialog box results
             if (result == true)
             {
+                ModelsAreIfcOwl = false;
                 // Open document
                 string[] filePaths = dialog.FileNames;
-                
+
+                BuildingModels.Clear();
                 foreach (var model in filePaths)
                 {
                     BuildingModels.Add(model);
@@ -177,6 +210,7 @@ namespace SeisBimClass.ViewModel
                 // Open document
                 string[] filePaths = dialog.FileNames;
 
+                BuildingModels.Clear();
                 foreach (var model in filePaths)
                 {
                     BuildingModels.Add(model);
@@ -235,9 +269,37 @@ namespace SeisBimClass.ViewModel
             }
         }
 
+        public void PeekMaterials()
+        {
+            if (SelectedModel is not null & SelectedModel != "")
+            {
+                List<Uri> dicmMaterials = GetDicmMaterials();
+
+                foreach (Uri dicmMaterial in dicmMaterials)
+                {
+                    DicmMaterials.Add(dicmMaterial);
+                }
+
+                using (var model = IfcStore.Open(SelectedModel))
+                {
+                    foreach (var mat in model.Instances.OfType<IIfcMaterial>())
+                    {
+                        ModelsUnreferencedMaterials.Add(new ReferencedMaterial
+                        {
+                            ModelName = Path.GetFileName(SelectedModel),
+                            ModelPath = SelectedModel,
+                            MaterialEntity = mat.ToString()!,
+                            MaterialEntityLabel = mat.EntityLabel,
+                            MaterialReference = mat.HasExternalReferences.Any() ? new Uri(mat.HasExternalReferences.First().RelatingReference.Location!) : new Uri("https://w3id.org/digitalconstruction/0.5/Materials/Subset#Undefined")
+                        });
+                    }
+                }
+            }
+        }
+
         public void ReassignUserMaterialReferences()
         {
-            if (EnrichedBuildingModels.Count > 0)
+            if (ModelsUnreferencedMaterials.Count > 0)
             {
                 foreach (var modelMats in ModelsUnreferencedMaterials.GroupBy(m => m.ModelPath))
                 {
@@ -313,10 +375,10 @@ namespace SeisBimClass.ViewModel
         public void ClassifyModels()
         {
             if (BuildingModels.Count > 0 & ModelsAreIfcOwl)
-            {//TODO: return most specialized class or the longest one, but not null
+            {
                 foreach (string model in BuildingModels)
                 {
-                    var classification = Classifier.Classify(model, returnMostSpecializedClass: false);
+                    var classification = Classifier.Classify(model, returnMostSpecializedClass: true);
 
                     StringBuilder sb = new();
                     foreach (var (individual, (guid, codes)) in classification)
@@ -384,16 +446,24 @@ namespace SeisBimClass.ViewModel
         public ICommand ConvertModelsCommand
             => new RelayCommandLocal(obj => ConvertModels(),
                                      obj => BuildingModels.Any());
-
         public ICommand ReassignUserReferencesCommand
             => new RelayCommandLocal(obj => ReassignUserMaterialReferences(),
-                                     obj => EnrichedBuildingModels.Any());
+                                     obj => BuildingModels.Any());
         public ICommand ClassifyModelsCommand
             => new RelayCommandLocal(obj => ClassifyModels(),
                                      obj => ModelsAreIfcOwl);
         public ICommand AddClassificationsModelsCommand
             => new RelayCommandLocal(obj => AddClassifications(),
                                      obj => !ModelsAreIfcOwl);
+        public ICommand ClearAllCommand
+            => new RelayCommandLocal(obj => ClearAll(),
+                                     obj => true);
+        public ICommand ClearMaterialsCommand
+            => new RelayCommandLocal(obj => ClearMaterials(),
+                                     obj => true);
+        public ICommand PeekMaterialsCommand
+            => new RelayCommandLocal(obj =>  PeekMaterials(),
+                                     obj => SelectedModel != "");
 
         #endregion
     }

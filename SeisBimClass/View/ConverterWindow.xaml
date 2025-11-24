@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:SeisBimClass.View"
         xmlns:vm="clr-namespace:SeisBimClass.ViewModel"
         mc:Ignorable="d"
-        Title="SeisBimClass" Height="450" Width="1200"
+        Title="SeisBimClass" Height="450" Width="1300"
         x:Name="ConverterW">
 
     <Window.DataContext>
@@ -36,11 +36,17 @@
                         Command="{Binding GetIfcOwlModelsCommand}"/>
                 <Button Content="Load Classifications"
                         Command="{Binding AddClassificationsModelsCommand}"/>
+                <Button Content="Clear"
+                        Command="{Binding ClearAllCommand}"/>
             </StackPanel>
             
             <StackPanel Orientation="Horizontal"
                         Grid.Column="1" Grid.Row="0"
                         HorizontalAlignment="Center">
+                <Button Content="Peek Mats"
+                        Command="{Binding PeekMaterialsCommand}"/>
+                <Button Content="Clear Mats"
+                        Command="{Binding ClearMaterialsCommand}"/>
                 <Button Content="Enrich Models"
                         Command="{Binding EnrichModelsCommand}"/>
                 <Button Content="Assign User References"
@@ -56,18 +62,18 @@
             </StackPanel>
 
             <ListView Grid.Column="0" Grid.Row="1"
-              ItemsSource="{Binding BuildingModels}"/>
+                      ItemsSource="{Binding BuildingModels}"
+                      SelectedValue="{Binding SelectedModel}"/>
 
             <Grid Grid.Row="1" Grid.Column="1">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>                    
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
                 <StackPanel Grid.Row="0" Orientation="Horizontal">
                     <StackPanel Orientation="Horizontal">
-                        <Label Content="Base URI: " Width="100"/>
+                        <Label Content="Base URI: "/>
                         <TextBox Text="{Binding BaseUri}" MinWidth="120"/>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal">
@@ -77,14 +83,15 @@
                                  HorizontalContentAlignment="Stretch"
                                  VerticalContentAlignment="Center"/>
                     </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Label Content="Current model:"/>
+                        <TextBox Text="{Binding CurrentModel}" MinWidth="120"/>
+                    </StackPanel>
                 </StackPanel>
 
-                <StackPanel Grid.Row="1" Orientation="Horizontal">
-                    <Label Content="Current model: " Width="100"/>
-                    <TextBox Text="{Binding CurrentModel}" MinWidth="120"/>
-                </StackPanel>
+                
 
-                <ListView Grid.Row="2" ItemsSource="{Binding ModelsUnreferencedMaterials}">
+                <ListView Grid.Row="1" ItemsSource="{Binding ModelsUnreferencedMaterials}">
                     <ListView.View>
                         <GridView>
                             <!-- Column for the Name -->
