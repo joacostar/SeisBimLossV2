@@ -16,9 +16,13 @@ namespace InventoryCreator.PerformanceModel.Functions
                 IIfcCurtainWall => InventoryItem.QuantityName.AREA,
                 IIfcRoof => InventoryItem.QuantityName.AREA,
                 IIfcWindow => InventoryItem.QuantityName.AREA,
-                IIfcWall => InventoryItem.QuantityName.NETSIDEAREA,                
+                IIfcWall => InventoryItem.QuantityName.NETSIDEAREA,
+                IIfcCovering clad when clad.PredefinedType == IfcCoveringTypeEnum.CLADDING => InventoryItem.QuantityName.NETSIDEAREA,
+                IIfcCovering ceil when ceil.PredefinedType == IfcCoveringTypeEnum.CEILING => InventoryItem.QuantityName.NETAREA,
+                IIfcCovering => InventoryItem.QuantityName.NETAREA,
                 IIfcPlate => InventoryItem.QuantityName.AREA,
                 IIfcSlab => InventoryItem.QuantityName.AREA,
+                IIfcFlowSegment => InventoryItem.QuantityName.LENGTH,
                 _ => InventoryItem.QuantityName.EACH
             };
         public static InventoryItem.QuantityName GetFragilityUnitOfMeasure(string classificationCode, IIfcElement? element = null)

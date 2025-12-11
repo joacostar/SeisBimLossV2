@@ -164,6 +164,7 @@
                 <MenuItem Header="Select elements in groups" Command="{Binding SelectElementsInAnyGroupCommand}"/>
                 <MenuItem Header="Isolate elements in groups" Command="{Binding IsolateElementsInAnyGroupCommand}"/>
                 <MenuItem Header="Select elements not in groups" Command="{Binding SelectElementsNotInAnyGroupCommand}"/>
+                <MenuItem Header="Select elements from selected material" Command="{Binding SelectElementsMadeOfSelectedMaterialCommand}"/>
             </MenuItem>
             <MenuItem Header="_Tests">
                 <MenuItem Header="Show project's origin" Click="ShowProjectOrigin"/>
@@ -394,6 +395,23 @@
                             </StackPanel>
 
                         </TabItem>
+                        <TabItem Header="Models">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Load"
+                                            Command="{Binding LoadModelsCommand}"/>
+                                    <Button Content="Combined inventory"
+                                            Command="{Binding GetInventoryFromListOfModelsCommand}"
+                                            CommandParameter="{Binding SelectedClassification}"/>
+                                </StackPanel>
+                                <ListView Grid.Row="1"
+                                          ItemsSource="{Binding ListOfModels}"/>
+                            </Grid>
+                        </TabItem>
 
                     </TabControl>
                 </GroupBox>
@@ -410,7 +428,8 @@
                                                 IsolateSelectedGroup="{Binding IsolateGroupCommand}"
                                                 HideElementsFromSelectedGroup="{Binding HideGroupCommand}"
                                                 SelectedIfcElementTypes="{Binding SelectedIfcElementTypes}"
-                                                SelectElementsFromSelectedElementTypes="{Binding SelectTypesCommand}"/>
+                                                SelectElementsFromSelectedElementTypes="{Binding SelectTypesCommand}"
+                                                SelectedMaterial="{Binding SelectedMaterial, Mode=TwoWay}"/>
                 </GroupBox>
 
 

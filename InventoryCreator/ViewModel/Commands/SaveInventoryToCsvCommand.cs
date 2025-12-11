@@ -25,7 +25,7 @@ namespace InventoryCreator.ViewModel.Commands
         {
             var dialog = new Microsoft.Win32.SaveFileDialog
             {
-                Filter = "Csv file (*.csv)|*.csv",
+                Filter = "Csv file (*.csv)|*.csv|All files (*.*)|*.*",
                 DefaultExt = "csv"
             };
 

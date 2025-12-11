@@ -29,6 +29,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                 QuantityName.LENGTH => QuantityType.Length,
                 QuantityName.AREA => QuantityType.Area,
                 QuantityName.NETSIDEAREA => QuantityType.NetSideArea,
+                QuantityName.NETAREA => QuantityType.NetArea,
                 QuantityName.VOLUME => QuantityType.Volume,
                 QuantityName.EACH => QuantityType.Each,
                 _ => QuantityType.Each

@@ -74,6 +74,20 @@ namespace InventoryCreator.View.UserControls
         public static readonly DependencyProperty SelectedIfcElementTypesProperty =
             DependencyProperty.Register("SelectedIfcElementTypes", typeof(ObservableCollection<IfcElementTypeOverview>), typeof(BuildingOverviewControl), new PropertyMetadata(null));
 
+
+
+
+        public IIfcMaterial SelectedMaterial
+        {
+            get { return (IIfcMaterial)GetValue(SelectedMaterialProperty); }
+            set { SetValue(SelectedMaterialProperty, value); }
+        }
+
+        // Using a DependencyProperty as the backing store for SelectedMaterial.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty SelectedMaterialProperty =
+            DependencyProperty.Register("SelectedMaterial", typeof(IIfcMaterial), typeof(BuildingOverviewControl), new PropertyMetadata(null));
+
+
         //public IIfcClassification SelectedClassification { get; set; }
 
         //public IIfcClassification SelectedClassification
@@ -149,5 +163,19 @@ namespace InventoryCreator.View.UserControls
         // Using a DependencyProperty as the backing store for SelectElementsFromSelectedElementTypes.  This enables animation, styling, binding, etc...
         public static readonly DependencyProperty SelectElementsFromSelectedElementTypesProperty =
             DependencyProperty.Register("SelectElementsFromSelectedElementTypes", typeof(ICommand), typeof(BuildingOverviewControl), new PropertyMetadata(null));
+
+
+
+        public ICommand SelectElementsMadeOfSelectedMaterial
+        {
+            get { return (ICommand)GetValue(SelectElementsMadeOfSelectedMaterialProperty); }
+            set { SetValue(SelectElementsMadeOfSelectedMaterialProperty, value); }
+        }
+
+        // Using a DependencyProperty as the backing store for SelectElementsMadeOfSelectedMaterial.  This enables animation, styling, binding, etc...
+        public static readonly DependencyProperty SelectElementsMadeOfSelectedMaterialProperty =
+            DependencyProperty.Register("SelectElementsMadeOfSelectedMaterial", typeof(ICommand), typeof(BuildingOverviewControl), new PropertyMetadata(null));
+
+
     }
 }

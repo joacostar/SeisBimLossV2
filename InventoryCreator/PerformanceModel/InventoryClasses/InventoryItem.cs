@@ -153,6 +153,7 @@ namespace InventoryCreator.PerformanceModel.InventoryClasses
             LENGTH,
             AREA,
             NETSIDEAREA,
+            NETAREA,
             VOLUME,
             EACH
         }

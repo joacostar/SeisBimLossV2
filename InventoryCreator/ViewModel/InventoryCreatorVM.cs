@@ -196,6 +196,8 @@ namespace InventoryCreator.ViewModel
 
         public ObservableCollection<Inventory> MasterInventoryInventories { get; set; } = new();
 
+        public ObservableCollection<string> ListOfModels { get; set; } = [];
+
 
         private Inventory? _selectedMasterInventoryInventory;
         public Inventory? SelectedMasterInventoryInventory
@@ -603,6 +605,18 @@ namespace InventoryCreator.ViewModel
                 OnPropertyChanged();
             }
         }
+
+        private IIfcMaterial? _selectedMaterial;
+        public IIfcMaterial? SelectedMaterial
+        {
+            get { return _selectedMaterial; }
+            set
+            {
+                _selectedMaterial = value;
+                OnPropertyChanged();
+            }
+        }
+
 
         //private List<IfcElementTypeOverview> _selectedIfcElementTypes;
         //public List<IfcElementTypeOverview> SelectedIfcElementTypes
@@ -1332,7 +1346,10 @@ namespace InventoryCreator.ViewModel
         public ICommand SelectClassificationCommand
             => new RelayCommandLocal(async obj => await GetModelInventoryAsync(),
                                       obj => obj is IIfcClassification);
-        
+        public ICommand GetInventoryFromListOfModelsCommand
+            => new RelayCommandLocal(async obj => await GetInventoryFromListOfModelsAsync(),
+                                           obj => true);
+
         public ICommand SelectGroupCommand
             => new RelayCommandLocal(obj => SelectElementsFromSelectedGroup(),
                                 obj => obj is IfcGroupOverview);
@@ -1350,6 +1367,9 @@ namespace InventoryCreator.ViewModel
 
         public ICommand SelectElementsNotInAnyGroupCommand
             => new RelayCommandLocal(obj => SelectElementsNotInAnyGroup(), obj => true);
+
+        public ICommand SelectElementsMadeOfSelectedMaterialCommand
+            => new RelayCommandLocal(obj => SelectElementsMadeOfSelectedMaterial(), obj => SelectedMaterial is not null);
 
         public ICommand IsolateElementsInAnyGroupCommand
             => new RelayCommandLocal(obj => IsolateElementsNotInAnyGroup(), obj => true);
@@ -1555,7 +1575,8 @@ namespace InventoryCreator.ViewModel
 
         public ICommand LoadSavedInventoryCommand
             => new RelayCommandLocal(obj => LoadInventoryFromStorage(), obj => true);
-
+        public ICommand LoadModelsCommand
+            => new RelayCommandLocal(obj => LoadModels(), obj => true);
         public ICommand LoadSavedInventory2Command
             => new RelayCommandLocal(obj => LoadInventoryFromStorage(InventoryStorageVersion.VersionTwo), obj => true);
 
@@ -1778,11 +1799,11 @@ namespace InventoryCreator.ViewModel
                         GroupedBuildingComponents.Add(item);
                     }
                 }
-                GlobalIdPerformanceGroupDict = BuildingInventory!.BuildingComponents!.ToDictionary(c => c.GlobalId!, c => c.PerformanceGroup);
+                GlobalIdPerformanceGroupDict = BuildingInventory!.BuildingComponents!.ToDictionary(c => $"{c.GlobalId!}_{c.EntityLabel}", c => c.PerformanceGroup);
                 UpdatePGInventoryItemDict();
                 EntitiesPerformanceGroupNumbers = Model!.Instances.OfType<IIfcElement>()
                     .ToDictionary(e => e as IPersistEntity,
-                                  e => GlobalIdPerformanceGroupDict.GetValueOrDefault(e.GlobalId, 0));
+                                  e => GlobalIdPerformanceGroupDict.GetValueOrDefault($"{e.GlobalId}_{e.EntityLabel}", 0));
 
                 //TODO: change the PG number of IfcPlates that are contained in curtain walls
 
@@ -1882,6 +1903,7 @@ namespace InventoryCreator.ViewModel
                 nameof(InventoryGroupCriteria.ByStoreyAndClassificationAndAngle) => InventoryGroupCriteria.ByStoreyAndClassificationAndAngle,
                 nameof(InventoryGroupCriteria.ByIfcType) => InventoryGroupCriteria.ByIfcType,
                 nameof(InventoryGroupCriteria.ByClassificationAndIfcType) => InventoryGroupCriteria.ByClassificationAndIfcType,
+                nameof(InventoryGroupCriteria.ByClassificationAndNameAndIfcType) => InventoryGroupCriteria.ByClassificationAndNameAndIfcType,
                 _ => InventoryGroupCriteria.None
             };                
 
@@ -2510,6 +2532,31 @@ namespace InventoryCreator.ViewModel
             timer.Stop();
             ComputationTime = (timer.ElapsedMilliseconds / 1000).ToString();
 
+            DoAfterLoadingInventory();
+        }
+
+        public async Task GetInventoryFromListOfModelsAsync(string? classificationName = null, Dictionary<string, int>? performanceGroups = null)
+        {
+            List<Inventory> inventories = [];
+
+            foreach (string modelPath in ListOfModels)
+            {
+                FilePath = modelPath;
+                await GetModelOverviewAsync();
+                var inv = await ComputeModelInventoryAsync("FEMAP58", null);
+                inventories.Add(inv);
+                BuildingInventory = inv;
+                DoAfterLoadingInventory();
+            }
+            //BuildingInventory.BuildingComponents.Clear();
+            int N = inventories.Count;
+            var items = inventories.Take(N - 1).SelectMany(i => i.BuildingComponents);
+
+            foreach (var inventoryItem in items)
+            {
+                BuildingInventory.BuildingComponents.Add(inventoryItem);
+            }
+            BuildingInventory = BuildingInventory;
             DoAfterLoadingInventory();
         }
 
@@ -3578,6 +3625,48 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        public void SelectElementsMadeOfSelectedMaterial()//TODO: add command
+        {
+            if (SelectedMaterial is not null)
+            {
+                List<IIfcElement> relatedElements = [];
+
+                var rels = Model!.Instances.OfType<IIfcRelAssociatesMaterial>();
+
+                foreach (var rel in rels)
+                {
+                    if (rel.RelatingMaterial == SelectedMaterial)
+                    {
+                        foreach (var relObj in rel.RelatedObjects)
+                        {
+                            if (relObj is IIfcElement ele)
+                            {
+                                relatedElements.Add(ele);
+                            }
+                        }
+                    }
+
+                    if (rel.RelatingMaterial is IIfcMaterialConstituentSet matSet)
+                    {
+                        foreach (var matConst in matSet.MaterialConstituents)
+                        {
+                            if (matConst.Material == SelectedMaterial)
+                            {
+                                foreach (var relObj in rel.RelatedObjects)
+                                {
+                                    if (relObj is IIfcElement ele)
+                                    {
+                                        relatedElements.Add(ele);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                SelectGeometry3DFromElements(relatedElements);
+            }
+        }
+
         public void IsolateElementsNotInAnyGroup()
         {
             var groupedElements = GetElementsInAnyGroup();
@@ -4241,6 +4330,21 @@ namespace InventoryCreator.ViewModel
             List<string>? resultsFileNames = LoadFileNames("xml", "(.xml)|*.xml");
 
             return resultsFileNames;
+        }
+
+        public void LoadModels()
+        {
+            ListOfModels.Clear();
+
+            List<string>? modelsFileNames = LoadFileNames("ifc", "(.ifc)|*.ifc");
+
+            if (modelsFileNames is not null)
+            {
+                foreach (string model in modelsFileNames)
+                {
+                    ListOfModels.Add(model);
+                }
+            }
         }
 
         public ICommand ComputeMeanCostAndStdCommand => new RelayCommandLocal(obj => ComputeMeanCostAndStdDev(), obj => true);

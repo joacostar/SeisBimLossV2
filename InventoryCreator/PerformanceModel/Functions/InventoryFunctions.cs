@@ -207,7 +207,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                 EntityLabel = element.EntityLabel,
                 GlobalId = element.GlobalId,
                 ExpressType = element.ExpressType.ToString(),
-                Name = element.Name,
+                Name = element.ObjectType.ToString()?.Trim(),
                 ContainedIn = elementStoreysDict.TryGetValue(element, out IIfcBuildingStorey? storeyValue)
                                 ? storeyValue.Name.ToString()
                                 : "None found",

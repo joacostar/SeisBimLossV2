@@ -52,6 +52,10 @@
                 <!--</DataGrid>-->
 
             </TabItem>
+        <TabItem Header="Materials">
+            <ListView ItemsSource="{Binding Path=BuildingModelOverview.Materials, ElementName=uc}"
+                      SelectedValue="{Binding Path=SelectedMaterial, ElementName=uc}"/>
+        </TabItem>
         </TabControl>
         
         

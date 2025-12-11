@@ -13,6 +13,7 @@ namespace InventoryCreator.PerformanceModel
         public IEnumerable<IfcElementOverview>? ElementClasses { get; set; }
         public IEnumerable<IfcGroupOverview>? Groups { get; set; }
         public IEnumerable<IfcElementTypeOverview>? IfcTypes { get; set; }
+        public IEnumerable<IIfcMaterial>? Materials { get; set; }
 
         public IfcModelOverview()
         {
@@ -21,6 +22,7 @@ namespace InventoryCreator.PerformanceModel
             ElementClasses = null;
             Groups = null;
             IfcTypes = null;
+            Materials = null;
         }
 
         public IfcModelOverview(IfcStore model)
@@ -30,6 +32,7 @@ namespace InventoryCreator.PerformanceModel
             ElementClasses = GetElementTypes(model);
             Groups = GetGroupsInModel(model);
             IfcTypes = GetIfcTypesInModel(model);
+            Materials = GetModelMaterials(model);
         }
 
         
@@ -67,6 +70,11 @@ namespace InventoryCreator.PerformanceModel
                                   .Select(r => new IfcElementTypeOverview((IIfcElementType)r.RelatingType, r.RelatedObjects.Count))
                                   .OrderByDescending(r => r.TypeName)
                                   .ToList();
+        }
+
+        public static List<IIfcMaterial> GetModelMaterials(IfcStore model)
+        {
+            return model.Instances.OfType<IIfcMaterial>().ToList();
         }
     }
 }
