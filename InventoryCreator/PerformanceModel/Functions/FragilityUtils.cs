@@ -21,7 +21,7 @@ namespace InventoryCreator.PerformanceModel.Functions
                 IIfcCovering ceil when ceil.PredefinedType == IfcCoveringTypeEnum.CEILING => InventoryItem.QuantityName.NETAREA,
                 IIfcCovering => InventoryItem.QuantityName.NETAREA,
                 IIfcPlate => InventoryItem.QuantityName.AREA,
-                IIfcSlab => InventoryItem.QuantityName.AREA,
+                IIfcSlab => InventoryItem.QuantityName.NETAREA,
                 IIfcFlowSegment => InventoryItem.QuantityName.LENGTH,
                 _ => InventoryItem.QuantityName.EACH
             };
