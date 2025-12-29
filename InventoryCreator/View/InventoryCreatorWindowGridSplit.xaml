@@ -121,6 +121,8 @@
             <MenuItem Header="_Tasks">
                 <MenuItem Header="Storey name aliases"
                           Click="SetStoreyNameAliases"/>
+                <MenuItem Header="Classification Window"
+                          Click="MenuItem_Click_1"/>
                 <MenuItem Header="Group inventory by storey and classification"
                           Command="{Binding GroupInventoryByStoreyAndClassificationCommand}"
                           CommandParameter="{Binding BuildingInventory.BuildingComponents}"/>
@@ -303,8 +305,18 @@
                                 <uc:ClassificationViewControl ClassificationSchemes="{Binding Path=ModelOverview.ClassificationSchemes}"
                                                               SelectedClassification="{Binding SelectedClassification, Mode=TwoWay}"
                                                               SelectClassificationAndRun="{Binding SelectClassificationCommand}"/>
-                                <CheckBox Content="Process all from Geometry."
-                                          IsChecked="{Binding DoAllFromGeom, Mode=TwoWay}"/>
+                                <StackPanel Orientation="Horizontal"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center">
+                                    <CheckBox Content="Process all from Geometry."
+                                              IsChecked="{Binding DoAllFromGeom, Mode=TwoWay}"
+                                              VerticalContentAlignment="Center"/>
+                                    <Button Content="Run inventory sync"
+                                            Command="{Binding RunInventoryCommand}"
+                                            HorizontalAlignment="Right"/>
+
+                                </StackPanel>
+                                
                                 <TextBlock Name="executionTimeLabel">
                                     <Run Text="Computation time: "/>
                                     <Run Text="{Binding ComputationTime, StringFormat={}{0} seconds.}"/>

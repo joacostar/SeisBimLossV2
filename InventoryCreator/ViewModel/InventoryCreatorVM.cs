@@ -42,7 +42,10 @@ using Xbim.Common.Configuration;
 using Xbim.Common.Geometry;
 using Xbim.Common.Metadata;
 using Xbim.Ifc;
+using Xbim.Ifc4.ExternalReferenceResource;
 using Xbim.Ifc4.Interfaces;
+using Xbim.Ifc4.Kernel;
+using Xbim.Ifc4.MeasureResource;
 using Xbim.ModelGeometry.Scene;
 using Xbim.Presentation;
 using Xbim.Presentation.LayerStyling;
@@ -1346,6 +1349,11 @@ namespace InventoryCreator.ViewModel
         public ICommand SelectClassificationCommand
             => new RelayCommandLocal(async obj => await GetModelInventoryAsync(),
                                       obj => obj is IIfcClassification);
+
+        public ICommand RunInventoryCommand
+            => new RelayCommandLocal(obj => GetModelInventory(),
+                                      obj => SelectedClassification is IIfcClassification);
+
         public ICommand GetInventoryFromListOfModelsCommand
             => new RelayCommandLocal(async obj => await GetInventoryFromListOfModelsAsync(),
                                            obj => true);
@@ -2535,6 +2543,17 @@ namespace InventoryCreator.ViewModel
             DoAfterLoadingInventory();
         }
 
+        public void GetModelInventory(string? classificationName = null, Dictionary<string, int>? performanceGroups = null)
+        {
+            Stopwatch timer = new();
+            timer.Start();
+            BuildingInventory = ComputeModelInventory(classificationName, performanceGroups);
+            timer.Stop();
+            ComputationTime = (timer.ElapsedMilliseconds / 1000).ToString();
+
+            DoAfterLoadingInventory();
+        }
+
         public async Task GetInventoryFromListOfModelsAsync(string? classificationName = null, Dictionary<string, int>? performanceGroups = null)
         {
             List<Inventory> inventories = [];
@@ -2566,6 +2585,14 @@ namespace InventoryCreator.ViewModel
             return (classificationName is null)
                 ? await Model!.GenerateInventoryFromModelAsync(SelectedClassification!.Name.ToString(), DoAllFromGeom, ExcludedIfcTypes, globalIdPerformanceGroups)
                 : await Model!.GenerateInventoryFromModelAsync(classificationName, DoAllFromGeom, ExcludedIfcTypes, globalIdPerformanceGroups);
+        }
+
+        public Inventory ComputeModelInventory(string? classificationName = null, Dictionary<string, int>? performanceGroups = null)
+        {
+            var globalIdPerformanceGroups = performanceGroups is null ? GlobalIdPerformanceGroupDict : performanceGroups;
+            return (classificationName is null)
+                ? Model!.GenerateInventoryFromModel(SelectedClassification!.Name.ToString(), DoAllFromGeom, ExcludedIfcTypes, globalIdPerformanceGroups)
+                : Model!.GenerateInventoryFromModel(classificationName, DoAllFromGeom, ExcludedIfcTypes, globalIdPerformanceGroups);
         }
 
 
@@ -3441,7 +3468,7 @@ namespace InventoryCreator.ViewModel
         {
             if (SelectedItems is not null && BuildingInventory is not null)
             {
-                var selectedIfcElements = SelectedItems.OfType<IIfcElement>(); //Other entities like relationships can be selected through the Ifc properties control
+                var selectedIfcElements = SelectedItems.OfType<IIfcElement>(); //Other selectedEntities like relationships can be selected through the Ifc properties control
                 if (selectedIfcElements is not null && selectedIfcElements.Any())
                 {
                     SelectedItemsNumber = selectedIfcElements.Count();
@@ -3462,6 +3489,10 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        /// <summary>
+        /// Get the elements with the same classification code as the SelectedItem under the SelectedClassification reference.
+        /// </summary>
+        /// <returns></returns>
         public IEnumerable<IIfcElement>? GetClassifiedElementsBySelectedClassification()
         {
             var element = SelectedItem as IIfcElement;
@@ -3841,7 +3872,7 @@ namespace InventoryCreator.ViewModel
         #endregion
 
         /// <summary>
-        /// Return a list with the InventoryItem corresponding to entities that are visible on the DrawingControl.
+        /// Return a list with the InventoryItem corresponding to selectedEntities that are visible on the DrawingControl.
         /// </summary>
         /// <returns></returns>
         public List<InventoryItem?> GetVisibleItems()
@@ -4347,6 +4378,78 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        /// <summary>
+        /// Assign a new classification code to selected elements.
+        /// </summary>
+        /// <param name="code"></param>
+        public void AssignClassificationCodeToSelection(string? code, bool deleteCode = false)
+        {
+            if (SelectedClassification is not null)
+            {
+                using ITransaction txn = Model.BeginTransaction("Change classification code");
+
+                IEnumerable<IPersistEntity> selectedEntities = DrawingControl.Selection;
+                //var classifiedElements = GetClassifiedElementsBySelectedClassification();
+                
+
+                foreach (var entity in selectedEntities)
+                {
+                    var element = entity as IIfcElement;
+
+                    if (element is not null)
+                    {
+                        var rel = element.HasAssociations.OfType<IIfcRelAssociatesClassification>()
+                                                         .Where(r => r.AssociatesThisClassification(SelectedClassification.Name.ToString()))
+                                                         .FirstOrDefault();
+                        if (rel is not null)
+                        {
+                            if (deleteCode)
+                            {
+                                rel.RelatedObjects.Remove(element);
+                            }
+                            else
+                            {
+                                var classRef = rel.RelatingClassification as IIfcClassificationReference;
+                                if (classRef is not null)
+                                {
+                                    classRef.Identification = new IfcIdentifier(code);
+                                }
+                            }
+                        }
+                        else
+                        {
+                            var rels = Model.Instances.OfType<IIfcRelAssociatesClassification>()
+                                                      .Where(r => r.RelatingClassification is IIfcClassificationReference cr && cr.Identification.Value.ToString().Equals(code));
+
+                            if (rels.Any())
+                            {
+                                rels.FirstOrDefault().RelatedObjects.Add(element);
+                            }
+                            else
+                            {
+                                var classificationReference = Model.Instances.New<IfcClassificationReference>(cr =>
+                                {
+                                    cr.Identification = new IfcIdentifier(code);
+                                    cr.Location = new IfcURIReference();
+                                    cr.ReferencedSource = SelectedClassification;
+                                });
+
+                                var newRel = Model.Instances.New<IfcRelAssociatesClassification>();
+                                newRel.RelatingClassification = classificationReference;
+                                newRel.RelatedObjects.Add(element);
+                            }
+                        }
+                    }
+                }
+                txn.Commit();
+                Model.SaveAs(FilePath);
+            }
+        }
+
+        public void DeleteClassificationCodeFromSelection()
+        {
+
+        }
         public ICommand ComputeMeanCostAndStdCommand => new RelayCommandLocal(obj => ComputeMeanCostAndStdDev(), obj => true);
 
         public static double XbimMemoryModelThreshold => _xbimMemoryModelThreshold;

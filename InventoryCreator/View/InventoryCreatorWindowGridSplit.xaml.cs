@@ -406,5 +406,12 @@ namespace InventoryCreator.View
                 //}
             }                
         }
+
+        private void MenuItem_Click_1(object sender, RoutedEventArgs e)
+        {
+            var classificationWindow = new ClassificationCategoriesWindow();
+            classificationWindow.Owner = this;
+            classificationWindow.Show();
+        }
     } 
 }

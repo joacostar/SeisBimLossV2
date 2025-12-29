@@ -46,8 +46,8 @@ namespace InventoryCreator.PerformanceModel.Functions
 
             Inventory inventory;
 
-            using (var cache = model.BeginInverseCaching())
-            {
+            //using (var cache = model.BeginInverseCaching())
+            //{
                 IEnumerable<(IIfcElement Element, BoundingBoxGeometry BoundingBox)> productsAndSolids =
                     !doAllFromGeom ? model.Get3DRepresentationPlanBounds()
                                    : model.Get3DRepresentationPlanBoundsGeometric();
@@ -114,17 +114,35 @@ namespace InventoryCreator.PerformanceModel.Functions
 
                 inventory.AssignDefaultPG(performanceGroups);
                 inventory.NormalizeQuantities();
-            }
+            //}
 
             return inventory;
+        }
+
+        public static Inventory GenerateInventoryFromModelInverseCaching(this IfcStore model, string classificationTag,
+            bool doAllFromGeom = true,
+            List<Type>? excludedTypes = null,
+            Dictionary<string, int>? performanceGroups = null,
+            int id = 0)
+        {
+            using (var cache = model.BeginInverseCaching())
+            {
+                return model.GenerateInventoryFromModel(classificationTag, doAllFromGeom, excludedTypes, performanceGroups, id);
+            }
         }
 
 
         public static async Task<Inventory> GenerateInventoryFromModelAsync(this IfcStore model, string classificationTag,
             bool doAllFromGeom, List<Type>? excludedTypes, Dictionary<string, int>? performanceGroups)
         {
-            return await Task.Run(() => model.GenerateInventoryFromModel(classificationTag, doAllFromGeom, excludedTypes, performanceGroups));
+            return await Task.Run(() => model.GenerateInventoryFromModelInverseCaching(classificationTag, doAllFromGeom, excludedTypes, performanceGroups));
         }
+
+        //public static Inventory GenerateInventoryFromModel(this IfcStore model, string classificationTag,
+        //    bool doAllFromGeom, List<Type>? excludedTypes, Dictionary<string, int>? performanceGroups)
+        //{
+        //    return model.GenerateInventoryFromModel(classificationTag, doAllFromGeom, excludedTypes, performanceGroups);
+        //}
 
         //public static IEnumerable<IIfcClassification> ModelClassifications(IfcStore model)
         //    => model.Instances.OfType<IIfcClassification>();
@@ -181,6 +199,13 @@ namespace InventoryCreator.PerformanceModel.Functions
             : null;
         }
 
+        /// <summary>
+        /// Return the elements with the same classification code as 'element' under the classification reference given by 'classificationTag'.
+        /// </summary>
+        /// <param name="model"></param>
+        /// <param name="element"></param>
+        /// <param name="classificationTag"></param>
+        /// <returns></returns>
         public static IEnumerable<IIfcElement>? GetClassifiedElements(this IfcStore model, IIfcElement element, string classificationTag)
         {
             string? elementCode = element.ElementClassificationFacet(classificationTag);
