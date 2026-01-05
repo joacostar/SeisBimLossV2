@@ -50,6 +50,7 @@ using Xbim.ModelGeometry.Scene;
 using Xbim.Presentation;
 using Xbim.Presentation.LayerStyling;
 using Xbim.Presentation.Overlay;
+using Selection = InventoryCreator.PerformanceModel.Functions.Selection;
 
 namespace InventoryCreator.ViewModel
 {
@@ -92,7 +93,7 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        private string _pactBaseInputFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\Pact_BIMinventory_1\BaseInput.xml";
+        private string _pactBaseInputFile = @"C:\Users\Joaquin\Dropbox\Research_Journal\Doctoral_Dissertation_WriteUp\Article_3\sframe\BaseInput.xml";
         public string PactBaseInputFile
         {
             get { return _pactBaseInputFile; }
@@ -104,7 +105,7 @@ namespace InventoryCreator.ViewModel
         }
 
 
-        private string _structuralAnalysisNodesFile = @"C:\\Users\\Joaquin\\Dropbox\\BuildingProjects\\FEMAP58_Test_2\\Nodes.csv";
+        private string _structuralAnalysisNodesFile = @"C:\Users\Joaquin\Dropbox\Research_Journal\Doctoral_Dissertation_WriteUp\Article_3\sframe\Nodes.csv";
         public string StructuralAnalysisNodesFile
         {
             get { return _structuralAnalysisNodesFile; }
@@ -115,7 +116,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private string _structuralAnalysisElementsFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\\Elements.csv";
+        private string _structuralAnalysisElementsFile = @"C:\Users\Joaquin\Dropbox\Research_Journal\Doctoral_Dissertation_WriteUp\Article_3\sframe\Elements.csv";
         public string StructuralAnalysisElementsFile
         {
             get { return _structuralAnalysisElementsFile; }
@@ -126,7 +127,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private double _modelOffsetX = -51.9;
+        private double _modelOffsetX = -42.5;
         public double ModelOffsetX
         {
             get { return _modelOffsetX; }
@@ -137,7 +138,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private double _modelOffsetY = 0;
+        private double _modelOffsetY = -12;
         public double ModelOffsetY
         {
             get { return _modelOffsetY; }
@@ -148,7 +149,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private double _modelOffsetZ = -0.6;
+        private double _modelOffsetZ = 0.0;
         public double ModelOffsetZ
         {
             get { return _modelOffsetZ; }
@@ -304,7 +305,18 @@ namespace InventoryCreator.ViewModel
         }
 
         public bool DoAllFromGeom { get; set; } = true;
-        
+
+        private string _propertyValuePair = "BuildingId,1";
+        public string PropertyValuePair
+        {
+            get { return _propertyValuePair; }
+            set
+            {
+                _propertyValuePair = value;
+                OnPropertyChanged();
+            }
+        }
+
 
         private string? _filePath = String.Empty;
         public string? FilePath
@@ -1446,6 +1458,13 @@ namespace InventoryCreator.ViewModel
         public ICommand SelectByIfcTypeCommand
             => new RelayCommandLocal(obj => SelectGeometry3DFromElements(GetElementsOfSelectedIfcType()),
                                 obj => obj is IIfcElement);
+
+        public ICommand SelectPipesByDiameterCommand
+            => new RelayCommandLocal(obj => SelectGeometry3DFromElements(Selection.SelectPipesWithDiameterLarger(Model, 0.0635)),
+                                     obj => true);
+
+        public ICommand SelectByPropertyValueCommand
+            => new RelayCommandLocal(obj => SelectGeometry3DFromElements(Selection.SelectByPropertyValue(Model, PropertyValuePair)), obj => PropertyValuePair is not null);
 
         public ICommand SelectByPerformanceGroupCommand
             => new RelayCommandLocal(obj => SelectGeometry3DFromElements(GetElementsWithSamePGNumber(DrawingControl.SelectedEntity)),

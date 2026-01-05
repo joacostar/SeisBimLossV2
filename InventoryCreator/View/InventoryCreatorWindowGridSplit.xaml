@@ -161,12 +161,22 @@
                 <MenuItem Header="Clear PG assignment" Command="{Binding ClearAllPerformanceGroupsAndAssignDefaultCommand}"/>
             </MenuItem>
             <MenuItem Header="_Selection">
+                <MenuItem Header="Select by property value" Command="{Binding SelectByPropertyValueCommand}" CommandParameter="{Binding PropertyValuePair}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBox Text="{Binding PropertyValuePair}"/>
+                        <Button Content="Select"
+                                Command="{Binding SelectByPropertyValueCommand}"
+                                CommandParameter="{Binding PropertyValuePair}"/>
+                    </StackPanel>
+                    
+                </MenuItem>
                 <MenuItem Header="Select unclassified" Click="SelectUnclassifiedElements"/>
                 <MenuItem Header="Isolate unclassified" Command="{Binding IsolateUnclassifiedElementsCommand}" CommandParameter="{Binding SelectedClassification}"/>
                 <MenuItem Header="Select elements in groups" Command="{Binding SelectElementsInAnyGroupCommand}"/>
                 <MenuItem Header="Isolate elements in groups" Command="{Binding IsolateElementsInAnyGroupCommand}"/>
                 <MenuItem Header="Select elements not in groups" Command="{Binding SelectElementsNotInAnyGroupCommand}"/>
                 <MenuItem Header="Select elements from selected material" Command="{Binding SelectElementsMadeOfSelectedMaterialCommand}"/>
+                <MenuItem Header="Select pipes by diameter" Command="{Binding SelectPipesByDiameterCommand}"/>
             </MenuItem>
             <MenuItem Header="_Tests">
                 <MenuItem Header="Show project's origin" Click="ShowProjectOrigin"/>
