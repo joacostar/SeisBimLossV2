@@ -387,22 +387,24 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
         {
             List<AnnualFrequencyInterval> mafeIntervals = [];
 
-            AnnualFrequency mafeStep = (analysisMafe[0] - analysisMafe[1]) * 0.5;
-            AnnualFrequency lastMidPoint = AnnualFrequency.GetMin(startMafe, analysisMafe[0] + mafeStep);
-            AnnualFrequency nextMidPoint;
-            AnnualFrequencyInterval interval;
-            for (int i = 0; i < analysisMafe.Count - 1; i++)
+            if (analysisMafe.Count > 1)
             {
-                nextMidPoint = (analysisMafe[i] + analysisMafe[i + 1]) * 0.5;
+                AnnualFrequency mafeStep = (analysisMafe[0] - analysisMafe[1]) * 0.5;
+                AnnualFrequency lastMidPoint = AnnualFrequency.GetMin(startMafe, analysisMafe[0] + mafeStep);
+                AnnualFrequency nextMidPoint;
+                AnnualFrequencyInterval interval;
+                for (int i = 0; i < analysisMafe.Count - 1; i++)
+                {
+                    nextMidPoint = (analysisMafe[i] + analysisMafe[i + 1]) * 0.5;
+                    interval = new AnnualFrequencyInterval(nextMidPoint, lastMidPoint);
+                    mafeIntervals.Add(interval);
+                    lastMidPoint = nextMidPoint;
+                }
+                mafeStep = lastMidPoint - analysisMafe.Last();
+                nextMidPoint = AnnualFrequency.GetMax(endMafe, analysisMafe.Last() - mafeStep);
                 interval = new AnnualFrequencyInterval(nextMidPoint, lastMidPoint);
                 mafeIntervals.Add(interval);
-                lastMidPoint = nextMidPoint;
             }
-            mafeStep = lastMidPoint - analysisMafe.Last();
-            nextMidPoint = AnnualFrequency.GetMax(endMafe, analysisMafe.Last() - mafeStep);
-            interval = new AnnualFrequencyInterval(nextMidPoint, lastMidPoint);
-            mafeIntervals.Add(interval);
-
             return mafeIntervals;
         }
 

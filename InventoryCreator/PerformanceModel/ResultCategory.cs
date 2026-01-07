@@ -111,6 +111,10 @@ namespace InventoryCreator.PerformanceModel
 
         public static List<ResultCategory<double>> GetCategories(this double[] propRange, bool isPactLossInPercentage = false)
         {
+            if (propRange.Length == 0)
+            {
+                return [];
+            }
             double epsilon = 0.02;
             double max = (1 + epsilon) * propRange.Max();
             double min = (1 - epsilon) * propRange.Min();

@@ -70,7 +70,7 @@ namespace InventoryCreator.ViewModel
 
         public XbimEditorCredentials? XbimEditorCredentials { get; set; } = null;
 
-        private string _nodeOutputFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\python\node_output_df.csv";
+        private string _nodeOutputFile = @"C:\Users\Joaquin\Dropbox\Research_Journal\Doctoral_Dissertation_WriteUp\Article_3\sframe\node_output_df.csv";
         public string NodeOutputFile
         {
             get { return _nodeOutputFile; }
@@ -81,7 +81,7 @@ namespace InventoryCreator.ViewModel
             }
         }
 
-        private string _driftOutputFile = @"C:\Users\Joaquin\Dropbox\BuildingProjects\FEMAP58_Test_2\python\drift_output_df_edited.csv";
+        private string _driftOutputFile = @"C:\Users\Joaquin\Dropbox\Research_Journal\Doctoral_Dissertation_WriteUp\Article_3\sframe\drift_output_df.csv";
         public string DriftOutputFile
         {
             get { return _driftOutputFile; }
@@ -2759,7 +2759,7 @@ namespace InventoryCreator.ViewModel
                 FileName = fileName,
                 DefaultExt = ext,
                 Filter = filter,
-                InitialDirectory = Environment.CurrentDirectory
+                //InitialDirectory = Environment.CurrentDirectory
             };
 
             // Process save file dialog box results
@@ -2775,7 +2775,7 @@ namespace InventoryCreator.ViewModel
 
         public void CreateNewInventory(bool silent = false)
         {
-            var fileName = SaveFileName("db3", "(.db3)|*.db3", "Inventory");
+            var fileName = SaveFileName("db3", "All files|*.*", "Inventory");
             
             if (!silent)
             {
@@ -3446,18 +3446,21 @@ namespace InventoryCreator.ViewModel
 
         public void CreateCategories(double[] propRange)
         {
-            ColoringCategories.Clear(); //TODO: make categories interactive
-
-            List<ResultCategory<double>> categories = propRange.GetCategories(IsPactLossInPercentage);
-
-            foreach (var cat in categories)
+            if (propRange.Length > 0)
             {
-                ColoringCategories.Add(cat);
-            };
+                ColoringCategories.Clear(); //TODO: make categories interactive
 
-            ColoringCategories[0].CategoryAlias = "No Data";
+                List<ResultCategory<double>> categories = propRange.GetCategories(IsPactLossInPercentage);
 
-            OnPropertyChanged(nameof(ColoringCategories));
+                foreach (var cat in categories)
+                {
+                    ColoringCategories.Add(cat);
+                }
+
+                ColoringCategories[0].CategoryAlias = "No Data";
+
+                OnPropertyChanged(nameof(ColoringCategories));
+            }
         }
 
 
