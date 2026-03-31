@@ -46,6 +46,7 @@ using Xbim.Ifc4.ExternalReferenceResource;
 using Xbim.Ifc4.Interfaces;
 using Xbim.Ifc4.Kernel;
 using Xbim.Ifc4.MeasureResource;
+using Xbim.Ifc4.PropertyResource;
 using Xbim.ModelGeometry.Scene;
 using Xbim.Presentation;
 using Xbim.Presentation.LayerStyling;
@@ -1391,6 +1392,9 @@ namespace InventoryCreator.ViewModel
         public ICommand SelectElementsMadeOfSelectedMaterialCommand
             => new RelayCommandLocal(obj => SelectElementsMadeOfSelectedMaterial(), obj => SelectedMaterial is not null);
 
+        public ICommand SelectVisibleEntitiesCommand
+            => new RelayCommandLocal(obj => SelectVisibleEntities(), obj => true);
+
         public ICommand IsolateElementsInAnyGroupCommand
             => new RelayCommandLocal(obj => IsolateElementsNotInAnyGroup(), obj => true);
 
@@ -1513,6 +1517,12 @@ namespace InventoryCreator.ViewModel
             => new RelayCommandLocal(obj => ComputeDistanceFromNodes(),
                                 obj => obj is StructuralAnalysisResults);
 
+        public ICommand AssignCommonBuildingIdValueCommand
+            => new RelayCommandLocal(obj => AssignCommonBuildingIdProperty(),
+                                     obj => true);
+        public ICommand UnifyBuildingIdPropertyUsageCommand
+            => new RelayCommandLocal(obj => UnifyPropertyUsage("BuildingId"),
+                                     obj => true);
         public ICommand AssignCommonPGNumberCommand
             => new RelayCommandLocal(obj => AssignCommonPGNumber(),
                                 obj => obj is IEnumerable<InventoryItem>);
@@ -1826,10 +1836,20 @@ namespace InventoryCreator.ViewModel
                         GroupedBuildingComponents.Add(item);
                     }
                 }
-                GlobalIdPerformanceGroupDict = BuildingInventory!.BuildingComponents!.ToDictionary(c => $"{c.GlobalId!}_{c.EntityLabel}", c => c.PerformanceGroup);
+
+                GlobalIdPerformanceGroupDict = [];
+
+                foreach (var c in BuildingInventory!.BuildingComponents!)
+                {
+                    GlobalIdPerformanceGroupDict.TryAdd($"{c.GlobalId!}_{c.EntityLabel}", c.PerformanceGroup);
+                }
+
+                //GlobalIdPerformanceGroupDict = BuildingInventory!.BuildingComponents!.ToDictionary(c => $"{c.GlobalId!}_{c.EntityLabel}", c => c.PerformanceGroup);
+
                 UpdatePGInventoryItemDict();
-                EntitiesPerformanceGroupNumbers = Model!.Instances.OfType<IIfcElement>()
-                    .ToDictionary(e => e as IPersistEntity,
+
+                EntitiesPerformanceGroupNumbers
+                    = Model!.Instances.OfType<IIfcElement>().ToDictionary(e => e as IPersistEntity,
                                   e => GlobalIdPerformanceGroupDict.GetValueOrDefault($"{e.GlobalId}_{e.EntityLabel}", 0));
 
                 //TODO: change the PG number of IfcPlates that are contained in curtain walls
@@ -1879,27 +1899,31 @@ namespace InventoryCreator.ViewModel
         public void AssignCommonPGNumber()
         {
             EntitySelectionToInventoryItems();
-            var items = SelectedInventoryItems.ToList();
-            var newItems = SelectedInventoryItems.ApplyUniformPG();
-            foreach (var item in items)
-            {
-                BuildingInventory!.BuildingComponents!.Remove(item); //TODO: is this reliable? Am I getting the elements?
-            }
-            foreach (var item in newItems)
-            {
-                BuildingInventory!.BuildingComponents!.Add(item);
-            }
-            
-            OnPropertyChanged(nameof(BuildingInventory));
-            
-            if (TagsShown)
-            {
-                DisplayPerformanceGroupTags3D();
-            }
 
-            UpdateGroupedComponents();
+            if (SelectedInventoryItems.Count > 0)
+            {
+                var items = SelectedInventoryItems.ToList();
+                var newItems = SelectedInventoryItems.ApplyUniformPG();
+                foreach (var item in items)
+                {
+                    BuildingInventory!.BuildingComponents!.Remove(item); //TODO: is this reliable? Am I getting the elements?
+                }
+                foreach (var item in newItems)
+                {
+                    BuildingInventory!.BuildingComponents!.Add(item);
+                }
 
-            UpdateObservableBuildingComponents();
+                OnPropertyChanged(nameof(BuildingInventory));
+
+                if (TagsShown)
+                {
+                    DisplayPerformanceGroupTags3D();
+                }
+
+                UpdateGroupedComponents();
+
+                UpdateObservableBuildingComponents();
+            }
         }
 
         public void UpdateGroupedComponents()
@@ -2027,22 +2051,33 @@ namespace InventoryCreator.ViewModel
                 {
                     SelectedInventoryItems.Clear();
 
-                    foreach (var item in selectedItems)
+                    foreach (var item in selectedItems.OfType<IIfcElement>())
                     {
                         if (item is IIfcPlate plate)
                         {
                             var curtainWall = ElementGeometry.GetIfcCurtainWallFromIfcPlate(plate);
-                            SelectedInventoryItems.Add(
+                            if (curtainWall is not null)
+                            {
+                                SelectedInventoryItems.Add(
                                 BuildingInventory.BuildingComponents!
                                                  .Where(i => i.GlobalId == (curtainWall as IIfcElement)!.GlobalId)
                                                  .FirstOrDefault()!);
+                            }
                         }
                         else
                         {
-                            SelectedInventoryItems.Add(
-                                BuildingInventory.BuildingComponents!
-                                                 .Where(i => i.GlobalId == (item as IIfcElement)!.GlobalId)
-                                                 .FirstOrDefault()!);
+                            //SelectedInventoryItems.Add(
+                            //    BuildingInventory.BuildingComponents!
+                            //                     .Where(i => i.GlobalId == (item as IIfcElement)!.GlobalId)
+                            //                     .FirstOrDefault()!);
+
+                            foreach (var invItem in BuildingInventory.BuildingComponents)
+                            {
+                                if (invItem.GlobalId == (item as IIfcElement)!.GlobalId)
+                                {
+                                    SelectedInventoryItems.Add(invItem);
+                                }
+                            }
                         }
                         SelectedInventoryItemsNumber = SelectedInventoryItems.Count;
                     }
@@ -3118,6 +3153,85 @@ namespace InventoryCreator.ViewModel
             }
         }
 
+        public void AssignCommonBuildingIdProperty()
+        {
+            using var txn = Model.BeginTransaction("Assign common building Id property");
+
+            var prop = Model.Instances.New<IfcPropertySingleValue>(psv =>
+            {
+                psv.Name = "BuildingId";
+                psv.NominalValue = new IfcInteger(1);
+            });
+
+            var pset = Model.Instances.New<IfcPropertySet>(ps =>
+            {
+                ps.Name = "PSet_BuildingId";
+                ps.HasProperties.Add(prop);
+            });
+
+            var rel = Model.Instances.New<IfcRelDefinesByProperties>(r =>
+            {
+                r.RelatingPropertyDefinition = pset;
+                r.RelatedObjects.AddRange(Model.Instances.OfType<IIfcElement>().Cast<IfcObjectDefinition>());
+            });
+
+            txn.Commit();
+            Model.SaveAs(Model.FileName);
+            
+        }
+
+        public void UnifyPropertyUsage(string propName)
+        {
+            var propGroups = Model.Instances.OfType<IIfcPropertySingleValue>()
+                                            .Where(p => p.Name.ToString().Equals(propName))
+                                            .GroupBy(p => p.NominalValue);
+
+            using var txn = Model.BeginTransaction($"Unify {propName} usage");
+
+            foreach(var propGrp in propGroups)
+            {
+                List<IIfcRelDefinesByProperties> rels = [];                
+                var props = propGrp.ToList();
+
+                foreach (var prop in props)
+                {
+                    rels.AddRange(Model.Instances.OfType<IIfcRelDefinesByProperties>()
+                                                 .Where(r => r.RelatingPropertyDefinition is IIfcPropertySet pset
+                                                             && pset.HasProperties.Contains(prop)));
+
+                    
+                }
+
+                int N = rels.Count;
+                var lastRel = rels.Last();
+
+                foreach (var rel in rels.Take(N - 1))
+                {
+                    lastRel.RelatedObjects.AddRange(rel.RelatedObjects);
+                }
+
+                foreach (var prop in props)
+                {
+                    if (lastRel.RelatingPropertyDefinition is IIfcPropertySet pset
+                        && !pset.HasProperties.Contains(prop))
+                    {
+                        Model.Delete(prop);
+                    }
+                }
+
+                foreach (var rel in rels.Take(N - 1))
+                {
+                    var pset = rel.RelatingPropertyDefinition as IIfcPropertySet;
+                    Model.Delete(pset);
+                    Model.Delete(rel);
+                }
+
+                rels.Clear();                
+            }
+            txn.Commit();
+            Model.SaveAs(Model.FileName);
+        }
+
         /// <summary>
         /// Define performance groups based on performance zones, assigning pg numbers. It only acts
         /// on items inside performance zones.
@@ -3313,6 +3427,22 @@ namespace InventoryCreator.ViewModel
                 DrawingControl.SelectedEntity = entities.FirstOrDefault(); //Trick to make possible to unselect all the components after clicking in a blank area
                 DrawingControl.Selection = selected;
             }
+        }
+
+        public void SelectVisibleEntities()
+        {
+            var instances = Model.Instances.OfType<IPersistEntity>();
+            List<IPersistEntity> toSelect = [];
+
+            foreach (var instance in instances)
+            {
+                if (!DrawingControl.HiddenInstances.Contains(instance))
+                {
+                    toSelect.Add(instance);
+                }
+            }
+            SelectGeometry3DFromElements(toSelect);
+            
         }
 
         
@@ -4318,7 +4448,7 @@ namespace InventoryCreator.ViewModel
             AdaptFragilityLibrary.Main();
         }
 
-        public static async void ComputeMeanCostAndStdDev()
+        public static async void ComputeMeanCostAndStdDev(PactFileType type)
         {
             var resultsFileNames = LoadAssessmentSeries();
 
@@ -4328,7 +4458,7 @@ namespace InventoryCreator.ViewModel
 
                 foreach (string resultFile in resultsFileNames)
                 {
-                    var pactMatrix = await GetPactXmlResultsMatrixAsync(resultFile, null, PactFileType.BimAnalysis);
+                    var pactMatrix = await GetPactXmlResultsMatrixAsync(resultFile, null, type);
 
                     var resultObjs = pactMatrix.GetPactResultObjects();
                     double adjustmentFactor = pactMatrix.PerformanceGroupResultMatrix.RegionMultiplier * pactMatrix.PerformanceGroupResultMatrix.DateMultiplier;
@@ -4429,19 +4559,21 @@ namespace InventoryCreator.ViewModel
                             {
                                 rel.RelatedObjects.Remove(element);
                             }
-                            else
-                            {
-                                var classRef = rel.RelatingClassification as IIfcClassificationReference;
-                                if (classRef is not null)
-                                {
-                                    classRef.Identification = new IfcIdentifier(code);
-                                }
-                            }
+                            //else//TODO: arreglar esto (if code is differente, also remove)
+                            //{
+                            //    var classRef = rel.RelatingClassification as IIfcClassificationReference;
+                            //    if (classRef is not null)
+                            //    {
+                            //        classRef.Identification = new IfcIdentifier(code);
+                            //    }
+                            //}
                         }
-                        else
+                        if (code is not null)
                         {
                             var rels = Model.Instances.OfType<IIfcRelAssociatesClassification>()
-                                                      .Where(r => r.RelatingClassification is IIfcClassificationReference cr && cr.Identification.Value.ToString().Equals(code));
+                                                  .Where(r => r.RelatingClassification is IIfcClassificationReference cr
+                                                              && cr.Identification is IfcIdentifier id
+                                                              && id.Value.ToString().Equals(code));
 
                             if (rels.Any())
                             {
@@ -4472,7 +4604,10 @@ namespace InventoryCreator.ViewModel
         {
 
         }
-        public ICommand ComputeMeanCostAndStdCommand => new RelayCommandLocal(obj => ComputeMeanCostAndStdDev(), obj => true);
+        public ICommand ComputeMeanCostAndStdCommand
+            => new RelayCommandLocal(obj => ComputeMeanCostAndStdDev(PactFileType.BimAnalysis), obj => true);
+        public ICommand ComputeMeanCostAndStdStdCommand
+            => new RelayCommandLocal(obj => ComputeMeanCostAndStdDev(PactFileType.Standard), obj => true);
 
         public static double XbimMemoryModelThreshold => _xbimMemoryModelThreshold;
 

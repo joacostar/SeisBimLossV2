@@ -82,8 +82,9 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
                 pactResultMatrix.PerformanceGroupResultMatrix.DamageStates.TryGetValue(analysis, out DamageState[,]? damageStates);
 
                 pactResultMatrix.PerformanceGroupResultMatrix.RepairCosts.TryGetValue(analysis, out float[,]? repairCosts);
+                pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupQuantities.TryGetValue(analysis, out float[,]? pgQuantities);
 
-                if (damageStates is not null && repairCosts is not null)
+                if (damageStates is not null && repairCosts is not null && pgQuantities is not null)
                 {
                     int pgCount = damageStates.GetLength(0);
                     int realizationsCount = damageStates.GetLength(1);
@@ -103,7 +104,7 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
                             int pgIndex = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupIdIndexes[pgId];
                             string pgFragility = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupFragilityIds[pgId];
                             var (Storey, Dir) = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupStoreyDirection[pgId];
-                            float quantity = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupQuantities[pgId];
+                            //float quantity = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupQuantities[pgId];
 
                             pgResults[pgIdCounter] = new PerformanceGroupRealizationResult
                             {
@@ -112,9 +113,9 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
                                 FragilityId = pgFragility,
                                 AnalysisStorey = Storey,
                                 Direction = PerformanceGroupResultMatrix.NumberToDirection(Dir),
-                                NumUnits = quantity,
+                                NumUnits = pgQuantities[pgIndex, j],
                                 DamageState = damageStates[pgIndex, j],
-                                UnitRepairCost = repairCosts[pgIndex, j] / quantity,
+                                UnitRepairCost = repairCosts[pgIndex, j] / pgQuantities[pgIndex, j],
                                 RepairCost = repairCosts[pgIndex, j],
                                 TotalRepairCostContribution = repairCosts[pgIndex, j] * repairCostRatio,
                                 ReplacementCostContribution = (float)(repairCosts[pgIndex, j] / replacementCost)
@@ -143,11 +144,12 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
                                                                                                         .ToList();
             pactResultMatrix.PerformanceGroupResultMatrix.DamageStates.TryGetValue(analysis, out DamageState[,]? damageStates);
             pactResultMatrix.PerformanceGroupResultMatrix.RepairCosts.TryGetValue(analysis, out float[,]? repairCosts);
+            pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupQuantities.TryGetValue(analysis, out float[,]? pgQuantities);
 
             IPerformanceGroupResult[] pgMeanResults = new IPerformanceGroupResult[pgIds.Count];
             DamageState[] currentPgDamageStates = new DamageState[analysis.NumberOfRealizations];
 
-            if (damageStates is not null && repairCosts is not null)
+            if (damageStates is not null && repairCosts is not null && pgQuantities is not null)
             {
                 int pgCount = damageStates.GetLength(0);
                 int realizationsCount = damageStates.GetLength(1);
@@ -164,19 +166,22 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
 
                 int pgIdCounter = 0;
                 float pgMeanRepairCost;
+                float pgMeanQuantity;
 
                 foreach (string pgId in pgIds)
                 {
                     int pgIndex = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupIdIndexes[pgId];
                     string pgFragility = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupFragilityIds[pgId];
                     var (Storey, Dir) = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupStoreyDirection[pgId];
-                    float quantity = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupQuantities[pgId];
+                    //float quantity = pactResultMatrix.PerformanceGroupResultMatrix.PerformanceGroupQuantities[pgId];
 
                     pgMeanRepairCost = 0.0f;
+                    pgMeanQuantity = 0.0f;
 
                     for (int j = 0; j < realizationsCount; j++)
                     {
                         pgMeanRepairCost += repairCosts[pgIndex, j] / realizationsCount;
+                        pgMeanQuantity += pgQuantities[pgIndex, j] / realizationsCount;
                         currentPgDamageStates[j] = damageStates[pgIndex, j];
                     }
 
@@ -191,9 +196,9 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
                         FragilityId = pgFragility,
                         AnalysisStorey = Storey,
                         Direction = PerformanceGroupResultMatrix.NumberToDirection(Dir),
-                        NumUnits = quantity,
+                        NumUnits = pgMeanQuantity,
                         DamageState = mostFrequentDamageState,
-                        UnitRepairCost = pgMeanRepairCost / quantity,
+                        UnitRepairCost = pgMeanRepairCost / pgMeanQuantity,
                         RepairCost = pgMeanRepairCost,
                         TotalRepairCostContribution = pgMeanRepairCost / analysisMeanTotalRepairCost,
                         ReplacementCostContribution = pgMeanRepairCost / replacementCost
@@ -393,6 +398,7 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
                 AnnualFrequency lastMidPoint = AnnualFrequency.GetMin(startMafe, analysisMafe[0] + mafeStep);
                 AnnualFrequency nextMidPoint;
                 AnnualFrequencyInterval interval;
+
                 for (int i = 0; i < analysisMafe.Count - 1; i++)
                 {
                     nextMidPoint = (analysisMafe[i] + analysisMafe[i + 1]) * 0.5;
@@ -400,8 +406,18 @@ namespace InventoryCreator.PerformanceModel.SeismicLoss
                     mafeIntervals.Add(interval);
                     lastMidPoint = nextMidPoint;
                 }
+
                 mafeStep = lastMidPoint - analysisMafe.Last();
-                nextMidPoint = AnnualFrequency.GetMax(endMafe, analysisMafe.Last() - mafeStep);
+
+                if (analysisMafe.Last().Value - mafeStep.Value > 0)
+                {
+                    nextMidPoint = AnnualFrequency.GetMax(endMafe, analysisMafe.Last() - mafeStep);
+                }
+                else
+                {
+                    nextMidPoint = endMafe;
+                }
+
                 interval = new AnnualFrequencyInterval(nextMidPoint, lastMidPoint);
                 mafeIntervals.Add(interval);
             }

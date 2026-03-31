@@ -151,14 +151,16 @@
                           Command="{Binding DisplayPerformanceGroupTagsCommand}"
                           CommandParameter="{Binding BuildingComponents}"/>-->
                 <MenuItem Header="Display PG tags 3D"
-          Command="{Binding DisplayPerformanceGroupTags3DCommand}"
-          CommandParameter="{Binding BuildingComponents}"/>
+                          Command="{Binding DisplayPerformanceGroupTags3DCommand}"
+                          CommandParameter="{Binding BuildingComponents}"/>
                 <!--<MenuItem Header="Load Xml results"
       Command="{Binding GetPactXmlResultsCommand}"/>-->
                 <MenuItem Header="Colour entities" Command="{Binding ColourEntitiesCommand}"/>
                 <MenuItem Header="Turn them red" Click="MenuItem_Click"/>
                 <MenuItem Header="Testing chain" Command="{Binding LaunchTestingChainCommand}"/>
                 <MenuItem Header="Clear PG assignment" Command="{Binding ClearAllPerformanceGroupsAndAssignDefaultCommand}"/>
+                <MenuItem Header="Assign common BuildingId" Command="{Binding AssignCommonBuildingIdValueCommand}"/>
+                <MenuItem Header="Unify BuildingId property usage" Command="{Binding UnifyBuildingIdPropertyUsageCommand}"/>
             </MenuItem>
             <MenuItem Header="_Selection">
                 <MenuItem Header="Select by property value" Command="{Binding SelectByPropertyValueCommand}" CommandParameter="{Binding PropertyValuePair}">
@@ -177,6 +179,7 @@
                 <MenuItem Header="Select elements not in groups" Command="{Binding SelectElementsNotInAnyGroupCommand}"/>
                 <MenuItem Header="Select elements from selected material" Command="{Binding SelectElementsMadeOfSelectedMaterialCommand}"/>
                 <MenuItem Header="Select pipes by diameter" Command="{Binding SelectPipesByDiameterCommand}"/>
+                <MenuItem Header="Select visible" Command="{Binding SelectVisibleEntitiesCommand}"/>
             </MenuItem>
             <MenuItem Header="_Tests">
                 <MenuItem Header="Show project's origin" Click="ShowProjectOrigin"/>
@@ -195,8 +198,10 @@
                           CommandParameter="{Binding StructuralAnalysisResults}"/>
                 <MenuItem Header="Modify fragility EDP type"
                           Command="{Binding ModifyFragilitiesCommand}"/>
-                <MenuItem Header="Compute assessments stats (mean and stdDev)"
+                <MenuItem Header="Compute assessments stats BIM"
                           Command="{Binding ComputeMeanCostAndStdCommand}"/>
+                <MenuItem Header="Compute assessments stats std"
+                          Command="{Binding ComputeMeanCostAndStdStdCommand}"/>
             </MenuItem>
         </Menu>
         

@@ -164,7 +164,7 @@ namespace PactHelper.Classes
         public Dictionary<string, int> PerformanceGroupIdIndexes { get; set; } = [];
         public Dictionary<string, string> PerformanceGroupFragilityIds { get; set; } = [];
         public Dictionary<string, (int Storey, int Dir)> PerformanceGroupStoreyDirection { get; set; } = [];
-        public Dictionary<string, float> PerformanceGroupQuantities { get; set; } = [];
+        public Dictionary<AnalysisRunResult, float[,]> PerformanceGroupQuantities { get; set; } = [];
         public Dictionary<AnalysisRunResult, DamageState[,]> DamageStates { get; set; } = [];
         public Dictionary<AnalysisRunResult, float[,]> RepairCosts { get; set; } = [];
         public static PerformanceGroupResultMatrix ReadFromXmlFile(string filePath, IProgress<int>? progress, PactFileType pactFileType)
@@ -178,7 +178,7 @@ namespace PactHelper.Classes
             Dictionary<string, int> pgIdIndexes = [];
             Dictionary<string, string> pgFragilities = [];
             Dictionary<string, (int,int)> pgStoreyDirection = [];
-            Dictionary<string, float> pgQuantities = [];
+            Dictionary<AnalysisRunResult, float[,]> pgQuantities = [];
             Dictionary<AnalysisRunResult, DamageState[,]> damageStates = [];
             Dictionary<AnalysisRunResult, float[,]> repairCosts = [];
             List<AnalysisRunResult> analysisResults = [];
@@ -299,7 +299,8 @@ namespace PactHelper.Classes
                     currentRealNum = currentAnalysisResult.NumberOfRealizations;
                     DamageState[,] currentDamageStates = new DamageState[pgCount, currentRealNum];                    
                     float[,] currentRepairCosts = new float[pgCount, currentRealNum];
-                    
+                    float[,] currentQuantities = new float[pgCount, currentRealNum];
+
                     while (individualAnalysisReader.Read())
                     {
                         int pactStandardPgNum = 0;
@@ -326,7 +327,7 @@ namespace PactHelper.Classes
                                 }
                                 performanceGroupReader.ReadToFollowing("NumUnits");
                                 quantity = performanceGroupReader.ReadElementContentAsFloat();
-                                pgQuantities.TryAdd(Id, quantity);
+                                currentQuantities[pgIdIndexes[Id], realNum] = quantity;
 
                                 if (performanceGroupReader.ReadToFollowing("DamageState"))
                                 {
@@ -386,6 +387,7 @@ namespace PactHelper.Classes
 
                     damageStates.Add(currentAnalysisResult, currentDamageStates);
                     repairCosts.Add(currentAnalysisResult, currentRepairCosts);
+                    pgQuantities.Add(currentAnalysisResult, currentQuantities);
                 }
             }
             return new PerformanceGroupResultMatrix
@@ -416,7 +418,7 @@ namespace PactHelper.Classes
             Dictionary<string, int> pgIdIndexes = [];
             Dictionary<string, string> pgFragilities = [];
             Dictionary<string, (int, int)> pgStoreyDirection = [];
-            Dictionary<string, float> pgQuantities = [];
+            Dictionary<AnalysisRunResult, float[,]> pgQuantities = [];
             Dictionary<AnalysisRunResult, DamageState[,]> damageStates = [];
             Dictionary<AnalysisRunResult, float[,]> repairCosts = [];
             List<AnalysisRunResult> analysisResults = [];
@@ -544,6 +546,7 @@ namespace PactHelper.Classes
                         currentRealNum = currentAnalysisResult.NumberOfRealizations;
                         DamageState[,] currentDamageStates = new DamageState[pgCount, currentRealNum];
                         float[,] currentRepairCosts = new float[pgCount, currentRealNum];
+                        float[,] currentQuantities = new float[pgCount, currentRealNum];
 
                         while (individualAnalysisReader.Read())
                         {
@@ -573,7 +576,7 @@ namespace PactHelper.Classes
                                             }
                                             performanceGroupReader.ReadToFollowing("NumUnits");
                                             quantity = performanceGroupReader.ReadElementContentAsFloat();
-                                            pgQuantities.TryAdd(Id, quantity);
+                                            currentQuantities[pgIdIndexes[Id], realNum] = quantity;
 
                                             if (performanceGroupReader.ReadToFollowing("DamageState"))
                                             {
@@ -635,6 +638,7 @@ namespace PactHelper.Classes
 
                         damageStates.Add(currentAnalysisResult, currentDamageStates);
                         repairCosts.Add(currentAnalysisResult, currentRepairCosts);
+                        pgQuantities.Add(currentAnalysisResult, currentQuantities);
                     }
                     
                 }

@@ -259,24 +259,34 @@ namespace InventoryCreator.PerformanceModel.InventoryClasses
         {
             List<InventoryItem> newItems = new();
 
-            if (items is not null && items.OfType<InventoryItem>().Any())
+            var classificationGroups = items.GroupBy(g => g.Classification);
+
+            foreach (var classificationGroup in classificationGroups)
             {
-                int mostCommonPGnumb = items.GroupBy(i => i.PerformanceGroup)
-                                            .OrderBy(grp => grp.Key)
-                                            .Last() // last group will have the most repeated PG number
-                                            .First()
-                                            .PerformanceGroup;
-                int uniformPG = pgNumber is not null ? (int)pgNumber : mostCommonPGnumb;
-
-                foreach (InventoryItem item in items)
+                if (classificationGroup.ToList() is List<InventoryItem> classificationItems)
                 {
-                    item.PerformanceGroup = uniformPG;
-                    newItems.Add(item);
-                }
-                return newItems.OrderBy(i => i.PerformanceGroup);
-            }
-            return newItems;
+                    var storeyClassItems = classificationItems.GroupBy(c => c.Storey);
 
+                    foreach (var grp in storeyClassItems)
+                    {
+                        int mostCommonPGnumb = grp.ToList().GroupBy(i => i.PerformanceGroup)
+                                                              .OrderBy(grp => grp.Key)
+                                                              .Last() // last group will have the most repeated PG number
+                                                              .First()
+                                                              .PerformanceGroup;
+
+                        int uniformPG = pgNumber is not null ? (int)pgNumber : mostCommonPGnumb;
+
+                        foreach (InventoryItem item in grp)
+                        {
+                            item.PerformanceGroup = uniformPG;
+                            newItems.Add(item);
+                        }
+                    }
+                    
+                }
+            }
+            return newItems.OrderBy(i => i.PerformanceGroup);
         }
 
         public static List<InventoryItem> GetAssignedDefaultPG(this IEnumerable<InventoryItem> items, Dictionary<string, int>? performanceGroups)
