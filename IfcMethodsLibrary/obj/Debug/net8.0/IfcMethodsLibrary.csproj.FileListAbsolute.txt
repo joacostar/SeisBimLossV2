@@ -1,0 +1,13 @@
+C:\JoaquinLocal\ProgrammingLocal\WPF_Apps\IfcMethodsLibrary\bin\Debug\net8.0\IfcMethodsLibrary.deps.json
+C:\JoaquinLocal\ProgrammingLocal\WPF_Apps\IfcMethodsLibrary\bin\Debug\net8.0\IfcMethodsLibrary.dll
+C:\JoaquinLocal\ProgrammingLocal\WPF_Apps\IfcMethodsLibrary\bin\Debug\net8.0\IfcMethodsLibrary.pdb
+C:\JoaquinLocal\ProgrammingLocal\WPF_Apps\IfcMethodsLibrary\obj\Debug\net8.0\IfcMethodsLibrary.csproj.AssemblyReference.cache
+C:\JoaquinLocal\ProgrammingLocal\WPF_Apps\IfcMethodsLibrary\obj\Debug\net8.0\IfcMethodsLibrary.GeneratedMSBuildEditorConfig.editorconfig
+C:\JoaquinLocal\ProgrammingLocal\WPF_Apps\IfcMethodsLibrary\obj\Debug\net8.0\IfcMethodsLibrary.AssemblyInfoInputs.cache
+C:\JoaquinLocal\ProgrammingLocal\WPF_Apps\IfcMethodsLibrary\obj\Debug\net8.0\IfcMethodsLibrary.AssemblyInfo.cs
+C:\JoaquinLocal\ProgrammingLocal\WPF_Apps\IfcMethodsLibrary\obj\Debug\net8.0\IfcMethodsLibrary.csproj.CoreCompileInputs.cache
+C:\JoaquinLocal\ProgrammingLocal\WPF_Apps\IfcMethodsLibrary\obj\Debug\net8.0\IfcMethodsLibrary.sourcelink.json
+C:\JoaquinLocal\ProgrammingLocal\WPF_Apps\IfcMethodsLibrary\obj\Debug\net8.0\IfcMethodsLibrary.dll
+C:\JoaquinLocal\ProgrammingLocal\WPF_Apps\IfcMethodsLibrary\obj\Debug\net8.0\refint\IfcMethodsLibrary.dll
+C:\JoaquinLocal\ProgrammingLocal\WPF_Apps\IfcMethodsLibrary\obj\Debug\net8.0\IfcMethodsLibrary.pdb
+C:\JoaquinLocal\ProgrammingLocal\WPF_Apps\IfcMethodsLibrary\obj\Debug\net8.0\ref\IfcMethodsLibrary.dll
